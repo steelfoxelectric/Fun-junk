@@ -86,7 +86,7 @@
     width: 100%;
     max-width: 560px;
     margin: 0 auto;
-    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 132px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
   }
   .view { display: none; }
   .view.active { display: block; }
@@ -160,23 +160,22 @@
   .step-btn:active { background: var(--purple-tint); }
   .step-btn.clear { color: var(--ink-3); flex: 0.7; }
 
-  /* ---------- Total bar ---------- */
-  .total-bar {
-    position: fixed;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
-    left: 0; right: 0;
-    background: #fff;
-    border-top: 1px solid var(--line);
+  /* ---------- Clear-all (calculator reset) ---------- */
+  .clear-all {
+    display: block;
+    margin: 18px auto 4px;
+    border: none;
+    background: none;
+    color: var(--ink-3);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
     padding: 10px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    z-index: 9;
+    border-radius: 4px;
+    cursor: pointer;
   }
-  .total-info .total-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-3); display: block; }
-  .total-info .total-num { font-size: 26px; font-weight: 500; color: var(--purple); font-variant-numeric: tabular-nums; }
-  .total-info .total-sub { font-size: 11.5px; color: var(--ink-3); display: block; margin-top: -2px; }
-  .total-actions { display: flex; gap: 2px; flex-shrink: 0; }
+  .clear-all:active { background: var(--bg-alt); }
   .flat-btn {
     border: none;
     background: none;
@@ -299,17 +298,6 @@
   }
   .ver { text-align: center; font-size: 10.5px; color: var(--ink-3); padding: 2px 0 20px; letter-spacing: 0.5px; }
   .empty-note { text-align: center; color: var(--ink-3); font-size: 14px; padding: 30px 20px; }
-
-  /* Brief "Copied" toast */
-  .toast {
-    position: fixed;
-    left: 50%; transform: translateX(-50%);
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 120px);
-    background: var(--purple-deep); color: #fff;
-    font-size: 13px; padding: 9px 16px; border-radius: 20px;
-    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 20;
-  }
-  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
@@ -332,6 +320,7 @@
   <div class="view active" id="view-count">
     <div class="section-label">Measure and count</div>
     <div id="groupList"></div>
+    <button class="clear-all" id="resetBtn">Clear all measurements</button>
   </div>
 
   <div class="view" id="view-settings">
@@ -356,20 +345,6 @@
   </div>
 </main>
 
-<div class="total-bar" id="totalBar">
-  <div class="total-info">
-    <span class="total-label">Order total</span>
-    <span class="total-num" id="grandTotal" aria-live="polite">0</span>
-    <span class="total-sub" id="totalSub">pieces across 0 groups</span>
-  </div>
-  <div class="total-actions">
-    <button class="flat-btn" id="copyBtn">Copy</button>
-    <button class="flat-btn muted" id="resetBtn">Clear</button>
-  </div>
-</div>
-
-<div class="toast" id="toast">Copied</div>
-
 <nav>
   <button class="nav-item active" data-view="count">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
@@ -384,7 +359,7 @@
 <script>
 (function () {
   var STORAGE_KEY = 'kingdomCounter.v1';
-  var APP_VERSION = 'v1.0.0';
+  var APP_VERSION = 'v1.1.0';
 
   var ICON_PATHS = [
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><path d="M9 11h7M9 15h7"/></svg>',
@@ -459,7 +434,6 @@
   /* ---------- View switching ---------- */
   var tabs = document.querySelectorAll('.tab');
   var navItems = document.querySelectorAll('.nav-item');
-  var totalBar = document.getElementById('totalBar');
 
   function showView(name) {
     document.querySelectorAll('.view').forEach(function (v) {
@@ -467,7 +441,6 @@
     });
     tabs.forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-view') === name); });
     navItems.forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-view') === name); });
-    totalBar.style.display = name === 'count' ? 'flex' : 'none';
     if (name === 'settings') renderSettings();
     window.scrollTo(0, 0);
   }
@@ -522,7 +495,6 @@
         void num.offsetWidth;
         num.classList.add('bump');
         save();
-        updateTotal();
       }
 
       input.addEventListener('input', function () {
@@ -547,70 +519,7 @@
 
       listEl.appendChild(row);
     });
-    updateTotal();
   }
-
-  function updateTotal() {
-    var total = 0, active = 0;
-    state.groups.forEach(function (g) {
-      var c = countFor(g);
-      total += c;
-      if (c > 0) active++;
-    });
-    document.getElementById('grandTotal').textContent = fmt(total);
-    document.getElementById('totalSub').textContent =
-      'pieces across ' + active + ' group' + (active === 1 ? '' : 's');
-  }
-
-  /* ---------- Copy order summary ---------- */
-  function orderSummary() {
-    var lines = [], total = 0;
-    state.groups.forEach(function (g) {
-      var c = countFor(g);
-      if (c > 0) {
-        var inches = String(state.inches[g.id] || '').trim();
-        lines.push(g.name + ': ' + fmt(c) + (inches ? ' (' + inches + ' in)' : ''));
-        total += c;
-      }
-    });
-    var header = 'Kingdom Counter — ' + new Date().toLocaleDateString();
-    if (!lines.length) return header + '\nNo measurements yet.';
-    return header + '\n' + lines.join('\n') + '\nTotal: ' + fmt(total) + ' pieces';
-  }
-
-  var toast = document.getElementById('toast');
-  var toastTimer = null;
-  function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1400);
-  }
-
-  function fallbackCopy(text) {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    try { document.execCommand('copy'); } catch (e) {}
-    document.body.removeChild(ta);
-  }
-
-  document.getElementById('copyBtn').addEventListener('click', function () {
-    var text = orderSummary();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(
-        function () { showToast('Order copied'); },
-        function () { fallbackCopy(text); showToast('Order copied'); }
-      );
-    } else {
-      fallbackCopy(text);
-      showToast('Order copied');
-    }
-  });
 
   document.getElementById('resetBtn').addEventListener('click', function () {
     if (!confirm('Clear all measurements?')) return;
