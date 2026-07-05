@@ -10,6 +10,7 @@ is just adding a new folder — no extra configuration.
 /                 → landing page linking to each project
 /vent/            → "Vent or Seal?" dew-point tool (installable PWA)
 /mileslip/        → "Mile·Slip" daily work-code mileage tracker
+/kingdom/         → "Kingdom Counter" literature order counter (installable PWA)
 ```
 
 ## Projects
@@ -33,6 +34,18 @@ Produces a copyable daily slip of codes and route.
 
 - Plain HTML/CSS/JS, no build step, no dependencies.
 - All data is kept locally in `localStorage` (nothing leaves the device).
+
+### Kingdom Counter — `/kingdom/`
+Counts literature orders by measurement: enter how many inches a stack measures
+and it multiplies by that group's pieces-per-inch rate to give the count
+(e.g. tracts 300/in, contact cards 70/in). Add your own groups with custom
+rates in Settings. Accepts decimals and fractions (`2 1/4`), keeps a running
+order total, and copies a text summary of the order.
+
+- Plain HTML/CSS/JS, no build step, no dependencies.
+- All data is kept locally in `localStorage` (nothing leaves the device).
+- Installable PWA with offline support (service worker + icons scoped to
+  `/kingdom/`); makes no network requests, so it works fully offline.
 
 ## Deploy (Netlify, git-based)
 
