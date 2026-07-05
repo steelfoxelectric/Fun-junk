@@ -359,7 +359,7 @@
 <script>
 (function () {
   var STORAGE_KEY = 'kingdomCounter.v1';
-  var APP_VERSION = 'v1.1.0';
+  var APP_VERSION = 'v1.2.0';
 
   var ICON_PATHS = [
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><path d="M9 11h7M9 15h7"/></svg>',
@@ -476,6 +476,7 @@
           '<div class="unit-tag">in.</div>' +
         '</div>' +
         '<div class="stepper">' +
+          '<button class="step-btn" data-add="0.125">+ ⅛</button>' +
           '<button class="step-btn" data-add="0.25">+ ¼</button>' +
           '<button class="step-btn" data-add="0.5">+ ½</button>' +
           '<button class="step-btn" data-add="1">+ 1</button>' +
@@ -509,7 +510,7 @@
             state.inches[g.id] = '';
           } else {
             var cur = parseInches(state.inches[g.id]);
-            var next = Math.round((cur + parseFloat(v)) * 100) / 100;
+            var next = Math.round((cur + parseFloat(v)) * 1000) / 1000;  // 3dp keeps 1/8ths exact
             state.inches[g.id] = String(next);
           }
           input.value = state.inches[g.id];
