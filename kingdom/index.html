@@ -229,7 +229,8 @@
   }
   .setting-info { flex: 1; min-width: 0; }
   .setting-name { font-size: 16px; color: var(--ink); }
-  .setting-formula { font-size: 12.5px; color: var(--ink-3); margin-top: 1px; }
+  .setting-formula { font-size: 12.5px; color: var(--ink-3); margin-top: 1px; line-height: 1.4; }
+  .install-row { display: flex; align-items: center; gap: 14px; padding: 8px 16px 16px; }
   .mini-btn {
     border: none;
     background: none;
@@ -340,6 +341,14 @@
       <button class="primary-btn" id="saveGroup">Save group</button>
       <button class="flat-btn cancel-btn" id="cancelEdit">Cancel</button>
     </div>
+    <div class="section-label" id="installLabel" style="display:none">Install</div>
+    <div class="install-row" id="installRow" style="display:none">
+      <div class="setting-info">
+        <div class="setting-name">Add to home screen</div>
+        <div class="setting-formula" id="installHint">Install Kingdom Counter as an app.</div>
+      </div>
+      <button class="primary-btn" id="installBtn" style="width:auto;padding:11px 18px;">Add</button>
+    </div>
     <p class="verse">"Go, therefore, and make disciples of people of all the nations." — Matthew 28:19</p>
     <p class="ver" id="verLine"></p>
   </div>
@@ -359,7 +368,7 @@
 <script>
 (function () {
   var STORAGE_KEY = 'kingdomCounter.v1';
-  var APP_VERSION = 'v1.2.0';
+  var APP_VERSION = 'v1.3.0';
 
   var ICON_PATHS = [
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><path d="M9 11h7M9 15h7"/></svg>',
@@ -617,6 +626,56 @@
   document.getElementById('verLine').textContent = 'Kingdom Counter ' + APP_VERSION;
 
   render();
+
+  /* ---------- Install to home screen (in Settings) ---------- */
+  (function () {
+    var label = document.getElementById('installLabel');
+    var row = document.getElementById('installRow');
+    var btn = document.getElementById('installBtn');
+    var hint = document.getElementById('installHint');
+    var deferred = null;
+
+    function standalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    }
+    function show() { label.style.display = ''; row.style.display = 'flex'; }
+
+    if (standalone()) return;   // already installed — nothing to show
+
+    var ua = navigator.userAgent || '';
+    var isIOS = /iphone|ipad|ipod/i.test(ua);
+
+    // Chromium (Chrome, Brave, Edge, Samsung Internet): real install prompt.
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+      hint.textContent = 'Install Kingdom Counter as an app.';
+      btn.style.display = '';
+      show();
+    });
+
+    btn.addEventListener('click', function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.then(function () {
+        deferred = null;
+        label.style.display = 'none';
+        row.style.display = 'none';
+      });
+    });
+
+    window.addEventListener('appinstalled', function () {
+      label.style.display = 'none';
+      row.style.display = 'none';
+    });
+
+    // iOS Safari has no install prompt — show manual steps instead.
+    if (isIOS) {
+      btn.style.display = 'none';
+      hint.textContent = 'Tap the Share button, then “Add to Home Screen.”';
+      show();
+    }
+  })();
 
   /* ---------- Service worker (offline app shell) ---------- */
   if ('serviceWorker' in navigator) {
