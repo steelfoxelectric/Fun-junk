@@ -5,12 +5,13 @@
 
 // Keep this in step with APP_VERSION in index.html so each release gets a
 // fresh cache and the activate handler clears the previous one.
-const VERSION = 'v1.3.0';
+const VERSION = 'v1.4.0';
 const CACHE = `kingdom-shell-${VERSION}`;
 
 const SHELL = [
   './',
   './index.html',
+  './codes.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
