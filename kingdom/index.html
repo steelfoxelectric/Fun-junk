@@ -112,7 +112,7 @@
   }
   .group-icon svg { width: 100%; height: 100%; }
   .group-meta { flex: 1; min-width: 0; }
-  .group-name { font-size: 16px; font-weight: 400; color: var(--ink); }
+  .group-name { font-size: 16px; font-weight: 400; color: var(--ink); overflow-wrap: anywhere; }
   .group-rate { font-size: 12.5px; color: var(--ink-3); margin-top: 1px; }
   .group-count { text-align: right; }
   .count-num {
@@ -350,7 +350,7 @@
     border-bottom: 1px solid var(--line);
   }
   .setting-info { flex: 1; min-width: 0; }
-  .setting-name { font-size: 16px; color: var(--ink); }
+  .setting-name { font-size: 16px; color: var(--ink); overflow-wrap: anywhere; }
   .setting-formula { font-size: 12.5px; color: var(--ink-3); margin-top: 1px; line-height: 1.4; }
   .install-row { display: flex; align-items: center; gap: 14px; padding: 8px 16px 16px; }
   .mini-btn {
@@ -564,7 +564,7 @@
 <script>
 (function () {
   var STORAGE_KEY = 'kingdomCounter.v1';
-  var APP_VERSION = 'v1.6.0';
+  var APP_VERSION = 'v1.6.1';
 
   var ICON_PATHS = [
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><path d="M9 11h7M9 15h7"/></svg>',
@@ -588,15 +588,33 @@
     };
   }
 
+  // Keep only groups that are actually usable, so a partially-written or
+  // hand-edited storage record can't crash rendering.
+  function sanitize(parsed) {
+    if (!parsed || !Array.isArray(parsed.groups)) return null;
+    var seen = {};
+    var groups = parsed.groups.filter(function (g) {
+      if (!g || typeof g !== 'object') return false;
+      if (!g.id || seen[g.id]) return false;          // need a unique id
+      var rate = Number(g.rate);
+      if (!isFinite(rate) || rate <= 0) return false; // need a usable rate
+      g.rate = rate;
+      g.name = (typeof g.name === 'string' && g.name.trim()) ? g.name : 'Untitled';
+      if (typeof g.icon !== 'number' || !isFinite(g.icon)) g.icon = 0;
+      seen[g.id] = true;
+      return true;
+    });
+    if (!groups.length) return null;
+    var inches = (parsed.inches && typeof parsed.inches === 'object') ? parsed.inches : {};
+    return { groups: groups, inches: inches };
+  }
+
   function load() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && parsed.groups && parsed.groups.length) {
-          if (!parsed.inches) parsed.inches = {};
-          return parsed;
-        }
+        var clean = sanitize(JSON.parse(raw));
+        if (clean) return clean;
       }
     } catch (e) {}
     return defaults();
@@ -659,7 +677,10 @@
     return isFinite(c) ? c : 0;
   }
 
-  function fmt(n) { return n.toLocaleString('en-US'); }
+  function fmt(n) {
+    n = Number(n);
+    return isFinite(n) ? n.toLocaleString('en-US') : '0';
+  }
 
   /* ---------- View switching ---------- */
   var tabs = document.querySelectorAll('.tab');
@@ -685,8 +706,18 @@
   /* ---------- Count view ---------- */
   var listEl = document.getElementById('groupList');
 
+  var resetBtnEl = document.getElementById('resetBtn');
+
   function render() {
     listEl.innerHTML = '';
+    // No groups left: point the user at Settings instead of showing a blank page.
+    if (!state.groups.length) {
+      listEl.innerHTML = '<div class="empty-note">No literature groups yet.<br>' +
+        'Add one in <b>Settings</b> to start counting.</div>';
+      if (resetBtnEl) resetBtnEl.style.display = 'none';
+      return;
+    }
+    if (resetBtnEl) resetBtnEl.style.display = '';
     state.groups.forEach(function (g) {
       var row = document.createElement('div');
       row.className = 'group-row';
