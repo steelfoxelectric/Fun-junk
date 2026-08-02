@@ -147,6 +147,14 @@
     font-size: 13px; font-weight: 500; color: var(--ink-2);
     padding: 0 4px;
   }
+  .measure-hint {
+    font-size: 12px;
+    color: var(--ink-3);
+    text-align: center;
+    min-height: 15px;
+    margin-top: 5px;
+    font-variant-numeric: tabular-nums;
+  }
   .stepper { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
   .step-btn {
     flex: 1 1 46px;
@@ -556,7 +564,7 @@
 <script>
 (function () {
   var STORAGE_KEY = 'kingdomCounter.v1';
-  var APP_VERSION = 'v1.5.1';
+  var APP_VERSION = 'v1.6.0';
 
   var ICON_PATHS = [
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><path d="M9 11h7M9 15h7"/></svg>',
@@ -621,6 +629,31 @@
     return (!isFinite(n) || n < 0) ? 0 : n;
   }
 
+  function gcd(a, b) { while (b) { var t = b; b = a % b; a = t; } return a; }
+
+  /* Inches -> shop fraction ("1.3125" => "1 5/16"). Reduced to lowest terms. */
+  function toFraction(v, denom) {
+    denom = denom || 16;
+    if (!isFinite(v) || v < 0) return '';
+    var whole = Math.floor(v + 1e-9);
+    var num = Math.round((v - whole) * denom);
+    if (num >= denom) { whole += 1; num = 0; }
+    if (num === 0) return String(whole);
+    var g = gcd(num, denom);
+    return (whole ? whole + ' ' : '') + (num / g) + '/' + (denom / g);
+  }
+
+  /* True when the value lands exactly on a 1/16 mark. */
+  function isSixteenth(v) {
+    return Math.abs(v * 16 - Math.round(v * 16)) < 1e-9;
+  }
+
+  /* How the steppers write a value back: a fraction when it's a clean
+     sixteenth, otherwise the plain decimal (never silently re-round). */
+  function stepText(v) {
+    return isSixteenth(v) ? toFraction(v) : String(Math.round(v * 10000) / 10000);
+  }
+
   function countFor(g) {
     var c = Math.round(parseInches(state.inches[g.id]) * g.rate);
     return isFinite(c) ? c : 0;
@@ -673,6 +706,7 @@
           '<input class="measure-input" type="text" inputmode="decimal" placeholder="0" autocomplete="off">' +
           '<div class="unit-tag">in.</div>' +
         '</div>' +
+        '<div class="measure-hint"></div>' +
         '<div class="stepper">' +
           '<button class="step-btn" data-add="0.0625">+ 1/16</button>' +
           '<button class="step-btn" data-add="0.125">+ 1/8</button>' +
@@ -685,17 +719,37 @@
       row.querySelector('.group-name').textContent = g.name;
       var input = row.querySelector('.measure-input');
       var num = row.querySelector('.count-num');
+      var hint = row.querySelector('.measure-hint');
 
       input.value = state.inches[g.id] || '';
-      num.textContent = fmt(countFor(g));
+
+      // Show the value the other way round: a fraction entry gets its decimal,
+      // a decimal entry gets the nearest sixteenth ("≈" when it isn't exact).
+      function drawHint() {
+        var raw = String(state.inches[g.id] || '').trim();
+        var v = parseInches(raw);
+        if (!raw || !v) { hint.textContent = ''; return; }
+        if (raw.indexOf('/') !== -1) {
+          hint.textContent = '= ' + (Math.round(v * 10000) / 10000) + ' in.';
+        } else if (isSixteenth(v)) {
+          var f = toFraction(v);
+          hint.textContent = (f === raw) ? '' : '= ' + f + ' in.';
+        } else {
+          hint.textContent = '≈ ' + toFraction(v) + ' in.';
+        }
+      }
 
       function refresh() {
         num.textContent = fmt(countFor(g));
         num.classList.remove('bump');
         void num.offsetWidth;
         num.classList.add('bump');
+        drawHint();
         save();
       }
+
+      num.textContent = fmt(countFor(g));
+      drawHint();
 
       input.addEventListener('input', function () {
         state.inches[g.id] = input.value;
@@ -710,7 +764,7 @@
           } else {
             var cur = parseInches(state.inches[g.id]);
             var next = Math.round((cur + parseFloat(v)) * 10000) / 10000;  // 4dp keeps 1/16ths exact
-            state.inches[g.id] = String(next);
+            state.inches[g.id] = stepText(next);   // e.g. "1 5/16"
           }
           input.value = state.inches[g.id];
           refresh();
