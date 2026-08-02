@@ -282,6 +282,34 @@
   }
   .calc-key.eq:active { background: var(--purple-dark); }
 
+  /* ---------- Toast (with optional action, e.g. Undo) ---------- */
+  .toast {
+    position: fixed;
+    left: 50%; transform: translateX(-50%) translateY(8px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+    max-width: calc(100% - 32px);
+    display: flex; align-items: center; gap: 14px;
+    background: #2f2b40; color: #fff;
+    font-size: 13.5px;
+    padding: 11px 8px 11px 16px;
+    border-radius: 8px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.28);
+    opacity: 0; pointer-events: none;
+    transition: opacity .18s, transform .18s;
+    z-index: 30;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .toast-act {
+    border: none; background: none;
+    color: #b9adff;
+    font-family: inherit; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 4px; cursor: pointer;
+    flex-shrink: 0;
+  }
+  .toast-act:active { background: rgba(255,255,255,0.12); }
+  .toast-act.hidden { display: none; }
+
   /* ---------- Clear-all (calculator reset) ---------- */
   .clear-all {
     display: block;
@@ -537,6 +565,11 @@
   </div>
 </main>
 
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastMsg"></span>
+  <button class="toast-act" id="toastAct" type="button"></button>
+</div>
+
 <nav>
   <button class="nav-item active" data-view="count">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
@@ -564,7 +597,7 @@
 <script>
 (function () {
   var STORAGE_KEY = 'kingdomCounter.v1';
-  var APP_VERSION = 'v1.6.1';
+  var APP_VERSION = 'v1.7.0';
 
   var ICON_PATHS = [
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><path d="M9 11h7M9 15h7"/></svg>',
@@ -703,6 +736,40 @@
     t.addEventListener('click', function () { showView(t.getAttribute('data-view')); });
   });
 
+  /* ---------- Toast ---------- */
+  var toastEl = document.getElementById('toast');
+  var toastMsg = document.getElementById('toastMsg');
+  var toastAct = document.getElementById('toastAct');
+  var toastTimer = null;
+  var toastFn = null;
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    toastEl.classList.remove('show');
+    toastFn = null;
+  }
+
+  // showToast('Done')  |  showToast('Cleared', 'Undo', fn)
+  function showToast(msg, actionLabel, fn) {
+    clearTimeout(toastTimer);
+    toastMsg.textContent = msg;
+    toastFn = fn || null;
+    if (actionLabel && fn) {
+      toastAct.textContent = actionLabel;
+      toastAct.classList.remove('hidden');
+    } else {
+      toastAct.classList.add('hidden');
+    }
+    toastEl.classList.add('show');
+    toastTimer = setTimeout(hideToast, fn ? 6000 : 1800);
+  }
+
+  toastAct.addEventListener('click', function () {
+    var fn = toastFn;
+    hideToast();
+    if (fn) fn();
+  });
+
   /* ---------- Count view ---------- */
   var listEl = document.getElementById('groupList');
 
@@ -806,11 +873,23 @@
     });
   }
 
+  // Clear everything with no confirm prompt — an Undo makes the guard
+  // unnecessary and is quicker than answering a dialog mid-count.
   document.getElementById('resetBtn').addEventListener('click', function () {
-    if (!confirm('Clear all measurements?')) return;
+    var had = state.groups.some(function (g) {
+      return String(state.inches[g.id] || '').trim() !== '';
+    });
+    if (!had) { showToast('Nothing to clear'); return; }
+
+    var previous = state.inches;          // keep the old readings for Undo
     state.inches = {};
     save();
     render();
+    showToast('Measurements cleared', 'Undo', function () {
+      state.inches = previous;
+      save();
+      render();
+    });
   });
 
   /* ---------- Codes view (abbreviation lookup) ---------- */
