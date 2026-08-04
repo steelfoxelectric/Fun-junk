@@ -218,12 +218,94 @@
   }
   .code-row mark { background: #fdf0a8; color: inherit; border-radius: 2px; padding: 0 1px; }
 
+  /* ---------- Monthly tally ---------- */
+  .month-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 8px; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--bg); z-index: 5;
+  }
+  .month-nav {
+    border: none; background: none; color: var(--purple);
+    font-size: 26px; line-height: 1; padding: 4px 16px; cursor: pointer;
+    border-radius: 6px; font-family: inherit;
+  }
+  .month-nav:active { background: var(--purple-tint); }
+  .month-label { font-size: 16px; font-weight: 500; color: var(--ink); letter-spacing: 0.2px; }
+
+  .tally-section { border-bottom: 1px solid var(--line); padding: 6px 0 12px; }
+  .tally-head { display: flex; align-items: center; gap: 8px; padding: 10px 16px 6px; }
+  .tally-name {
+    flex: 1; min-width: 0;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--purple); background: none; border: none; padding: 2px 0;
+    font-family: inherit; outline: none;
+  }
+  .tally-name:focus { border-bottom: 1px solid var(--purple); }
+  .tally-sub {
+    font-size: 19px; font-weight: 700; color: var(--ink);
+    font-variant-numeric: tabular-nums; flex-shrink: 0;
+  }
+  .tally-del-sec {
+    border: none; background: none; color: var(--ink-3);
+    font-size: 17px; line-height: 1; padding: 4px 6px; cursor: pointer; flex-shrink: 0;
+  }
+  .tally-del-sec:active { color: var(--red); }
+
+  .tally-row { display: flex; align-items: center; gap: 8px; padding: 4px 16px; }
+  .tally-code {
+    width: 74px; flex-shrink: 0;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 15px; font-weight: 700; color: var(--purple);
+    text-transform: uppercase;
+    background: var(--bg-alt); border: none; border-bottom: 2px solid var(--line);
+    border-radius: 4px 4px 0 0; padding: 8px 8px; outline: none;
+  }
+  .tally-code:focus { border-bottom-color: var(--purple); }
+  .tally-title {
+    flex: 1; min-width: 0;
+    font-size: 12px; color: var(--ink-3); line-height: 1.3;
+    overflow: hidden; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .tally-n {
+    width: 62px; flex-shrink: 0; text-align: center;
+    font-size: 17px; font-weight: 500; color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    background: var(--bg-alt); border: none; border-bottom: 2px solid var(--line);
+    border-radius: 4px 4px 0 0; padding: 8px 4px; outline: none;
+    -webkit-appearance: none; -moz-appearance: textfield;
+  }
+  .tally-n::-webkit-outer-spin-button, .tally-n::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .tally-n:focus { border-bottom-color: var(--purple); }
+  .tally-del {
+    border: none; background: none; color: var(--ink-3);
+    font-size: 20px; line-height: 1; padding: 2px 4px; cursor: pointer; flex-shrink: 0;
+  }
+  .tally-del:active { color: var(--red); }
+  .tally-add {
+    border: none; background: none; color: var(--purple);
+    font-size: 13px; font-weight: 500; font-family: inherit;
+    padding: 8px 16px; cursor: pointer; letter-spacing: 0.3px;
+  }
+  .tally-add:active { background: var(--purple-tint); }
+
+  .tally-grand {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px; font-size: 13px; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--ink-2); font-weight: 500;
+  }
+  .tally-grand #tallyGrand {
+    font-size: 26px; font-weight: 700; color: var(--purple);
+    font-variant-numeric: tabular-nums; letter-spacing: 0;
+  }
+  .tally-tools { display: flex; justify-content: space-between; padding: 0 8px 24px; }
+
   /* ---------- Notes ---------- */
   .notes-box {
     display: block;
     width: calc(100% - 32px);
     margin: 0 16px;
-    min-height: 300px;
+    min-height: 150px;
     font-family: inherit;
     font-size: 15px;
     line-height: 1.65;
@@ -500,6 +582,23 @@
       <span id="notesSaved">Saved automatically</span>
       <button class="flat-btn muted" id="notesReset">Restore defaults</button>
     </div>
+
+    <div class="section-label">Monthly tally</div>
+    <div class="month-bar">
+      <button class="month-nav" id="monthPrev" type="button" aria-label="previous month">‹</button>
+      <div class="month-label" id="monthLabel">—</div>
+      <button class="month-nav" id="monthNext" type="button" aria-label="next month">›</button>
+    </div>
+    <div id="tallySections"></div>
+    <div class="tally-grand">
+      <span>Month total</span>
+      <span id="tallyGrand">0</span>
+    </div>
+    <div class="tally-tools">
+      <button class="flat-btn" id="addSection" type="button">+ Add section</button>
+      <button class="flat-btn muted" id="clearMonth" type="button">Clear month</button>
+    </div>
+    <datalist id="codeList"></datalist>
   </div>
 
   <div class="view" id="view-calc">
@@ -597,7 +696,7 @@
 <script>
 (function () {
   var STORAGE_KEY = 'kingdomCounter.v1';
-  var APP_VERSION = 'v1.7.0';
+  var APP_VERSION = 'v1.8.0';
 
   var ICON_PATHS = [
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><path d="M9 11h7M9 15h7"/></svg>',
@@ -727,6 +826,7 @@
     navItems.forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-view') === name); });
     if (name === 'settings') renderSettings();
     if (name === 'codes') renderCodes();
+    if (name === 'notes') renderTally();
     window.scrollTo(0, 0);
   }
   tabs.forEach(function (t) {
@@ -978,6 +1078,231 @@
     });
     renderCodes();
   });
+
+  /* ---------- Monthly tally ("others" placed each month) ------------- */
+  var TALLY_KEY = 'kingdomCounter.tally';
+
+  function loadTally() {
+    try {
+      var t = JSON.parse(localStorage.getItem(TALLY_KEY));
+      if (t && typeof t === 'object' && !Array.isArray(t)) return t;
+    } catch (e) {}
+    return {};
+  }
+  var tally = loadTally();
+  function saveTally() {
+    try { localStorage.setItem(TALLY_KEY, JSON.stringify(tally)); } catch (e) {}
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function monthKeyOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+  function monthLabelOf(key) {
+    var p = key.split('-');
+    return new Date(+p[0], +p[1] - 1, 1)
+      .toLocaleDateString([], { month: 'long', year: 'numeric' });
+  }
+  function shiftMonth(key, delta) {
+    var p = key.split('-');
+    return monthKeyOf(new Date(+p[0], +p[1] - 1 + delta, 1));
+  }
+
+  var tallyMonth = monthKeyOf(new Date());
+
+  // A month starts with the two sections from the paper slip.
+  function monthData(key) {
+    var m = tally[key];
+    if (!m || !Array.isArray(m.sections)) {
+      m = { sections: [
+        { name: 'Books', rows: [] },
+        { name: 'Brochures', rows: [] }
+      ] };
+      tally[key] = m;
+    }
+    return m;
+  }
+
+  // code -> title, using the same reference data as the Codes tab.
+  var codeTitle = {};
+  (window.KC_CODES || []).forEach(function (e) {
+    var k = String(e.c).toUpperCase();
+    if (!codeTitle[k]) codeTitle[k] = e.t;
+  });
+
+  function titleFor(code) {
+    var k = String(code || '').trim().toUpperCase();
+    return k ? (codeTitle[k] || '') : '';
+  }
+
+  var tallySectionsEl = document.getElementById('tallySections');
+  var monthLabelEl = document.getElementById('monthLabel');
+  var tallyGrandEl = document.getElementById('tallyGrand');
+
+  function rowCount(r) {
+    var n = parseInt(r && r.n, 10);
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+  function sectionTotal(sec) {
+    return (sec.rows || []).reduce(function (a, r) { return a + rowCount(r); }, 0);
+  }
+
+  function updateTotals() {
+    var m = monthData(tallyMonth), grand = 0;
+    m.sections.forEach(function (sec, i) {
+      var t = sectionTotal(sec);
+      grand += t;
+      var el = tallySectionsEl.querySelector('[data-sub="' + i + '"]');
+      if (el) el.textContent = fmt(t);
+    });
+    tallyGrandEl.textContent = fmt(grand);
+  }
+
+  function renderTally() {
+    var m = monthData(tallyMonth);
+    monthLabelEl.textContent = monthLabelOf(tallyMonth);
+    tallySectionsEl.innerHTML = '';
+
+    m.sections.forEach(function (sec, si) {
+      if (!Array.isArray(sec.rows)) sec.rows = [];
+      var wrap = document.createElement('div');
+      wrap.className = 'tally-section';
+
+      // header: editable section name + subtotal + delete
+      var head = document.createElement('div');
+      head.className = 'tally-head';
+      var nameIn = document.createElement('input');
+      nameIn.className = 'tally-name';
+      nameIn.type = 'text';
+      nameIn.value = sec.name || '';
+      nameIn.setAttribute('aria-label', 'section name');
+      nameIn.addEventListener('input', function () { sec.name = nameIn.value; saveTally(); });
+      var sub = document.createElement('span');
+      sub.className = 'tally-sub';
+      sub.setAttribute('data-sub', si);
+      sub.textContent = fmt(sectionTotal(sec));
+      var delSec = document.createElement('button');
+      delSec.className = 'tally-del-sec';
+      delSec.type = 'button';
+      delSec.textContent = '✕';
+      delSec.setAttribute('aria-label', 'delete section');
+      delSec.addEventListener('click', function () {
+        var removed = m.sections.splice(si, 1)[0];
+        saveTally(); renderTally();
+        showToast('Section removed', 'Undo', function () {
+          m.sections.splice(si, 0, removed); saveTally(); renderTally();
+        });
+      });
+      head.appendChild(nameIn); head.appendChild(sub); head.appendChild(delSec);
+      wrap.appendChild(head);
+
+      sec.rows.forEach(function (r, ri) {
+        var row = document.createElement('div');
+        row.className = 'tally-row';
+
+        var code = document.createElement('input');
+        code.className = 'tally-code';
+        code.type = 'text';
+        code.value = r.code || '';
+        code.placeholder = 'code';
+        code.setAttribute('list', 'codeList');
+        code.setAttribute('autocomplete', 'off');
+        code.setAttribute('aria-label', 'publication code');
+
+        var title = document.createElement('div');
+        title.className = 'tally-title';
+        title.textContent = titleFor(r.code);
+
+        var n = document.createElement('input');
+        n.className = 'tally-n';
+        n.type = 'number';
+        n.min = '0';
+        n.inputMode = 'numeric';
+        n.value = (r.n === 0 || r.n) ? r.n : '';
+        n.placeholder = '0';
+        n.setAttribute('aria-label', 'count');
+
+        var del = document.createElement('button');
+        del.className = 'tally-del';
+        del.type = 'button';
+        del.textContent = '×';
+        del.setAttribute('aria-label', 'remove line');
+
+        code.addEventListener('input', function () {
+          r.code = code.value;
+          title.textContent = titleFor(code.value);
+          saveTally();
+        });
+        n.addEventListener('input', function () {
+          r.n = n.value;
+          updateTotals();
+          saveTally();
+        });
+        del.addEventListener('click', function () {
+          sec.rows.splice(ri, 1); saveTally(); renderTally();
+        });
+
+        row.appendChild(code); row.appendChild(title);
+        row.appendChild(n); row.appendChild(del);
+        wrap.appendChild(row);
+      });
+
+      var add = document.createElement('button');
+      add.className = 'tally-add';
+      add.type = 'button';
+      add.textContent = '+ Add line';
+      add.addEventListener('click', function () {
+        sec.rows.push({ code: '', n: '' });
+        saveTally(); renderTally();
+        // focus the code box of the row just added
+        var boxes = tallySectionsEl.querySelectorAll('.tally-section')[si].querySelectorAll('.tally-code');
+        if (boxes.length) boxes[boxes.length - 1].focus();
+      });
+      wrap.appendChild(add);
+
+      tallySectionsEl.appendChild(wrap);
+    });
+
+    updateTotals();
+  }
+
+  document.getElementById('monthPrev').addEventListener('click', function () {
+    tallyMonth = shiftMonth(tallyMonth, -1); renderTally();
+  });
+  document.getElementById('monthNext').addEventListener('click', function () {
+    tallyMonth = shiftMonth(tallyMonth, 1); renderTally();
+  });
+  document.getElementById('addSection').addEventListener('click', function () {
+    monthData(tallyMonth).sections.push({ name: 'New section', rows: [] });
+    saveTally(); renderTally();
+  });
+  document.getElementById('clearMonth').addEventListener('click', function () {
+    var previous = tally[tallyMonth];
+    var had = previous && previous.sections && previous.sections.some(function (s) {
+      return (s.rows || []).length;
+    });
+    if (!had) { showToast('Nothing to clear'); return; }
+    delete tally[tallyMonth];
+    saveTally(); renderTally();
+    showToast('Month cleared', 'Undo', function () {
+      tally[tallyMonth] = previous; saveTally(); renderTally();
+    });
+  });
+
+  // Populate the code autocomplete list once.
+  (function () {
+    var dl = document.getElementById('codeList');
+    if (!dl) return;
+    var frag = document.createDocumentFragment(), added = {};
+    (window.KC_CODES || []).forEach(function (e) {
+      var v = String(e.c).toUpperCase();
+      if (added[v]) return;              // a few codes appear in two groups
+      added[v] = true;
+      var o = document.createElement('option');
+      o.value = v;
+      o.label = e.t;
+      frag.appendChild(o);
+    });
+    dl.appendChild(frag);
+  })();
 
   /* ---------- Notes ---------- */
   var NOTES_KEY = 'kingdomCounter.notes';
