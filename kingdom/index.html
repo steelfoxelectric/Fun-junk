@@ -696,7 +696,7 @@
 <script>
 (function () {
   var STORAGE_KEY = 'kingdomCounter.v1';
-  var APP_VERSION = 'v1.8.0';
+  var APP_VERSION = 'v1.8.1';
 
   var ICON_PATHS = [
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><path d="M9 11h7M9 15h7"/></svg>',
@@ -1090,7 +1090,21 @@
     return {};
   }
   var tally = loadTally();
+
+  // A month that still looks exactly like a freshly-created one (default
+  // sections, no lines) carries no information — just flipping past it with
+  // the arrows shouldn't leave a record behind. Anything the user actually
+  // touched (a renamed/added section, or any line) is kept.
+  function isPristineMonth(m) {
+    if (!m || !Array.isArray(m.sections) || m.sections.length !== 2) return false;
+    if (m.sections[0].name !== 'Books' || m.sections[1].name !== 'Brochures') return false;
+    return m.sections.every(function (s) { return !(s.rows || []).length; });
+  }
+
   function saveTally() {
+    Object.keys(tally).forEach(function (k) {
+      if (isPristineMonth(tally[k])) delete tally[k];   // re-created on demand
+    });
     try { localStorage.setItem(TALLY_KEY, JSON.stringify(tally)); } catch (e) {}
   }
 
@@ -1185,10 +1199,13 @@
       delSec.textContent = '✕';
       delSec.setAttribute('aria-label', 'delete section');
       delSec.addEventListener('click', function () {
+        var fromMonth = tallyMonth;              // undo must land where it came from
         var removed = m.sections.splice(si, 1)[0];
         saveTally(); renderTally();
         showToast('Section removed', 'Undo', function () {
-          m.sections.splice(si, 0, removed); saveTally(); renderTally();
+          m.sections.splice(si, 0, removed);
+          tallyMonth = fromMonth;                // jump back if the month changed
+          saveTally(); renderTally();
         });
       });
       head.appendChild(nameIn); head.appendChild(sub); head.appendChild(delSec);
@@ -1275,15 +1292,20 @@
     saveTally(); renderTally();
   });
   document.getElementById('clearMonth').addEventListener('click', function () {
-    var previous = tally[tallyMonth];
+    // Capture WHICH month is being cleared: the user may navigate to another
+    // month before hitting Undo, and the data must go back where it came from.
+    var fromMonth = tallyMonth;
+    var previous = tally[fromMonth];
     var had = previous && previous.sections && previous.sections.some(function (s) {
       return (s.rows || []).length;
     });
     if (!had) { showToast('Nothing to clear'); return; }
-    delete tally[tallyMonth];
+    delete tally[fromMonth];
     saveTally(); renderTally();
     showToast('Month cleared', 'Undo', function () {
-      tally[tallyMonth] = previous; saveTally(); renderTally();
+      tally[fromMonth] = previous;
+      tallyMonth = fromMonth;                  // show the month we just restored
+      saveTally(); renderTally();
     });
   });
 
