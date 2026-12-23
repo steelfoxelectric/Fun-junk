@@ -192,7 +192,7 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 
 **Stars:** caught the elevator, popped the whole squad, no damage.
 
-**Story:** Volt admits the bears were never the weapon. The lullaby is, it works on people too, and she wrote it. (Waiting for the owner's OK.) Next stop: the control room.
+**Story:** Volt admits the bears were never the weapon. The lullaby is, it works on people too, and she wrote it. (Approved by the owner.) Next stop: the control room.
 
 ## Weapons (chip rifle built Dec 23, EMP grenade not yet)
 
