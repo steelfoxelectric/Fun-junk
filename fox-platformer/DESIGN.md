@@ -157,6 +157,25 @@ Ideas on top of the same mechanics:
 - A second, smaller breaker cuts only the briefing table lights (to blind the squad leader) without opening the exit.
 - Voice boxes give a hearing cue: a glitching voice means a bear has noticed something.
 
+## Future weapons (idea agreed Dec 23, not built)
+
+| Weapon | Who | What it does |
+|---|---|---|
+| **Pineapple** | Flint | The one we have: loud, blows things up, wakes everyone |
+| **EMP grenade** | Volt | A quiet pulse. Bears caught in it drop into a nap |
+| **Chip rifle** | Volt | A precision shot that sticks a computer chip in a bear and starts a countdown. He wanders on as normal, then turns on his own side: he bear-hugs the nearest bear until both pop in a burst of stuffing |
+
+How they should work:
+- **Chip rifle:** the fun is in the wait. Tag a bear, watch him walk back to his friends, then boom. The chip blinks and beeps faster as time runs out, so you can always read it.
+- **If no other bear is near when the time is up,** he hugs himself and pops alone. The shot is never wasted, just not as good.
+- **Pops are stuffing, buttons and springs,** never blood. They are toys.
+- **The EMP must not replace the breaker.** Small circle, short nap, few of them. The breaker still puts the whole building to sleep and opens doors.
+- **Few chips,** so each shot is a choice.
+
+Where they fit: the chip rifle needs several bears and longer sight lines, so it can't show off in Neon Alley (one bear, small room). First home: the Chapter 2 squad. In the Arena, a chip could turn a bot on the others for a few seconds.
+
+Still open: how aiming works on a phone (hold to zoom, drag to aim, let go to fire is the first thing to try), and whether Flint can ever borrow the rifle.
+
 ## Next big idea: Arena mode (GoldenEye-style, you against three bots)
 
 Not built yet. The part of GoldenEye we want most is its multiplayer: small maps where four players hunt each other.
@@ -200,7 +219,7 @@ Heard but not playable yet: she calls on the radio when you get through the door
 
 **How she plays**
 - Faster than him, with a double jump, but only 2 health pips.
-- Throws hack chips instead of pineapples. A chip turns a camera, door or bear to her side for a few seconds.
+- Carries EMP grenades and the chip rifle instead of pineapples (see Future weapons). Her chips also work on cameras and doors, turning them to her side for a few seconds.
 - Neon Alley as Volt: the same room with a third way through. Hack the bear and have him open the door himself.
 - Arena mode: one of the three bots first, then a pick on the character screen, then a second player if the game goes online.
 
