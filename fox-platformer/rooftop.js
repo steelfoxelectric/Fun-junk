@@ -7,9 +7,19 @@ export function initRoof({scene,solids,solid,bx,mat,neonMat,signs,sign,emit,sfx,
   // skip under the sign, noodle bar, second roof
   solid(-5.75,9.9,4.4,1.8,1,mat(0x3a4636));solid(1,10.6,8,3.2,3.2,wall);solid(10.4,10.6,6,3.2,3.9,wall);
   bx(8.1,.1,.1,pink,1,3.12,8.98);bx(6.1,.1,.1,cyan,10.4,3.82,8.98);
-  bx(5,1.1,.06,warm,1.4,1.7,8.98);for(let i=0;i<6;i++)bx(.07,1.1,.1,dark,-1.1+i,1.7,8.96);
+  bx(5,1.1,.06,warm,1.4,1.7,8.98);
   bx(5.6,.08,.9,mat(0x7a2140),1.4,2.55,8.6).rotation.x=.25;bx(5.4,.1,.5,mat(0x5b4630),1.4,1.05,8.78);
   sign('NOODLE BAR','#ff8a3d',3.6,.55,1.4,2.86,8.95,Math.PI);
+  // second roof is a toy repair shop: shutter, sign and two vending machines
+  const many=(m,L)=>{const q=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),m,L.length),M=new THREE.Matrix4();L.forEach(([w,h,d,x,y,z],i)=>q.setMatrixAt(i,M.makeScale(w,h,d).setPosition(x,y,z)));scene.add(q);}; // drawn in one go, easier on phones
+  many(mat(0x3a4250),[...Array(9)].map((_,i)=>[2.5,.2,.05,9.1,.3+i*.26,8.97]));const snacks=[];many(dark,[...Array(6)].map((_,i)=>[.07,1.1,.1,-1.1+i,1.7,8.96]));bx(2.7,.1,.12,dark,9.1,2.62,8.96);sign('HUGBOT REPAIR','#19e0ff',3.6,.55,9.4,3.1,8.95,Math.PI);
+  [[11.3,cyan,0x14506a],[12.5,pink,0x6a1444]].forEach(([vx,n,c])=>{bx(1,2.1,.12,mat(c),vx,1.05,8.95);bx(.1,1.7,.04,n,vx-.38,1.15,8.88);for(let r=0;r<4;r++)for(let k=0;k<3;k++)snacks.push([.13,.2,.04,vx-.16+k*.22,.7+r*.34,8.88]);bx(.6,.12,.04,dark,vx+.05,.32,8.88);});many(warm,snacks);
+  // posters on the wall behind the start
+  const poster=(z,bg,f)=>{const c=document.createElement('canvas');c.width=256;c.height=352;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,352);x.textAlign='center';f(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshBasicMaterial({map:t});m.color.setScalar(.62);const o=new THREE.Mesh(new THREE.PlaneGeometry(1.6,2.2),m);o.position.set(-20.02,2.75,z);o.rotation.y=Math.PI/2;scene.add(o);};
+  poster(4.4,'#d9c9a0',x=>{x.fillStyle='#b3201c';x.fillRect(0,0,256,62);x.fillStyle='#fff';x.font='900 40px sans-serif';x.fillText('RECALL',128,46);x.fillStyle='#7a4c2e';for(const[a,b,r]of[[76,112,26],[180,112,26],[128,164,68]]){x.beginPath();x.arc(a,b,r,0,7);x.fill();}
+    x.fillStyle='#d0a878';x.beginPath();x.ellipse(128,190,30,22,0,0,7);x.fill();x.fillStyle='#1a1210';x.beginPath();x.arc(128,180,9,0,7);x.arc(102,150,9,0,7);x.fill();x.fillStyle='#ff3020';x.beginPath();x.arc(154,150,12,0,7);x.fill();x.fillStyle='#1a1210';x.font='900 30px sans-serif';x.fillText('HUGBOT 3000',128,272);x.font='700 23px sans-serif';x.fillText('DO NOT HUG BACK',128,310);});
+  poster(2.2,'#3a2466',x=>{x.fillStyle='#ffb020';x.font='900 38px sans-serif';x.fillText('LOST',128,50);x.beginPath();x.ellipse(128,172,46,62,0,0,7);x.fill();x.strokeStyle='#a8620c';x.lineWidth=4;for(let i=-3;i<4;i++){x.beginPath();x.moveTo(128+i*24-34,235);x.lineTo(128+i*24+34,110);x.stroke();}
+    x.fillStyle='#38b04a';for(let i=-2;i<3;i++){x.beginPath();x.moveTo(128-12+i*6,116);x.lineTo(128+i*24,66);x.lineTo(128+12+i*6,116);x.fill();}x.fillStyle='#ffe9c0';x.font='700 24px sans-serif';x.fillText('1 PINEAPPLE',128,282);x.fillText('(MAY EXPLODE)',128,314);});
   bx(1.8,.12,1.4,mat(0x2c3038),LEDGE.x,LEDGE.y-.06,LEDGE.z);
   bx(.05,2.1,1.25,neonMat(0x2a7fc0,.75),19.72,LEDGE.y+1.05,LEDGE.z-.1);bx(.05,.08,1.4,cyan,LEDGE.x-.92,LEDGE.y-.06,LEDGE.z); // lit doorway behind her
   // the sign stands on its hinge; after it falls it is a plank from the catwalk to the noodle bar
