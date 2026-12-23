@@ -171,6 +171,10 @@ Heard but not playable yet: she calls on the radio when you get through the door
 
 **Backstory:** she wrote code for the company that made the teddy bears. She found out what they were turning into and tried to warn people, and the company erased her. Now she tags their city with her name: the VOLT//9 signs around the alley are hers, so players see her name all through Chapter 1 before they meet her.
 
+**Story role (decided Dec 23):** she stays in the background for a while, as a voice on the radio, before you play as her in the story. She can be played early in Arena mode.
+
+**3D model:** `volt3d.js` + `volt-model.js`, sculpted by `tools/build_volt.py`. Built to match the reference picture. Ready to use but not placed in the game yet, and she has no movement of her own yet.
+
 **How she plays**
 - Faster than him, with a double jump, but only 2 health pips.
 - Throws hack chips instead of pineapples. A chip turns a camera, door or bear to her side for a few seconds.
