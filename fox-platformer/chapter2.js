@@ -1,7 +1,7 @@
 // CYBERFOX Chapter 2: the war room. All of this level's gameplay is here; looks, bodies, sounds and blasts are shared with Chapter 1.
 // Movement, camera, buttons and path-finding started as a copy of index.html. If the feel changes in one, change the other.
 import * as THREE from 'three';
-import {initVisuals} from './visuals.js';
+import {initVisuals,wireBear} from './visuals.js';
 import {call,endCall,updCall,calling,chat,endChat,updChat} from './radio.js';
 import {initMotion} from './motion.js';
 import {initBooms} from './boom.js';
@@ -104,9 +104,9 @@ board(9,3.2,4,3.9,-11.9,0,(x,w,h)=>{x.fillStyle='#061019';x.fillRect(0,0,w,h);x.
   let k=9;const r=()=>(k=(k*16807)%2147483647)/2147483647;for(let i=0;i<150;i++){x.fillStyle=r()<.5?'#ff3a58':'#7a2030';x.beginPath();x.arc(20+r()*(w-40),120+r()*(h-150),4,0,7);x.fill();}
   x.fillStyle='rgba(6,16,25,.85)';x.fillRect(0,0,w,96);T(x,'OPERATION BEDTIME',w/2,58,'bold 54px sans-serif','#8fe6ff');T(x,'ONE BEAR. EVERY HOME. 3 DAYS.',w/2,88,'bold 22px sans-serif','#ffb0bd');},1024);
 const face=(x,X,Y,s,ear)=>{x.beginPath();x.arc(X,Y,s,0,7);x.fill();for(const m of[-1,1]){x.beginPath();if(ear==='bear')x.arc(X+m*s*.75,Y-s*.75,s*.36,0,7);else{x.moveTo(X+m*s*.2,Y-s*.85);x.lineTo(X+m*s*.95,Y-s*1.75);x.lineTo(X+m*s*.98,Y-s*.2);}x.fill();}};
-board(5.4,2.5,-15.6,3.6,-11.9,0,(x,w,h)=>{x.fillStyle='#e9e2d2';x.fillRect(0,0,w,h);T(x,'CUDDLE DYNAMICS',w/2,40,'bold 30px sans-serif','#a23a4a');T(x,'EMPLOYEES OF THE YEAR',w/2,64,'bold 17px sans-serif','#3a3f4a');
+board(5.4,2.5,-15.6,3.6,-11.9,0,(x,w,h)=>{x.fillStyle='#e9e2d2';x.fillRect(0,0,w,h);T(x,'FUZZ TECH INDUSTRIES',w/2,40,'bold 30px sans-serif','#1f5f9c');T(x,'EMPLOYEES OF THE YEAR',w/2,64,'bold 17px sans-serif','#3a3f4a');
   for(let i=0;i<4;i++){const X=68+i*125;x.fillStyle='#b9c4cc';x.fillRect(X-46,78,92,104);x.fillStyle=i===2?'#8c98a5':'#7a5238';face(x,X,138,28,i===2?'fox':'bear');x.fillStyle='#3a3f4a';x.fillRect(X-40,166,80,16);if(i===2){x.fillStyle='#14151a';x.fillRect(X-50,118,100,24);T(x,'REMOVED',X,136,'bold 18px sans-serif','#ff5a6a');}T(x,['2096','2097','2098','2099'][i],X,206,'bold 17px sans-serif','#3a3f4a');}});
-board(2.7,3.4,-20.1,3.2,6,E,(x,w,h)=>{x.fillStyle='#8f2436';x.fillRect(0,0,w,h);x.fillStyle='#f3dfc6';face(x,w/2,250,96,'bear');x.fillStyle='#8f2436';x.beginPath();x.arc(w/2-34,236,10,0,7);x.arc(w/2+34,236,10,0,7);x.fill();x.beginPath();x.ellipse(w/2,280,20,13,0,0,7);x.fill();T(x,'WE HOLD',w/2,440,'bold 80px sans-serif','#f3dfc6');T(x,'YOU CLOSE',w/2,520,'bold 80px sans-serif','#f3dfc6');T(x,'CUDDLE DYNAMICS',w/2,600,'bold 34px sans-serif','#f3b8a6');});
+board(2.7,3.4,-20.1,3.2,6,E,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle=x.strokeStyle='#5cc0ff';wireBear(x,w/2,236,165,2.6);x.globalCompositeOperation='destination-over';x.fillStyle='#04101f';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';T(x,'WE HOLD YOU CLOSE',w/2,478,'bold 42px sans-serif','#cfeaff');T(x,'FUZZ TECH',w/2,562,'bold 70px sans-serif','#5cc0ff');T(x,'INDUSTRIES',w/2,622,'bold 56px sans-serif','#5cc0ff');});
 board(2.6,1.7,-1.5,2.9,-11.9,0,(x,w,h)=>{x.fillStyle='#d9b233';x.fillRect(0,0,w,h);x.fillStyle='#14151a';x.fillRect(14,14,w-28,74);T(x,'NOTICE',w/2,72,'bold 58px sans-serif','#d9b233');T(x,'UNATTENDED BEARS',w/2,160,'bold 44px sans-serif','#14151a');T(x,'WILL HUG',w/2,215,'bold 44px sans-serif','#14151a');T(x,'EACH OTHER',w/2,270,'bold 44px sans-serif','#14151a');});
 sign('BREAKER','#ffe45e',3,.8,15.4,4.3,-11.9,0);sign('EXIT \u25B6','#30ff80',2.6,.65,19.7,4.5,0,-Math.PI/2);
 // door
@@ -672,7 +672,7 @@ function holdRifle(dt){foxRifle.visible=hasRifle&&foxG.visible;beam.visible=dot.
 let vis=null,st_=0;
 try{vis=initVisuals({place:'inside',bend:MO.bend,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
   pools:[[4,0,9,'40,190,255',.75],[-15.4,5.2,4,'40,190,255',.5],[-16,-6,8,'90,130,230',.3],[-7,1,8,'120,150,230',.26],[4,-9,8,'60,190,255',.4],[4,7,7,'255,170,90',.32],[15.4,-10,5,'255,190,70',.55],[15,2,8,'255,70,80',.3],[19,0,5,'60,255,140',.4],[-7,9,8,'255,170,60',.25]],
-  holos:[['corp',0x19e0ff,6.4,2.4,-8.4,3.9,-11.75,0,.9],['corp',0xff2fa8,7.2,2.7,5,4,11.75,Math.PI,.8],['bear',0xffa030,3.6,2.7,14.4,3.6,11.75,Math.PI,.7],['corp',0x19e0ff,5,1.9,19.6,3.4,6.6,-Math.PI/2,.8]],
+  holos:[['corp',0x0090ff,6.4,2.4,-8.4,3.9,-11.75,0,.9],['corp',0x0090ff,7.2,2.7,5,4,11.75,Math.PI,.8],['bear',0xffa030,3.6,2.7,14.4,3.6,11.75,Math.PI,.7],['corp',0x0090ff,5,1.9,19.6,3.4,6.6,-Math.PI/2,.8]],
   fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bears:bears.map(g=>g.parts)});MO.soft=!!vis;for(const g of bears)g.motion.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
 for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;g.parts.head.add(g.chipG);g.chipG.visible=false;
   if(g.boss){const r=mat(0x8e1f2c),y=mat(0xe0b02c);sph(.4,.13,.38,r,.05,.42,-.01,g.parts.head).rotation.z=-.16;cyl(.33,.07,.31,mat(0x241014),0,.34,0,g.parts.head);mesh(new THREE.OctahedronGeometry(.075),y,.12,.46,.33,g.parts.head);for(const s of[-1,1])bx(.26,.06,.24,y,s*.5,1.17,0,g.root).rotation.z=-s*.3;}}

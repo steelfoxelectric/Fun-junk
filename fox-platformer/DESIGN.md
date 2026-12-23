@@ -145,7 +145,7 @@ Finishing the door shows **Level Complete** (route used, time, grenades thrown, 
 
 ## Chapter 2: The War Room (built Dec 23)
 
-Cuddle Dynamics' command room. Four bears, one of them the captain (red cap). Flint borrows Volt's **chip rifle**.
+Fuzz Tech Industries' command room. Four bears, one of them the captain (red cap). Flint borrows Volt's **chip rifle**.
 
 **Goal:** pick up the rifle, copy the plans off the map table (4 s, power on, stay close), get out the far door. Taking the plans wakes the whole squad and sends everyone who is left after you.
 
@@ -223,7 +223,7 @@ Heard but not playable yet: she calls on the radio when you get through the door
 - "I had that door open ten seconds ago. But sure, use the pineapple."
 - "Relax. I've only been caught twice. Today."
 
-**Backstory (decided Dec 23):** she used to work for **Cuddle Dynamics**, the company that makes the bears, and wrote the code inside them. She found out what they were really building and spoke up, so they got rid of her. Now she is working to bring them down. She tells Flint this herself on the radio at the end of Chapter 1. The big signs around the city belong to the company ("WE HOLD YOU CLOSE"), not to her.
+**Backstory (decided Dec 23):** she used to work for **Fuzz Tech Industries**, the company that makes the bears, and wrote the code inside them. She found out what they were really building and spoke up, so they got rid of her. Now she is working to bring them down. She tells Flint this herself on the radio at the end of Chapter 1. The big signs around the city belong to the company (blue, with a wireframe bear head; the slogan is "WE HOLD YOU CLOSE"), not to her.
 
 **Story role (decided Dec 23):** she stays in the background for a while, as a voice on the radio, before you play as her in the story. She can be played early in Arena mode.
 

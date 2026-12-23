@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import {SCALE,PARTS} from './models.js';
 
-const PINK=0xff2fa8,CYAN=0x19e0ff,AMBER=0xffa030;
+const BLUE=0x0090ff,PINK=0xff2fa8,CYAN=0x19e0ff,AMBER=0xffa030;
 const ROOM={cx:-2.8,w:47,d:25};               // floor area, same as the floor slab in index.html
 const col=c=>new THREE.Color(c);
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
@@ -41,11 +41,23 @@ const hazTex=()=>canvas(128,128,(x,w,h)=>{x.fillStyle='#c9961f';x.fillRect(0,0,w
 const softTex=()=>canvas(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.4,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);},false);
 function foxLogo(x,cx,cy,s){x.beginPath();[[-1,-1],[-.45,-.45],[.45,-.45],[1,-1],[.95,.15],[0,1],[-.95,.15]].forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](cx+a*s,cy+b*s));x.fill();
   x.globalCompositeOperation='destination-out';for(const m of[1,-1]){x.beginPath();x.moveTo(cx+m*.65*s,cy-.05*s);x.lineTo(cx+m*.15*s,cy+.15*s);x.lineTo(cx+m*.5*s,cy+.25*s);x.fill();}x.beginPath();x.moveTo(cx-.15*s,cy+.72*s);x.lineTo(cx+.15*s,cy+.72*s);x.lineTo(cx,cy+.92*s);x.fill();x.globalCompositeOperation='source-over';}
+// Fuzz Tech Industries' logo: a teddy bear's head drawn as a glowing wire net (from the owner's concept art)
+export function wireBear(x,cx,cy,s,lw=2.2){x.save();x.translate(cx,cy);x.rotate(-.05);x.lineCap='round';
+  const E=(a,b,rx,ry,w,al)=>{x.globalAlpha=al;x.lineWidth=w;x.beginPath();x.ellipse(a*s,b*s,rx*s,ry*s,0,0,7);x.stroke();};
+  const net=(a,b,rx,ry,n,al)=>{x.save();x.beginPath();x.ellipse(a*s,b*s,rx*s,ry*s,0,0,7);x.clip();x.globalAlpha=al;x.lineWidth=lw*.62;
+    for(let i=1;i<n;i++){const k=Math.sin((i/n-.5)*Math.PI);x.beginPath();x.ellipse(a*s,b*s,Math.abs(k)*rx*s,ry*s,0,k<0?Math.PI/2:-Math.PI/2,k<0?Math.PI*1.5:Math.PI/2);x.stroke();x.beginPath();x.ellipse(a*s,(b+k*ry*.94)*s,Math.sqrt(1-k*k)*rx*s,ry*.13*s,0,0,Math.PI);x.stroke();}x.restore();};
+  for(const m of[-1,1]){net(m*.74,-.74,.36,.36,6,.5);E(m*.74,-.74,.36,.36,lw*1.9,1);E(m*.74,-.74,.2,.2,lw,.9);}
+  x.globalCompositeOperation='destination-out';x.globalAlpha=1;x.beginPath();x.ellipse(0,0,.94*s,.98*s,0,0,7);x.fill();x.globalCompositeOperation='source-over';
+  net(0,0,.94,.98,13,.55);E(0,0,.94,.98,lw*2,1);
+  for(const m of[-1,1]){x.globalCompositeOperation='destination-out';x.globalAlpha=1;x.beginPath();x.ellipse(m*.35*s,-.02*s,.11*s,.14*s,0,0,7);x.fill();x.globalCompositeOperation='source-over';E(m*.35,-.02,.11,.14,lw*1.6,1);E(m*.35,0,.055,.08,lw,1);}
+  x.globalCompositeOperation='destination-out';x.globalAlpha=1;x.beginPath();x.ellipse(0,.46*s,.42*s,.36*s,0,0,7);x.fill();x.globalCompositeOperation='source-over';net(0,.46,.42,.36,8,.45);E(0,.46,.42,.36,lw*1.5,1);
+  x.globalAlpha=1;x.beginPath();x.ellipse(0,.33*s,.17*s,.12*s,0,0,7);x.fill();x.lineWidth=lw*1.5;x.beginPath();x.moveTo(0,.45*s);x.lineTo(0,.56*s);x.moveTo(-.17*s,.56*s);x.quadraticCurveTo(-.08*s,.68*s,0,.56*s);x.quadraticCurveTo(.08*s,.68*s,.17*s,.56*s);x.stroke();x.restore();x.globalAlpha=1;}
 const ads={
   den:()=>canvas(384,512,(x,w,h)=>{x.fillStyle=x.strokeStyle='#fff';x.lineWidth=6;x.strokeRect(8,8,w-16,h-16);foxLogo(x,w/2,130,88);x.textAlign='center';x.font='bold 92px sans-serif';x.fillText('NEON',w/2,330);x.font='bold 116px sans-serif';x.fillText('DEN',w/2,434);x.font='bold 27px sans-serif';x.fillText('OPEN ALL NIGHT',w/2,482);}),
-  corp:()=>canvas(768,288,(x,w,h)=>{x.fillStyle=x.strokeStyle='#fff';x.lineWidth=6;x.strokeRect(8,8,w-16,h-16);for(const m of[-1,1]){x.beginPath();x.arc(124+m*56,88,27,0,7);x.fill();}x.beginPath();x.arc(124,146,78,0,7);x.fill();
-    x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(124,196);x.bezierCurveTo(62,150,78,102,106,106);x.quadraticCurveTo(120,108,124,124);x.quadraticCurveTo(128,108,142,106);x.bezierCurveTo(170,102,186,150,124,196);x.fill();x.globalCompositeOperation='source-over';
-    x.font='bold 96px sans-serif';x.fillText('CUDDLE',236,116,490);x.font='bold 82px sans-serif';x.fillText('DYNAMICS',236,196,490);x.font='bold 33px sans-serif';x.fillText('WE HOLD YOU CLOSE',240,246,480);}),
+  corp:()=>canvas(1024,384,(x,w,h)=>{x.fillStyle=x.strokeStyle='#fff';x.lineWidth=5;x.strokeRect(8,8,w-16,h-16);wireBear(x,192,206,132,3);
+    x.font='bold 124px sans-serif';x.fillText('FUZZ TECH',362,190,620);x.fillText('INDUSTRIES',362,312,620);}),
+  corpT:()=>canvas(640,832,(x,w,h)=>{x.fillStyle=x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.moveTo(50,10);x.lineTo(w-10,10);x.lineTo(w-10,h-50);x.lineTo(w-50,h-10);x.lineTo(10,h-10);x.lineTo(10,50);x.closePath();x.stroke();wireBear(x,w/2,290,208,3.6);
+    x.textAlign='center';x.font='bold 46px sans-serif';x.fillText('POWERED BY',w/2,582);x.font='bold 104px sans-serif';x.fillText('FUZZ TECH',w/2,684,560);x.fillText('INDUSTRIES',w/2,784,560);}),
   bear:()=>canvas(512,384,(x,w,h)=>{x.fillStyle=x.strokeStyle='#fff';x.lineWidth=6;x.strokeRect(8,8,w-16,h-16);for(const m of[-1,1]){x.beginPath();x.arc(140+m*58,100,30,0,7);x.fill();}x.beginPath();x.arc(140,155,82,0,7);x.fill();x.globalCompositeOperation='destination-out';x.beginPath();x.arc(172,140,16,0,7);x.fill();x.lineWidth=9;x.beginPath();x.moveTo(94,126);x.lineTo(120,154);x.moveTo(120,126);x.lineTo(94,154);x.stroke();x.beginPath();x.ellipse(140,185,26,16,0,0,7);x.fill();x.globalCompositeOperation='source-over';
     x.font='bold 62px sans-serif';x.fillText('RECALL',246,140,240);x.font='bold 34px sans-serif';x.fillText('HUGBOT 3000',246,192,240);x.textAlign='center';x.font='bold 40px sans-serif';x.fillText('DO NOT REACTIVATE',w/2,320,450);})
 };
@@ -216,14 +228,14 @@ export function initVisuals(o){
 
   }
   /* ---- holograms (outside they run on city power, so they stay lit when the breaker is cut) ---- */
-  function holo(t,c,w,h,x,y,z,ry,k=1){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{tA:{value:t},uC:{value:col(c)},uT:U.t,uK:{value:k},uO:{value:rr(0,9)},uF:inside?U.f:{value:1}},vertexShader:V_UV,
-    fragmentShader:NOISE+`uniform sampler2D tA;uniform vec3 uC;uniform float uT,uK,uO,uF;varying vec2 vUv;void main(){vec2 u=vUv;float b=floor(u.y*26.);float gl=step(.965,h21(vec2(b,floor(uT*7.+uO))));u.x+=gl*(h21(vec2(b,floor(uT*18.)))-.5)*.09;
+  function holo(t,c,w,h,x,y,z,ry,k=1){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{tA:{value:t},uC:{value:col(c)},uT:U.t,uK:{value:k},uW:{value:c===BLUE?.2:1},uO:{value:rr(0,9)},uF:inside?U.f:{value:1}},vertexShader:V_UV,
+    fragmentShader:NOISE+`uniform sampler2D tA;uniform vec3 uC;uniform float uT,uK,uO,uF,uW;varying vec2 vUv;void main(){vec2 u=vUv;float b=floor(u.y*26.);float gl=step(.965,h21(vec2(b,floor(uT*7.+uO))));u.x+=gl*(h21(vec2(b,floor(uT*18.)))-.5)*.09;
       float a=texture2D(tA,u).a,a2=texture2D(tA,u+vec2(.006,0.)).a;float s=.72+.28*sin(vUv.y*330.-uT*5.);float roll=smoothstep(.08,0.,abs(fract(vUv.y+uT*.13+uO)-.5));float fl=.9+.1*sin(uT*31.+uO*4.)*step(.6,vn(vec2(uT*2.,uO)));
-      vec3 c=uC*(a*1.75+roll*.22+.07)*s*fl+vec3(1.)*a*.18+vec3(.6,.05,.4)*max(a2-a,0.);gl_FragColor=vec4(c*uK*(.05+.95*uF),clamp(.42+a*.5,0.,.95));}`});
+      vec3 c=uC*(a*1.75+roll*.22+.07)*s*fl+(vec3(1.)*a*.18+vec3(.6,.05,.4)*max(a2-a,0.))*uW;gl_FragColor=vec4(c*uK*(.05+.95*uF),clamp(.42+a*.5,0.,.95));}`});
     const q=add(quads,m,x,y,z);q.scale.set(w,h,1);q.rotation.y=ry;return q;}
   if(inside)for(const[k,...a]of o.holos)holo(ads[k](),...a);else{
-  holo(ads.corp(),CYAN,8.6,3.2,19.3,7.3,-5.8,-Math.PI/2);holo(ads.den(),PINK,3.9,5.2,19.3,8.1,6.2,-Math.PI/2);
-  holo(ads.bear(),AMBER,5.6,4.2,9.8,8.2,-12.4,0,.85);holo(ads.den(),CYAN,3,4,-6.3,8.6,-12.4,0,.8);holo(ads.corp(),PINK,8,3,-3,9.8,12.6,Math.PI);holo(ads.bear(),CYAN,5.2,3.9,-20.6,9.4,2,Math.PI/2);}
+  holo(ads.corp(),BLUE,8.6,3.2,19.3,7.3,-5.8,-Math.PI/2);holo(ads.den(),PINK,3.9,5.2,19.3,8.1,6.2,-Math.PI/2);
+  holo(ads.bear(),AMBER,5.6,4.2,9.8,8.2,-12.4,0,.85);holo(ads.corpT(),BLUE,4.4,5.7,-6.3,8.4,-12.4,0);holo(ads.corp(),BLUE,8,3,-3,9.8,12.6,Math.PI);holo(ads.bear(),CYAN,5.2,3.9,-20.6,9.4,2,Math.PI/2);}
 
   /* ---- wall dressing: pipes, vents, cables, lamps ---- */
   const steel=new THREE.MeshLambertMaterial({color:0x68737f}),darkS=new THREE.MeshLambertMaterial({color:0x2a3038}),copper=new THREE.MeshLambertMaterial({color:0xa8481c});
