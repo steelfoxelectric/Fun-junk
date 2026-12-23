@@ -238,4 +238,4 @@ Heard but not playable yet: she calls on the radio when you get through the door
 
 **Build order:** after movement feels right on a real phone. Both foxes share the same movement code with different numbers.
 
-**Volt's voice (Dec 23):** back to Supertonic 3, voice F1, pitched up a little, full sound range, no squeezing. The Pocket TTS version that was in for a few hours sounded older and more mechanical. Two other voices were sent to the owner to compare.
+**Volt's voice (Dec 23):** back to Supertonic 3, voice F1, pitched up a little, full sound range, no squeezing. The Pocket TTS version that was in for a few hours sounded older and more mechanical. The owner compared it with two others and picked this one. She leaves a clear pause after her opening tease, before "Relax, Flint."

@@ -1,9 +1,9 @@
 // Volt's radio call at the end of each chapter, and her short messages while you play Chapter 2. Picture: volt.jpg (cropped from the owner's concept art). Voice: volt.mp3 (Chapter 1) and volt2.mp3 (Chapter 2), all lines in one file each (computer-made with the Supertonic 3 model, OpenRAIL-M license, voice F1, pitched up a little).
 // With sound off, or if the voice can't load, the words still play out on screen at the same pace.
 import {sfx,voice,voiceStop} from './sound.js';
-const LINES={ // words, start and length in volt.mp3 (seconds)
-  power:["Really? You shut down the whole block, just to open a door?",0.25,3.084],
-  boom:["So that was your quiet entrance? The whole city heard you.",3.584,2.877],
+const LINES={ // words, start and length in volt.mp3 (seconds), and how long she waits before the next line if it isn't the usual .7
+  power:["Really? You shut down the whole block, just to open a door?",0.25,3.084,1.3],
+  boom:["So that was your quiet entrance? The whole city heard you.",3.584,2.877,1.3],
   a:["Relax, Flint. I'm on your side. My name is Volt.",6.711,3.087],
   b:["I used to work for Fuzz Tech Industries. I wrote the code inside those bears.",10.048,4.743],
   c:["Then I found out what they were really building. I spoke up, so they got rid of me.",15.04,4.465],
@@ -24,7 +24,7 @@ export function endCall(){if(!done)return;const f=done;done=null;q=[];cur=null;v
 export function updCall(dt){if(!done)return;age+=dt;
   if(!cur){if((wait-=dt)>0)return;if(!q.length){endCall();return;}cur=q.shift();t=0;shown=-1;voice(cur[1],cur[2]);$('radio').classList.add('talk');}
   t+=dt;const w=cur[0].split(' '),n=Math.min(w.length,Math.ceil(t/(cur[2]*.92)*w.length));if(n!==shown){shown=n;$('rdW').textContent=w.slice(0,n).join(' ');}
-  if(t>=cur[2]){cur=null;wait=q.length?.45:1.3;$('radio').classList.remove('talk');}}
+  if(t>=cur[2]){wait=q.length?cur[3]||.7:1.3;cur=null;$('radio').classList.remove('talk');}}
 // a short message in a small box; the game keeps running
 let cq=[],cc=null,ct=0,cw=0;
 export function chat(...keys){cq=keys.map(k=>LINES[k]);cc=null;cw=.25;voiceStop();}
