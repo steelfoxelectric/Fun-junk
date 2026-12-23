@@ -57,4 +57,5 @@ export function makeVolt(rim={value:.9}){
   for(const[n,[part,v]]of Object.entries(DECALS)){const g=new THREE.BufferGeometry(),P=[],T=[];for(const a of v){P.push(a[0],a[1],a[2]);T.push(a[3],a[4]);}g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(T,2));g.computeVertexNormals();
     const t=n==='face'?tex(1024,585,face):tex(512,380,print),m=n==='face'?new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.5});
     if(n==='face')m.color.setScalar(.8);const q=new THREE.Mesh(g,m);q.renderOrder=1;parts[part].add(q);}
+  root.scale.setScalar(.74);parts.head.scale.setScalar(1.3); // slender, but clearly shorter than him
   return {root,parts};}

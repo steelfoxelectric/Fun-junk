@@ -1,12 +1,12 @@
-// Volt's radio call at the end of Chapter 1. Picture: volt.svg. Voice: volt.mp3, all lines in one file (made with the Kokoro voice model, Apache 2.0).
+// Volt's radio call at the end of Chapter 1. Picture: volt.jpg (cropped from the owner's concept art). Voice: volt.mp3, all lines in one file (made with the Kokoro voice model, Apache 2.0).
 // With sound off, or if the voice can't load, the words still play out on screen at the same pace.
 import {sfx,voice,voiceStop} from './sound.js';
 const LINES={ // words, start and length in volt.mp3 (seconds)
-  power:["Really? You shut down the whole block, just to open a door?",0.25,2.89],
-  boom:["So that was your quiet entrance? The whole city heard you.",3.39,2.935],
-  a:["Relax, fox. I'm on your side. My name is Volt. You've been walking past it all night.",6.575,4.823],
-  b:["Those bears? I wrote their code. And somebody just woke up the rest of them.",11.647,3.693],
-  c:["Take the next left. I'll get the lights. And hey, bring more pineapples.",15.59,3.728]
+  power:["Really? You shut down the whole block, just to open a door?",0.25,2.64],
+  boom:["So that was your quiet entrance? The whole city heard you.",3.14,2.578],
+  a:["Relax, fox. I'm on your side. My name is Volt. You've been walking past it all night.",5.968,4.173],
+  b:["Those bears? I wrote their code. And somebody just woke up the rest of them.",10.391,3.649],
+  c:["Take the next left. I'll get the lights. And hey, bring more pineapples.",14.29,3.638]
 };
 const $=i=>document.getElementById(i);let q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0;
 export const calling=()=>!!done;
