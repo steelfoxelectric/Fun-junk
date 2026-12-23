@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="data:,">
 <meta name="theme-color" content="#07060d">
-<title>Fox Platformer - Ch.1 Neon Alley</title>
+<title>CYBERFOX: Neon Alley</title>
 <style>
 html,body{margin:0;height:100%;background:#07060d;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:#e8f6ff}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -15,10 +15,11 @@ html,body{margin:0;height:100%;background:#07060d;overflow:hidden;overscroll-beh
 .pip{width:22px;height:22px;border-radius:5px;background:#ff3d6e;box-shadow:0 0 10px #ff3d6e;transition:all .25s}
 .pip.off{background:#2a1622;box-shadow:none;opacity:.6}
 #ammo{font-weight:700;font-size:20px;margin-top:2px}
-#objw{position:fixed;left:0;right:0;top:calc(72px + env(safe-area-inset-top));text-align:center;pointer-events:none;padding:0 64px}
+#fuses{font-weight:700;font-size:16px;color:#8ff3ff;margin-top:2px}
+#objw{position:fixed;left:0;right:0;top:calc(92px + env(safe-area-inset-top));text-align:center;pointer-events:none;padding:0 40px}
 #obj{display:inline-block;background:rgba(5,4,12,.62);border:1px solid #1fe3ff66;border-radius:8px;padding:6px 12px;font-weight:700;font-size:15px;color:#8ff3ff}
 #obj small{display:block;font-weight:400;font-size:12px;color:#c8d6e0;margin-top:2px}
-#hint{left:0;right:0;bottom:calc(200px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#cfe;transition:opacity 1s;padding:0 20px}
+#hint{left:0;right:0;top:calc(170px + env(safe-area-inset-top));text-align:center;font-size:13px;color:#cfe;transition:opacity 1s;padding:0 20px}
 #toast{left:0;right:0;top:32%;text-align:center;font-weight:800;font-size:22px;color:#fff;opacity:0;transition:opacity .35s;padding:0 20px}
 #dmg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(transparent 40%,rgba(255,20,60,.75));opacity:0;transition:opacity .5s}
 .btn{position:fixed;border-radius:50%;border:2px solid #1fe3ffaa;background:rgba(10,12,28,.55);color:#bff;font-weight:800;display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 0 14px #1fe3ff55;font-size:13px;text-align:center;line-height:1.1}
@@ -26,6 +27,11 @@ html,body{margin:0;height:100%;background:#07060d;overflow:hidden;overscroll-beh
 #bJump{right:calc(16px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:84px;height:84px}
 #bThrow{right:calc(112px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:74px;height:74px;border-color:#ff8a30aa;color:#ffb070;box-shadow:0 0 14px #ff8a3055}
 #bUse{display:none;right:calc(24px + env(safe-area-inset-right));bottom:calc(132px + env(safe-area-inset-bottom));width:70px;height:70px;border-color:#ffe45eaa;color:#ffe45e;box-shadow:0 0 14px #ffe45e44}
+#bPause{right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:46px;height:46px;font-size:14px}
+body:has(#ov.title) :is(.hud,.btn,#objw,#stick){visibility:hidden}
+#ov.title{background:linear-gradient(rgba(4,3,10,.15),rgba(4,3,10,.8) 75%)}#ov.title h1{font-size:min(15vw,84px);font-weight:900;letter-spacing:.06em;color:#fff!important;text-shadow:0 0 12px #19e0ff,0 0 34px #19e0ff,3px 0 0 #ff2fa8,-3px 0 0 #19e0ff}#ov.title #ovA{color:#ff8ad0;font-weight:800;letter-spacing:.4em;font-size:20px}
+#ovMute{font-size:15px!important;padding:9px 20px!important;opacity:.85}#ovS{font-size:44px;letter-spacing:6px;color:#ffe45e;min-height:0}
+#ovBtn2{display:none;border-color:#ff8a30!important;color:#ffb070!important;background:#2a1608!important}
 #bUse.hot{animation:pl .7s infinite alternate;background:rgba(255,228,94,.25)}
 @keyframes pl{to{box-shadow:0 0 26px #ffe45e;transform:scale(1.08)}}
 #stick{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:140px;height:140px;border:2px solid #1fe3ff88;border-radius:50%;background:rgba(10,12,28,.4);touch-action:none;box-shadow:0 0 14px #1fe3ff33}
@@ -35,6 +41,7 @@ html,body{margin:0;height:100%;background:#07060d;overflow:hidden;overscroll-beh
 #ov h1{margin:0 0 8px;font-size:32px;letter-spacing:2px}
 #ov p{margin:4px 0;color:#cde;font-size:16px}
 #ov button{margin-top:18px;font-size:20px;font-weight:800;padding:14px 34px;border-radius:12px;border:2px solid #1fe3ff;background:#0b2a35;color:#8ff3ff;touch-action:manipulation}
+@media (max-height:480px){#objw{top:calc(8px + env(safe-area-inset-top))}#obj{padding:4px 12px}#toast{top:74px;font-size:18px}#hint{top:104px}#prompt{bottom:calc(40px + env(safe-area-inset-bottom));padding:0 200px}#stick{bottom:calc(14px + env(safe-area-inset-bottom))}#bJump,#bThrow{bottom:calc(18px + env(safe-area-inset-bottom))}#bUse{bottom:calc(112px + env(safe-area-inset-bottom))}#ov h1{font-size:24px}#ov button{margin-top:10px;padding:10px 30px}}
 #err{position:fixed;left:0;right:0;top:40%;text-align:center;padding:20px;color:#ff9db3;display:none;z-index:9}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
@@ -42,7 +49,7 @@ html,body{margin:0;height:100%;background:#07060d;overflow:hidden;overscroll-beh
 <body>
 <canvas id="c"></canvas>
 <div id="dmg"></div>
-<div class="hud" id="top"><div id="hp"></div><div id="ammo"></div></div>
+<div class="hud" id="top"><div id="hp"></div><div id="ammo"></div><div id="fuses"></div></div>
 <div id="objw"><div id="obj"></div></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="toast"></div>
@@ -51,14 +58,18 @@ html,body{margin:0;height:100%;background:#07060d;overflow:hidden;overscroll-beh
 <div class="btn" id="bThrow">THROW<br>&#127821;</div>
 <div class="btn" id="bJump">JUMP</div>
 <div class="btn" id="bUse">USE</div>
-<div id="ov"><h1 id="ovT"></h1><p id="ovA"></p><p id="ovB"></p><button id="ovBtn">RESTART</button></div>
+<div class="btn" id="bPause" role="button" aria-label="Pause">&#10074;&#10074;</div>
+<div id="ov"><h1 id="ovT"></h1><div id="ovS"></div><p id="ovA"></p><p id="ovB"></p><button id="ovBtn">RESTART</button><button id="ovBtn2">RESTART</button><button id="ovMute"></button></div>
 <div id="err">Could not start the game. It needs a modern browser (iOS 16.4+ / recent Chrome) and must be opened from a web server (not a bare file), so the local ./vendor module can load.</div>
 <script>
-addEventListener('error',function(e){if(!window.__foxOK){var d=document.getElementById('err');d.style.display='block';d.textContent+=' ['+(e.message||'load error')+']';}});
+function foxFail(m){var d=document.getElementById('err');if(window.__foxOK||d.style.display==='block')return;d.style.display='block';d.textContent+=' ['+m+']';}
+addEventListener('error',function(e){foxFail(e.message||'load error');});
+addEventListener('load',function(){setTimeout(function(){foxFail('files did not load');},300);});
 </script>
 <script type="module">
 import * as THREE from 'three';
-window.__foxOK=true;
+import {initVisuals} from './visuals.js';
+import {sfx,mood,setMuted,isMuted,setPlaying} from './sound.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
@@ -68,7 +79,7 @@ const G=24, JUMP=8.7, RUN=6.4, ACC=30, FRIC=17, AIRACC=11, FR=0.38;
 const LANE={x0:11,x1:16.5,speed:1.7};
 const CONE_FULL={L:9,half:38*Math.PI/180}, CONE_SHORT={L:3.4,half:30*Math.PI/180};
 const R_KO=2.8,R_FLEE=5.2,FUSE_AFTER=0.35;
-const SLEEP=15,WAKE=1.4,CHECK_SPEED=3.2;
+const SLEEP=12,WAKE=1.4,CHECK_SPEED=3.2;
 const DOORX=19.95;
 const ROOM={x0:-19.7,x1:19.5,z0:-11.5,z1:11.5,y0:.5,y1:7.2};
 
@@ -133,7 +144,7 @@ sign('SEC DOOR 12 \u25B6','#ffb020',5,1.25,19.7,4.4,-6,-Math.PI/2);
 sign('NO ENTRY','#ff3d6e',4,1,19.7,4.4,6,-Math.PI/2);
 sign('BREAKER','#ffe45e',3,.8,-11,4.4,-11.9,0);
 for(let i=0;i<5;i++){
-  const x=-1.5+i*2.1;bx(1.5,3,1,mat(0x22252d),x,1.5,-11);
+  const x=-1.5+i*2.1;solid(x,-11,1.5,1,3,mat(0x22252d));
   const ledM=neonMat([0x30ff80,0x19e0ff,0xff2fa8,0xffb020,0x30ff80][i],1.8,3+i);
   bx(1.2,.1,.05,ledM,x,2.4,-10.48);bx(1.2,.1,.05,ledM,x,1.7,-10.48);bx(1.2,.1,.05,neonMat(0x30ff80,1.4,5+i),x,1.0,-10.48);
 }
@@ -143,10 +154,10 @@ crate(-8.2,-6.3,2,2,1.0);crate(-14,-5.6,1.8,1.8,1.0);
 solid(-11.5,9.8,6,2.4,2.0,mat(0x2b2f38));bx(6,.08,.1,amberN,-11.5,2.04,8.57);
 crate(-6.4,7.6,1.6,1.6,1.0);
 crate(-2.5,6,2,2,1.0);crate(.2,6.6,1.6,1.6,1.0);crate(-1.5,3.7,1.4,1.4,.8);
-[[-3,-3],[-2.1,-3.9],[9.5,7.2],[4,-9]].forEach(([x,z])=>{
-  solids.push({x0:x-.45,x1:x+.45,z0:z-.45,z1:z+.45,top:1.1});
-  mesh(new THREE.CylinderGeometry(.45,.45,1.1,10),mat(0x3b4a3a),x,.55,z);
-  mesh(new THREE.CylinderGeometry(.47,.47,.1,10),neonMat(0xffb020,1.2),x,.7,z);
+const barrels=[]; // fuel barrels: any blast nearby sets them off, and they set each other off
+[[-3,-3],[-2.1,-3.9],[9.5,7.2],[4,-9],[12.6,2.35],[15.4,-2.35]].forEach(([x,z])=>{
+  const s={x0:x-.45,x1:x+.45,z0:z-.45,z1:z+.45,top:1.1};solids.push(s);
+  barrels.push({s,x,z,live:true,m:[mesh(new THREE.CylinderGeometry(.45,.45,1.1,10),mat(0x3b4a3a),x,.55,z),mesh(new THREE.CylinderGeometry(.47,.47,.1,10),neonMat(0xffb020,1.2),x,.7,z)]});
 });
 // security lane: tall north wall, low south rail
 solid(14,-3.1,12,.4,3.2,mat(0x23212e));
@@ -225,7 +236,7 @@ cyl(.13,.5,.13,fur,0,-.22,0,bArmL);cyl(.13,.5,.13,fur,0,-.22,0,bArmR);cyl(.15,.1
 bx(.07,.07,.6,neonMat(0x19e0ff,2),0,-.45,.28,bArmR);       // stun baton
 const bLegL=new THREE.Group(),bLegR=new THREE.Group();bLegL.position.set(-.22,.5,0);bLegR.position.set(.22,.5,0);gg.add(bLegL,bLegR);
 cyl(.17,.5,.17,fur,0,-.25,0,bLegL);cyl(.17,.5,.17,fur,0,-.25,0,bLegR);bx(.24,.1,.32,greenD,0,-.48,.05,bLegL);bx(.24,.1,.32,greenD,0,-.48,.05,bLegR);
-function makeCone(c){const v=[0,0,0],N=14;for(let i=0;i<=N;i++){const a=-c.half+2*c.half*i/N;v.push(Math.sin(a)*c.L,0,Math.cos(a)*c.L);}
+function makeCone(c){const v=[0,0,0],N=32;for(let i=0;i<=N;i++){const a=-c.half+2*c.half*i/N;v.push(Math.sin(a)*c.L,0,Math.cos(a)*c.L);}
   const idx=[];for(let i=1;i<=N;i++)idx.push(0,i+1,i);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);return g;}
 const coneGeoFull=makeCone(CONE_FULL),coneGeoShort=makeCone(CONE_SHORT);
 const coneM=new THREE.MeshBasicMaterial({color:0xff2040,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});
@@ -253,7 +264,8 @@ function updParts(dt){for(const p of parts){if(p.life<=0)continue;p.life-=dt;if(
 const nadeGeo=new THREE.SphereGeometry(.17,8,6),nadeM=mat(0xc9a21a),leafM=mat(0x2f8a2f);
 const fuseM=new THREE.MeshBasicMaterial({color:0xff3010});
 const streakM=new THREE.MeshBasicMaterial({color:0xffb050,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false});
-const nades=[],fx=[];
+const nadeLeafG=new THREE.ConeGeometry(.08,.2,4),nadeFuseG=new THREE.SphereGeometry(.05,6,4);
+const nades=[],fx=[];let slowT=0;
 const flashM=new THREE.MeshBasicMaterial({color:0xffc060,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false});
 function explode(n){
   const {x,y,z}=n.p;boomL.position.set(x,y+1,z);boomL.intensity=260;shake=.6;
@@ -262,10 +274,14 @@ function explode(n){
   fx.push({f,r,t:0});
   for(let i=0;i<26;i++){const a=Math.random()*6.28,s=3+Math.random()*7;emit('spark',x,y+.3,z,Math.cos(a)*s,2+Math.random()*7,Math.sin(a)*s,.5+Math.random()*.5,.16,18);}
   for(let i=0;i<12;i++){const a=Math.random()*6.28,s=Math.random()*2.5;emit('smoke',x,y+.4,z,Math.cos(a)*s,1+Math.random()*2.5,Math.sin(a)*s,1.2+Math.random()*.8,.5);}
+  sfx('boom');if(navigator.vibrate)try{navigator.vibrate(60);}catch(_){}
+  for(const b of barrels)if(b.live&&Math.hypot(b.x-x,b.z-z)<3.4&&!segHit(x,z,b.x,b.z)){b.live=false;booms.push({b,t:.08+Math.random()*.08});}
   const dg=Math.hypot(guard.x-x,guard.z-z),df=Math.hypot(fox.x-x,fox.z-z);
-  if(guard.state!=='ko'){if(dg<R_KO)guardKO();else if(dg<R_FLEE)guardFlee(x,z);}
-  if(df<2.4&&Math.abs(fox.y-y)<2.5){toast('Ouch! Too close!');hurtFox(x,z);}
+  if(guard.state!=='ko'&&!segHit(x,z,guard.x,guard.z)){if(dg<R_KO)guardKO();else if(dg<R_FLEE)guardFlee(x,z);}
+  if(df<2.4&&Math.abs(fox.y-y)<2.5&&!segHit(x,z,fox.x,fox.z)){toast('Ouch! Too close!');hurtFox(x,z,'blast');}
 }
+const booms=[];
+function updBooms(dt){for(let i=booms.length-1;i>=0;i--){const q=booms[i];if((q.t-=dt)>0)continue;booms.splice(i,1);const b=q.b,k=solids.indexOf(b.s);if(k>=0)solids.splice(k,1);for(const m of b.m)m.visible=false;stats.barrels=(stats.barrels||0)+1;explode({p:{x:b.x,y:.4,z:b.z}});}}
 function updFx(dt){
   for(let i=fx.length-1;i>=0;i--){const e=fx[i];e.t+=dt;const k=e.t/.45;
     e.f.scale.setScalar(.5+k*R_KO*.8);e.f.material.opacity=Math.max(0,1-k*1.6);
@@ -273,6 +289,43 @@ function updFx(dt){
     if(k>=1){scene.remove(e.f,e.r);e.f.geometry.dispose();e.f.material.dispose();e.r.geometry.dispose();e.r.material.dispose();fx.splice(i,1);}}
   boomL.intensity=Math.max(0,boomL.intensity-dt*700);
 }
+
+/* ---------- live water: a cut cable electrifies the puddle at the breaker while the power is on ---------- */
+const WET={x:-11,z:-10,r:2.6,on:1.5,off:1.6,warn:.45};
+const wetM=new THREE.MeshBasicMaterial({color:0x2a9dff,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending});
+const wetD=new THREE.Mesh(new THREE.RingGeometry(0,WET.r,28),wetM);wetD.rotation.x=-Math.PI/2;wetD.position.set(WET.x,.045,WET.z);scene.add(wetD);
+let wetT=0,wetLive=false,buzzT=0;
+function updWet(dt){wetT=(wetT+dt)%(WET.on+WET.off);wetLive=power&&wetT<WET.on;const warn=power&&wetT>WET.on+WET.off-WET.warn;
+  wetM.opacity=wetLive?.5+.25*Math.sin(wetT*47):warn?(Math.sin(wetT*60)>0?.35:.08):power?.1:.03;
+  const d=Math.hypot(fox.x-WET.x,fox.z-WET.z);
+  if(wetLive&&Math.random()<dt*26){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*WET.r;emit('elec',WET.x+Math.cos(a)*r,.1,Math.max(-11.6,WET.z+Math.sin(a)*r),(Math.random()-.5)*3,1.5+Math.random()*2.5,(Math.random()-.5)*3,.3,.1,8);}
+  if(wetLive&&d<11&&(buzzT-=dt)<0){buzzT=.16;sfx('buzz');}
+  if(wetLive&&d<WET.r-.1&&fox.y<.12&&fox.inv<=0){toast('Bzzzt! Cross when the sparks stop');hurtFox(WET.x,WET.z-.6,'shock');}}
+
+/* ---------- glowing fuses to collect: some easy, some cheeky ---------- */
+const FUSES=[[-8,0,1],[-14,-5.6,1.7],[.2,6.6,1.7],[-6.4,7.6,1.7],[-13.6,9.8,2.7],[5.5,-8,.7],[9,6,1.9],[17.8,-2,.7]].map(([x,z,y])=>{
+  const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);const c=new THREE.MeshBasicMaterial({color:0x5ff0ff}),k=mat(0xd8dde2);
+  cyl(.13,.36,.13,c,0,0,0,g);cyl(.16,.12,.16,k,0,.22,0,g);cyl(.16,.12,.16,k,0,-.22,0,g);return {g,x,y,z,got:false};});
+let fuseN=0;
+function drawFuses(){$('fuses').textContent='\u26A1 '+fuseN+' / '+FUSES.length;}
+function updFuses(dt){for(const f of FUSES){if(f.got)continue;f.g.rotation.y+=dt*3;f.g.rotation.z=.35;f.g.position.y=f.y+Math.sin(gameT*3+f.x)*.1;
+  if(Math.hypot(fox.x-f.x,fox.z-f.z)<.95&&Math.abs(fox.y+.7-f.y)<1.15){f.got=true;f.g.visible=false;fuseN++;drawFuses();sfx('fuse');for(let i=0;i<10;i++)emit('elec',f.x,f.y,f.z,(Math.random()-.5)*5,Math.random()*4,(Math.random()-.5)*5,.4,.1,9);if(fuseN===FUSES.length)toast('Every fuse! Nice nose.');}}}
+
+/* ---------- the bear's glitchy voice box ---------- */
+const LINES={patrol:['I LOVE YOU! ...SCANNING.','HUGS ARE MANDATORY.','WHO WANTS A STORY?','BATTERIES INCLUDED. MERCY SOLD SEPARATELY.','SQUEEZE MY PAW. I DARE YOU.'],
+  alert:['HUG DETECTED!','NEW BEST FRIEND!','COME HERE, BUDDY!','CUDDLE PROTOCOL!'],sleep:['nap... ti... me...'],wake:['WHO UNPLUGGED ME?!'],check:["NOT MAD. JUST REWIRED."],
+  flee:['NOT THE STUFFING!'],ko:['hug... error... 404...'],return:['LET THERE BE LIGHT!'],wall:['MY FAVORITE BARREL!']};
+const sayC=document.createElement('canvas');sayC.width=640;sayC.height=112;const sayT=new THREE.CanvasTexture(sayC);sayT.colorSpace=THREE.SRGBColorSpace;
+const sayS=new THREE.Sprite(new THREE.SpriteMaterial({map:sayT,transparent:true,depthTest:false,toneMapped:false}));sayS.visible=false;sayS.renderOrder=10;scene.add(sayS);
+let sayFor=0,sayNext=4,sayLast='';
+function say(k,len=2.4){const L=LINES[k];if(!L)return;let t=L[Math.random()*L.length|0];if(t===sayLast&&L.length>1)t=L[(L.indexOf(t)+1)%L.length];sayLast=t;
+  const x=sayC.getContext('2d');x.clearRect(0,0,640,112);let f=34;do{x.font='bold '+f+'px ui-monospace,Menlo,monospace';f-=2;}while(x.measureText(t).width>590);
+  const w=x.measureText(t).width+44,l=320-w/2;x.fillStyle='rgba(8,9,20,.88)';x.strokeStyle='#ff5a4a';x.lineWidth=4;x.fillRect(l,14,w,66);x.strokeRect(l,14,w,66);x.beginPath();x.moveTo(306,80);x.lineTo(320,104);x.lineTo(334,80);x.fillStyle='#ff5a4a';x.fill();
+  x.fillStyle='#ffe9df';x.textAlign='center';x.textBaseline='middle';x.fillText(t,320,49);sayT.needsUpdate=true;sayFor=len;sfx('talk');}
+let sayState='patrol';
+function updSay(dt){const st=guard.state;if(st!==sayState){sayState=st;if(st!=='patrol'&&LINES[st])say(st);sayNext=5+Math.random()*4;}
+  if(st==='patrol'&&(sayNext-=dt)<0){sayNext=7+Math.random()*6;if(Math.hypot(fox.x-guard.x,fox.z-guard.z)<24)say('patrol',3);}
+  sayFor-=dt;sayS.visible=sayFor>0;const k=clamp(camera.position.distanceTo(sayS.position)*.34,3.2,7.5)*(innerWidth<innerHeight?.9:1.15);sayS.scale.set(k,k*.175,1);sayS.position.set(guard.x,(st==='ko'?1.9:st==='sleep'?2.7:3.3)+k*.05,guard.z);}
 
 /* ---------- state ---------- */
 const fox={x:-14,y:0,z:3,vx:0,vy:0,vz:0,ry:Math.PI/2,grounded:true,coyote:0,anim:0,squash:0,inv:0,cd:0,arm:0,hp:3};
@@ -283,7 +336,7 @@ let hasKey=false,cardDropped=false,cardX=0,cardZ=0,pendingReset=false,losses=0,c
 // After RC.delay s with no change in stick input (or with the stick released) the camera eases back behind the fox's facing
 // along the shortest arc: damped lerp (rate k) with an angular-speed cap. Released: fast. Stick held pointing away from the
 // camera (>~20deg off): slower, and the stick->world mapping (ctrlYaw) is frozen while the camera swings, so steering does not
-// chase the camera (no spiral). The freeze ends on release or a clear stick change; the mapping then eases back to the camera.
+// chase the camera (no spiral). Small nudges keep the frozen mapping; the freeze ends on release or a big stick change (~55deg); the mapping then eases back to the camera.
 const RC={delay:.6,kRel:5,capRel:4,kHeld:2.5,capHeld:2.0,freezeAng:.35};
 let ctrlYaw=Math.PI/2,camIdle=0,rcFrozen=false,rcEase=false,rcRef=[0,0];
 const camAnchor=new THREE.Vector3(),camLook=new THREE.Vector3(),dbg={camMin:[1e9,1e9,1e9],camMax:[-1e9,-1e9,-1e9]};
@@ -292,11 +345,16 @@ const pick=new THREE.Group();scene.add(pick);
  mesh(new THREE.TorusGeometry(.45,.03,6,20),new THREE.MeshBasicMaterial({color:0xffe45e}),0,0,0,pick).rotation.x=Math.PI/2;}
 
 function doorUnlocked(){return hasKey||!power;}
-function guardKO(){guard.state='ko';guard.vx=guard.vz=0;guard.rd=0;cardDropped=true;cardX=clamp(guard.x,9,18);cardZ=guard.z+1.0;card.visible=true;toast('Bear knocked out! He dropped a keycard');}
-function guardFlee(x,z){guard.state='flee';guard.phase='run';guard.tx=x<guard.x?18.2:9.6;guard.timer=0;guard.rd=0;toast('The bear bolts!');}
-function hurtFox(ax,az){
+function guardKO(){guard.state='ko';guard.vx=guard.vz=0;guard.rd=0;cardDropped=true;slowT=.55;sfx('ko');
+  {const at=[[0,1],[0,-1],[1,0],[-1,0],[0,0]].map(([a,b])=>[clamp(guard.x+a,-19,18.5),clamp(guard.z+b,-10.6,10.6)]).find(([a,b])=>!blocked(a,b,0))||[guard.x,guard.z];cardX=at[0];cardZ=at[1];}
+  card.visible=true;toast('Bear knocked out! He dropped a keycard');}
+function guardFlee(x,z){guard.state='flee';guard.phase='run';guard.timer=0;
+  if(guard.rd>.01){const a=routeAt(guard.rd-2),b=routeAt(guard.rd+2);guard.tx=clamp(guard.rd+(Math.hypot(b[0]-x,b[1]-z)>=Math.hypot(a[0]-x,a[1]-z)?3.5:-3.5),.1,RTOT);} // away from his lane: back off along his own route
+  else guard.tx=x<guard.x?18.2:9.6;toast('The bear bolts!');}
+let lastHit='';
+function hurtFox(ax,az,why='bear'){
   if(fox.inv>0||state!=='play')return;
-  fox.hp--;fox.inv=1.8;stats.hits=(stats.hits||0)+1;
+  fox.hp--;fox.inv=1.8;sfx(why==='blast'?'hurt':'zap');lastHit=why;if(why==='bear')stats.hits=(stats.hits||0)+1;
   const dx=fox.x-ax,dz=fox.z-az,d=Math.hypot(dx,dz)||1;fox.vx=dx/d*11;fox.vz=dz/d*11;fox.vy=5;fox.grounded=false;
   $('dmg').style.opacity=1;setTimeout(()=>$('dmg').style.opacity=0,120);shake=.5;drawHP();
   if(fox.hp<=0){pendingReset=true;losses++;}
@@ -319,7 +377,9 @@ function reset(){
   fox.x=-14;fox.y=0;fox.z=3;fox.vx=fox.vy=fox.vz=0;fox.ry=Math.PI/2;fox.inv=0;fox.cd=0;fox.hp=3;fox.grounded=true;
   Object.assign(guard,{x:LANE.x0,z:0,h:Math.PI/2,vx:0,vz:0,dir:1,pause:.5,state:'patrol',prev:'patrol',timer:0,meter:0,rd:0,pitch:0});
   for(const n of nades){scene.remove(n.g,n.s);}nades.length=0;
-  for(const e of fx){scene.remove(e.f,e.r);}fx.length=0;for(const p of parts){p.life=0;p.m.visible=false;}
+  for(const e of fx){scene.remove(e.f,e.r);for(const q of [e.f,e.r]){q.geometry.dispose();q.material.dispose();}}fx.length=0;boomL.intensity=0;for(const p of parts){p.life=0;p.m.visible=false;}
+  booms.length=0;for(const b of barrels){b.live=true;for(const m of b.m)m.visible=true;if(!solids.includes(b.s))solids.push(b.s);}
+  for(const f of FUSES){f.got=false;f.g.visible=true;}fuseN=0;drawFuses();wetT=0;slowT=0;sayFor=0;sayNext=2.5;sayState='patrol';sayS.visible=false;
   ammo=3;power=true;powerT=0;doorOpen=0;doorOpening=false;pickupGot=false;gameT=0;pathUsed='';objKey='';stats={thrown:0,hits:0};
   hasKey=false;cardDropped=false;card.visible=false;pendingReset=false;
   pick.visible=true;state='play';$('ov').style.display='none';shake=0;
@@ -327,19 +387,32 @@ function reset(){
   drawHP();drawAmmo();updObjective();
 }
 function win(){
-  state='win';$('ov').style.display='flex';$('ovBtn').textContent='RESTART';
-  $('ovT').textContent='LEVEL COMPLETE';$('ovT').style.color='#8ff3ff';
-  $('ovA').textContent=pathUsed==='power'?'\u26A1 Stealth route \u2014 you cut the power':'\uD83C\uDF4D Loud route \u2014 keycard from the bear';
-  $('ovB').textContent='Time '+gameT.toFixed(1)+'s \u00B7 grenades thrown '+stats.thrown+' \u00B7 spotted '+stats.hits+'x \u00B7 '+(pathUsed==='power'?'try the grenade route!':'try the breaker route!');
+  state='win';clearInput();$('ov').style.display='flex';$('ovBtn').textContent='RESTART';
+  sfx('win');$('ovT').textContent='LEVEL COMPLETE';$('ovT').style.color='#8ff3ff';
+  const stars=1+(fuseN===FUSES.length?1:0)+(fox.hp===3?1:0),route=pathUsed==='power'?'power':'boom';let best=0;
+  try{best=+localStorage.getItem('foxBest_'+route)||0;if(!best||gameT<best)localStorage.setItem('foxBest_'+route,gameT.toFixed(2));}catch(_){}
+  $('ovS').textContent='\u2605'.repeat(stars)+'\u2606'.repeat(3-stars);
+  $('ovA').textContent=(route==='power'?'\u26A1 Stealth route':'\uD83C\uDF4D Loud route')+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 NEW BEST':' \u00B7 best '+best.toFixed(1)+'s');
+  $('ovB').textContent='\u2605 finish \u00B7 \u2605 fuses '+fuseN+'/'+FUSES.length+' \u00B7 \u2605 '+(fox.hp===3?'no damage':'no damage (missed)');
 }
 $('ovBtn').addEventListener('click',()=>{if(paused){resume();return;}reset();});
+function drawMute(){$('ovMute').textContent=isMuted()?'SOUND: OFF':'SOUND: ON';}drawMute();
+$('ovMute').addEventListener('click',()=>{setMuted(!isMuted());drawMute();});
+$('ovBtn2').addEventListener('click',()=>{resume();reset();});
 
 /* ---------- physics helpers ---------- */
 function blocked(x,z,y){for(const s of solids)if(x+FR>s.x0&&x-FR<s.x1&&z+FR>s.z0&&z-FR<s.z1&&y<s.top-.12)return true;return false;}
-function floorAt(x,z,y){let b=0;for(const s of solids)if(x+FR*.8>s.x0&&x-FR*.8<s.x1&&z+FR*.8>s.z0&&z-FR*.8<s.z1&&s.top<=y+.1&&s.top>b)b=s.top;return b;}
+function floorAt(x,z,y){let b=0;for(const s of solids)if(x+FR>s.x0&&x-FR<s.x1&&z+FR>s.z0&&z-FR<s.z1&&s.top<=y+.13&&s.top>b)b=s.top;return b;}
+// safety net: if the fox ever overlaps a solid (shoved by the bear, odd landings), slide him out the nearest side
+function unstick(){for(const s of solids){if(fox.y>=s.top-.12)continue;const a=fox.x+FR-s.x0,b=s.x1-fox.x+FR,c=fox.z+FR-s.z0,d=s.z1-fox.z+FR,m=Math.min(a,b,c,d);if(m<=0)continue;
+  if(m===a)fox.x=s.x0-FR-.001;else if(m===b)fox.x=s.x1+FR+.001;else if(m===c)fox.z=s.z0-FR-.001;else fox.z=s.z1+FR+.001;}}
 function segHit(ax,az,bx_,bz){for(const s of solids){if(s.top<1.3)continue;let t0=0,t1=1;const dx=bx_-ax,dz=bz-az;
   for(const [p,q,lo,hi] of [[ax,dx,s.x0,s.x1],[az,dz,s.z0,s.z1]]){if(Math.abs(q)<1e-9){if(p<lo||p>hi){t0=2;break;}}else{let a=(lo-p)/q,b=(hi-p)/q;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);}}
   if(t0<=t1&&t0<=1)return true;}return false;}
+function rayDist(x,z,a,L){const dx=Math.sin(a)*L,dz=Math.cos(a)*L;let best=1;for(const s of solids){if(s.top<1.3)continue;let t0=0,t1=1;
+  for(const [p,q,lo,hi] of [[x,dx,s.x0,s.x1],[z,dz,s.z0,s.z1]]){if(Math.abs(q)<1e-9){if(p<lo||p>hi)t0=2;}else{let a_=(lo-p)/q,b_=(hi-p)/q;if(a_>b_)[a_,b_]=[b_,a_];t0=Math.max(t0,a_);t1=Math.min(t1,b_);}}
+  if(t0<=t1&&t0<best)best=t0;}return best*L;}
+function shapeCone(){const C=curCone(),p=cone.geometry.attributes.position,N=p.count-2;for(let i=0;i<=N;i++){const a=-C.half+2*C.half*i/N,d=rayDist(guard.x,guard.z,guard.h+a,C.L);p.setXYZ(i+1,Math.sin(a)*d,0,Math.cos(a)*d);}p.needsUpdate=true;}
 function curCone(){return power?CONE_FULL:CONE_SHORT;}
 function sees(){const C=curCone(),dx=fox.x-guard.x,dz=fox.z-guard.z,d=Math.hypot(dx,dz);if(d>C.L)return false;if(d<.5)return true;
   const dot=(dx*Math.sin(guard.h)+dz*Math.cos(guard.h))/d;if(dot<Math.cos(C.half))return false;if(fox.y>2.5)return false;
@@ -367,18 +440,19 @@ stickEl.addEventListener('pointerup',stickEnd);stickEl.addEventListener('pointer
 function btn(id,fn){const el=$(id);const ids=new Set();
   el.addEventListener('pointerdown',e=>{e.preventDefault();ids.add(e.pointerId);try{el.setPointerCapture(e.pointerId);}catch(_){}el.classList.add('down');hideHint();fn();});
   const up=e=>{ids.delete(e.pointerId);if(!ids.size)el.classList.remove('down');};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);}
-btn('bJump',()=>{jumpBuf=.14;});btn('bThrow',()=>{throwReq=true;});btn('bUse',()=>{interactReq=true;});
+btn('bPause',()=>pause());btn('bJump',()=>{jumpBuf=.14;});btn('bThrow',()=>{throwReq=true;});btn('bUse',()=>{interactReq=true;});
 ['gesturestart','gesturechange','dblclick','contextmenu'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();keys[k]=true;
   if(k===' '||k.startsWith('arrow'))e.preventDefault();
-  if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='r')reset();if(k==='p'||k==='escape')paused?resume():pause();hideHint();});
+  if(k===' '||k==='enter'){if($('ov').classList.contains('title')){resume();return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='r'){if(paused)resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();hideHint();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 function hideHint(){$('hint').style.opacity=0;}
-function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='Tap to resume';$('ovB').textContent='';$('ovBtn').textContent='RESUME';$('ov').style.display='flex';sv=[0,0];stickId=null;}
-function resume(){paused=false;$('ovBtn').textContent='RESTART';$('ov').style.display='none';last=performance.now();}
+function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent='';$('ovBtn').textContent='RESUME';$('ovBtn2').style.display='block';$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();}
+function clearInput(){sv=[0,0];stickId=null;knob.style.transform='';throwReq=interactReq=false;jumpBuf=0;for(const k in keys)keys[k]=false;}
+function resume(){paused=false;$('ov').classList.remove('title');setPlaying(true);clearInput();$('ovBtn2').style.display='none';$('ovBtn').textContent='RESTART';$('ov').style.display='none';last=performance.now();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-addEventListener('pagehide',pause);
+addEventListener('pagehide',pause);addEventListener('blur',()=>clearInput());
 
 function camBasis(){return [Math.sin(camYaw),Math.cos(camYaw)];}
 function syncCtrl(dt){if(rcFrozen)return;if(rcEase){ctrlYaw+=angDiff(ctrlYaw,camYaw)*Math.min(1,9*dt);if(Math.abs(angDiff(ctrlYaw,camYaw))<.02)rcEase=false;}else ctrlYaw=camYaw;}
@@ -386,7 +460,7 @@ function updateRecenter(dt){
   const mag=Math.hypot(inX,inY),held=mag>=.15,chg=Math.hypot(inX-rcRef[0],inY-rcRef[1]);
   if(rcFrozen){
     if(!held){rcFrozen=false;rcEase=false;rcRef=[inX,inY];}
-    else if(chg>.35){rcFrozen=false;rcEase=true;camIdle=0;rcRef=[inX,inY];}
+    else if(chg>.9){rcFrozen=false;rcEase=true;camIdle=0;rcRef=[inX,inY];}
   }else if(chg>.25){rcRef=[inX,inY];camIdle=0;}
   else camIdle+=dt;
   if(camIdle<RC.delay||(held&&rcEase))return;
@@ -404,43 +478,46 @@ function wishVec(){let ix=sv[0],iy=sv[1];const d=Math.hypot(ix,iy);
   return [fx_*(-iy)+(-fz_)*ix,fz_*(-iy)+fx_*ix];}
 
 /* ---------- actions ---------- */
+// does a throw that lands after T seconds pass over every solid on the way?
+function arcClears(sx,sy,sz,tx,tz,T){const vy=(.15-sy+.5*G*T*T)/T;for(let i=1;i<30;i++){const k=i/30,t=k*T,x=sx+(tx-sx)*k,z=sz+(tz-sz)*k,y=sy+vy*t-.5*G*t*t;
+  for(const s of solids)if(s.top>1.3&&x>s.x0-.35&&x<s.x1+.35&&z>s.z0-.35&&z<s.z1+.35&&y<s.top+.3)return false;}return true;}
 function throwGrenade(){
   if(state!=='play'||paused)return;
   if(ammo<=0){toast('Out of grenades! Try the breaker.');return;}
   if(fox.cd>0)return;
-  ammo--;stats.thrown++;fox.cd=.5;fox.arm=.3;drawAmmo();
+  ammo--;stats.thrown++;sfx('throw');fox.cd=.5;fox.arm=.3;drawAmmo();
   let fx_=Math.sin(fox.ry),fz_=Math.cos(fox.ry);
   const sx=fox.x+fx_*.5,sy=fox.y+1.2,sz=fox.z+fz_*.5;
   const gdx=guard.x-fox.x,gdz=guard.z-fox.z,gd=Math.hypot(gdx,gdz);
   let tx,tz,T;
   if(guard.state!=='ko'&&gd<16&&(gdx*fx_+gdz*fz_)/(gd||1)>.2){
-    T=clamp(gd/9,.55,1.25);const lead=T+.2;
+    T=clamp(gd/9,.55,1.25);while(T<1.7&&!arcClears(sx,sy,sz,guard.x,guard.z,T))T+=.05;if(!arcClears(sx,sy,sz,guard.x,guard.z,T)){if(segHit(fox.x,fox.z,guard.x,guard.z)){toast('No room to throw. Step back from the wall');ammo++;stats.thrown--;fox.cd=.2;fox.arm=0;drawAmmo();return;}T=clamp(gd/9,.55,1.25);}const lead=T+.2;
     tx=guard.x+guard.vx*lead;tz=guard.z+guard.vz*lead;if(guard.rd===0&&guard.state==='patrol')tx=clamp(tx,LANE.x0-.5,LANE.x1+.5);
   }else{tx=fox.x+fx_*7;tz=fox.z+fz_*7;T=.8;}
   fox.ry=Math.atan2(tx-fox.x,tz-fox.z);
-  const g=new THREE.Group();const m=mesh(nadeGeo,nadeM,0,0,0,g);m.scale.set(1,1.25,1);mesh(new THREE.ConeGeometry(.08,.2,4),leafM,0,.27,0,g);
-  const fz=mesh(new THREE.SphereGeometry(.05,6,4),fuseM,0,.34,0,g);scene.add(g);
+  const g=new THREE.Group();const m=mesh(nadeGeo,nadeM,0,0,0,g);m.scale.set(1,1.25,1);mesh(nadeLeafG,leafM,0,.27,0,g);
+  const fz=mesh(nadeFuseG,fuseM,0,.34,0,g);scene.add(g);
   const s=new THREE.Mesh(BOXG,streakM);scene.add(s);
   nades.push({g,s,fz,p:{x:sx,y:sy,z:sz},vx:(tx-sx)/T,vz:(tz-sz)/T,vy:(.15-sy+.5*G*T*T)/T,fuse:T+FUSE_AFTER,t:0});
 }
 function nearBreaker(){return Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)<2.5&&fox.y<2.5;}
 function nearDoor(){return Math.abs(fox.x-DOORX)<3.6&&Math.abs(fox.z)<2.8;}
 function cutPower(){
-  power=false;powerT=0;toast('POWER CUT \u2014 door unlocked');shake=.3;
+  power=false;powerT=0;sfx('down');toast('POWER CUT \u2014 door unlocked');shake=.3;
   for(let i=0;i<20;i++)emit('elec',PANEL.x+(Math.random()-.5),PANEL.y,PANEL.z+.4,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);
   const s=guard.state;
   if(s!=='ko'){guard.state='sleep';guard.timer=SLEEP;guard.meter=0;if(guard.rd===0&&guard.x<LANE.x0)guard.rd=LANE.x0-guard.x;}
 }
 function restorePower(){
-  power=true;toast('POWER RESTORED \u2014 door relocked');shake=.3;
+  power=true;sfx('up');toast('POWER RESTORED \u2014 door relocked');shake=.3;
   for(let i=0;i<14;i++)emit('elec',PANEL.x+(Math.random()-.5),PANEL.y,PANEL.z+.4,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);
 }
 function interact(){
   if(state!=='play'||paused)return;
   if(power&&nearBreaker()){cutPower();return;}
   if(nearDoor()&&doorOpen<=0&&!doorOpening){
-    if(doorUnlocked()){doorOpening=true;pathUsed=hasKey?'boom':'power';toast('DOOR OPEN');}
-    else toast('Locked. Cut the power, or take the bear\u2019s keycard.');
+    if(doorUnlocked()){doorOpening=true;pathUsed=hasKey?'boom':'power';toast('DOOR OPEN');sfx('door');}
+    else{toast('Locked!');sfx('deny');}
   }
 }
 
@@ -451,7 +528,7 @@ function routeAt(d){d=clamp(d,0,RTOT);let i=1;while(i<RT.length-1&&d>RL[i])i++;c
 
 /* ---------- update ---------- */
 function update(dt){
-  if(pendingReset){reset();toast('Spotted! Back to the start');return;}
+  if(pendingReset){reset();toast(lastHit==='blast'?'Blew yourself up! Back to the start':lastHit==='shock'?'Fried fox! Back to the start':'Spotted! Back to the start');return;}
   gameT+=dt;fox.cd=Math.max(0,fox.cd-dt);fox.inv=Math.max(0,fox.inv-dt);fox.arm=Math.max(0,fox.arm-dt);jumpBuf=Math.max(0,jumpBuf-dt);
   if(throwReq){throwReq=false;throwGrenade();}
   if(interactReq){interactReq=false;interact();}
@@ -465,27 +542,30 @@ function update(dt){
   const rate=(fox.grounded?(wm>.05?ACC:FRIC):AIRACC*(wm>.05?1:.25))*dt;
   if(dl<=rate){fox.vx=tvx;fox.vz=tvz;}else{fox.vx+=dvx/dl*rate;fox.vz+=dvz/dl*rate;}
   fox.coyote=fox.grounded?.1:Math.max(0,fox.coyote-dt);
-  if(jumpBuf>0&&fox.coyote>0){fox.vy=JUMP;fox.grounded=false;fox.coyote=0;jumpBuf=0;fox.squash=-.25;}
+  if(jumpBuf>0&&fox.coyote>0){fox.vy=JUMP;fox.grounded=false;fox.coyote=0;jumpBuf=0;fox.squash=-.25;sfx('jump');}
   fox.vy-=G*dt;
-  const xmax=doorOpen>=.5?22:19.2;
+  const xmax=doorOpen>=.5&&Math.abs(fox.z)<1.15?22:19.2;
   let nx=fox.x+fox.vx*dt;if(blocked(nx,fox.z,fox.y)){fox.vx=0;nx=fox.x;}fox.x=clamp(nx,-19.5,xmax);
-  let nz=fox.z+fox.vz*dt;if(blocked(fox.x,nz,fox.y)){fox.vz=0;nz=fox.z;}fox.z=clamp(nz,-10.9,10.9);
+  let nz=fox.z+fox.vz*dt;if(blocked(fox.x,nz,fox.y)){fox.vz=0;nz=fox.z;}fox.z=fox.x>19.25?clamp(nz,-1.1,1.1):clamp(nz,-10.9,10.9);
   const ny=fox.y+fox.vy*dt;let f=-1e9;
   if(fox.vy<=0){f=Math.max(0,floorAt(fox.x,fox.z,fox.y));}
-  if(fox.vy<=0&&ny<=f){if(fox.vy<-8)fox.squash=.3;fox.y=f;fox.vy=0;fox.grounded=true;}
+  if(fox.vy<=0&&ny<=f){if(fox.vy<-8){fox.squash=.3;sfx('land');}fox.y=f;fox.vy=0;fox.grounded=true;}
   else{fox.y=ny;fox.grounded=false;}
   if(fox.y<-5){fox.x=-14;fox.z=3;fox.y=0;}
   const sp=Math.hypot(fox.vx,fox.vz);
   if(sp>.6&&fox.arm<=0)fox.ry+=angDiff(fox.ry,Math.atan2(fox.vx,fox.vz))*Math.min(1,13*dt);
-  fox.anim+=sp*dt*2.2;fox.squash*=Math.exp(-9*dt);
+  {const a=Math.floor(fox.anim/Math.PI);fox.anim+=sp*dt*2.2;if(fox.grounded&&sp>1.5&&Math.floor(fox.anim/Math.PI)!==a)sfx('step');}
+  fox.squash*=Math.exp(-9*dt);
   // camera swings behind the fox when running forward (not while strafing, to avoid steering feedback)
   if(!rcFrozen&&sp>2&&-inY>.35&&Math.abs(inX)<.75)camYaw+=angDiff(camYaw,fox.ry)*Math.min(1,1.8*dt*(-inY));
   updateRecenter(dt);
   // pickups
-  if(!pickupGot&&Math.hypot(fox.x+11.5,fox.z-9.8)<1.3&&fox.y>1.2){pickupGot=true;pick.visible=false;ammo+=2;drawAmmo();toast('+2 grenades');}
-  if(cardDropped&&!hasKey&&Math.hypot(fox.x-cardX,fox.z-cardZ)<1.1&&fox.y<1.5){hasKey=true;card.visible=false;toast('Keycard! Door unlocked');}
+  if(!pickupGot&&Math.hypot(fox.x+11.5,fox.z-9.8)<1.3&&fox.y>1.2){pickupGot=true;pick.visible=false;ammo+=2;drawAmmo();sfx('pick');toast('+2 grenades');}
+  if(cardDropped&&!hasKey&&Math.hypot(fox.x-cardX,fox.z-cardZ)<1.1&&fox.y<1.5){hasKey=true;card.visible=false;sfx('pick');toast('Keycard! Door unlocked');}
   {const dx=fox.x-guard.x,dz=fox.z-guard.z,d=Math.hypot(dx,dz);if(d<.95&&guard.state!=='ko'&&d>.001&&fox.y<1){fox.x+=dx/d*(.95-d);fox.z+=dz/d*(.95-d);}}
-  updateGuard(dt);
+  unstick();
+  updateGuard(dt);updWet(dt);updFuses(dt);updSay(dt);updBooms(dt);
+  mood(power,guard.state==='alert'?1:clamp(1-(Math.hypot(fox.x-guard.x,fox.z-guard.z)-3)/11,0,.7)*(guard.state==='ko'||guard.state==='sleep'?0:1));
   if(!power)powerT+=dt;
   if(doorOpen>=.5&&fox.x>20.1&&state==='play')win();
   updObjective();
@@ -517,8 +597,9 @@ function updateGuard(dt){
   }else if(S==='alert'){
     g.vx=0;g.timer-=dt;g.h+=angDiff(g.h,Math.atan2(fox.x-g.x,fox.z-g.z))*Math.min(1,8*dt);if(g.timer<=0){g.state=g.prev;g.pause=.3;}
   }else if(S==='flee'){
-    if(g.phase==='run'){const dx=g.tx-g.x;if(Math.abs(dx)<.2){g.phase='cower';g.timer=3.5;g.vx=0;}else{g.vx=Math.sign(dx)*5.5;g.x+=g.vx*dt;spd=5.5;g.h+=angDiff(g.h,Math.sign(dx)*Math.PI/2)*Math.min(1,10*dt);}}
-    else{g.vx=0;g.timer-=dt;if(g.timer<=0){g.state='alert';g.prev='patrol';g.timer=.8;if(g.x<LANE.x0)g.dir=1;}}
+    if(g.phase==='run'&&g.rd>.01){const d=g.tx-g.rd;if(Math.abs(d)<.15){g.phase='cower';g.timer=3.5;g.vx=0;}else{spd=5.5;g.rd+=Math.sign(d)*spd*dt;const p=routeAt(g.rd);g.x=p[0];g.z=p[1];g.h+=angDiff(g.h,p[2]+(d<0?Math.PI:0))*Math.min(1,10*dt);}}
+    else if(g.phase==='run'){const dx=g.tx-g.x;if(Math.abs(dx)<.2){g.phase='cower';g.timer=3.5;g.vx=0;}else{g.vx=Math.sign(dx)*5.5;g.x+=g.vx*dt;spd=5.5;g.h+=angDiff(g.h,Math.sign(dx)*Math.PI/2)*Math.min(1,10*dt);}}
+    else{g.vx=0;g.timer-=dt;if(g.timer<=0){g.state='alert';g.timer=.8;if(!power){g.prev='check';if(g.rd<=.01&&g.x<LANE.x0)g.rd=LANE.x0-g.x;}else if(g.rd>.01)g.prev='return';else{g.prev='patrol';if(g.x<LANE.x0)g.dir=1;}}}
   }else if(S==='sleep'){
     g.vx=0;g.timer-=dt;if(g.timer<=0){g.state='wake';g.timer=WAKE;toast('The bear wakes up \u2014 grumpy! He\u2019s going to check the breaker');}
   }else if(S==='wake'){
@@ -538,7 +619,7 @@ function updateGuard(dt){
   // sight
   const watching=g.state==='patrol'||g.state==='alert'||g.state==='check'||g.state==='return';
   if(watching&&sees()){g.meter+=dt/.4;}else g.meter=Math.max(0,g.meter-dt*1.5);
-  if(g.meter>=1){g.meter=.4;if(g.state!=='alert')g.prev=g.state;g.state='alert';g.timer=1.1;hurtFox(g.x,g.z);}
+  if(g.meter>=1){g.meter=.4;if(g.state!=='alert')g.prev=g.state;if(g.state!=='alert')sfx('alert');g.state='alert';g.timer=1.1;if(fox.inv<=0)for(let i=0;i<16;i++){const k=(i+1)/17;emit('elec',g.x+(fox.x-g.x)*k+(Math.random()-.5)*.35,1.1+(Math.random()-.5)*.35,g.z+(fox.z-g.z)*k+(Math.random()-.5)*.35,0,0,0,.35,.17);}hurtFox(g.x,g.z);}
   g.anim+=spd*dt*2.4;
   // visuals
   const st=g.state,ko=st==='ko',asleep=st==='sleep',tgt=ko?-Math.PI/2:asleep?.85:(st==='wake'?.85*Math.max(0,g.timer/WAKE):0);
@@ -546,7 +627,7 @@ function updateGuard(dt){
   gg.position.set(g.x,ko?.55:0,g.z);gg.rotation.y=g.h;gg.rotation.x=g.pitch;
   bLegL.rotation.x=Math.sin(g.anim)*.7;bLegR.rotation.x=-Math.sin(g.anim)*.7;bArmL.rotation.x=-Math.sin(g.anim)*.6;bArmR.rotation.x=Math.sin(g.anim)*.6-(st==='alert'?1.2:0);
   const cs=(st==='patrol'||st==='alert'||st==='check'||st==='return');
-  cone.visible=cs;cone.geometry=power?coneGeoFull:coneGeoShort;coneM.opacity=st==='alert'?.4:.2+.05*Math.sin(g.t*4);coneM.color.setHex(g.meter>.05?0xff8a20:0xff2040);
+  cone.visible=cs;cone.geometry=power?coneGeoFull:coneGeoShort;if(cs)shapeCone();cone.frustumCulled=false;coneM.opacity=st==='alert'?.4:.2+.05*Math.sin(g.t*4);coneM.color.setHex(g.meter>.05?0xff8a20:0xff2040);
   eyeM.color.setHex((asleep||ko)?0x2a0a08:power?0xff3020:st==='wake'?0x772010:0xffa020);
   spEx.visible=g.meter>.05||st==='alert'||st==='wake';spEx.scale.setScalar(.5+Math.min(1,g.meter)*.7);
   spQ.visible=(st==='flee'&&g.phase==='cower');spZ.visible=asleep;
@@ -598,11 +679,17 @@ function animate(dt,t){
   // prompt + context-sensitive USE button
   let pr='',act=false;
   if(power&&nearBreaker()){pr='USE: cut the power';act=true;}
+  else if(power&&Math.hypot(fox.x-WET.x,fox.z-WET.z)<4.6)pr=wetLive?'Live water \u2014 wait...':'Now! Go!';
   else if(nearDoor()&&doorOpen<=0&&!doorOpening){if(doorUnlocked()){pr='USE: open the door';act=true;}else pr='Locked \u2014 need the keycard, or cut the power';}
   const pe=$('prompt');pe.style.display=pr&&state==='play'?'block':'none';pe.textContent=pr;
   const showUse=state==='play'&&((power&&nearBreaker())||(nearDoor()&&doorOpen<=0&&!doorOpening));
   $('bUse').style.display=showUse?'flex':'none';$('bUse').classList.toggle('hot',act);
 }
+
+/* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
+let vis=null;
+try{vis=initVisuals({renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
+  fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bear:{root:gg,head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,eyeM}});}catch(e){console.warn('visuals off:',e);}
 
 /* ---------- loop ---------- */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?66:55;camera.updateProjectionMatrix();
@@ -610,14 +697,18 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 addEventListener('resize',resize);addEventListener('orientationchange',resize);
 let last=performance.now(),clock=0;
 function frame(){const n=performance.now();let dt=Math.min(.05,(n-last)/1000);last=n;
+  if(slowT>0&&!paused){slowT-=dt;dt*=.28;}
   if(state==='play'&&!paused){update(dt);clock+=dt;}
   animate(state==='play'&&!paused?dt:0,clock);
-  renderer.render(scene,camera);}
+  if(vis)vis.render(dt,clock);else renderer.render(scene,camera);}
 resize();reset();
+// title card: the PLAY tap also unlocks sound on phones
+paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent='NEON ALLEY';$('ovB').textContent='2099. One fox. One bear. One very locked door.';$('ovBtn').textContent='PLAY';$('ov').style.display='flex';
+window.__foxOK=true;
 setTimeout(hideHint,14000);
 renderer.setAnimationLoop(frame);
 window.__fox={fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
-  nades,solids,basis:()=>[Math.sin(ctrlYaw),Math.cos(ctrlYaw)],get ctrlYaw(){return ctrlYaw},get rcFrozen(){return rcFrozen},get camIdle(){return camIdle},reset};
+  nades,solids,barrels,WET,FUSES,get wetLive(){return wetLive},get wetT(){return wetT},get fuseN(){return fuseN},get said(){return sayLast},say,basis:()=>[Math.sin(ctrlYaw),Math.cos(ctrlYaw)],get ctrlYaw(){return ctrlYaw},get rcFrozen(){return rcFrozen},get camIdle(){return camIdle},reset};
 </script>
 </body>
 </html>
