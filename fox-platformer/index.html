@@ -36,7 +36,7 @@ addEventListener('load',function(){setTimeout(function(){foxFail('files did not 
 import * as THREE from 'three';
 import {initVisuals} from './visuals.js';
 import {call,endCall,updCall,calling} from './radio.js';
-import {initMotion} from './motion.js';
+import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
 import {initRoof} from './rooftop.js';
 import {sfx,mood,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
@@ -379,6 +379,7 @@ $('ovBtn').addEventListener('click',()=>{if(paused){resume();return;}reset();});
 function drawMute(){$('ovMute').textContent=isMuted()?'SOUND: OFF':'SOUND: ON';$('ovMus').textContent=musicOff()?'MUSIC: OFF':'MUSIC: ON';$('ovMus').style.display=isMuted()?'none':'';}drawMute();
 $('ovMus').addEventListener('click',()=>{setMusicOff(!musicOff());drawMute();});
 $('ovMute').addEventListener('click',()=>{setMuted(!isMuted());drawMute();});
+try{if(Object.keys(localStorage).some(k=>k.startsWith('foxBest_')))$('ovNext').style.display='';}catch(_){} // finished before: the title offers the next chapter too
 $('ovNext').addEventListener('click',()=>{location.href='./chapter2.html'+location.search;});
 $('ovBtn2').addEventListener('click',()=>{resume();reset();});
 
@@ -553,7 +554,7 @@ function update(dt){
   if(fox.y<-5){fox.x=-14;fox.z=3;fox.y=0;}
   const sp=Math.hypot(fox.vx,fox.vz);
   if(sp>.6&&fox.arm<=0)fox.ry+=angDiff(fox.ry,Math.atan2(fox.vx,fox.vz))*Math.min(1,13*dt);
-  {const a=Math.floor(fox.anim/Math.PI);fox.anim+=sp*dt*2.2;if(fox.grounded&&sp>1.5&&Math.floor(fox.anim/Math.PI)!==a){sfx('step');splash(fox.x,fox.y,fox.z,4,1.3);}}
+  {const a=Math.floor(fox.anim/Math.PI);fox.anim+=strideRate(sp)*dt;if(fox.grounded&&sp>1.5&&Math.floor(fox.anim/Math.PI)!==a){sfx('step');splash(fox.x,fox.y,fox.z,4,1.3);}}
   fox.squash*=Math.exp(-9*dt);
   updCam(dt);
   // pickups
@@ -627,7 +628,7 @@ function updateGuard(dt){
   const watching=g.calm<=0&&(g.state==='patrol'||g.state==='check'||g.state==='return'||g.state==='home'||g.state==='search');
   if(watching&&sees())g.meter+=dt/.4;else if(g.state==='alert'&&g.prev==='chase')g.meter=1;else g.meter=Math.max(0,g.meter-dt*1.5);
   if(g.meter>=1&&watching){sfx('alert');g.state='alert';g.timer=.75;g.prev='chase';g.vx=g.vz=0;stats.seen=(stats.seen||0)+1;} // spotted: a beat to react, then he comes for you
-  {const b=Math.floor(g.anim/Math.PI);g.anim+=spd*dt*2.4;if(g.state==='chase'&&Math.floor(g.anim/Math.PI)!==b){const q=clamp(1.2-Math.hypot(fox.x-g.x,fox.z-g.z)/12,.2,1);sfx('stomp',q);splash(g.x,0,g.z,7,2);shake=Math.max(shake,.24*q);}}
+  {const b=Math.floor(g.anim/Math.PI);g.anim+=strideRate(spd,true)*dt;if(g.state==='chase'&&Math.floor(g.anim/Math.PI)!==b){const q=clamp(1.2-Math.hypot(fox.x-g.x,fox.z-g.z)/12,.2,1);sfx('stomp',q);splash(g.x,0,g.z,7,2);shake=Math.max(shake,.24*q);}}
   // visuals
   const st=g.state,ko=st==='ko',asleep=st==='sleep';MO.bearPose(dt,g,{wakeLeft:g.timer/WAKE});
   const cs=(st==='patrol'||st==='alert'||st==='check'||st==='return'||st==='home'||st==='search');

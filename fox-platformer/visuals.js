@@ -335,7 +335,7 @@ export function initVisuals(o){
     for(const b of bulbs)b.material.color.copy(b.userData.c).multiplyScalar(.04+.96*f);
     for(const s of haze){s.position.x=s.userData.x+Math.sin(U.t.value*.13+s.userData.x)*1.6;s.material.opacity=.035+.05*f;}
     for(const m of floorOld)m.visible=false;
-    camera.rotateX(innerWidth<innerHeight?.065:.075); // tip the view up a little so the skyline shows (the game re-aims the camera every frame)
+    camera.rotateX((innerWidth<innerHeight?.065:.075)*(o.tilt?o.tilt():1)); // tip the view up a little so the skyline shows (the game re-aims the camera every frame)
     size();floor.material.uniforms.uOn.value=level<3?1:0;
     if(level<3&&(level<1||n%2))mirror();
     renderer.setRenderTarget(main);renderer.render(scene,camera);

@@ -55,7 +55,9 @@ body.call :is(.hud,.btn,#objw,#stick){visibility:hidden}
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(262px + env(safe-area-inset-bottom));width:190px;height:12px;border:1px solid #5fd0ff;border-radius:7px;background:rgba(5,10,22,.7);display:none;overflow:hidden;pointer-events:none}#bar i{display:block;height:100%;width:0;background:#5fd0ff}
 body:has(#ov[style*="flex"]) :is(#mini,#bar),body.call :is(#mini,#bar){visibility:hidden}
 #scope{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(transparent 46%,rgba(2,8,18,.78) 82%)}body.aim #scope{opacity:1}
-@media (max-height:480px){#bChip{bottom:calc(102px + env(safe-area-inset-bottom))}#mini{top:calc(66px + env(safe-area-inset-top))}#bar{bottom:calc(66px + env(safe-area-inset-bottom))}}
+@media (max-height:480px){#bChip{bottom:calc(102px + env(safe-area-inset-bottom))}#mini{top:calc(92px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));transform:none;width:min(270px,36vw)}#bar{bottom:calc(66px + env(safe-area-inset-bottom))}}
 #ov.title .sm:empty{display:none}#ovBtn:disabled{opacity:.55}
 @media (min-aspect-ratio:1/1){#ov.title h1{font-size:min(6.4vw,84px)!important}#ov.title p{max-width:36vw}}
 @media (min-aspect-ratio:1/1) and (max-height:480px){#ov.title{padding-top:max(5vh,14px)}#ov.title #ovBtn{margin-top:12px;padding:10px 34px}#ov.title .sm{margin-top:7px;padding:6px 18px!important}}
+#xh{position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #7fe3ff;border-radius:50%;opacity:0;pointer-events:none;z-index:2;box-shadow:0 0 8px #19e0ff}#xh:after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#dff8ff}body.aim #xh{opacity:.9}body.hot #xh{border-color:#ffe45e;box-shadow:0 0 10px #ffb020}body.head #xh{border-color:#ff4a5e;box-shadow:0 0 12px #ff2040;transform:scale(.7)}
+@media (min-width:760px){#mini{left:calc(14px + env(safe-area-inset-left));transform:none;top:calc(100px + env(safe-area-inset-top));width:300px}}

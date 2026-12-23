@@ -1,30 +1,28 @@
-// CYBERFOX Chapter 2: the war room. All of this level's gameplay is here; looks, bodies, sounds and blasts are shared with Chapter 1.
+// CYBERFOX: the game for Chapters 2 and 3 (squads and the chip rifle). Each chapter's room, bears and posters are in its own file (level2.js, level3.js).
+// Looks, bodies, sounds and blasts are shared with Chapter 1.
 // Movement, camera, buttons and path-finding started as a copy of index.html. If the feel changes in one, change the other.
 import * as THREE from 'three';
 import {initVisuals,wireBear} from './visuals.js';
 import {call,endCall,updCall,calling,chat,endChat,updChat} from './radio.js';
-import {initMotion} from './motion.js';
+import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
-import {sfx,mood,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
+import {sfx,mood,lullaby,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
+
+const LV=await import(document.documentElement.dataset.level==='3'?'./level3.js':'./level2.js'),C3=LV.ID===3;
 
 /* ---------- tuning ---------- */
 const G=24, JUMP=8.7, RUN=6.4, ACC=30, FRIC=17, AIRACC=11, FR=0.38;
 const CONE_FULL={L:7,half:36*Math.PI/180}, CONE_SHORT={L:3.4,half:30*Math.PI/180};
 const R_KO=2.8,R_FLEE=5.2,FUSE_AFTER=0.35,WAKE=1.4,CHECK_SPEED=3.2,PATROL_SPEED=2.4,KO_TIME=9;
 const SLEEPS=[9,11.5,14,16.5]; // the squad wakes one at a time
-const CHIP_TIME=8,CHIPS=2,CHIP_REACH=13,COPY_TIME=4,START={x:-15.2,z:0};
+const CHIP_TIME=8,HEAD_TIME=3,JOLT=.95,CHIPS=2,CHIP_REACH=13,COPY_TIME=4;
+const SONG=11,AWAKE=7.5,UNLOCK=2.2,LIFT=13; // Chapter 3: how long the lullaby plays, how long they are up, seconds per lock, seconds until the elevator comes
+const {START,SQUAD,CASE,SPARE}=LV;
 const DOORX=19.95;
 const ROOM={x0:-19.7,x1:19.5,z0:-11.5,z1:11.5,y0:.5,y1:7};
-// [x, z, which way he looks when he stops, for how long]
-const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
-const SQUAD=[
-  {boss:true,round:[[4,-2.6,S_,3.2],[7.7,-.2,W,3.6],[9.3,-5,N,2.2],[7.7,.4,W,3],[4,2.6,N,3.2]]},
-  {round:[[-7.6,.2,S_,1.6],[-7.6,-10.3],[-2.2,-10.4,E,1.6],[-1.9,-1.4]]},
-  {round:[[-7.6,7.4,W,2],[-1.4,7.4],[-1.4,1.2,E,1.4],[-7.6,1.4]]},
-  {round:[[14.6,-.4,E,1.2],[14.6,9.8,W,2],[8.6,9.9],[8.9,2.2,W,1.2]]}];
 /* ---------- renderer / scene ---------- */
 const canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:devicePixelRatio<2,powerPreference:'high-performance'});
@@ -64,51 +62,21 @@ function sign(txt,col,w,h,x,y,z,ry){
   const m=new THREE.MeshBasicMaterial({map:tex(txt,col,256,64,'rgba(6,4,14,.85)'),toneMapped:false});signs.push(m);
   const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry;scene.add(o);
 }
-/* ---------- the war room ---------- */
-const wallM=mat(0x1d1b27),metal=mat(0x2c3038),crateM=mat(0x5b4630),crateTop=mat(0x7a6548),rackM=mat(0x22252d),tableM=mat(0x2b2f38);
-bx(47,.5,25,mat(0x14111b),-2.8,-.25,0);
-bx(41.6,8,.5,wallM,-.2,4,-12.25);bx(.5,8,25,wallM,-20.45,4,0);bx(41.6,8,.5,wallM,-.2,4,12.25);
-bx(.6,8,10.5,wallM,20.1,4,-6.75);bx(.6,8,10.5,wallM,20.1,4,6.75);bx(.6,4.4,3,wallM,20.1,5.8,0);
-const pinkN=neonMat(0xff2fa8,1.6),cyanN=neonMat(0x19e0ff,1.8),amberN=neonMat(0xffb020,1.6),redN=neonMat(0xff3040,1.8,2);
-bx(40,.1,.1,cyanN,0,5.4,-11.93);bx(40,.1,.1,cyanN,0,5.4,11.93);bx(.1,.1,24,amberN,-20.15,5.4,0);bx(.12,.12,24,redN,19.7,5.2,0);
-// server racks: tall, so they block his view. Little status lights blink on both long sides
-const leds=[[],[],[]];let lk=5;const lr=()=>{lk=(lk*16807)%2147483647;return lk/2147483647;};
-function rack(cx,cz,w,d){solid(cx,cz,w,d,3,rackM);bx(w+.08,.1,d+.08,metal,cx,3.05,cz);
-  const n=Math.max(1,Math.round(d/.9));for(const s of[-1,1])for(let i=0;i<n;i++)for(let j=0;j<5;j++)if(lr()<.8)leds[lr()*3|0].push([cx+s*(w/2+.02),.55+j*.5,cz-d/2+(i+.5)*d/n+(lr()-.5)*.2,.05,.07,.18+lr()*.4]);}
-[[-11,-5.5,1.4,7],[-11,5,1.4,4.4],[-4.6,-6.4,1.4,6],[-4.6,4.3,1.4,2.8],[11.6,-5.6,1.4,6],[11.6,5.6,1.4,6]].forEach(a=>rack(...a));
-leds.forEach((L,k)=>{const q=new THREE.InstancedMesh(BOXG,neonMat([0x30ff80,0x19e0ff,0xffb020][k],2,3+k*2),L.length),M=new THREE.Matrix4();L.forEach(([x,y,z,w,h,d],i)=>{M.makeScale(w,h,d).setPosition(x,y,z);q.setMatrixAt(i,M);});q.frustumCulled=false;scene.add(q);});
-function crate(cx,cz,w,d,h){solid(cx,cz,w,d,h,crateM);bx(w+.06,.06,d+.06,crateTop,cx,h,cz);}
-crate(0,-8.2,2,2,1);crate(16.6,8,1.8,1.8,1);crate(-15.6,-9.6,1.8,1.8,1);crate(-15.2,9.7,1.8,1.8,1);
-// gallery along the south wall: climb the crate, look over the whole room
-solid(-6.6,10.3,15,1.6,2,mat(0x2b2f38));bx(15,.08,.1,amberN,-6.6,2.04,9.46);bx(15,.05,.05,metal,-6.6,2.9,9.5);for(let i=0;i<6;i++)bx(.05,.9,.05,metal,-14+i*2.96,2.45,9.5);
-// the map table (the plans are in here) and the long briefing table
-const TABLE={x:4,z:0,w:4.4,d:2.6};
-solid(TABLE.x,TABLE.z,TABLE.w,TABLE.d,.95,tableM);bx(4.6,.1,2.8,metal,4,.96,0);bx(4.1,.03,2.3,neonMat(0x0a4258,.6),4,1.02,0);
-for(const s of[-1,1]){bx(4.5,.05,.05,cyanN,4,1,s*1.4);bx(.05,.05,2.8,cyanN,4+s*2.28,1,0);}
-solid(4,6.4,6,1.5,.9,tableM);bx(6.2,.08,1.7,metal,4,.92,6.4);
-{const paper=mat(0xd6d2c4),st=mat(0x39404c);for(let i=0;i<5;i++){bx(.42,.02,.56,paper,1.8+i*1.1,.97,6.2+(i%2)*.4).rotation.y=(i-2)*.2;for(const s of[-1,1]){cyl(.26,.1,.26,st,1.8+i*1.1,.5,6.4+s*1.35);cyl(.05,.5,.05,st,1.8+i*1.1,.25,6.4+s*1.35);}}}
-// the city, in light, with a pin in every home
-const holo=new THREE.Group();holo.position.set(4,1.05,0);scene.add(holo);
-const holoM=new THREE.MeshBasicMaterial({color:0x1fb4e8,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false}),pinM=new THREE.MeshBasicMaterial({color:0xff3a58,toneMapped:false});
-{const n=11*6,q=new THREE.InstancedMesh(BOXG,holoM,n),p=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.045),pinM,n),M=new THREE.Matrix4();let k=0;for(let i=0;i<11;i++)for(let j=0;j<6;j++){const h=.12+lr()*lr()*1.1*(1.2-Math.hypot(i-5,(j-2.5)*1.6)/7),x=(i-5)*.36,z=(j-2.5)*.36;M.makeScale(.26,h,.26).setPosition(x,h/2,z);q.setMatrixAt(k,M);M.makeScale(1,1.4,1).setPosition(x,h+.09,z);p.setMatrixAt(k++,M);}holo.add(q,p);q.frustumCulled=p.frustumCulled=false;}
-// fuel barrels
-const barrels=[];
-[[-.6,-4.6],[8.4,7.6],[15.9,-3],[-13.4,8.2]].forEach(([x,z])=>{
-  const s={x0:x-.45,x1:x+.45,z0:z-.45,z1:z+.45,top:1.1};solids.push(s);
-  barrels.push({s,x,z,live:true,m:[mesh(new THREE.CylinderGeometry(.45,.45,1.1,10),mat(0x3b4a3a),x,.55,z),mesh(new THREE.CylinderGeometry(.47,.47,.1,10),neonMat(0xffb020,1.2),x,.7,z)]});
-});
 // wall screens and company posters
 function board(w,h,x,y,z,ry,draw,cw=512){const c=document.createElement('canvas');c.width=cw;c.height=Math.round(cw*h/w);draw(c.getContext('2d'),c.width,c.height);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const m=new THREE.MeshBasicMaterial({map:t});signs.push(m);const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry;scene.add(o);bx(ry?.06:w+.16,h+.16,ry?w+.16:.06,metal,x-(ry?Math.sin(ry)*.05:0),y,z-(ry?0:Math.sign(-z)*.05));}
 const T=(x,t,X,Y,f,c,a='center')=>{x.font=f;x.fillStyle=c;x.textAlign=a;x.fillText(t,X,Y);};
-board(9,3.2,4,3.9,-11.9,0,(x,w,h)=>{x.fillStyle='#061019';x.fillRect(0,0,w,h);x.strokeStyle='#12506b';for(let i=0;i<w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();}for(let i=0;i<h;i+=32){x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke();}
-  let k=9;const r=()=>(k=(k*16807)%2147483647)/2147483647;for(let i=0;i<150;i++){x.fillStyle=r()<.5?'#ff3a58':'#7a2030';x.beginPath();x.arc(20+r()*(w-40),120+r()*(h-150),4,0,7);x.fill();}
-  x.fillStyle='rgba(6,16,25,.85)';x.fillRect(0,0,w,96);T(x,'OPERATION BEDTIME',w/2,58,'bold 54px sans-serif','#8fe6ff');T(x,'ONE BEAR. EVERY HOME. 3 DAYS.',w/2,88,'bold 22px sans-serif','#ffb0bd');},1024);
 const face=(x,X,Y,s,ear)=>{x.beginPath();x.arc(X,Y,s,0,7);x.fill();for(const m of[-1,1]){x.beginPath();if(ear==='bear')x.arc(X+m*s*.75,Y-s*.75,s*.36,0,7);else{x.moveTo(X+m*s*.2,Y-s*.85);x.lineTo(X+m*s*.95,Y-s*1.75);x.lineTo(X+m*s*.98,Y-s*.2);}x.fill();}};
-board(5.4,2.5,-15.6,3.6,-11.9,0,(x,w,h)=>{x.fillStyle='#e9e2d2';x.fillRect(0,0,w,h);T(x,'FUZZ TECH INDUSTRIES',w/2,40,'bold 30px sans-serif','#1f5f9c');T(x,'EMPLOYEES OF THE YEAR',w/2,64,'bold 17px sans-serif','#3a3f4a');
-  for(let i=0;i<4;i++){const X=68+i*125;x.fillStyle='#b9c4cc';x.fillRect(X-46,78,92,104);x.fillStyle=i===2?'#8c98a5':'#7a5238';face(x,X,138,28,i===2?'fox':'bear');x.fillStyle='#3a3f4a';x.fillRect(X-40,166,80,16);if(i===2){x.fillStyle='#14151a';x.fillRect(X-50,118,100,24);T(x,'REMOVED',X,136,'bold 18px sans-serif','#ff5a6a');}T(x,['2096','2097','2098','2099'][i],X,206,'bold 17px sans-serif','#3a3f4a');}});
-board(2.7,3.4,-20.1,3.2,6,E,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle=x.strokeStyle='#5cc0ff';wireBear(x,w/2,236,165,2.6);x.globalCompositeOperation='destination-over';x.fillStyle='#04101f';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';T(x,'WE HOLD YOU CLOSE',w/2,478,'bold 42px sans-serif','#cfeaff');T(x,'FUZZ TECH',w/2,562,'bold 70px sans-serif','#5cc0ff');T(x,'INDUSTRIES',w/2,622,'bold 56px sans-serif','#5cc0ff');});
-board(2.6,1.7,-1.5,2.9,-11.9,0,(x,w,h)=>{x.fillStyle='#d9b233';x.fillRect(0,0,w,h);x.fillStyle='#14151a';x.fillRect(14,14,w-28,74);T(x,'NOTICE',w/2,72,'bold 58px sans-serif','#d9b233');T(x,'UNATTENDED BEARS',w/2,160,'bold 44px sans-serif','#14151a');T(x,'WILL HUG',w/2,215,'bold 44px sans-serif','#14151a');T(x,'EACH OTHER',w/2,270,'bold 44px sans-serif','#14151a');});
-sign('BREAKER','#ffe45e',3,.8,15.4,4.3,-11.9,0);sign('EXIT \u25B6','#30ff80',2.6,.65,19.7,4.5,0,-Math.PI/2);
+const wallM=mat(0x1d1b27),metal=mat(0x2c3038),crateM=mat(0x5b4630),crateTop=mat(0x7a6548),cyanN=neonMat(0x19e0ff,1.8);
+bx(47,.5,25,mat(0x14111b),-2.8,-.25,0);
+bx(41.6,8,.5,wallM,-.2,4,-12.25);bx(.5,8,25,wallM,-20.45,4,0);bx(41.6,8,.5,wallM,-.2,4,12.25);
+bx(.6,8,10.5,wallM,20.1,4,-6.75);bx(.6,8,10.5,wallM,20.1,4,6.75);bx(.6,4.4,3,wallM,20.1,5.8,0);
+const room=LV.build({THREE,scene,mat,neonMat,mesh,bx,sph,cyl,solid,board,T,face,sign,wireBear,BOXG,SPH,CYL,wallM,metal,crateM,crateTop,cyanN});
+// fuel barrels
+const barrels=[];
+LV.BARRELS.forEach(([x,z])=>{
+  const s={x0:x-.45,x1:x+.45,z0:z-.45,z1:z+.45,top:1.1};solids.push(s);
+  barrels.push({s,x,z,live:true,m:[mesh(new THREE.CylinderGeometry(.45,.45,1.1,10),mat(0x3b4a3a),x,.55,z),mesh(new THREE.CylinderGeometry(.47,.47,.1,10),neonMat(0xffb020,1.2),x,.7,z)]});
+});
 // door
 const door=new THREE.Group();scene.add(door);
 bx(.3,3.6,3,mat(0x464c58),0,1.8,0,door);bx(.34,.14,2.2,mat(0x181b22),0,2.6,0,door);
@@ -116,28 +84,27 @@ const lockM=new THREE.MeshBasicMaterial({color:0xff2040});bx(.4,.3,.3,lockM,-.05
 door.position.set(DOORX,0,0);
 bx(.5,.18,3.6,cyanN,19.75,3.7,0);bx(.5,3.7,.18,cyanN,19.75,1.85,-1.7);bx(.5,3.7,.18,cyanN,19.75,1.85,1.7);
 const beyond=bx(.1,3.6,3,new THREE.MeshBasicMaterial({color:0x30ff80}),21.6,1.8,0);
-const PANEL={x:15.4,z:-11.7,y:1.6};
+const PANEL=LV.PANEL||{x:0,y:-50,z:0},TABLE=LV.TABLE||{x:0,z:99,w:0,d:0}; // no breaker or map table in Chapter 3
 const panel=new THREE.Group();panel.position.set(PANEL.x,PANEL.y,PANEL.z);scene.add(panel);
 bx(1.5,1.9,.25,mat(0x555a66),0,0,0,panel);bx(1.1,1.4,.05,mat(0x22252d),0,0,.14,panel);
 bx(.14,.6,.1,mat(0xcc2222),.2,.1,.2,panel);
 const pLed=new THREE.MeshBasicMaterial({color:0x30ff60});bx(.2,.2,.1,pLed,-.3,.55,.2,panel);
 bx(.1,.1,.02,mat(0xd8b400),0,-.7,.18,panel);
-bx(2.4,.04,1.2,mat(0xd8b400),PANEL.x,.03,-11.1);
+bx(2.4,.04,1.2,mat(0xd8b400),PANEL.x,LV.PANEL?.03:-50,-11.1);
 const beamG=new THREE.CylinderGeometry(.95,.6,6,24,1,true);{const q=beamG.attributes.position,a=[];for(let i=0;i<q.count;i++)a.push(1,1,1,q.getY(i)>0?0:1);beamG.setAttribute('color',new THREE.Float32BufferAttribute(a,4));}
-const beacon=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),PANEL.x,3.5,-10.4);
+const beacon=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),PANEL.x,LV.PANEL?3.5:-50,-10.4);
 // everything that never moves is glued together, one piece per material, so the phone has far less to draw
 {const by=new Map();for(const m of[...scene.children])if(m.isMesh&&!m.isInstancedMesh&&m.geometry.index&&!m.material.transparent&&m!==beacon&&m!==beyond&&!barrels.some(b=>b.m.includes(m))&&m.position.y>=.08){const l=by.get(m.material);l?l.push(m):by.set(m.material,[m]);}
   for(const[mt,L]of by){if(L.length<2)continue;const P=[],Q=[],V=[],I=[];let n=0;for(const m of L){m.updateMatrix();const g=m.geometry.clone().applyMatrix4(m.matrix),a=g.attributes;P.push(...a.position.array);Q.push(...a.normal.array);V.push(...a.uv.array);for(const i of g.index.array)I.push(i+n);n+=a.position.count;scene.remove(m);}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(V,2));g.setIndex(I);const o=new THREE.Mesh(g,mt);o.userData.merged=true;scene.add(o);}}
 
 // Volt's rifle, waiting in an open case by the way in
-const CASE={x:-15.4,z:5.2};
-solid(CASE.x,CASE.z,1.7,.8,.5,mat(0x20242e));{const l=bx(1.7,.06,.8,mat(0x20242e),CASE.x,.82,CASE.z+.55);l.rotation.x=-1.25;bx(1.5,.02,.6,neonMat(0x19e0ff,1.3),CASE.x,.52,CASE.z);}
+if(CASE){solid(CASE.x,CASE.z,1.7,.8,.5,mat(0x20242e));const l=bx(1.7,.06,.8,mat(0x20242e),CASE.x,.82,CASE.z+.55);l.rotation.x=-1.25;bx(1.5,.02,.6,neonMat(0x19e0ff,1.3),CASE.x,.52,CASE.z);}
 function makeRifle(){const g=new THREE.Group(),a=mat(0x272c36),b=mat(0x59636f),c=neonMat(0x35d6ff,2.2);
   bx(.075,.11,.5,a,0,0,0,g);bx(.05,.05,.52,b,0,.02,.48,g);bx(.09,.09,.1,a,0,.02,.74,g);bx(.06,.15,.24,a,0,-.05,-.33,g);bx(.05,.16,.08,a,0,-.12,-.1,g).rotation.x=.3;bx(.05,.17,.1,b,0,-.13,.1,g);
   const q=mesh(CYL,a,0,.125,.03,g);q.scale.set(.042,.3,.042);q.rotation.x=Math.PI/2;const l=mesh(CYL,c,0,.125,.185,g);l.scale.set(.034,.012,.034);l.rotation.x=Math.PI/2;bx(.082,.016,.34,c,0,.04,.02,g);return g;}
-const caseRifle=makeRifle();caseRifle.position.set(CASE.x,.78,CASE.z);caseRifle.rotation.set(0,Math.PI/2,0);caseRifle.scale.setScalar(1.25);scene.add(caseRifle);
-const spare=new THREE.Group();spare.position.set(-.2,2.7,10.3);scene.add(spare);bx(.3,.3,.07,mat(0x1d2a38),0,0,0,spare);bx(.2,.2,.09,neonMat(0x35d6ff,2.4,5),0,0,0,spare);
+const caseRifle=makeRifle();caseRifle.position.set(CASE?CASE.x:0,.78,CASE?CASE.z:0);caseRifle.rotation.set(0,Math.PI/2,0);caseRifle.scale.setScalar(1.25);scene.add(caseRifle);
+const spare=new THREE.Group();spare.position.set(...SPARE);scene.add(spare);bx(.3,.3,.07,mat(0x1d2a38),0,0,0,spare);bx(.2,.2,.09,neonMat(0x35d6ff,2.4,5),0,0,0,spare);
 const pick=new THREE.Group();scene.add(pick);
 /* ---------- fox ---------- */
 const russet=mat(0xc8531c),cream=mat(0xf2dcb8),dark=mat(0x1c1a20),vestM=mat(0x2f3d2c),olive=mat(0x4a5a3a);
@@ -206,7 +173,7 @@ function makeBear(def,i){
   const motion=initMotion({foxG:new THREE.Group(),fox:{},gg,bear:{head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,baton}});
   const g={y:1,i,def,boss:!!def.boss,root:gg,parts:{root:gg,head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,eyeM,bend:motion.bend},motion,cone,edge,coneF,coneS,edgeF,edgeS,coneM,edgeM,spEx,spQ,spZ,stars,sh,chipG,chipM,cnt,cc,ct,eyeM};
   resetBear(g);return g;}
-function resetBear(g){const p=g.def.round[0];Object.assign(g,{x:p[0],z:p[1],h:p[2]||0,vx:0,vz:0,wp:0,pause:p[3]||.8,look:p[2]??null,state:'patrol',prev:'patrol',timer:0,meter:0,t:g.i*1.7,phase:'',tx:0,tz:0,anim:0,downT:0,scan:0,hv:0,sp:0,koT:9,calm:0,lost:0,hunt:false,woke:false,chip:0,beep:0,mate:null,way:null,pathT:0,pathTo:'',shown:-1});g.motion.reset();g.root.visible=g.sh.visible=true;}
+function resetBear(g){const p=g.def.round[0];Object.assign(g,{x:p[0],z:p[1],h:p[2]||0,vx:0,vz:0,wp:0,pause:p[3]||.8,look:p[2]??null,state:'patrol',prev:'patrol',timer:0,meter:0,t:g.i*1.7,phase:'',tx:0,tz:0,anim:0,downT:0,scan:0,hv:0,sp:0,koT:9,calm:0,lost:0,hunt:false,woke:false,chip:0,beep:0,mate:null,way:null,pathT:0,pathTo:'',shown:-1});g.jolt=0;g.motion.reset();g.root.visible=g.sh.visible=true;}
 const MO=initMotion({foxG,fox:{body,head,armL,armR,legL,legR,tail},gg:new THREE.Group(),bear:{}});
 const bears=SQUAD.map(makeBear);
 const gone=g=>g.state==='out',busy=g=>g.state==='turn'||g.state==='clinch'||g.state==='out';
@@ -229,7 +196,7 @@ const nadeLeafG=new THREE.ConeGeometry(.08,.2,4),nadeFuseG=new THREE.SphereGeome
 const nades=[];let slowT=0;
 const BOOM=initBooms(scene),shock={x:0,y:0,z:0,t:9,flash:0};let stopT=0,kick=0;
 function explode(n){
-  const {x,y,z}=n.p,big=n.big||1,near=clamp(1.25-Math.hypot(fox.x-x,fox.z-z)/20,.35,1);boomL.position.set(x,y+1.2,z);boomL.intensity=300*big;
+  boomL.color.setHex(0xffa040);const {x,y,z}=n.p,big=n.big||1,near=clamp(1.25-Math.hypot(fox.x-x,fox.z-z)/20,.35,1);boomL.position.set(x,y+1.2,z);boomL.intensity=300*big;
   shake=Math.min(1.15,Math.max(shake,.95*near*big));kick=Math.max(kick,near);
   const again=shock.t<.45;Object.assign(shock,{x,y:y+.6,z,t:0,flash:again?0:.22*near});if(!again)stopT=.07;
   BOOM.boom(x,y,z,big,n.big?[0x8a2f1c,0x5a2014,0xd8b400,0x39393f]:undefined);
@@ -247,8 +214,8 @@ function updFx(dt){
 }
 /* ---------- the bear's glitchy voice box ---------- */
 const LINES={patrol:['I LOVE YOU! ...SCANNING.','HUGS ARE MANDATORY.','WHO WANTS A STORY?','BATTERIES INCLUDED. MERCY SOLD SEPARATELY.','SQUEEZE MY PAW. I DARE YOU.'],
-  alert:['HUG DETECTED!','NEW BEST FRIEND!','COME HERE, BUDDY!','CUDDLE PROTOCOL!'],sleep:['nap... ti... me...'],wake:['WHO UNPLUGGED ME?!'],check:["NOT MAD. JUST REWIRED."],
-  flee:['NOT THE STUFFING!'],ko:['hug... error... 404...'],return:['LET THERE BE LIGHT!'],search:['WHO THREW THAT?!','READY OR NOT, HERE I COME.','SOMEBODY NEEDS A HUG.'],card:['THAT IS MY CARD, BUDDY.','CARD THIEF! HUG THIEF!'],home:['AWW. HE LEFT.','COME BACK, BUDDY...','HUG... POSTPONED.'],turn:['BUDDY! COME HERE!','I LOVE YOU, SOLDIER!','GROUP HUG. NOW.'],lonely:['SOMEBODY? ANYBODY?','I WILL HUG MYSELF.'],alarm:['WHO TOOK THE BEDTIME PLANS?!'],boss:['EVERY HOME. EVERY BED.','THREE DAYS TO BEDTIME.','THE MAP DOES NOT LIE. IT HUGS.'],caught:['GOTCHA! BEST HUG EVER!','HUG DELIVERED.']};
+  alert:['HUG DETECTED!','NEW BEST FRIEND!','COME HERE, BUDDY!','CUDDLE PROTOCOL!'],sleep:['nap... ti... me...'],wake:C3?['IS IT MORNING?','WHO STOPPED THE MUSIC?']:['WHO UNPLUGGED ME?!'],check:["NOT MAD. JUST REWIRED."],
+  flee:['NOT THE STUFFING!'],ko:['hug... error... 404...'],return:['LET THERE BE LIGHT!'],search:['WHO THREW THAT?!','READY OR NOT, HERE I COME.','SOMEBODY NEEDS A HUG.'],card:['THAT IS MY CARD, BUDDY.','CARD THIEF! HUG THIEF!'],home:['AWW. HE LEFT.','COME BACK, BUDDY...','HUG... POSTPONED.'],turn:['BUDDY! COME HERE!','I LOVE YOU, SOLDIER!','GROUP HUG. NOW.'],lonely:['SOMEBODY? ANYBODY?','I WILL HUG MYSELF.'],alarm:['WHO TOOK THE BEDTIME PLANS?!'],lift:['WHO CALLED THE ELEVATOR?!'],boss:C3?['EARMUFFS ON. EYES OPEN.','NOBODY NAPS ON MY SHIFT.','TWO DAYS TO BEDTIME.']:['EVERY HOME. EVERY BED.','THREE DAYS TO BEDTIME.','THE MAP DOES NOT LIE. IT HUGS.'],hit:['OW! WHO DID THAT?!','OOF! RIGHT IN THE STUFFING!','HEY! THAT IS NOT A HUG!'],hith:['MY FACE! MY BUTTON EYE!','OW! NOT THE HEAD!'],hitz:['...ow... zzz...'],caught:['GOTCHA! BEST HUG EVER!','HUG DELIVERED.']};
 const sayC=document.createElement('canvas');sayC.width=640;sayC.height=112;const sayT=new THREE.CanvasTexture(sayC);sayT.colorSpace=THREE.SRGBColorSpace;
 const sayS=new THREE.Sprite(new THREE.SpriteMaterial({map:sayT,transparent:true,depthTest:false,toneMapped:false}));sayS.visible=false;sayS.renderOrder=10;scene.add(sayS);
 let sayFor=0,sayNext=4,sayLast='';
@@ -266,6 +233,7 @@ function updSay(dt){
 /* ---------- state ---------- */
 const fox={x:START.x,y:0,z:START.z,vx:0,vy:0,vz:0,ry:Math.PI/2,grounded:true,coyote:0,anim:0,squash:0,inv:0,cd:0,arm:0,hp:3};
 let ammo=2,chips=0,hasRifle=false,copy=0,copying=false,plans=false,state='play',power=true,powerT=0,shake=0,doorOpen=0,doorOpening=false,doorSnd=0,jumpBuf=0,gameT=0,stats={},objKey='',paused=false,pendingReset=false,losses=0,popped=0;
+let locks=[false,false,false],ci=0,songT=0,lift=-1,hitsBefore=0,songHud='',introT=0;const songOn=()=>C3&&lift<0&&songT<SONG,open_=()=>locks.filter(Boolean).length;
 let camYaw=Math.PI/2,inX=0,inY=0,throwReq=false,interactReq=false,aiming=false,aimK=0,aimP=.12,lock=null,rifleCd=0,recoil=0;
 // ---- camera: drag anywhere on the picture to look around. On its own it only turns gently with you when you run sideways ----
 // The stick is always relative to what is on screen. Arm length eases (quick in, slow out) and jumps do not bob the view.
@@ -286,41 +254,71 @@ function drawAmmo(){$('ammo').innerHTML='\uD83C\uDF4D \u00D7 '+ammo+(hasRifle?'<
 let toastT=0;
 function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1900);}
 function setObj(k,a,b){if(k===objKey)return;objKey=k;$('obj').innerHTML=a+(b?'<small>'+b+'</small>':'');}
+// Chapter 3: the lullaby. While it plays every bear but the watchman sleeps where he stands. When it stops they are up and looking
+function updSong(dt){if(!C3)return;
+  if(lift<0){const was=songOn();songT+=dt;if(songT>=SONG+AWAKE)songT=0;const on=songOn();if(was&&!on){sfx('chime');for(const g of bears)if(g.state==='sleep'){g.state='wake';g.timer=.9+g.i*.15;}}
+    if(on)for(const g of bears)if(!g.boss&&['patrol','home','search','alert','chase','flee','wake'].includes(g.state)){g.state='sleep';g.timer=1e9;g.meter=0;g.hunt=g.woke=false;g.vx=g.vz=g.sp=0;}
+    lullaby(on?(songT>SONG-2.6?2:1):0);
+  }else{lullaby(0);if(lift>0){const a=Math.ceil(lift);lift=Math.max(0,lift-dt);if(Math.ceil(lift)!==a&&a<=6)sfx('beep',.8);if(!lift){doorOpening=true;sfx('ding');toast('GET IN!');}}}
+  const n=lift>0?Math.ceil(lift):Math.ceil(songOn()?SONG-songT:SONG+AWAKE-songT),h=lift>=0?'<span style="color:#ffe45e">\u25B2 '+(lift>0?'ELEVATOR '+n:'ELEVATOR HERE')+'</span>':songOn()?'\u263E ASLEEP '+n:'<span style="color:#ff7a8a">\u25C9 AWAKE '+n+'</span>';if(h!==songHud){songHud=h;$('fuses').innerHTML=h;}}
+function nearLock(){if(!C3)return -1;for(let i=0;i<3;i++){const L=LV.LOCKS[i];if(!locks[i]&&Math.hypot(fox.x-L.x,fox.z-L.z)<1.9)return i;}return -1;}
+function unlock(){locks[ci]=true;copying=false;copy=0;sfx('unlock');shake=Math.max(shake,.2);const n=open_();toast(n===3?'ALL LOCKS OPEN':'LOCK '+n+' OF 3');if(n===1)chat('k1');if(n===3)chat('k3');}
+function callLift(){lift=LIFT;copying=false;chat('lift');wakeAll();}
 const left=()=>bears.filter(g=>!gone(g)).length;
 function updObjective(){
+  if(C3){updObjective3();return;}
   const hug=bears.some(g=>g.state==='hug'),ch=bears.some(g=>g.state==='chase'),c=bears.find(g=>g.chip>0&&!gone(g));
   if(hug)setObj('hug','HUGGED!','');
   else if(plans&&doorOpening&&doorOpen<.5)setObj('slow','The door is slow \u2014 keep moving!',left()?'They\u2019re coming':'');
   else if(plans)setObj('run'+(left()?1:0),left()?'RUN! Get to the exit':'Room clear. Walk out the exit',left()?'The whole squad is awake. The breaker still puts them down':'');
   else if(ch)setObj('chase','RUN! He wants a hug','Get out of sight, or climb up high');
-  else if(aiming)setObj(lock?'lock':'aim',lock?'Let go to fire':'Drag to aim at a bear',lock?'':'Let go with no target and you keep the chip');
+  else if(aiming)setObj(lock?(lockHead?'lockh':'lock'):'aim',lock?(lockHead?'HEAD SHOT: let go!':'Let go to fire'):'Put the beam on a bear',lock?(lockHead?'':'Aim for the head and it goes off sooner'):'Miss, and you have to go get the chip');
   else if(copying)setObj('c'+(copy*20|0),'Copying the plans \u2014 '+(copy*100|0)+'%',power?(nearTable()?'Stay by the table':'Go back to the table'):'The table is dead. Turn the power back on');
   else if(c)setObj('chip'+Math.ceil(c.chip),'Chip goes off in '+Math.ceil(c.chip)+'s','He hugs whoever is nearest');
   else if(!hasRifle)setObj('rifle','Pick up Volt\u2019s rifle','In the open case by the wall');
   else if(!power)setObj('dark','The squad is asleep, not for long','The map table is dead without power');
   else setObj('plans'+(chips?1:0),'Get the plans off the map table',chips?'Hold CHIP, drag to aim, let go to fire':'Sneak round behind them');
 }
-function reset(){
+function updObjective3(){
+  const c=bears.find(g=>g.chip>0&&!gone(g));
+  if(held())setObj('hug','HUGGED!','');
+  else if(lift===0)setObj('in','GET IN THE ELEVATOR','');
+  else if(lift>0)setObj('lift',left()?'Stay alive until it gets here':'Wait for the elevator',left()?'No more lullaby. Keep moving':'');
+  else if(bears.some(g=>g.state==='chase'))setObj('chase','RUN! He wants a hug',bears.some(g=>g.state==='chase'&&!g.boss)?'Hold out until the lullaby':'Get out of his sight');
+  else if(aiming)setObj(lock?(lockHead?'lockh':'lock'):'aim',lock?(lockHead?'HEAD SHOT: let go!':'Let go to fire'):'Put the beam on a bear',lock?(lockHead?'':'Aim for the head and it goes off sooner'):'Miss, and you have to go get the chip');
+  else if(copying)setObj('c'+(copy*20|0),'Opening the lock \u2014 '+(copy*100|0)+'%',nearLock()===ci?'Stay close':'Go back to it');
+  else if(c)setObj('chip'+Math.ceil(c.chip),'Chip goes off in '+Math.ceil(c.chip)+'s','He hugs whoever is nearest');
+  else if(open_()===3)setObj('call','Call the elevator','Far end of the hall. It will wake everyone');
+  else setObj('find'+open_()+(songOn()?1:0),'Find a way upstairs',songOn()?'Elevator locks: '+open_()+' of 3. One in each bedroom':'They are up. Stay out of sight');
+}
+function reset(keep){
   Object.assign(fox,{x:START.x,y:0,z:START.z,vx:0,vy:0,vz:0,ry:Math.PI/2,inv:0,cd:0,hp:3,grounded:true});endAim(false);
   MO.reset();for(const g of bears){resetBear(g);g.said='patrol';}
   for(const n of nades)scene.remove(n.g,n.s);nades.length=0;
   BOOM.clear();shock.t=9;stopT=kick=0;boomL.intensity=0;for(const p of parts){p.life=0;p.m.visible=false;}
-  booms.length=0;for(const b of barrels){b.live=true;for(const m of b.m)m.visible=true;if(!solids.includes(b.s))solids.push(b.s);}
+  for(const m of loose)scene.remove(m);loose.length=0;for(const g of bears)g.jolt=0;holdT=0;flashT=0;traceT=0;
+  rifleCd=0;booms.length=0;for(const b of barrels){b.live=true;for(const m of b.m)m.visible=true;if(!solids.includes(b.s))solids.push(b.s);}
   slowT=0;sayFor=0;sayNext=2.5;sayS.visible=false;endCall();endChat();
-  ammo=2;chips=0;hasRifle=false;caseRifle.visible=true;spare.visible=true;copy=0;copying=plans=false;popped=0;power=true;powerT=0;doorOpen=0;doorOpening=false;gameT=0;objKey='';stats={thrown:0,shots:0,hits:0};
+  ammo=2;chips=0;hasRifle=false;caseRifle.visible=true;spare.visible=true;copy=0;copying=plans=false;popped=0;power=true;powerT=0;doorOpen=0;doorOpening=false;objKey='';
+  hitsBefore=keep?hitsBefore+(stats.hits||0):0;if(!keep||!C3){gameT=0;hitsBefore=0;}stats={thrown:0,shots:0,hits:0};
+  // Chapter 3: he already has the rifle, and after a knockout the locks he opened stay open
+  if(C3){hasRifle=true;chips=CHIPS;caseRifle.visible=false;if(!keep){locks=[false,false,false];introT=1.2;}songT=keep?0:-4;lift=-1;ci=0;for(const g of bears)if(!g.boss){g.state=g.said='sleep';g.timer=1e9;}}hud0();
   pendingReset=false;state='play';$('ov').style.display='none';shake=0;aimK=0;recoil=0;
   camYaw=Math.PI/2;camPitch=CAM.pitch;camArm=1;camHold=0;camGY=0;camLead[0]=camLead[1]=0;camAnchor.set(fox.x,fox.y,fox.z);camLook.set(fox.x+2,1,fox.z);
   drawHP();drawAmmo();updObjective();
 }
+const hud0=()=>{songHud='';if(!C3)$('fuses').textContent='';};
 function win(){
-  state='win';endAim(false);endChat();clearInput();$('ovBtn').textContent='PLAY AGAIN';call(['e1','e2','e3'],()=>{$('ov').style.display='flex';sfx('win');});
-  $('ovT').textContent='CHAPTER 2 COMPLETE';$('ovT').style.color='#8ff3ff';const all=popped===bears.length,ok=fox.hp===3,n=1+all+ok;let best=0;
-  try{best=+localStorage.getItem('foxBest_ch2')||0;if(!best||gameT<best)localStorage.setItem('foxBest_ch2',gameT.toFixed(2));}catch(_){}
+  state='win';showNext(true);endAim(false);endChat();clearInput();$('ovBtn').textContent='PLAY AGAIN';call(LV.CALL,()=>{$('ov').style.display='flex';sfx('win');});
+  $('ovT').textContent='CHAPTER '+LV.ID+' COMPLETE';$('ovT').style.color='#8ff3ff';const all=popped===bears.length,ok=!(stats.hits||hitsBefore),n=1+all+ok;let best=0;
+  try{best=+localStorage.getItem('foxBest_ch'+LV.ID)||0;if(!best||gameT<best)localStorage.setItem('foxBest_ch'+LV.ID,gameT.toFixed(2));}catch(_){}
   $('ovS').innerHTML=[0,1,2].map(i=>'<span class="'+(i<n?'':'no')+'" style="animation-delay:'+(.15+i*.22)+'s">'+(i<n?'\u2605':'\u2606')+'</span>').join('');
-  $('ovA').textContent='THE WAR ROOM \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 NEW BEST':' \u00B7 best '+best.toFixed(1)+'s');
-  $('ovB').innerHTML=[[1,'Got the plans','done'],[all,'Popped the whole squad',popped+' / '+bears.length],[ok,'No damage',ok?'done':(3-fox.hp)+' hit'+(fox.hp===2?'':'s')]].map(([y,a,b])=>'<span class="r'+(y?' y':'')+'"><span><b>\u2605</b>'+a+'</span><span>'+b+'</span></span>').join('');
+  $('ovA').textContent=LV.TITLE+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 NEW BEST':' \u00B7 best '+best.toFixed(1)+'s');
+  $('ovB').innerHTML=[[1,C3?'Caught the elevator':'Got the plans','done'],[all,'Popped the whole squad',popped+' / '+bears.length],[ok,'No damage',ok?'done':(stats.hits+hitsBefore)+' hit'+(stats.hits+hitsBefore===1?'':'s')]].map(([y,a,b])=>'<span class="r'+(y?' y':'')+'"><span><b>\u2605</b>'+a+'</span><span>'+b+'</span></span>').join('');
 }
 $('ovBtn').addEventListener('click',()=>{if(paused){resume();return;}reset();});
+$('ovNext').addEventListener('click',()=>{location.href='./chapter3.html'+location.search;});
+const showNext=y=>{$('ovNext').style.display=y&&!C3?'':'none';};try{showNext(!!localStorage.getItem('foxBest_ch'+LV.ID));}catch(_){showNext(false);} // on the title once this chapter has been finished
 function drawMute(){$('ovMute').textContent=isMuted()?'SOUND: OFF':'SOUND: ON';$('ovMus').textContent=musicOff()?'MUSIC: OFF':'MUSIC: ON';$('ovMus').style.display=isMuted()?'none':'';}drawMute();
 $('ovMus').addEventListener('click',()=>{setMusicOff(!musicOff());drawMute();});
 $('ovMute').addEventListener('click',()=>{setMuted(!isMuted());drawMute();});
@@ -376,7 +374,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if
   if(k===' '||k.startsWith('arrow'))e.preventDefault();
   if(k===' '||k==='enter'){if($('ov').classList.contains('title')){resume();return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='c')startAim();if(k==='r'){if(paused)resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='c')endAim(true);keys[e.key.toLowerCase()]=false;});
-function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';$('ovBtn').textContent='RESUME';$('ovBtn2').style.display='block';$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();endAim(false);}
+function pause(){if(state!=='play'||paused)return;paused=true;showNext(false);$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';$('ovBtn').textContent='RESUME';$('ovBtn2').style.display='block';$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();endAim(false);}
 function clearInput(){sv=[0,0];stickId=null;knob.style.transform='';throwReq=interactReq=false;endAim(false);jumpBuf=0;for(const k in keys)keys[k]=false;}
 function resume(){paused=false;$('ov').classList.remove('title');setPlaying(true);clearInput();$('ovBtn2').style.display='none';$('ovBtn').textContent='RESTART';$('ov').style.display='none';last=performance.now();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();endCall();}});
@@ -384,7 +382,7 @@ addEventListener('pagehide',pause);addEventListener('blur',()=>clearInput());
 function camBasis(){return [Math.sin(camYaw),Math.cos(camYaw)];}
 canvas.addEventListener('pointerdown',e=>{if(lookId!==null)return;e.preventDefault();lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY;try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
 canvas.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;look(e.clientX-lookX,e.clientY-lookY);lookX=e.clientX;lookY=e.clientY;});
-function look(dx,dy){const k=2.6/Math.min(innerWidth,innerHeight)*(aiming?(lock?.3:.55):1);camYaw-=dx*k;if(aiming)aimP=clamp(aimP+dy*k*.5,-.05,.45);else camPitch=clamp(camPitch+dy*k*.6,CAM.pMin,CAM.pMax);camHold=CAM.hold;}
+function look(dx,dy){const k=2.6/Math.min(innerWidth,innerHeight)*(aiming?(lock?.34:.5):1);camYaw-=dx*k;if(aiming)aimP=clamp(aimP+dy*k*.8,-.25,.5);else camPitch=clamp(camPitch+dy*k*.6,CAM.pMin,CAM.pMax);camHold=CAM.hold;}
 {const up=e=>{if(e.pointerId===lookId)lookId=null;};for(const n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,up);}
 function updCam(dt){
   camHold=lookId!==null?CAM.hold:Math.max(0,camHold-dt);const sp=Math.hypot(fox.vx,fox.vz);
@@ -430,22 +428,49 @@ function throwGrenade(){
 
 /* ---------- the chip rifle ---------- */
 const beamM_=new THREE.MeshBasicMaterial({color:0x35d6ff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),beam=new THREE.Mesh(BOXG,beamM_),dot=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0x9ff0ff,toneMapped:false})),tracer=new THREE.Mesh(BOXG,beamM_.clone());
-for(const m of[beam,dot,tracer]){m.layers.set(1);m.frustumCulled=false;m.visible=false;scene.add(m);}let traceT=0;
+for(const m of[beam,dot,tracer]){m.layers.set(1);m.frustumCulled=false;m.visible=false;scene.add(m);}let traceT=0,flashT=0,holdT=0;const TRACE=.24;
+const flashM=new THREE.MeshBasicMaterial({color:0xbff2ff,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),flash=new THREE.Group();flash.visible=false;scene.add(flash);
+for(let i=0;i<3;i++){const q=mesh(new THREE.OctahedronGeometry(.2),flashM,0,0,0,flash);q.scale.set(i===0?2.4:.5,i===1?2.4:.5,i===2?3.4:.5);q.layers.set(1);}
 const foxRifle=makeRifle(),muzzle=new THREE.Vector3(),aimTo=new THREE.Vector3();foxG.add(foxRifle);
-function startAim(){if(state!=='play'||paused||!hasRifle||aiming||held())return;if(chips<=0){toast('No chips left');sfx('deny');return;}if(rifleCd>0)return;aiming=true;lock=null;aimP=fox.y>1.5?.2:.1;document.body.classList.add('aim');}
-function endAim(fire){if(!aiming)return;aiming=false;document.body.classList.remove('aim');const g=lock;lock=null;if(!fire)return;if(g)shoot(g);else toast('No target. Chip saved');}
-// the beam sticks to a bear when it is close to him, so a thumb is good enough
-function findLock(){let best=null,ba=1;for(const g of bears){if(g.chip>0||busy(g))continue;const dx=g.x-fox.x,dz=g.z-fox.z,d=Math.hypot(dx,dz);if(d>27||segHit(fox.x,fox.z,g.x,g.z))continue;
-  const a=Math.abs(angDiff(camYaw,Math.atan2(dx,dz))),m=Math.max(.075,Math.atan(.75/d))*(g===lock?1.35:1);if(a<m&&a/m<ba){ba=a/m;best=g;}}return best;}
-function shoot(g){chips--;stats.shots++;rifleCd=.6;recoil=1;kick=Math.max(kick,.25);drawAmmo();sfx('chip');g.chip=CHIP_TIME;g.beep=0;g.shown=-1;
-  aimTo.set(g.x,1.5,g.z);line(tracer,muzzle,aimTo,.05);traceT=.16;for(let i=0;i<10;i++)emit('elec',g.x,1.6,g.z,(Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4,.35,.08,7);
-  toast('Chip\u2019s in. He has no idea');}
+function startAim(){if(state!=='play'||paused||!hasRifle||aiming||held())return;if(chips<=0){toast('No chips left');sfx('deny');return;}if(rifleCd>0)return;aiming=true;lock=null;aimP=fox.y>1.5?.2:.045;document.body.classList.add('aim');}
+// a quick tap only lowers the rifle again; once it is up, letting go fires at whatever the beam is on
+function endAim(fire){if(!aiming)return;aiming=false;document.body.classList.remove('aim','hot','head');const g=lock;lock=null;if(fire&&aimK>.6)shoot(g);}
+// Where the shot would land: a straight line out of the middle of the screen. No help lining up, only a slower turn while you are on him
+const rayO=new THREE.Vector3(),rayD=new THREE.Vector3(),hp_=new THREE.Vector3(),tmp_=new THREE.Vector3();let lockHead=false;
+function boxRay(o,d,s,L){let t0=0,t1=L;for(const[p,q,lo,hi]of[[o.x,d.x,s.x0,s.x1],[o.y,d.y,-1,s.top],[o.z,d.z,s.z0,s.z1]]){if(Math.abs(q)<1e-9){if(p<lo||p>hi)return L;}else{let a=(lo-p)/q,b=(hi-p)/q;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return L;}}return t0>0?t0:L;}
+function segDist(a,b){ // closest the aim line gets to the line from a to b; returns [distance, how far along the aim line]
+  let best=9,at=0;for(let i=0;i<=6;i++){tmp_.lerpVectors(a,b,i/6).sub(rayO);const t=tmp_.dot(rayD),q=Math.sqrt(Math.max(0,tmp_.lengthSq()-t*t));if(q<best){best=q;at=t;}}return[best,at];}
+const hipV=new THREE.Vector3();
+function trace(){rayO.copy(camera.position);rayD.set(Math.sin(camYaw)*Math.cos(aimP),-Math.sin(aimP),Math.cos(camYaw)*Math.cos(aimP));
+  const skip=(fox.x-rayO.x)*rayD.x+(fox.z-rayO.z)*rayD.z+.3;rayO.addScaledVector(rayD,Math.max(0,skip)); // start level with Flint, so nothing behind him counts
+  let L=40;for(const s of solids)L=boxRay(rayO,rayD,s,L);
+  for(const[p,q,lo,hi]of[[rayO.x,rayD.x,-20.2,19.8],[rayO.y,rayD.y,.02,8],[rayO.z,rayD.z,-12,12]])if(q>1e-6)L=Math.min(L,Math.max(0,(hi-p)/q));else if(q<-1e-6)L=Math.min(L,Math.max(0,(lo-p)/q));
+  let hit=null;lockHead=false;
+  for(const g of bears){if(g.chip>0||busy(g))continue;g.parts.head.getWorldPosition(hp_);hp_.y+=.08;const k=g.boss&&!C3?1.13:1,[hd,ht]=segDist(hp_,hp_);hipV.set(g.x,g.state==='ko'?hp_.y:.45,g.z);const[bd,bt]=segDist(hipV,hp_),head=hd<.5*k&&g.state!=='ko';
+    const t=head?ht:bt;if((head||bd<.6*k)&&t>0&&t<L){L=t;hit=g;lockHead=head;}}
+  aimTo.copy(rayO).addScaledVector(rayD,L);
+  if(segHit(fox.x,fox.z,aimTo.x-rayD.x*.7,aimTo.z-rayD.z*.7)&&fox.y<1.2){const a=Math.atan2(aimTo.x-fox.x,aimTo.z-fox.z),d=rayDist(fox.x,fox.z,a,40),D=Math.hypot(aimTo.x-fox.x,aimTo.z-fox.z);if(d<D-.7){hit=null;aimTo.set(fox.x+Math.sin(a)*d,1.2+(aimTo.y-1.2)*d/D,fox.z+Math.cos(a)*d);}} // a corner is in the way of the barrel
+  return hit;}
+const loose=[]; // missed chips: they lie where they landed until Flint picks them up
+function dropChip(){const c=cellNear(clamp(aimTo.x,-19,18.5),clamp(aimTo.z,-10.5,10.5)),m=new THREE.Group();bx(.26,.26,.07,mat(0x1d2a38),0,0,0,m);bx(.17,.17,.09,neonMat(0x35d6ff,2.4,5),0,0,0,m);m.position.set(gX(c%GX),.55,gZ(c/GX|0));scene.add(m);loose.push(m);}
+function shoot(g){const head=g&&lockHead,dx=Math.sin(camYaw),dz=Math.cos(camYaw);
+  chips--;stats.shots++;rifleCd=.7;recoil=1;kick=Math.max(kick,1.1);shake=Math.max(shake,.72);stopT=g?.06:.03;drawAmmo();sfx('shot');if(navigator.vibrate)try{navigator.vibrate([70,30,40]);}catch(_){}
+  fox.vx-=dx*4.2;fox.vz-=dz*4.2;flashT=.09;holdT=.6;boomL.color.setHex(0x6fdcff);boomL.position.copy(muzzle);boomL.intensity=190;
+  line(tracer,muzzle,aimTo,1);traceT=TRACE;for(let i=0;i<6;i++)emit('smoke',muzzle.x,muzzle.y,muzzle.z,dx*(1+Math.random()*2),.6+Math.random(),dz*(1+Math.random()*2),.5,.1,0);
+  for(let i=0;i<(g?26:12);i++)emit(i%3?'elec':'spark',aimTo.x,aimTo.y,aimTo.z,(Math.random()-.5)*8+(g?dx*4:-dx*3),Math.random()*5,(Math.random()-.5)*8+(g?dz*4:-dz*3),.45,.07+Math.random()*.07,9);
+  if(!g){buildWalk();dropChip();toast('Missed! Go pick the chip up');return;}
+  if(head)stats.heads=(stats.heads||0)+1;g.chip=head?HEAD_TIME:CHIP_TIME;g.beep=.5;g.shown=-1;sfx('smack',clamp(1.3-Math.hypot(g.x-fox.x,g.z-fox.z)/26,.4,1));BOOM.fluff(aimTo.x,aimTo.y,aimTo.z);Object.assign(shock,{x:g.x,y:1.4,z:g.z,t:0,flash:.02});
+  g.jolt=JOLT;g.jhead=head;g.jx=dx;g.jz=dz;g.meter=0;
+  if(g.state!=='ko'){if(['patrol','home','search','alert','chase','flee'].includes(g.state)&&!g.hunt){g.state='search';g.timer=3.4;g.scan=99;g.tx=g.x;g.tz=g.z;g.way=null;g.vx=g.vz=0;}say(g,g.state==='sleep'?'hitz':head?'hith':'hit',1.8);g.said=g.state;}
+  toast(head?'HEAD SHOT! '+HEAD_TIME+' seconds':'Hit! '+CHIP_TIME+' seconds');}
 function line(m,a,b,w){m.visible=true;m.position.lerpVectors(a,b,.5);m.lookAt(b);m.scale.set(w,w,a.distanceTo(b));}
 function updRifle(dt){rifleCd=Math.max(0,rifleCd-dt);recoil*=Math.exp(-9*dt);
-  if(aiming){if(held())endAim(false);else{const n=findLock();if(n&&n!==lock)sfx('beep');lock=n;fox.ry+=angDiff(fox.ry,camYaw)*Math.min(1,18*dt);}}
-  aimK+=((aiming?1:0)-aimK)*(1-Math.exp(-(aiming?11:8)*dt));if((traceT-=dt)<=0)tracer.visible=false;
-  if(!hasRifle&&Math.hypot(fox.x-CASE.x,fox.z-CASE.z)<1.9){hasRifle=true;chips=CHIPS;caseRifle.visible=false;drawAmmo();sfx('pick');chat('i1','i2');}
-  if(spare.visible&&hasRifle&&Math.hypot(fox.x-spare.position.x,fox.z-spare.position.z)<1.1&&fox.y>1.4){spare.visible=false;chips++;drawAmmo();sfx('pick');toast('+1 chip');}}
+  for(let i=loose.length-1;i>=0;i--){const m=loose[i];m.rotation.y+=dt*3;if(Math.hypot(fox.x-m.position.x,fox.z-m.position.z)<1.1&&fox.y<2){scene.remove(m);loose.splice(i,1);chips++;drawAmmo();sfx('pick');toast('Got the chip back');}}
+  if(aiming){if(held())endAim(false);else{const n=trace();if(n&&n!==lock)sfx('beep');lock=n;document.body.classList.toggle('hot',!!n);document.body.classList.toggle('head',!!n&&lockHead);fox.ry+=angDiff(fox.ry,camYaw)*Math.min(1,18*dt);}}
+  holdT=held()?0:Math.max(0,holdT-dt);aimK+=((aiming||holdT>0?1:0)-aimK)*(1-Math.exp(-(aiming?11:8)*dt));if((traceT-=dt)<=0)tracer.visible=false;else{const k=traceT/TRACE,w=.015+.13*k*k;tracer.scale.x=tracer.scale.y=w;tracer.material.opacity=.95*k;}
+  flash.visible=(flashT-=dt)>0;if(flash.visible){flash.position.copy(muzzle);foxRifle.getWorldQuaternion(flash.quaternion);flash.scale.setScalar(.22+flashT*5);}
+  if(!hasRifle&&CASE&&Math.hypot(fox.x-CASE.x,fox.z-CASE.z)<1.9){hasRifle=true;chips=CHIPS;caseRifle.visible=false;drawAmmo();sfx('pick');chat('i1','i2');}
+  if(spare.visible&&hasRifle&&Math.hypot(fox.x-spare.position.x,fox.z-spare.position.z)<1.1&&fox.y>SPARE[1]-1.3){spare.visible=false;chips++;drawAmmo();sfx('pick');toast('+1 chip');}}
 
 /* ---------- power, plans, door ---------- */
 function nearBreaker(){return Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)<2.5&&fox.y<2.5;}
@@ -457,20 +482,23 @@ function cutPower(){power=false;powerT=0;sfx('down');toast('POWER CUT');zapPanel
 function restorePower(){power=true;sfx('up');toast('POWER RESTORED');zapPanel();for(const g of bears)if(g.state==='sleep'){g.state='wake';g.timer=WAKE+g.i*.3;}}
 function interact(){
   if(state!=='play'||paused||held())return;
+  if(C3){const i=nearLock();if(i>=0&&lift<0){if(!copying||ci!==i){copying=true;ci=i;copy=0;sfx('fuse');}return;}
+    if(nearDoor()&&lift<0){if(open_()===3)callLift();else{toast(open_()+' of 3 locks open');sfx('deny');}}return;}
   if(nearBreaker()){power?cutPower():restorePower();return;}
   if(nearTable()&&!plans){if(!power){toast('No power');sfx('deny');}else if(!copying){copying=true;sfx('fuse');}return;}
   if(nearDoor()&&doorOpen<=0&&!doorOpening){if(plans){doorOpening=true;sfx('door');doorSnd=.8;toast('DOOR OPENING');}else{toast('Not without the plans');sfx('deny');}}
 }
-function gotPlans(){plans=true;copying=false;sfx('alarm');chat('got');shake=.3;let k=0;const near=[...bears].sort((a,b)=>Math.hypot(a.x-fox.x,a.z-fox.z)-Math.hypot(b.x-fox.x,b.z-fox.z));
-  for(const g of near){if(busy(g)||g.state==='hug')continue;g.hunt=true;const t=1.2+k++*.7;if(g.state==='ko'||g.state==='sleep'){g.state='wake';g.timer=t+.6;g.downT=0;g.woke=true;}else if(g.state!=='chase'){g.state='alert';g.timer=t;g.prev='chase';g.vx=g.vz=0;}}
-  const b=near.find(g=>g.boss&&!gone(g))||near.find(g=>!gone(g));if(b){b.said=b.state;say(b,'alarm',3);}}
+function gotPlans(){plans=true;copying=false;chat('got');wakeAll();}
+function wakeAll(){sfx('alarm');shake=.3;let k=0;const near=[...bears].sort((a,b)=>Math.hypot(a.x-fox.x,a.z-fox.z)-Math.hypot(b.x-fox.x,b.z-fox.z));
+  for(const g of near){if(busy(g)||g.state==='hug')continue;g.hunt=true;const t=1.2+k++*(C3?1.1:.7);if(g.state==='ko'||g.state==='sleep'){g.state='wake';g.timer=t+.6;g.downT=0;g.woke=true;}else if(g.state!=='chase'){g.state='alert';g.timer=t;g.prev='chase';g.vx=g.vz=0;}}
+  const b=near.find(g=>g.boss&&!gone(g))||near.find(g=>!gone(g));if(b){b.said=b.state;say(b,C3?'lift':'alarm',3);}}
 
 /* ---------- the squad's jobs ---------- */
 function knock(g){BOOM.fluff(g.x,1.2,g.z);g.koT=0;g.state='ko';g.vx=g.vz=0;g.downT=KO_TIME;g.woke=false;slowT=.45;sfx('ko');toast('Down! He\u2019ll reboot');}
 function scare(g,x,z){const dx=g.x-x,dz=g.z-z,d=Math.hypot(dx,dz)||1;g.state='flee';g.phase='run';g.timer=1.1;g.vx=g.vz=0;g.way=null;g.tx=clamp(g.x+dx/d*6,-18.5,18);g.tz=clamp(g.z+dz/d*6,-10.4,10.4);}
 // a noise: anyone close enough walks over to look. A blast also wakes sleepers nearby
 function noise(x,z,r,loud){for(const g of bears){const d=Math.hypot(g.x-x,g.z-z);if(d>r)continue;
-  if(loud&&g.state==='sleep'&&d<8){g.state='wake';g.timer=WAKE;continue;}
+  if(loud&&g.state==='sleep'&&d<8&&!C3){g.state='wake';g.timer=WAKE;continue;}
   if(g.state==='patrol'||g.state==='home'||g.state==='search'&&!g.hunt){g.state='search';g.timer=7;g.tx=x;g.tz=z;g.scan=99;g.way=null;}}}
 function release(g){ // he lets go of Flint without hurting him
   if(g.state==='hug'){fox.y=0;fox.inv=Math.max(fox.inv,1.2);}}
@@ -485,21 +513,21 @@ function buildWalk(){const n=solids.length;if(walkN===n)return;walkN=n;for(let j
 function cellNear(x,z){const ci=clamp(Math.round((x+19.25)*2),0,GX-1),cj=clamp(Math.round((z+10.75)*2),0,GZ-1);let b=-1,bd=1e9;for(let j=Math.max(0,cj-6);j<=Math.min(GZ-1,cj+6);j++)for(let i=Math.max(0,ci-6);i<=Math.min(GX-1,ci+6);i++)if(walk[j*GX+i]){const d=(gX(i)-x)**2+(gZ(j)-z)**2;if(d<bd){bd=d;b=j*GX+i;}}return b;}
 function clearWalk(ax,az,bx_,bz){const n=Math.ceil(Math.hypot(bx_-ax,bz-az)/.2);for(let k=1;k<=n;k++){const x=ax+(bx_-ax)*k/n,z=az+(bz-az)*k/n;for(const s of solids)if(x>s.x0-.45&&x<s.x1+.45&&z>s.z0-.45&&z<s.z1+.45)return false;}return true;}
 function flood(goal){dist.fill(-1);let h=0,t=0;dist[goal]=0;queue[t++]=goal;while(h<t){const c=queue[h++],i=c%GX,j=c/GX|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,z=j+b;if(x<0||z<0||x>=GX||z>=GZ)continue;const q=z*GX+x;if(walk[q]&&dist[q]<0){dist[q]=dist[c]+1;queue[t++]=q;}}}}
-function goTo(g,tx,tz,top,dt,face,key){buildWalk();g.pathT-=dt;
+function goTo(g,tx,tz,top,dt,face,key){buildWalk();g.pathT-=dt;if(g.jolt>0){g.sp=g.vx=g.vz=0;return 0;}
   if(g.pathT<=0||g.pathTo!==key||!g.way||Math.hypot(g.way[0]-g.x,g.way[1]-g.z)<.2){g.pathT=.2;g.pathTo=key;
     const goal=cellNear(tx,tz);if(goal<0)return 0;const ex=gX(goal%GX),ez=gZ(goal/GX|0),free=clearWalk(g.x,g.z,tx,tz);
     if(free)g.way=[tx,tz];else{flood(goal);let c=cellNear(g.x,g.z);g.way=c<0?[ex,ez]:[gX(c%GX),gZ(c/GX|0)];
       for(let n=0;n<16&&c>=0&&dist[c]>0;n++){let b=-1;for(const q of[c+1,c-1,c+GX,c-GX])if(q>=0&&q<GX*GZ&&dist[q]===dist[c]-1){b=q;break;}if(b<0)break;c=b;if(clearWalk(g.x,g.z,gX(c%GX),gZ(c/GX|0)))g.way=[gX(c%GX),gZ(c/GX|0)];}}}
-  const dx=g.way[0]-g.x,dz=g.way[1]-g.z,d=Math.hypot(dx,dz);g.sp+=(top-g.sp)*Math.min(1,3.2*dt);const v=Math.min(g.sp,d/dt);if(d>.02){g.vx=dx/d*v;g.vz=dz/d*v;g.x+=g.vx*dt;g.z+=g.vz*dt;face(Math.atan2(dx,dz),11);}return v;}
+  const dx=g.way[0]-g.x,dz=g.way[1]-g.z,d=Math.hypot(dx,dz);if(g.jolt>0)g.sp=0;g.sp+=(top-g.sp)*Math.min(1,3.2*dt);const v=Math.min(g.sp,d/dt);if(d>.02){g.vx=dx/d*v;g.vz=dz/d*v;g.x+=g.vx*dt;g.z+=g.vz*dt;face(Math.atan2(dx,dz),11);}return v;}
 /* ---------- update ---------- */
 function update(dt){
-  if(pendingReset){reset();toast(lastHit==='blast'?'Blew yourself up! Back to the start':'Hugged to bits! Back to the start');return;}
+  if(pendingReset){reset(true);toast(lastHit==='blast'?'Blew yourself up! Back to the start':C3&&open_()?'Hugged to bits! Your locks stay open':'Hugged to bits! Back to the start');return;}
   gameT+=dt;fox.cd=Math.max(0,fox.cd-dt);fox.inv=Math.max(0,fox.inv-dt);fox.arm=Math.max(0,fox.arm-dt);jumpBuf=Math.max(0,jumpBuf-dt);
   if(throwReq){throwReq=false;throwGrenade();}
   if(interactReq){interactReq=false;interact();}
-  if(doorOpening&&doorOpen<1){doorOpen=Math.min(1,doorOpen+dt/3.4);if((doorSnd-=dt)<0){doorSnd=.8;sfx('door');}}
+  if(doorOpening&&doorOpen<1){doorOpen=Math.min(1,doorOpen+dt/(C3?1.1:3.4));if((doorSnd-=dt)<0){doorSnd=.8;sfx('door');}}
   // fox movement
-  let [wx,wz]=wishVec();if(held()){wx=wz=0;jumpBuf=0;}if(aiming){wx*=.35;wz*=.35;}const wm=Math.hypot(wx,wz);
+  let [wx,wz]=wishVec();if(held()){wx=wz=0;jumpBuf=0;}if(aiming||holdT>0){wx*=.35;wz*=.35;}const wm=Math.hypot(wx,wz);
   const tvx=wx*RUN,tvz=wz*RUN;let dvx=tvx-fox.vx,dvz=tvz-fox.vz;const dl=Math.hypot(dvx,dvz);
   const rate=(fox.grounded?(wm>.05?ACC:FRIC):AIRACC*(wm>.05?1:.25))*dt;
   if(dl<=rate){fox.vx=tvx;fox.vz=tvz;}else{fox.vx+=dvx/dl*rate;fox.vz+=dvz/dl*rate;}
@@ -515,13 +543,14 @@ function update(dt){
   else{fox.y=ny;fox.grounded=false;}
   if(fox.y<-5){fox.x=START.x;fox.z=START.z;fox.y=0;}
   const sp=Math.hypot(fox.vx,fox.vz);
-  if(sp>.6&&fox.arm<=0&&!aiming)fox.ry+=angDiff(fox.ry,Math.atan2(fox.vx,fox.vz))*Math.min(1,13*dt);
-  {const a=Math.floor(fox.anim/Math.PI);fox.anim+=sp*dt*2.2;if(fox.grounded&&sp>1.5&&Math.floor(fox.anim/Math.PI)!==a){sfx('step');}}
+  if(sp>.6&&fox.arm<=0&&!aiming&&holdT<=0)fox.ry+=angDiff(fox.ry,Math.atan2(fox.vx,fox.vz))*Math.min(1,13*dt);
+  {const a=Math.floor(fox.anim/Math.PI);fox.anim+=strideRate(sp)*dt;if(fox.grounded&&sp>1.5&&Math.floor(fox.anim/Math.PI)!==a){sfx('step');}}
   fox.squash*=Math.exp(-9*dt);
   updCam(dt);
   for(const g of bears){if(g.state==='ko'||g.state==='hug'||gone(g))continue;const dx=fox.x-g.x,dz=fox.z-g.z,d=Math.hypot(dx,dz);if(d<.95&&d>.001&&fox.y<1){fox.x=clamp(fox.x+dx/d*(.95-d),-19.5,Math.max(xmax,19.2));fox.z=clamp(fox.z+dz/d*(.95-d),-10.9,10.9);}}
   unstick();
-  if(copying&&power&&nearTable()){copy+=dt/COPY_TIME;if(copy>=1){copy=1;gotPlans();}}
+  updSong(dt);if(introT>0&&(introT-=dt)<=0)chat('s1','s2');
+  if(C3){if(copying&&nearLock()===ci){copy+=dt/UNLOCK;if(copy>=1)unlock();}}else if(copying&&power&&nearTable()){copy+=dt/COPY_TIME;if(copy>=1){copy=1;gotPlans();}}
   updRifle(dt);
   for(const g of bears)updateBear(g,dt);
   // nobody stands inside anybody else
@@ -582,7 +611,7 @@ function updateBear(g,dt){
   }else if(S==='sleep'){
     still();if((g.timer-=dt)<=0){g.state='wake';g.timer=WAKE;}
   }else if(S==='wake'){
-    still();if((g.timer-=dt)<=0){if(g.woke||g.hunt){g.state='alert';g.timer=.45;g.prev='chase';}else if(!power)g.state='home';else seek(7);g.woke=false;}
+    still();if((g.timer-=dt)<=0){if(g.woke||g.hunt){g.state='alert';g.timer=.45;g.prev='chase';}else if(!power)g.state='home';else if(C3&&!g.boss)g.state='patrol';else seek(7);g.woke=false;}
   }else if(S==='check'){
     if(power)g.state='home';else{spd=goTo(g,PANEL.x,-10.2,CHECK_SPEED,dt,face,'breaker');if(Math.hypot(g.x-PANEL.x,g.z+10.2)<.3){still();g.state='reset';g.timer=1.3;}}
   }else if(S==='reset'){
@@ -591,24 +620,31 @@ function updateBear(g,dt){
     const m=g.mate;g.timer-=dt;if(!m||busy(m)||g.timer<=0){g.mate=null;turnOn(g);}else{
       spd=goTo(g,m.x,m.z,6.2,dt,face,'mate');if(Math.hypot(m.x-g.x,m.z-g.z)<1.15){release(m);const a=Math.atan2(m.x-g.x,m.z-g.z);g.state=m.state='clinch';g.timer=1.15;m.timer=9;m.mate=g;m.chip=0;g.h=a;m.h=a+Math.PI;g.vx=g.vz=m.vx=m.vz=0;m.x=g.x+Math.sin(a)*.98;m.z=g.z+Math.cos(a)*.98;sfx('squeak');sfx('alarm');}}
   }else if(S==='clinch'){
-    still();g.timer-=dt;if(g.timer<=0){const m=g.mate,first=!popped,n=m&&!gone(m)?2:1,x=g.x,z=g.z;stopT=.06;Object.assign(shock,{x,y:1.2,z,t:0,flash:.1});pop(g);if(n===2)pop(m);noise(x,z,11);toast(n===2?'POP! Two for one':'POP! He hugged himself');if(first)chat('pop');return;}
+    still();g.timer-=dt;if(g.timer<=0){const m=g.mate,first=!popped,n=m&&!gone(m)?2:1,x=g.x,z=g.z;stopT=.06;Object.assign(shock,{x,y:1.2,z,t:0,flash:.1});pop(g);if(n===2)pop(m);noise(x,z,11);toast(n===2?'POP! Two for one':'POP! He hugged himself');if(first&&!C3)chat('pop');return;}
   }
   // the chip: blinks and beeps faster as its time runs out, whatever he is doing
   if(g.chip>0&&!busy(g)){g.chip-=dt;if((g.beep-=dt)<=0){g.beep=clamp(g.chip*.13,.09,.9);g.blink=.07;sfx('beep',clamp(1.4-Math.hypot(fox.x-g.x,fox.z-g.z)/22,.35,1));}if(g.chip<=0)turnOn(g);}
   g.blink=Math.max(0,(g.blink||0)-dt);
   // sight
-  g.calm=Math.max(0,g.calm-dt);const st0=g.state,watching=g.calm<=0&&(st0==='patrol'||st0==='check'||st0==='home'||st0==='search');
+  g.calm=Math.max(0,g.calm-dt);const st0=g.state,watching=g.calm<=0&&!(g.jolt>0)&&(st0==='patrol'||st0==='check'||st0==='home'||st0==='search');
   if(watching&&sees(g))g.meter+=dt/.4;else if(g.state==='alert'&&g.prev==='chase')g.meter=1;else g.meter=Math.max(0,g.meter-dt*1.5);
   if(g.meter>=1&&watching){sfx('alert');g.state='alert';g.timer=.75;g.prev='chase';still();stats.seen=(stats.seen||0)+1;}
-  {const b=Math.floor(g.anim/Math.PI);g.anim+=spd*dt*2.4;if((g.state==='chase'||g.state==='turn')&&Math.floor(g.anim/Math.PI)!==b){const q=clamp(1.2-Math.hypot(fox.x-g.x,fox.z-g.z)/12,.2,1);sfx('stomp',q);shake=Math.max(shake,.2*q);}}
+  {const b=Math.floor(g.anim/Math.PI);g.anim+=strideRate(spd,true)*dt;if((g.state==='chase'||g.state==='turn')&&Math.floor(g.anim/Math.PI)!==b){const q=clamp(1.2-Math.hypot(fox.x-g.x,fox.z-g.z)/12,.2,1);sfx('stomp',q);shake=Math.max(shake,.2*q);}}
   talk(g);
   // what you see
   const st=g.state,ko=st==='ko',asleep=st==='sleep',pose=st==='turn'?'chase':st==='clinch'?'hug':st;
   g.pose=g.pose||Object.create(g);g.pose.state=pose;g.motion.bearPose(dt,g.pose,{wakeLeft:Math.min(1,g.timer/WAKE)});if(g.boss)g.root.scale.multiplyScalar(1.13);
+  if(g.jolt>0){g.jolt-=dt;const k=Math.max(0,g.jolt/.45),q=k*k;g.root.position.x+=g.jx*q*.35+Math.sin(g.t*90)*.05*k;g.root.position.z+=g.jz*q*.35;g.root.position.y+=Math.sin(k*3.14)*.22;}
+  if(g.jolt>0){ // shot: knocked back a step, arms thrown up, head snapped back, then he settles
+    g.jolt-=dt;const u=1-Math.max(0,g.jolt)/JOLT,k=Math.min(1,u*9)*(1-u)*(1-u),P=g.parts,away=Math.cos(Math.atan2(g.jx,g.jz)-g.h),b=ko?.3:1; // away: +1 shot from behind, -1 from the front
+    if(!ko&&!asleep&&u<.35){const X=g.x+g.jx*3.4*dt*(1-u/.35),Z=g.z+g.jz*3.4*dt*(1-u/.35);if(clearWalk(g.x,g.z,X,Z)){g.x=X;g.z=Z;if(st==='search'){g.tx=X;g.tz=Z;}}}
+    g.root.rotation.x+=away*.75*k*b;g.root.position.y+=Math.sin(Math.min(1,u*2.4)*Math.PI)*.24*b;g.root.position.x+=Math.sin(g.t*85)*.05*k;
+    P.head.rotation.x+=away*(g.jhead?1.5:.7)*k;P.head.rotation.z+=Math.sin(g.t*60)*.16*k;
+    if(!ko)for(const s of[-1,1]){const A=s<0?P.armL:P.armR;A.rotation.x+=(-2.3-A.rotation.x)*Math.min(1,k*1.5);A.rotation.z+=(s*.75-A.rotation.z)*Math.min(1,k*1.5);}}
   const cs=st==='patrol'||st==='alert'||st==='check'||st==='home'||st==='search';g.cone.visible=cs;g.cone.geometry=power?g.coneF:g.coneS;g.edge.geometry=power?g.edgeF:g.edgeS;if(cs)shapeCone(g);
   g.edgeM.color.setHex(g.meter>.05?0xffb060:0xff5a70);g.edgeM.opacity=g.calm>0?.2:.75;g.coneM.opacity=g.calm>0?.07:st==='alert'?.42:.25+.05*Math.sin(g.t*4);g.coneM.color.setHex(g.meter>.05?0xff8a20:0xff2040);
   g.eyeM.color.setHex(st==='turn'||st==='clinch'?0x35d6ff:asleep||ko?0x2a0a08:power?0xff3020:0xffa020);
-  const sy=ko?1.3:asleep?2.15:2.8;g.spEx.visible=!ko&&g.chip<=0&&(g.meter>.05||st==='alert'||st==='wake'||st==='chase');g.spEx.scale.setScalar(.5+Math.min(1,g.meter)*.7);g.spQ.visible=st==='flee'&&g.phase==='cower'||st==='search'&&!g.hunt;g.spZ.visible=asleep;g.stars.visible=ko;g.stars.rotation.y+=dt*4;
+  const sy=ko?1.3:asleep?2.15:2.8;g.spEx.visible=!ko&&g.chip<=0&&(g.meter>.05||st==='alert'||st==='wake'||st==='chase');g.spEx.scale.setScalar(.5+Math.min(1,g.meter)*.7);g.spQ.visible=g.chip<=0&&(st==='flee'&&g.phase==='cower'||st==='search'&&!g.hunt);g.spZ.visible=asleep;g.stars.visible=ko;g.stars.rotation.y+=dt*4;
   g.spEx.position.set(g.x,sy,g.z);g.spQ.position.set(g.x,sy,g.z);g.spZ.position.set(g.x,sy+Math.sin(g.t*2)*.15,g.z);g.stars.position.set(g.x,1.1,g.z);g.sh.position.set(g.x,.025,g.z);g.sh.visible=!ko;
   const on=g.chip>0||st==='turn'||st==='clinch';g.chipG.visible=on;g.chipM.color.setHex(st==='turn'||st==='clinch'||g.blink>0?0xffffff:0x0d5a78);
   g.cnt.visible=g.chip>0;if(g.chip>0){const n=Math.ceil(g.chip);if(n!==g.shown){g.shown=n;const x=g.cc.getContext('2d');x.clearRect(0,0,96,96);x.lineWidth=7;x.strokeStyle='#35d6ff';x.fillStyle='rgba(4,16,28,.85)';x.beginPath();x.arc(48,48,40,0,7);x.fill();x.stroke();x.fillStyle=n<4?'#ffe45e':'#dff7ff';x.font='bold 54px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,48,52);g.ct.needsUpdate=true;}
@@ -625,10 +661,10 @@ function animate(dt,t){
   const bgc=power?BG:0x030308;scene.background.setHex(bgc);scene.fog.color.setHex(bgc);
   pLed.color.setHex(power?0x30ff60:0xff2020);beacon.visible=power&&state==='play'&&Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)>4.5;beacon.material.opacity=.11+.04*Math.sin(t*4);
   door.position.y=doorOpen*3.7;
-  lockM.color.setHex(plans?0x30ff80:0xff2040);
+  lockM.color.setHex((C3?lift>=0:plans)?0x30ff80:0xff2040);
   beyond.visible=doorOpen>0;
-  holo.visible=f>.5&&!plans;holo.rotation.y=Math.sin(t*.25)*.06;holoM.opacity=.17+.04*Math.sin(t*3);pinM.color.setHex(Math.sin(t*4)>0?0xff3a58:0x8a2034);
-  if(caseRifle.visible){caseRifle.position.y=.82+Math.sin(t*2)*.05;}spare.rotation.y=t*2;spare.position.y=2.75+Math.sin(t*3)*.1;
+  room.animate(t,{lit:f,plans,song:songOn(),songT,locks,at:copying?ci:-1,copy,lift,doorOpen});
+  if(caseRifle.visible){caseRifle.position.y=.82+Math.sin(t*2)*.05;}spare.rotation.y=t*2;spare.position.y=SPARE[1]+.05+Math.sin(t*3)*.1;
   updAim(t);
   // fox
   MO.foxPose(dt,fox,RUN);
@@ -647,13 +683,14 @@ function animate(dt,t){
   st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
   camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
   camLook.set(camAnchor.x+fw[0]*2+camLead[0],camAnchor.y+1.15,camAnchor.z+fw[1]*2+camLead[1]);
-  if(aimK>.001)camLook.lerp(aimC.set(cp.x+fw[0]*Math.cos(aimP)*12,cp.y-Math.sin(aimP)*12-.35,cp.z+fw[1]*Math.cos(aimP)*12),aimK);
+  if(aimK>.001)camLook.lerp(aimC.set(cp.x+fw[0]*Math.cos(aimP)*12,cp.y-Math.sin(aimP)*12,cp.z+fw[1]*Math.cos(aimP)*12),aimK);
   camera.lookAt(camLook);if(sh>.001)camera.rotateZ(sn(27,2)*sh*.16);
   const fv=(asp<1?66:55)*(1-.3*aimK)+kick*7;if(Math.abs(fv-camera.fov)>.02){camera.fov=fv;camera.updateProjectionMatrix();}
   for(let i=0;i<3;i++){const v=[camera.position.x,camera.position.y,camera.position.z][i];dbg.camMin[i]=Math.min(dbg.camMin[i],v);dbg.camMax[i]=Math.max(dbg.camMax[i],v);}
   // prompt + context-sensitive USE button
   let pr='',act=false;
-  if(nearBreaker()){pr=power?'USE: cut the power':'USE: power back on';act=true;}
+  if(C3){if(nearLock()>=0&&lift<0&&!(copying&&ci===nearLock())){pr='USE: open the lock';act=true;}else if(nearDoor()&&lift<0){pr=open_()===3?'USE: call the elevator':open_()+' of 3 locks open';act=open_()===3;}}
+  else if(nearBreaker()){pr=power?'USE: cut the power':'USE: power back on';act=true;}
   else if(nearTable()&&!plans&&!copying){pr=power?'USE: copy the plans':'No power';act=power;}
   else if(nearDoor()&&doorOpen<=0&&!doorOpening){pr=plans?'USE: open the door':'Not without the plans';act=plans;}
   const pe=$('prompt');pe.style.display=pr&&state==='play'&&!aiming?'block':'none';pe.textContent=pr;
@@ -663,20 +700,21 @@ function animate(dt,t){
 // both hands on the rifle when he aims, slung on his back when he doesn't
 const FWD=new THREE.Vector3();
 function holdRifle(dt){foxRifle.visible=hasRifle&&foxG.visible;beam.visible=dot.visible=false;if(!hasRifle)return;const k=aimK;
-  foxRifle.position.set(.02+.16*k,.78+.2*k,-.3+.62*k-recoil*.12);foxRifle.rotation.set(.0-.0*k-recoil*.25,Math.PI/2*(1-k),.75*(1-k),'YXZ');
+  foxRifle.position.set(.02+.16*k,.78+.2*k+recoil*.08*k,-.3+.62*k-recoil*.3*k);foxRifle.rotation.set(-recoil*.38*k,Math.PI/2*(1-k),.75*(1-k),'YXZ');
   if(k>.02){const b=MO.bend,m=(o,p,v)=>{o[p]+=(v-o[p])*k;};m(armR.rotation,'x',-1.32);m(armR.rotation,'y',0);m(armR.rotation,'z',-.12);m(b.armR.value,'x',-.35);m(armL.rotation,'x',-1.45);m(armL.rotation,'y',0);m(armL.rotation,'z',.62);m(b.armL.value,'x',-.15);m(body.rotation,'x',.05);m(body.rotation,'y',0);}
   foxG.updateMatrixWorld();muzzle.set(0,.02,.8);foxRifle.localToWorld(muzzle);
-  if(!aiming||k<.5)return;if(lock)aimTo.set(lock.x,1.35,lock.z);else{const d=Math.min(26,rayDist(fox.x,fox.z,camYaw,26));aimTo.set(fox.x+Math.sin(camYaw)*d,Math.max(.15,fox.y+1.1-Math.tan(aimP-.08)*d),fox.z+Math.cos(camYaw)*d);}
+  if(!aiming||k<.5)return;
   line(beam,muzzle,aimTo,lock?.034:.018);beamM_.color.setHex(lock?0xffe45e:0x35d6ff);beamM_.opacity=lock?.75:.45;dot.visible=true;dot.position.copy(aimTo);dot.material.color.setHex(lock?0xffe45e:0x9ff0ff);dot.scale.setScalar(lock?1.7:1);}
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
 let vis=null,st_=0;
-try{vis=initVisuals({place:'inside',bend:MO.bend,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
-  pools:[[4,0,9,'40,190,255',.75],[-15.4,5.2,4,'40,190,255',.5],[-16,-6,8,'90,130,230',.3],[-7,1,8,'120,150,230',.26],[4,-9,8,'60,190,255',.4],[4,7,7,'255,170,90',.32],[15.4,-10,5,'255,190,70',.55],[15,2,8,'255,70,80',.3],[19,0,5,'60,255,140',.4],[-7,9,8,'255,170,60',.25]],
-  holos:[['corp',0x0090ff,6.4,2.4,-8.4,3.9,-11.75,0,.9],['corp',0x0090ff,7.2,2.7,5,4,11.75,Math.PI,.8],['bear',0xffa030,3.6,2.7,14.4,3.6,11.75,Math.PI,.7],['corp',0x0090ff,5,1.9,19.6,3.4,6.6,-Math.PI/2,.8]],
+try{vis=initVisuals({place:'inside',tilt:()=>1-aimK,bend:MO.bend,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
+  pools:LV.POOLS,holos:LV.HOLOS,
   fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bears:bears.map(g=>g.parts)});MO.soft=!!vis;for(const g of bears)g.motion.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
 for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;g.parts.head.add(g.chipG);g.chipG.visible=false;
-  if(g.boss){const r=mat(0x8e1f2c),y=mat(0xe0b02c);sph(.4,.13,.38,r,.05,.42,-.01,g.parts.head).rotation.z=-.16;cyl(.33,.07,.31,mat(0x241014),0,.34,0,g.parts.head);mesh(new THREE.OctahedronGeometry(.075),y,.12,.46,.33,g.parts.head);for(const s of[-1,1])bx(.26,.06,.24,y,s*.5,1.17,0,g.root).rotation.z=-s*.3;}}
-pL1.color.setHex(0x3fa8ff);pL1.position.set(4,4.2,-1);pL2.color.setHex(0xff6a50);pL2.position.set(15,3.8,3);
+  if(C3){const h=g.parts.head,b=mat(0x2f6fd0),w=mat(0xe8eefc);if(g.boss){const y=mat(0xffb020);for(const s of[-1,1]){const m=sph(.1,.19,.19,y,s*.46,.0,0,h);}const a=mesh(new THREE.TorusGeometry(.47,.035,6,16,Math.PI),mat(0x20242e),0,.02,0,h);}
+    else{const c=mesh(new THREE.ConeGeometry(.36,.62,10),b,.06,.62,-.04,h);c.rotation.z=-.42;cyl(.38,.1,.36,w,0,.36,0,h);sph(.1,.1,.1,w,.33,.86,-.04,h);}}
+  if(g.boss&&!C3){const r=mat(0x8e1f2c),y=mat(0xe0b02c);sph(.4,.13,.38,r,.05,.42,-.01,g.parts.head).rotation.z=-.16;cyl(.33,.07,.31,mat(0x241014),0,.34,0,g.parts.head);mesh(new THREE.OctahedronGeometry(.075),y,.12,.46,.33,g.parts.head);for(const s of[-1,1])bx(.26,.06,.24,y,s*.5,1.17,0,g.root).rotation.z=-s*.3;}}
+[pL1,pL2].forEach((l,i)=>{const[c,x,y,z]=LV.LIGHTS[i];l.color.setHex(c);l.position.set(x,y,z);});
 /* ---------- loop ---------- */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?66:55;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);addEventListener('orientationchange',resize);
@@ -690,7 +728,7 @@ function frame(){const n=performance.now(),el=n-last;let dt=Math.min(.05,el/1000
   if(vis)vis.render(dt,clock);else renderer.render(scene,camera);}
 resize();reset();
 // title card: the PLAY tap also unlocks sound on phones
-paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent='THE WAR ROOM';$('ovB').textContent='Chapter 2. Four bears. Two chips. One map.';$('ovBtn').disabled=false;$('ovBtn').textContent='PLAY';$('ov').style.display='flex';
+paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent=LV.TITLE;$('ovB').textContent=LV.BLURB;$('ovBtn').disabled=false;$('ovBtn').textContent='PLAY';$('ov').style.display='flex';
 window.__foxOK=true;
 renderer.setAnimationLoop(frame);
-window.__fox={scene,fox,bears,PANEL,DOORX,TABLE,CASE,camera,nades,solids,barrels,START,get state(){return state},get power(){return power},get ammo(){return ammo},get chips(){return chips},get hasRifle(){return hasRifle},get aiming(){return aiming},get aimK(){return aimK},get lock(){return lock},get copy(){return copy},get plans(){return plans},get popped(){return popped},get doorOpen(){return doorOpen},get stats(){return stats},get losses(){return losses},get camYaw(){return camYaw},set camYaw(v){camYaw=v},basis:camBasis,reset,startAim,endAim,cutPower,restorePower};
+window.__fox={scene,fox,bears,PANEL,DOORX,TABLE,CASE,camera,nades,solids,barrels,START,get state(){return state},get power(){return power},get ammo(){return ammo},get chips(){return chips},get hasRifle(){return hasRifle},get aiming(){return aiming},get aimK(){return aimK},get lock(){return lock},get copy(){return copy},get plans(){return plans},get locks(){return locks},set locks(v){locks=v},get lift(){return lift},get songT(){return songT},set songT(v){songT=v},get songOn(){return songOn()},get popped(){return popped},get doorOpen(){return doorOpen},get stats(){return stats},get losses(){return losses},get camYaw(){return camYaw},set camYaw(v){camYaw=v},get aimP(){return aimP},set aimP(v){aimP=v},get lockHead(){return lockHead},get aimTo(){return aimTo},loose,LV,basis:camBasis,reset,startAim,endAim,cutPower,restorePower};

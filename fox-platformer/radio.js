@@ -1,4 +1,4 @@
-// Volt's radio call at the end of each chapter, and her short messages while you play Chapter 2. Picture: volt.jpg (cropped from the owner's concept art). Voice: volt.mp3 (Chapter 1) and volt2.mp3 (Chapter 2), all lines in one file each (computer-made with the Supertonic 3 model, OpenRAIL-M license, voice F1, pitched up a little).
+// Volt's radio call at the end of each chapter, and her short messages while you play Chapters 2 and 3. Picture: volt.jpg (cropped from the owner's concept art). Voice: volt.mp3 (Chapter 1) and volt2.mp3 (Chapter 2) and volt3.mp3 (Chapter 3), all lines in one file each (computer-made with the Supertonic 3 model, OpenRAIL-M license, voice F1, pitched up a little).
 // With sound off, or if the voice can't load, the words still play out on screen at the same pace.
 import {sfx,voice,voiceStop} from './sound.js';
 const LINES={ // words, start and length in volt.mp3 (seconds), and how long she waits before the next line if it isn't the usual .7
@@ -15,7 +15,16 @@ const LINES={ // words, start and length in volt.mp3 (seconds), and how long she
   got:["Got the plans! Now run, the whole squad knows you're here.",9.678,3.37],
   e1:["I'm reading the plans now. Flint, this isn't a recall.",13.298,3.024],
   e2:["They want one of these bears in every home in the city. They call it Operation Bedtime.",16.572,4.967],
-  e3:["We have three days to stop it. Get some sleep. And maybe check under the bed.",21.79,4.868]
+  e3:["We have three days to stop it. Get some sleep. And maybe check under the bed.",21.79,4.868],
+  s1:["This is Fuzz Tech Tower. The control room is at the top. Find a way upstairs.",0.25,5.434],
+  s2:["Hear that lullaby? It puts the bears to sleep. When it stops, hide.",5.934,4.457],
+  k1:["That's one lock. Two more, and the elevator is yours.",10.642,2.764],
+  k3:["All three! Now call the elevator. Fair warning, it isn't quiet.",13.656,4.832],
+  lift:["It's coming! Keep moving, Flint!",18.738,2.1],
+  f1:["You're in. Next stop, the top floor.",21.089,2.058,1.1],
+  f2:["Flint, there's something I didn't tell you. The bears aren't the weapon. The lullaby is.",23.397,5.171,1.1],
+  f3:["It works on people, too. One song, and the whole city does what it's told.",28.818,4.101],
+  f4:["I know, because I wrote it. So I'm the only one who can shut it off.",33.169,3.821]
 };
 const $=i=>document.getElementById(i);let q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0;
 export const calling=()=>!!done;
