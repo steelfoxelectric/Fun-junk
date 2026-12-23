@@ -83,25 +83,26 @@ Built from spheres and cylinders: round body and head, round ears, **one glowing
 
 **Sight.** A visible cone on the floor. Powered: 9 units long, 38 degree half-angle. Power off and bear awake: **short, 3.4 units, 30 degree half-angle**. The tall lane wall blocks line of sight. The fox must be in the cone for 0.4 s to be "seen".
 
-**Being seen** costs nothing by itself: the bear stops for 0.75 s ("!"), then **chases**. He tops out at 5.5 against the fox's 6.4 and finds his own way round crates and walls. A hug costs 1 pip and ends the chase. He gives up after 9 s, after 2.4 s without seeing you, or while you are up high (over 1.5). A grenade rattles him or knocks him out. At 0 pips the room **restarts instantly**.
+**Being seen** costs nothing by itself: the bear stops for 0.75 s ("!"), then **chases**. He tops out at 5.5 against the fox's 6.4 and finds his own way round crates and walls. A hug costs 1 pip and ends the chase. Taking his keycard or opening the door on the stealth route **always** starts one chase, however sneaky you were. He gives up after 9 s, after 2.4 s without seeing you, or while you are up high (over 1.5). A grenade rattles him or knocks him out. At 0 pips the room **restarts instantly**.
 
 **States**
 
 | State | What happens |
 |---|---|
-| patrol | Walks between x=11 and x=16.5 on the lane, pausing 0.9 s at each end. Full sight cone. |
+| patrol | Walks a round of about 25 s (`PATROL`): out of the lane, through the yard, right up to the breaker where he stops and stares for 3 s, back past the noodle bar and up the lane. Full sight cone. |
 | alert | Spotted the fox: faces him for a beat, then chases. |
 | chase | Runs the fox down (see above). |
 | home | Lost the fox: walks back to the lane by himself. |
-| flee | Hit by the outer part of a blast (2.8-5.2 units): runs away along the lane (or back along his route if he was heading to or from the breaker), cowers 3.5 s, then picks up what he was doing. With the power off, that means going to the breaker. He keeps his keycard. |
-| ko | Hit by the core of a blast (under 2.8 units): knocked out for good and **drops a keycard** on open floor beside him. |
+| flee | Hit by the outer part of a blast (2.8-5.2 units): runs from the blast, cowers 2.4 s, then comes looking for you. With the power off he goes to the breaker instead. He keeps his keycard. |
+| ko | Hit by the core of a blast (under 2.8 units): knocked out **for 9 s** and **drops a keycard** on open floor beside him (only the first time). Taking the card wakes him early, about 2 s later. |
+| search | Up again and cross: heads for where he last heard you for 12 s, full sight cone, then goes back to his round. |
 | sleep | Power cut: slumps asleep **for 12 s** wherever he stands. No sight. Eye goes dark. A "Z" floats over him. |
 | wake | 1.4 s of grumpy getting up. No sight yet. |
-| check | Power still off: walks to the breaker along a fixed route that avoids crates (about 10 s). **Short sight cone.** |
+| check | Power still off: finds his own way to the breaker (up to 10 s, less if he fell asleep near it). **Short sight cone.** |
 | reset | At the breaker he flips the switch (1.3 s) and **power comes back on**: lights return, door relocks, full sight restored. |
-| return | Walks back to the lane and resumes patrol. The player can cut power again at any time. |
+| return | Walks back to the lane and starts his round again. The player can cut power again at any time. |
 
-**Timing (fairness).** From the breaker, the door is about 30 units away, roughly 5-6 s of running. The bear needs about 12 + 1.4 + 10 + 1.3 = **~25 s** to get power back on, so a straight sneak has a lot of slack. The objective line counts the sleep down. If the player opens the door and gets through before the power returns, they win. If power returns while the door is open and the fox is not standing in the doorway, the door closes again.
+**Timing (fairness).** From the breaker, the door is about 30 units away, roughly 5-6 s of running. If he falls asleep up the lane he needs about **25 s** to get power back on; if he falls asleep near the breaker, only about 16 s. The objective line counts the sleep down. If the player opens the door and gets through before the power returns, they win. If power returns while the door is open and the fox is not standing in the doorway, the door closes again.
 
 ## Things to play with
 
@@ -114,7 +115,7 @@ Built from spheres and cylinders: round body and head, round ears, **one glowing
 - **Fried fluff:** lure a chasing bear through the live water and it shocks him to a stop.
 - **The loose sign:** a grenade near the tall NOODLES sign drops it into a bridge from the catwalk to the noodle bar roof. A jump over the gap leads to a second roof above the bear's lane, where he can't see you. There is no other way up.
 - **Volt on the ledge:** she watches from a lit doorway in the south-east corner. Come close and she vanishes, leaving 3 grenades. Her model loads during the title screen; if it fails, the level still works.
-- **The slow door:** on the stealth route the door takes about 1.7 s to open wide enough, and the noise wakes a sleeping bear.
+- **The slow door:** the door takes about 1.7 s to open wide enough. On the stealth route the noise wakes the bear wherever he is.
 - **The bear talks:** a glitchy voice box with a line for each mood.
 - **Stars:** one for finishing, one for all ten fuses, one for no damage. Best time is saved per route on that device.
 - **Feel:** a split-second freeze, shock ring and camera punch on every blast (one flash per chain, never a strobe), slow motion and a backflip on a knockout, a zap line when the bear spots you, slow, sparse background music with its own on/off switch.
