@@ -50,12 +50,12 @@ export function initMotion({foxG,fox,gg,bear}){
   const B={pitch:new Spring(9,.45),y:new Spring(11,.55),lean:new Spring(7,.45),hx:new Spring(7,.45),hy:new Spring(4.5,.8),hz:new Spring(6,.4),wk:new Spring(9,1),aL:new Spring(10,.5),aR:new Spring(11,.45),aZ:new Spring(9,.5),eL:new Spring(10,.6),eR:new Spring(10,.6),lg:new Spring(9,.6),lz:new Spring(9,.6),sq:new Spring(15,.4)};
   let bf=true,ps='',ph0=0,bvx=0,bpx=0,bpz=0,turn=0,fly=9;
   function bearPose(dt,g,o){
-    const st=g.state,ko=st==='ko',sit=st==='sleep',alert=st==='alert',run_=st==='flee'&&g.phase==='run',cower=st==='flee'&&g.phase!=='run',wake=st==='wake';
+    const st=g.state,ko=st==='ko',sit=st==='sleep',alert=st==='alert',run_=st==='flee'&&g.phase==='run',cower=st==='flee'&&g.phase!=='run',wake=st==='wake',hunt=st==='chase';
     if(bf||Math.hypot(g.x-bpx,g.z-bpz)>3){bf=false;for(const k in B)B[k].set(0);bpx=g.x;bpz=g.z;ph0=g.h;bvx=0;ps=st;}
     const v=dt>0?Math.hypot(g.x-bpx,g.z-bpz)/dt:0,af=dt>0?cl((v-bvx)/dt,-25,25):0,hr=dt>0?cl(wrap(g.h-ph0)/dt,-8,8):0;bvx=v;bpx=g.x;bpz=g.z;ph0=g.h;turn+=abs(hr)*dt*1.5;
     if(st!==ps){if(alert)B.sq.v-=3.2;if(ko){B.sq.v+=3;fly=0;}if(sit)B.sq.v+=2;ps=st;}
     const t=g.t,wk=B.wk.to(ko||sit?0:min(1,v/2.2+abs(hr)*.16),dt),a=g.anim+turn,s=sin(a),c=cos(a),br=sin(t*1.7),shk=cower?sin(t*38)*.035:0,gro=wake?sin(t*17)*max(0,1-abs(o.wakeLeft-.5)*2.4)*.45:0;
-    const sq=cl(B.sq.to(0,dt),-.2,.25),fast=run_?1:0;
+    const sq=cl(B.sq.to(0,dt),-.2,.25),fast=run_||hunt?1:0;
     const pitch=B.pitch.to(ko?-PI/2:sit?-.1:cower?.3:alert?-.1:wk*(fast?.22:.07),dt),lean=B.lean.to(cl(af*.012,-.2,.2),dt),y=B.y.to(ko?.5:sit?-.28:cower?-.1:0,dt);
     gg.position.set(g.x,y+abs(s)*.045*wk*(1+fast),g.z);gg.rotation.set(pitch+lean,g.h+c*.1*wk,-s*mix(.13,.09,fast)*wk+shk+gro*.15);
     if(ko&&fly<.8){fly+=dt;const u=min(1,fly/.8);gg.position.y=mix(.1,.5,u)+4*1.7*u*(1-u);gg.rotation.x=-PI*2.5*(u*(1.25-.25*u));B.pitch.set(-PI/2);B.y.set(.5);if(u>=1){B.y.v=2.6;B.sq.v+=4;}}
@@ -65,7 +65,7 @@ export function initMotion({foxG,fox,gg,bear}){
     L(bear.legL,a,'blegL',-1);L(bear.legR,a+PI,'blegR',1);
     // arms (forward positive): swing, zap, hug his head, pull the breaker, flail
     const zap=alert?.8+min(1,max(0,g.timer))*.2:0,fix=st==='reset'?1.9+sin(t*9)*.5:0;
-    const l=B.aL.to(ko?.5:sit?.35:cower?2.5:run_?2.3+sin(t*15)*.5:alert?-.5:fix?1.2:0,dt),r=B.aR.to(ko?.9:sit?.3:cower?2.5:run_?2.3+cos(t*15)*.5:zap||fix||0,dt),z=B.aZ.to(ko?1.1:sit?.15:cower?-.25:run_?.5:.16+br*.03,dt),q=.55*wk*(run_?0:1);
+    const l=B.aL.to(ko?.5:sit?.35:cower?2.5:run_?2.3+sin(t*15)*.5:hunt?1.45+sin(t*11)*.16:alert?-.5:fix?1.2:0,dt),r=B.aR.to(ko?.9:sit?.3:cower?2.5:run_?2.3+cos(t*15)*.5:hunt?1.45+cos(t*11)*.16:zap||fix||0,dt),z=B.aZ.to(ko?1.1:sit?.15:cower?-.25:run_?.5:hunt?.55:.16+br*.03,dt),q=.55*wk*(run_||hunt?0:1);
     bear.armL.rotation.set(-(l-s*q),0,-z);bear.armR.rotation.set(-(r+s*q*(alert?0:1)),0,z);
     bend.barmL.value.x=-max(0,B.eL.to(cower?1.5:sit?.5:run_?.6:.3+.2*wk,dt)-s*.2*wk);bend.barmR.value.x=-max(0,B.eR.to(cower?1.5:sit?.5:run_?.6:alert?.05:.25,dt));
     // head trails the body; he checks both ways when he stops, nods off, shakes himself awake
