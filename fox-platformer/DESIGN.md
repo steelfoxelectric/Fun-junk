@@ -99,6 +99,9 @@ Built from spheres and cylinders: round body and head, round ears, **one glowing
 - **Live water:** a cut cable electrifies the puddle at the breaker while the power is on: 1.5 s live, 1.6 s safe, with a flicker just before it comes back. It costs 1 pip. You must cross it to reach the breaker.
 - **Fuel barrels:** six of them, two in the bear's lane. A blast within 3.4 units sets one off, and barrels set each other off. They come back on restart.
 - **Fuses:** ten to collect, some on crates, one on the catwalk, one beside the door, two on the rooftops.
+- **The hug:** when he catches you he picks you up and squeezes for under a second, then drops you. It costs one pip, and he can't spot you again for a moment (his sight light dims).
+- **Aim ring:** an orange ring shows what a throw will go for (the bear or the loose sign).
+- **Tips:** one at a time, until each has been done once on that phone.
 - **Fried fluff:** lure a chasing bear through the live water and it shocks him to a stop.
 - **The loose sign:** a grenade near the tall NOODLES sign drops it into a bridge from the catwalk to the noodle bar roof. A jump over the gap leads to a second roof above the bear's lane, where he can't see you. There is no other way up.
 - **Volt on the ledge:** she watches from a lit doorway in the south-east corner. Come close and she vanishes, leaving 3 grenades. Her model loads during the title screen; if it fails, the level still works.
