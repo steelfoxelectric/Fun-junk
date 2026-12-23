@@ -690,7 +690,7 @@ function frame(){const n=performance.now(),el=n-last;let dt=Math.min(.05,el/1000
   if(vis)vis.render(dt,clock);else renderer.render(scene,camera);}
 resize();reset();
 // title card: the PLAY tap also unlocks sound on phones
-paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent='THE WAR ROOM';$('ovB').textContent='Chapter 2. Four bears. Two chips. One map.';$('ovBtn').textContent='PLAY';$('ov').style.display='flex';
+paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent='THE WAR ROOM';$('ovB').textContent='Chapter 2. Four bears. Two chips. One map.';$('ovBtn').disabled=false;$('ovBtn').textContent='PLAY';$('ov').style.display='flex';
 window.__foxOK=true;
 renderer.setAnimationLoop(frame);
 window.__fox={scene,fox,bears,PANEL,DOORX,TABLE,CASE,camera,nades,solids,barrels,START,get state(){return state},get power(){return power},get ammo(){return ammo},get chips(){return chips},get hasRifle(){return hasRifle},get aiming(){return aiming},get aimK(){return aimK},get lock(){return lock},get copy(){return copy},get plans(){return plans},get popped(){return popped},get doorOpen(){return doorOpen},get stats(){return stats},get losses(){return losses},get camYaw(){return camYaw},set camYaw(v){camYaw=v},basis:camBasis,reset,startAim,endAim,cutPower,restorePower};
