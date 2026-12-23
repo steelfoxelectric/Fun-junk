@@ -28,6 +28,15 @@ To avoid collisions, one person or bot works in this folder at a time. If two mu
 
 The fox (russet fur, bushy tail, tactical vest, goggles) has to get through a locked security door at the end of a neon alley / bunker room. The door is watched by a **recalled smart-toy teddy bear** that rewired itself. It runs on building power, which is the whole trick of the level.
 
+## Tone rule
+
+**Silly world, straight faces.** The whole game has a silly undertone, not just this level, and it works because nobody in it is in on the joke.
+
+- Flint and Volt treat hug-bots and pineapples as deadly serious spy business. They can be dry or sarcastic, but they never wink at the player or point out how odd it all is.
+- The bear is completely sincere. He really does want a hug.
+- The world plays it straight too: signs, posters and warnings read like real ones ("LOST: 1 pineapple (may explode)").
+- **Pineapples stay as the grenades.** "Pineapple" is old army slang for a grenade, so it is a pun that fits a spy game. Nobody explains it.
+
 ## Room layout
 
 Top-down, +x is east (toward the door), the fox starts at the west end.
