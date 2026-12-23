@@ -45,7 +45,7 @@ Everything is multi-touch (pointers tracked by id), so you can hold the stick an
 - **USE** (right): only appears near the breaker or the door.
 - Keyboard (testing): WASD / arrows, Space, F, E, R (restart), P / Esc (pause).
 
-Movement is momentum-based (acceleration + friction, reduced air control). The camera follows behind the fox; it swings behind the fox's heading when running forward and holds still when strafing. Its arm is raycast-clipped against the room shell and all solids, so it never ends up inside a wall or crate.
+Movement is momentum-based (acceleration + friction, reduced air control). The camera follows behind the fox; it swings behind the fox's heading when running forward and holds still when strafing. **Auto-recenter:** there is no manual look control (the camera is only ever moved automatically). After **0.6 s** with no change in stick input, or with the stick released, the camera eases back behind the fox's facing along the shortest arc (damped lerp, capped angular speed), including when the fox has turned around or is running toward the camera. Stick released: rate 5/s, cap 4 rad/s, about 1.7 s from release to settled (0.6 s of that is the delay). Stick held pointing more than about 20 degrees away from the camera: slower (2.5/s, cap 2 rad/s), and the stick-to-world mapping is frozen while the camera swings so steering does not chase the camera. The freeze ends when the stick is released or clearly changed, and the mapping then eases back to the camera. Small offsets while held are left to the forward-follow above. Its arm is raycast-clipped against the room shell and all solids, so it never ends up inside a wall or crate.
 
 ## HUD
 
@@ -90,7 +90,7 @@ Finishing the door shows **Level Complete** (route used, time, grenades thrown, 
 - No sound. Primitive shapes only, no real models or animation rigs.
 - Collision is simple boxes. No slopes, no ledge grabbing.
 - The bear walks a fixed route to the breaker and does not path around the fox.
-- Camera auto-follow is intentionally gentle: it only swings round while running forward.
+- Camera auto-follow is intentionally gentle while the stick is held; full recenter happens after a short idle (see Controls). No manual camera orbit yet.
 - Needs a web server to load the vendored module (not `file://`).
 - `window.__fox` is a small debug hook used by the test harness to read state.
 
