@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;background:#07060d;overflow:hidden;overscroll-beh
 #bPause{right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:46px;height:46px;font-size:14px}
 body:has(#ov.title) :is(.hud,.btn,#objw,#stick){visibility:hidden}
 #ov.title{background:linear-gradient(rgba(4,3,10,.15),rgba(4,3,10,.8) 75%)}#ov.title h1{font-size:min(15vw,84px);font-weight:900;letter-spacing:.06em;color:#fff!important;text-shadow:0 0 12px #19e0ff,0 0 34px #19e0ff,3px 0 0 #ff2fa8,-3px 0 0 #19e0ff}#ov.title #ovA{color:#ff8ad0;font-weight:800;letter-spacing:.4em;font-size:20px}
-#ovMute{font-size:15px!important;padding:9px 20px!important;opacity:.85}#ovS{font-size:44px;letter-spacing:6px;color:#ffe45e;min-height:0}
+#ov .sm{font-size:15px!important;padding:9px 20px!important;opacity:.85}#ovS{font-size:44px;letter-spacing:6px;color:#ffe45e;min-height:0}
 #ovBtn2{display:none;border-color:#ff8a30!important;color:#ffb070!important;background:#2a1608!important}
 #bUse.hot{animation:pl .7s infinite alternate;background:rgba(255,228,94,.25)}
 @keyframes pl{to{box-shadow:0 0 26px #ffe45e;transform:scale(1.08)}}
@@ -59,7 +59,7 @@ body:has(#ov.title) :is(.hud,.btn,#objw,#stick){visibility:hidden}
 <div class="btn" id="bJump">JUMP</div>
 <div class="btn" id="bUse">USE</div>
 <div class="btn" id="bPause" role="button" aria-label="Pause">&#10074;&#10074;</div>
-<div id="ov"><h1 id="ovT"></h1><div id="ovS"></div><p id="ovA"></p><p id="ovB"></p><button id="ovBtn">RESTART</button><button id="ovBtn2">RESTART</button><button id="ovMute"></button></div>
+<div id="ov"><h1 id="ovT"></h1><div id="ovS"></div><p id="ovA"></p><p id="ovB"></p><button id="ovBtn">RESTART</button><button id="ovBtn2">RESTART</button><button id="ovMute" class="sm"></button><button id="ovMus" class="sm"></button></div>
 <div id="err">Could not start the game. It needs a modern browser (iOS 16.4+ / recent Chrome) and must be opened from a web server (not a bare file), so the local ./vendor module can load.</div>
 <script>
 function foxFail(m){var d=document.getElementById('err');if(window.__foxOK||d.style.display==='block')return;d.style.display='block';d.textContent+=' ['+m+']';}
@@ -69,7 +69,9 @@ addEventListener('load',function(){setTimeout(function(){foxFail('files did not 
 <script type="module">
 import * as THREE from 'three';
 import {initVisuals} from './visuals.js';
-import {sfx,mood,setMuted,isMuted,setPlaying} from './sound.js';
+import {initMotion} from './motion.js';
+import {initBooms} from './boom.js';
+import {sfx,mood,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
@@ -233,7 +235,7 @@ const wireA=bx(.03,.3,.03,mat(0xff3030),.3,.0,-.1,bHead);wireA.rotation.z=-.7;
 const wireB=bx(.03,.26,.03,mat(0x19e0ff),-.3,-.05,-.08,bHead);wireB.rotation.z=.8;
 const bArmL=new THREE.Group(),bArmR=new THREE.Group();bArmL.position.set(-.55,1.0,0);bArmR.position.set(.55,1.0,0);gg.add(bArmL,bArmR);
 cyl(.13,.5,.13,fur,0,-.22,0,bArmL);cyl(.13,.5,.13,fur,0,-.22,0,bArmR);cyl(.15,.1,.15,greenU,0,-.02,0,bArmL);cyl(.15,.1,.15,greenU,0,-.02,0,bArmR);
-bx(.07,.07,.6,neonMat(0x19e0ff,2),0,-.45,.28,bArmR);       // stun baton
+const baton=bx(.07,.07,.6,neonMat(0x19e0ff,2),0,-.45,.28,bArmR);       // stun baton
 const bLegL=new THREE.Group(),bLegR=new THREE.Group();bLegL.position.set(-.22,.5,0);bLegR.position.set(.22,.5,0);gg.add(bLegL,bLegR);
 cyl(.17,.5,.17,fur,0,-.25,0,bLegL);cyl(.17,.5,.17,fur,0,-.25,0,bLegR);bx(.24,.1,.32,greenD,0,-.48,.05,bLegL);bx(.24,.1,.32,greenD,0,-.48,.05,bLegR);
 function makeCone(c){const v=[0,0,0],N=32;for(let i=0;i<=N;i++){const a=-c.half+2*c.half*i/N;v.push(Math.sin(a)*c.L,0,Math.cos(a)*c.L);}
@@ -251,6 +253,8 @@ const gShadow=new THREE.Mesh(SHG,shadowM);gShadow.scale.setScalar(1.3);gShadow.r
 const card=new THREE.Group();scene.add(card);card.visible=false;
 bx(.5,.05,.32,mat(0xe8eef4),0,0,0,card);bx(.5,.06,.08,new THREE.MeshBasicMaterial({color:0x19e0ff}),0,0,.06,card);bx(.1,.06,.1,new THREE.MeshBasicMaterial({color:0xffe45e}),-.15,0,-.07,card);
 
+const MO=initMotion({foxG,fox:{body,head,armL,armR,legL,legR,tail},gg,bear:{head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,baton}});
+
 /* ---------- particles / grenades ---------- */
 const pMats={trail:new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}),
   spark:new THREE.MeshBasicMaterial({color:0xffe080,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),
@@ -265,29 +269,24 @@ const nadeGeo=new THREE.SphereGeometry(.17,8,6),nadeM=mat(0xc9a21a),leafM=mat(0x
 const fuseM=new THREE.MeshBasicMaterial({color:0xff3010});
 const streakM=new THREE.MeshBasicMaterial({color:0xffb050,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false});
 const nadeLeafG=new THREE.ConeGeometry(.08,.2,4),nadeFuseG=new THREE.SphereGeometry(.05,6,4);
-const nades=[],fx=[];let slowT=0;
-const flashM=new THREE.MeshBasicMaterial({color:0xffc060,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false});
+const nades=[];let slowT=0;
+const BOOM=initBooms(scene),shock={x:0,y:0,z:0,t:9,flash:0};let stopT=0,kick=0;
 function explode(n){
-  const {x,y,z}=n.p;boomL.position.set(x,y+1,z);boomL.intensity=260;shake=.6;
-  const f=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),flashM.clone());f.position.set(x,y+.3,z);scene.add(f);
-  const r=new THREE.Mesh(new THREE.RingGeometry(.92,1,32),new THREE.MeshBasicMaterial({color:0xff7a30,transparent:true,depthWrite:false,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.set(x,.06,z);scene.add(r);
-  fx.push({f,r,t:0});
-  for(let i=0;i<26;i++){const a=Math.random()*6.28,s=3+Math.random()*7;emit('spark',x,y+.3,z,Math.cos(a)*s,2+Math.random()*7,Math.sin(a)*s,.5+Math.random()*.5,.16,18);}
-  for(let i=0;i<12;i++){const a=Math.random()*6.28,s=Math.random()*2.5;emit('smoke',x,y+.4,z,Math.cos(a)*s,1+Math.random()*2.5,Math.sin(a)*s,1.2+Math.random()*.8,.5);}
-  sfx('boom');if(navigator.vibrate)try{navigator.vibrate(60);}catch(_){}
+  const {x,y,z}=n.p,big=n.big||1,near=clamp(1.25-Math.hypot(fox.x-x,fox.z-z)/20,.35,1);boomL.position.set(x,y+1.2,z);boomL.intensity=300*big;
+  shake=Math.min(1.15,Math.max(shake,.95*near*big));kick=Math.max(kick,near);
+  const again=shock.t<.45;Object.assign(shock,{x,y:y+.6,z,t:0,flash:again?0:.22*near});if(!again)stopT=.07; // one short freeze and one flash per chain, never a strobe
+  BOOM.boom(x,y,z,big,n.big?[0x8a2f1c,0x5a2014,0xd8b400,0x39393f]:undefined);
+  sfx('boom',near);if(navigator.vibrate)try{navigator.vibrate([90,40,60]);}catch(_){}
   for(const b of barrels)if(b.live&&Math.hypot(b.x-x,b.z-z)<3.4&&!segHit(x,z,b.x,b.z)){b.live=false;booms.push({b,t:.08+Math.random()*.08});}
   const dg=Math.hypot(guard.x-x,guard.z-z),df=Math.hypot(fox.x-x,fox.z-z);
   if(guard.state!=='ko'&&!segHit(x,z,guard.x,guard.z)){if(dg<R_KO)guardKO();else if(dg<R_FLEE)guardFlee(x,z);}
   if(df<2.4&&Math.abs(fox.y-y)<2.5&&!segHit(x,z,fox.x,fox.z)){toast('Ouch! Too close!');hurtFox(x,z,'blast');}
 }
 const booms=[];
-function updBooms(dt){for(let i=booms.length-1;i>=0;i--){const q=booms[i];if((q.t-=dt)>0)continue;booms.splice(i,1);const b=q.b,k=solids.indexOf(b.s);if(k>=0)solids.splice(k,1);for(const m of b.m)m.visible=false;stats.barrels=(stats.barrels||0)+1;explode({p:{x:b.x,y:.4,z:b.z}});}}
+function updBooms(dt){for(let i=booms.length-1;i>=0;i--){const q=booms[i];if((q.t-=dt)>0)continue;booms.splice(i,1);const b=q.b,k=solids.indexOf(b.s);if(k>=0)solids.splice(k,1);for(const m of b.m)m.visible=false;stats.barrels=(stats.barrels||0)+1;explode({p:{x:b.x,y:.4,z:b.z},big:1.25});}}
 function updFx(dt){
-  for(let i=fx.length-1;i>=0;i--){const e=fx[i];e.t+=dt;const k=e.t/.45;
-    e.f.scale.setScalar(.5+k*R_KO*.8);e.f.material.opacity=Math.max(0,1-k*1.6);
-    e.r.scale.setScalar(R_FLEE*Math.min(1,k*3));e.r.material.opacity=Math.max(0,.8-k*1.3);
-    if(k>=1){scene.remove(e.f,e.r);e.f.geometry.dispose();e.f.material.dispose();e.r.geometry.dispose();e.r.material.dispose();fx.splice(i,1);}}
-  boomL.intensity=Math.max(0,boomL.intensity-dt*700);
+  BOOM.update(dt);shock.t+=dt;kick*=Math.exp(-7*dt);
+  boomL.intensity=boomL.intensity<2?0:boomL.intensity*Math.exp(-6*dt);
 }
 
 /* ---------- live water: a cut cable electrifies the puddle at the breaker while the power is on ---------- */
@@ -329,23 +328,20 @@ function updSay(dt){const st=guard.state;if(st!==sayState){sayState=st;if(st!=='
 
 /* ---------- state ---------- */
 const fox={x:-14,y:0,z:3,vx:0,vy:0,vz:0,ry:Math.PI/2,grounded:true,coyote:0,anim:0,squash:0,inv:0,cd:0,arm:0,hp:3};
-const guard={x:LANE.x0,z:0,h:Math.PI/2,vx:0,vz:0,dir:1,pause:0,state:'patrol',prev:'patrol',timer:0,meter:0,t:0,phase:'',tx:0,anim:0,rd:0,pitch:0,base:0};
+const guard={x:LANE.x0,z:0,h:Math.PI/2,vx:0,vz:0,dir:1,pause:0,state:'patrol',prev:'patrol',timer:0,meter:0,t:0,phase:'',tx:0,anim:0,rd:0,hv:0,sp:0,koT:9};
 let ammo=3,state='play',power=true,powerT=0,shake=0,doorOpen=0,doorOpening=false,pickupGot=false,jumpBuf=0,gameT=0,pathUsed='',stats={},objKey='',paused=false;
 let hasKey=false,cardDropped=false,cardX=0,cardZ=0,pendingReset=false,losses=0,camYaw=Math.PI/2,inX=0,inY=0,throwReq=false,interactReq=false;
-// Soft camera auto-recenter (there is no manual look control; the camera only ever moved by auto-follow).
-// After RC.delay s with no change in stick input (or with the stick released) the camera eases back behind the fox's facing
-// along the shortest arc: damped lerp (rate k) with an angular-speed cap. Released: fast. Stick held pointing away from the
-// camera (>~20deg off): slower, and the stick->world mapping (ctrlYaw) is frozen while the camera swings, so steering does not
-// chase the camera (no spiral). Small nudges keep the frozen mapping; the freeze ends on release or a big stick change (~55deg); the mapping then eases back to the camera.
-const RC={delay:.6,kRel:5,capRel:4,kHeld:2.5,capHeld:2.0,freezeAng:.35};
-let ctrlYaw=Math.PI/2,camIdle=0,rcFrozen=false,rcEase=false,rcRef=[0,0];
+// ---- camera: drag anywhere on the picture to look around. On its own it only turns gently with you when you run sideways ----
+// The stick is always relative to what is on screen. Arm length eases (quick in, slow out) and jumps do not bob the view.
+const CAM={dist:7.6,pitch:.5,pMin:.16,pMax:1.05,turn:1.0,hold:1.4};
+let camPitch=CAM.pitch,camArm=1,camHold=0,camGY=0,lookId=null,lookX=0,lookY=0;const camLead=[0,0];
 const camAnchor=new THREE.Vector3(),camLook=new THREE.Vector3(),dbg={camMin:[1e9,1e9,1e9],camMax:[-1e9,-1e9,-1e9]};
 const pick=new THREE.Group();scene.add(pick);
 {const m=mesh(nadeGeo,nadeM,0,0,0,pick);m.scale.set(1.6,2,1.6);mesh(new THREE.ConeGeometry(.12,.3,4),leafM,0,.45,0,pick);pick.position.set(-11.5,3.8,9.8);
  mesh(new THREE.TorusGeometry(.45,.03,6,20),new THREE.MeshBasicMaterial({color:0xffe45e}),0,0,0,pick).rotation.x=Math.PI/2;}
 
 function doorUnlocked(){return hasKey||!power;}
-function guardKO(){guard.state='ko';guard.vx=guard.vz=0;guard.rd=0;cardDropped=true;slowT=.55;sfx('ko');
+function guardKO(){BOOM.fluff(guard.x,1.2,guard.z);guard.koT=0;guard.state='ko';guard.vx=guard.vz=0;guard.rd=0;cardDropped=true;slowT=.55;sfx('ko');
   {const at=[[0,1],[0,-1],[1,0],[-1,0],[0,0]].map(([a,b])=>[clamp(guard.x+a,-19,18.5),clamp(guard.z+b,-10.6,10.6)]).find(([a,b])=>!blocked(a,b,0))||[guard.x,guard.z];cardX=at[0];cardZ=at[1];}
   card.visible=true;toast('Bear knocked out! He dropped a keycard');}
 function guardFlee(x,z){guard.state='flee';guard.phase='run';guard.timer=0;
@@ -375,15 +371,15 @@ function updObjective(){
 }
 function reset(){
   fox.x=-14;fox.y=0;fox.z=3;fox.vx=fox.vy=fox.vz=0;fox.ry=Math.PI/2;fox.inv=0;fox.cd=0;fox.hp=3;fox.grounded=true;
-  Object.assign(guard,{x:LANE.x0,z:0,h:Math.PI/2,vx:0,vz:0,dir:1,pause:.5,state:'patrol',prev:'patrol',timer:0,meter:0,rd:0,pitch:0});
+  Object.assign(guard,{x:LANE.x0,z:0,h:Math.PI/2,vx:0,vz:0,dir:1,pause:.5,state:'patrol',prev:'patrol',timer:0,meter:0,rd:0,hv:0,sp:0,koT:9});MO.reset();
   for(const n of nades){scene.remove(n.g,n.s);}nades.length=0;
-  for(const e of fx){scene.remove(e.f,e.r);for(const q of [e.f,e.r]){q.geometry.dispose();q.material.dispose();}}fx.length=0;boomL.intensity=0;for(const p of parts){p.life=0;p.m.visible=false;}
+  BOOM.clear();shock.t=9;stopT=kick=0;boomL.intensity=0;for(const p of parts){p.life=0;p.m.visible=false;}
   booms.length=0;for(const b of barrels){b.live=true;for(const m of b.m)m.visible=true;if(!solids.includes(b.s))solids.push(b.s);}
   for(const f of FUSES){f.got=false;f.g.visible=true;}fuseN=0;drawFuses();wetT=0;slowT=0;sayFor=0;sayNext=2.5;sayState='patrol';sayS.visible=false;
   ammo=3;power=true;powerT=0;doorOpen=0;doorOpening=false;pickupGot=false;gameT=0;pathUsed='';objKey='';stats={thrown:0,hits:0};
   hasKey=false;cardDropped=false;card.visible=false;pendingReset=false;
   pick.visible=true;state='play';$('ov').style.display='none';shake=0;
-  camYaw=Math.PI/2;ctrlYaw=camYaw;camIdle=0;rcFrozen=false;rcEase=false;rcRef=[0,0];camAnchor.set(fox.x,fox.y,fox.z);camLook.set(fox.x+2,1,fox.z);
+  camYaw=Math.PI/2;camPitch=CAM.pitch;camArm=1;camHold=0;camGY=0;camLead[0]=camLead[1]=0;camAnchor.set(fox.x,fox.y,fox.z);camLook.set(fox.x+2,1,fox.z);
   drawHP();drawAmmo();updObjective();
 }
 function win(){
@@ -396,7 +392,8 @@ function win(){
   $('ovB').textContent='\u2605 finish \u00B7 \u2605 fuses '+fuseN+'/'+FUSES.length+' \u00B7 \u2605 '+(fox.hp===3?'no damage':'no damage (missed)');
 }
 $('ovBtn').addEventListener('click',()=>{if(paused){resume();return;}reset();});
-function drawMute(){$('ovMute').textContent=isMuted()?'SOUND: OFF':'SOUND: ON';}drawMute();
+function drawMute(){$('ovMute').textContent=isMuted()?'SOUND: OFF':'SOUND: ON';$('ovMus').textContent=musicOff()?'MUSIC: OFF':'MUSIC: ON';$('ovMus').style.display=isMuted()?'none':'';}drawMute();
+$('ovMus').addEventListener('click',()=>{setMusicOff(!musicOff());drawMute();});
 $('ovMute').addEventListener('click',()=>{setMuted(!isMuted());drawMute();});
 $('ovBtn2').addEventListener('click',()=>{resume();reset();});
 
@@ -421,7 +418,7 @@ function sees(){const C=curCone(),dx=fox.x-guard.x,dz=fox.z-guard.z,d=Math.hypot
 function camClip(o,d){let t=1;
   for(const ax of ['x','y','z']){const lo=ax==='x'?ROOM.x0:ax==='y'?ROOM.y0:ROOM.z0,hi=ax==='x'?ROOM.x1:ax==='y'?ROOM.y1:ROOM.z1;
     if(d[ax]>1e-6)t=Math.min(t,(hi-o[ax])/d[ax]);else if(d[ax]<-1e-6)t=Math.min(t,(lo-o[ax])/d[ax]);}
-  for(const s of solids){const m=.35;let t0=0,t1=1;
+  for(const s of solids){if(s.top<1.5)continue;const m=.35;let t0=0,t1=1;
     const bb=[[o.x,d.x,s.x0-m,s.x1+m],[o.y,d.y,-1,s.top+m],[o.z,d.z,s.z0-m,s.z1+m]];let miss=false;
     for(const [p,q,lo,hi] of bb){if(Math.abs(q)<1e-9){if(p<lo||p>hi){miss=true;break;}}else{let a=(lo-p)/q,b=(hi-p)/q;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);}}
     if(!miss&&t0<=t1&&t0>0&&t0<t)t=t0;}
@@ -448,33 +445,27 @@ addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();ke
   if(k===' '||k==='enter'){if($('ov').classList.contains('title')){resume();return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='r'){if(paused)resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();hideHint();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 function hideHint(){$('hint').style.opacity=0;}
-function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent='';$('ovBtn').textContent='RESUME';$('ovBtn2').style.display='block';$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();}
+function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';$('ovBtn').textContent='RESUME';$('ovBtn2').style.display='block';$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();}
 function clearInput(){sv=[0,0];stickId=null;knob.style.transform='';throwReq=interactReq=false;jumpBuf=0;for(const k in keys)keys[k]=false;}
 function resume(){paused=false;$('ov').classList.remove('title');setPlaying(true);clearInput();$('ovBtn2').style.display='none';$('ovBtn').textContent='RESTART';$('ov').style.display='none';last=performance.now();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 addEventListener('pagehide',pause);addEventListener('blur',()=>clearInput());
 
 function camBasis(){return [Math.sin(camYaw),Math.cos(camYaw)];}
-function syncCtrl(dt){if(rcFrozen)return;if(rcEase){ctrlYaw+=angDiff(ctrlYaw,camYaw)*Math.min(1,9*dt);if(Math.abs(angDiff(ctrlYaw,camYaw))<.02)rcEase=false;}else ctrlYaw=camYaw;}
-function updateRecenter(dt){
-  const mag=Math.hypot(inX,inY),held=mag>=.15,chg=Math.hypot(inX-rcRef[0],inY-rcRef[1]);
-  if(rcFrozen){
-    if(!held){rcFrozen=false;rcEase=false;rcRef=[inX,inY];}
-    else if(chg>.9){rcFrozen=false;rcEase=true;camIdle=0;rcRef=[inX,inY];}
-  }else if(chg>.25){rcRef=[inX,inY];camIdle=0;}
-  else camIdle+=dt;
-  if(camIdle<RC.delay||(held&&rcEase))return;
-  const d=angDiff(camYaw,fox.ry);if(Math.abs(d)<.01)return;
-  if(held&&!rcFrozen){if(Math.abs(d)<=RC.freezeAng)return;rcFrozen=true;rcRef=[inX,inY];}
-  const k=held?RC.kHeld:RC.kRel,cap=(held?RC.capHeld:RC.capRel)*dt;
-  camYaw+=clamp(d*k*dt,-cap,cap);
-}
+canvas.addEventListener('pointerdown',e=>{if(lookId!==null)return;e.preventDefault();lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY;try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const k=2.6/Math.min(innerWidth,innerHeight);camYaw-=(e.clientX-lookX)*k;camPitch=clamp(camPitch+(e.clientY-lookY)*k*.6,CAM.pMin,CAM.pMax);lookX=e.clientX;lookY=e.clientY;camHold=CAM.hold;});
+{const up=e=>{if(e.pointerId===lookId)lookId=null;};for(const n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,up);}
+function updCam(dt){
+  camHold=lookId!==null?CAM.hold:Math.max(0,camHold-dt);const sp=Math.hypot(fox.vx,fox.vz);
+  if(camHold<=0)camYaw-=inX*Math.abs(inX)*CAM.turn*Math.min(1,sp/RUN)*dt;
+  if(fox.grounded||fox.y<camGY)camGY=fox.y; // follow the ground, not the jump
+  const a=1-Math.exp(-3*dt);camLead[0]+=(fox.vx*.2-camLead[0])*a;camLead[1]+=(fox.vz*.2-camLead[1])*a;}
 function wishVec(){let ix=sv[0],iy=sv[1];const d=Math.hypot(ix,iy);
   if(d<.14){ix=iy=0;}else{const m=Math.min(1,(d-.14)/.76);ix=ix/d*m;iy=iy/d*m;}
   if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iy-=1;if(keys.s||keys.arrowdown)iy+=1;
   const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m;}
   inX=ix;inY=iy;
-  const [fx_,fz_]=[Math.sin(ctrlYaw),Math.cos(ctrlYaw)];// control basis: forward=(fx,fz) right=(-fz,fx)
+  const [fx_,fz_]=camBasis();// control basis: forward=(fx,fz) right=(-fz,fx)
   return [fx_*(-iy)+(-fz_)*ix,fz_*(-iy)+fx_*ix];}
 
 /* ---------- actions ---------- */
@@ -536,7 +527,6 @@ function update(dt){
   // relock when power is back and nobody holds a keycard (never closes on the fox)
   if((doorOpening||doorOpen>0)&&!doorUnlocked()&&fox.x<19.3){doorOpening=false;doorOpen=Math.max(0,doorOpen-dt/.9);if(doorOpen===0)toast('Door relocked');}
   // fox movement
-  syncCtrl(dt);
   const [wx,wz]=wishVec();const wm=Math.hypot(wx,wz);
   const tvx=wx*RUN,tvz=wz*RUN;let dvx=tvx-fox.vx,dvz=tvz-fox.vz;const dl=Math.hypot(dvx,dvz);
   const rate=(fox.grounded?(wm>.05?ACC:FRIC):AIRACC*(wm>.05?1:.25))*dt;
@@ -556,9 +546,7 @@ function update(dt){
   if(sp>.6&&fox.arm<=0)fox.ry+=angDiff(fox.ry,Math.atan2(fox.vx,fox.vz))*Math.min(1,13*dt);
   {const a=Math.floor(fox.anim/Math.PI);fox.anim+=sp*dt*2.2;if(fox.grounded&&sp>1.5&&Math.floor(fox.anim/Math.PI)!==a)sfx('step');}
   fox.squash*=Math.exp(-9*dt);
-  // camera swings behind the fox when running forward (not while strafing, to avoid steering feedback)
-  if(!rcFrozen&&sp>2&&-inY>.35&&Math.abs(inX)<.75)camYaw+=angDiff(camYaw,fox.ry)*Math.min(1,1.8*dt*(-inY));
-  updateRecenter(dt);
+  updCam(dt);
   // pickups
   if(!pickupGot&&Math.hypot(fox.x+11.5,fox.z-9.8)<1.3&&fox.y>1.2){pickupGot=true;pick.visible=false;ammo+=2;drawAmmo();sfx('pick');toast('+2 grenades');}
   if(cardDropped&&!hasKey&&Math.hypot(fox.x-cardX,fox.z-cardZ)<1.1&&fox.y<1.5){hasKey=true;card.visible=false;sfx('pick');toast('Keycard! Door unlocked');}
@@ -589,16 +577,17 @@ function update(dt){
 }
 
 function updateGuard(dt){
-  const g=guard,S=g.state;g.t+=dt;let spd=0;
+  const g=guard,S=g.state;g.t+=dt;let spd=0;const face=(to,w)=>{g.hv+=(w*w*angDiff(g.h,to)-2*w*g.hv)*dt;g.h+=g.hv*dt;}; // turns ease in and out
+  if(S==='ko'&&g.koT<.8&&(g.koT+=dt)>=.8){sfx('thud');shake=Math.max(shake,.45);} // lands after being blown over
   if(S==='patrol'){
-    if(g.pause>0){g.pause-=dt;g.vx=0;}
-    else{const tx=g.dir>0?LANE.x1:LANE.x0;const dx=tx-g.x;if(Math.abs(dx)<.1){g.dir*=-1;g.pause=.9;g.vx=0;}else{g.vx=Math.sign(dx)*LANE.speed;g.x+=g.vx*dt;spd=LANE.speed;}}
-    g.h+=angDiff(g.h,g.dir>0?Math.PI/2:-Math.PI/2)*Math.min(1,5*dt);
+    if(g.pause>0){g.pause-=dt;g.vx=0;g.sp=0;}
+    else{const tx=g.dir>0?LANE.x1:LANE.x0;const dx=tx-g.x;if(Math.abs(dx)<.1){g.dir*=-1;g.pause=.9;g.vx=0;}else{g.sp+=(LANE.speed*clamp(Math.abs(dx)/.7,.22,1)-g.sp)*Math.min(1,5*dt);g.vx=Math.sign(dx)*g.sp;g.x+=g.vx*dt;spd=g.sp;}}
+    face(g.dir>0?Math.PI/2:-Math.PI/2,6);
   }else if(S==='alert'){
-    g.vx=0;g.timer-=dt;g.h+=angDiff(g.h,Math.atan2(fox.x-g.x,fox.z-g.z))*Math.min(1,8*dt);if(g.timer<=0){g.state=g.prev;g.pause=.3;}
+    g.vx=0;g.timer-=dt;face(Math.atan2(fox.x-g.x,fox.z-g.z),10);if(g.timer<=0){g.state=g.prev;g.pause=.3;}
   }else if(S==='flee'){
-    if(g.phase==='run'&&g.rd>.01){const d=g.tx-g.rd;if(Math.abs(d)<.15){g.phase='cower';g.timer=3.5;g.vx=0;}else{spd=5.5;g.rd+=Math.sign(d)*spd*dt;const p=routeAt(g.rd);g.x=p[0];g.z=p[1];g.h+=angDiff(g.h,p[2]+(d<0?Math.PI:0))*Math.min(1,10*dt);}}
-    else if(g.phase==='run'){const dx=g.tx-g.x;if(Math.abs(dx)<.2){g.phase='cower';g.timer=3.5;g.vx=0;}else{g.vx=Math.sign(dx)*5.5;g.x+=g.vx*dt;spd=5.5;g.h+=angDiff(g.h,Math.sign(dx)*Math.PI/2)*Math.min(1,10*dt);}}
+    if(g.phase==='run'&&g.rd>.01){const d=g.tx-g.rd;if(Math.abs(d)<.15){g.phase='cower';g.timer=3.5;g.vx=0;}else{spd=5.5;g.rd+=Math.sign(d)*spd*dt;const p=routeAt(g.rd);g.x=p[0];g.z=p[1];face(p[2]+(d<0?Math.PI:0),12);}}
+    else if(g.phase==='run'){const dx=g.tx-g.x;if(Math.abs(dx)<.2){g.phase='cower';g.timer=3.5;g.vx=0;}else{g.vx=Math.sign(dx)*5.5;g.x+=g.vx*dt;spd=5.5;face(Math.sign(dx)*Math.PI/2,12);}}
     else{g.vx=0;g.timer-=dt;if(g.timer<=0){g.state='alert';g.timer=.8;if(!power){g.prev='check';if(g.rd<=.01&&g.x<LANE.x0)g.rd=LANE.x0-g.x;}else if(g.rd>.01)g.prev='return';else{g.prev='patrol';if(g.x<LANE.x0)g.dir=1;}}}
   }else if(S==='sleep'){
     g.vx=0;g.timer-=dt;if(g.timer<=0){g.state='wake';g.timer=WAKE;toast('The bear wakes up \u2014 grumpy! He\u2019s going to check the breaker');}
@@ -606,15 +595,15 @@ function updateGuard(dt){
     g.vx=0;g.timer-=dt;if(g.timer<=0)g.state='check';
   }else if(S==='check'){
     spd=CHECK_SPEED;
-    if(g.rd<=0&&g.x>RT[0][0]+.02){g.x=Math.max(RT[0][0],g.x-spd*dt);g.z=0;g.h+=angDiff(g.h,-Math.PI/2)*Math.min(1,8*dt);}
-    else{g.rd+=spd*dt;const p=routeAt(g.rd);g.x=p[0];g.z=p[1];g.h+=angDiff(g.h,p[2])*Math.min(1,8*dt);if(g.rd>=RTOT){g.state='reset';g.timer=1.3;}}
+    if(g.rd<=0&&g.x>RT[0][0]+.02){g.x=Math.max(RT[0][0],g.x-spd*dt);g.z=0;face(-Math.PI/2,10);}
+    else{g.rd+=spd*dt;const p=routeAt(g.rd);g.x=p[0];g.z=p[1];face(p[2],10);if(g.rd>=RTOT){g.state='reset';g.timer=1.3;}}
   }else if(S==='reset'){
-    g.timer-=dt;g.h+=angDiff(g.h,0)*Math.min(1,4*dt);
+    g.timer-=dt;face(0,6);
     if(g.timer<=0){restorePower();g.state='return';}
   }else if(S==='return'){
     spd=CHECK_SPEED;g.rd-=spd*dt;
     if(g.rd<=0){g.rd=0;g.x=LANE.x0;g.z=0;g.state='patrol';g.dir=1;g.pause=.6;}
-    else{const p=routeAt(g.rd);g.x=p[0];g.z=p[1];g.h+=angDiff(g.h,p[2]+Math.PI)*Math.min(1,8*dt);}
+    else{const p=routeAt(g.rd);g.x=p[0];g.z=p[1];face(p[2]+Math.PI,10);}
   }
   // sight
   const watching=g.state==='patrol'||g.state==='alert'||g.state==='check'||g.state==='return';
@@ -622,10 +611,7 @@ function updateGuard(dt){
   if(g.meter>=1){g.meter=.4;if(g.state!=='alert')g.prev=g.state;if(g.state!=='alert')sfx('alert');g.state='alert';g.timer=1.1;if(fox.inv<=0)for(let i=0;i<16;i++){const k=(i+1)/17;emit('elec',g.x+(fox.x-g.x)*k+(Math.random()-.5)*.35,1.1+(Math.random()-.5)*.35,g.z+(fox.z-g.z)*k+(Math.random()-.5)*.35,0,0,0,.35,.17);}hurtFox(g.x,g.z);}
   g.anim+=spd*dt*2.4;
   // visuals
-  const st=g.state,ko=st==='ko',asleep=st==='sleep',tgt=ko?-Math.PI/2:asleep?.85:(st==='wake'?.85*Math.max(0,g.timer/WAKE):0);
-  g.pitch+=(tgt-g.pitch)*Math.min(1,6*dt);
-  gg.position.set(g.x,ko?.55:0,g.z);gg.rotation.y=g.h;gg.rotation.x=g.pitch;
-  bLegL.rotation.x=Math.sin(g.anim)*.7;bLegR.rotation.x=-Math.sin(g.anim)*.7;bArmL.rotation.x=-Math.sin(g.anim)*.6;bArmR.rotation.x=Math.sin(g.anim)*.6-(st==='alert'?1.2:0);
+  const st=g.state,ko=st==='ko',asleep=st==='sleep';MO.bearPose(dt,g,{wakeLeft:g.timer/WAKE});
   const cs=(st==='patrol'||st==='alert'||st==='check'||st==='return');
   cone.visible=cs;cone.geometry=power?coneGeoFull:coneGeoShort;if(cs)shapeCone();cone.frustumCulled=false;coneM.opacity=st==='alert'?.4:.2+.05*Math.sin(g.t*4);coneM.color.setHex(g.meter>.05?0xff8a20:0xff2040);
   eyeM.color.setHex((asleep||ko)?0x2a0a08:power?0xff3020:st==='wake'?0x772010:0xffa020);
@@ -633,7 +619,7 @@ function updateGuard(dt){
   spQ.visible=(st==='flee'&&g.phase==='cower');spZ.visible=asleep;
   stars.visible=ko;stars.rotation.y+=dt*4;
   if(ko){spEx.visible=false;}
-  const sy=ko?1.3:(asleep?1.9:2.8);
+  const sy=ko?1.3:(asleep?2.15:2.8);
   spEx.position.set(g.x,sy,g.z);spQ.position.set(g.x,sy,g.z);spZ.position.set(g.x,sy+Math.sin(g.t*2)*.15,g.z);stars.position.set(g.x,1.1,g.z);
   gShadow.position.set(g.x,.025,g.z);gShadow.visible=!ko;
   if(card.visible){card.position.set(cardX,.5+Math.sin(g.t*3)*.1,cardZ);card.rotation.y+=dt*2;}
@@ -654,27 +640,23 @@ function animate(dt,t){
   beyond.visible=doorOpen>0;
   pick.rotation.y=t*2;pick.position.y=3.8+Math.sin(t*3)*.12;
   // fox
-  const sp=Math.hypot(fox.vx,fox.vz),k=Math.min(1,sp/RUN);
-  foxG.position.set(fox.x,fox.y,fox.z);foxG.rotation.y=fox.ry;
-  const sw=Math.sin(fox.anim)*.8*k;legL.rotation.x=fox.grounded?sw:-.5;legR.rotation.x=fox.grounded?-sw:.5;
-  armL.rotation.x=fox.grounded?-sw*.8:-1.0;armR.rotation.x=fox.arm>0?-2.6+(.3-fox.arm)*6:(fox.grounded?sw*.8:-1.0);
-  body.position.y=fox.grounded?Math.abs(Math.sin(fox.anim))*.06*k:0;body.rotation.x=k*.22+(fox.vy>1?-.15:0);
-  body.scale.set(1+fox.squash*.35,1-fox.squash*.45,1+fox.squash*.35);
-  tail.rotation.y=Math.sin(t*5+fox.anim*.5)*.25*(.4+k);tail.rotation.x=-k*.35;
+  MO.foxPose(dt,fox,RUN);
   foxG.visible=fox.inv<=0||Math.sin(t*40)>0;
   const gy=Math.max(0,floorAt(fox.x,fox.z,fox.y+.1));foxSh.position.set(fox.x,gy+.03,fox.z);foxSh.scale.setScalar(Math.max(.4,1-(fox.y-gy)*.15));
-  // chase camera: smoothed anchor, behind the fox along camYaw, arm clipped against room + solids
-  const asp=innerWidth/innerHeight,sc=asp<1?1.25:1,fw=camBasis();
-  const a=1-Math.exp(-7*Math.max(dt,.001));camAnchor.lerp(new THREE.Vector3(fox.x,fox.y,fox.z),dt>0?a:1);
-  const o=new THREE.Vector3(camAnchor.x,camAnchor.y+1.1,camAnchor.z);
-  const want=new THREE.Vector3(camAnchor.x-fw[0]*6.4*sc,camAnchor.y+5.2*sc,camAnchor.z-fw[1]*6.4*sc);
-  const d=want.clone().sub(o);const tt=camClip(o,d);
-  const cp=o.clone().addScaledVector(d,tt);cp.y=Math.min(ROOM.y1,cp.y+(1-tt)*2.5);
-  cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
-  shake=Math.max(0,shake-dt*1.6);
-  camera.position.copy(cp);camera.position.x+=(Math.random()-.5)*shake*.4;camera.position.y+=(Math.random()-.5)*shake*.4;
-  camLook.lerp(new THREE.Vector3(camAnchor.x+fw[0]*2.2,camAnchor.y*.6+1,camAnchor.z+fw[1]*2.2),dt>0?a:1);
-  camera.lookAt(camLook);
+  // chase camera: everything hangs off one smoothed point, so position and aim can't fight each other
+  const asp=innerWidth/innerHeight,sc=asp<1?1.22:1,fw=camBasis(),dtc=dt>0?dt:0;
+  const a=dtc?1-Math.exp(-10*dtc):0,ay=dtc?1-Math.exp(-5*dtc):0;
+  camAnchor.x+=(fox.x-camAnchor.x)*a;camAnchor.z+=(fox.z-camAnchor.z)*a;camAnchor.y+=(camGY-camAnchor.y)*ay;
+  const D=CAM.dist*sc,cy=Math.sin(camPitch)*D,ch=Math.cos(camPitch)*D,o=new THREE.Vector3(camAnchor.x,camAnchor.y+1.2,camAnchor.z);
+  const d=new THREE.Vector3(-fw[0]*ch,cy,-fw[1]*ch),tt=camClip(o,d);
+  camArm=dtc?(tt<camArm?Math.max(tt,camArm+(tt-camArm)*(1-Math.exp(-16*dtc))):camArm+(tt-camArm)*(1-Math.exp(-2.6*dtc))):Math.min(camArm,tt);
+  const cp=o.clone().addScaledVector(d,camArm);cp.y+=(1-camArm)*2.6;
+  cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,ROOM.y1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
+  st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
+  camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
+  camLook.set(camAnchor.x+fw[0]*2+camLead[0],camAnchor.y+1.15,camAnchor.z+fw[1]*2+camLead[1]);
+  camera.lookAt(camLook);if(sh>.001)camera.rotateZ(sn(27,2)*sh*.16);
+  const fv=(asp<1?66:55)+kick*7;if(Math.abs(fv-camera.fov)>.02){camera.fov=fv;camera.updateProjectionMatrix();}
   for(let i=0;i<3;i++){const v=[camera.position.x,camera.position.y,camera.position.z][i];dbg.camMin[i]=Math.min(dbg.camMin[i],v);dbg.camMax[i]=Math.max(dbg.camMax[i],v);}
   // prompt + context-sensitive USE button
   let pr='',act=false;
@@ -687,17 +669,19 @@ function animate(dt,t){
 }
 
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
-let vis=null;
-try{vis=initVisuals({renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
-  fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bear:{root:gg,head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,eyeM}});}catch(e){console.warn('visuals off:',e);}
+let vis=null,st_=0;
+try{vis=initVisuals({bend:MO.bend,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
+  fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bear:{root:gg,head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,eyeM}});MO.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
 
 /* ---------- loop ---------- */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?66:55;camera.updateProjectionMatrix();
-  $('hint').textContent='Left stick moves \u00B7 JUMP \u00B7 THROW \uD83C\uDF4D \u00B7 USE appears at the breaker and the door';}
+  $('hint').textContent='Left stick moves \u00B7 drag the picture to look \u00B7 JUMP \u00B7 THROW \uD83C\uDF4D \u00B7 USE appears at the breaker and the door';}
 addEventListener('resize',resize);addEventListener('orientationchange',resize);
 let last=performance.now(),clock=0;
-function frame(){const n=performance.now();let dt=Math.min(.05,(n-last)/1000);last=n;
-  if(slowT>0&&!paused){slowT-=dt;dt*=.28;}
+let fpsN=0;
+function frame(){const n=performance.now(),el=n-last;let dt=Math.min(.05,el/1000);last=n;
+  if(el>0&&el<250&&!paused)fpsN+=(1000/el-fpsN)*(fpsN?.03:1);
+  if(stopT>0&&!paused){stopT-=dt;dt*=.06;}else if(slowT>0&&!paused){slowT-=dt;dt*=.28;}
   if(state==='play'&&!paused){update(dt);clock+=dt;}
   animate(state==='play'&&!paused?dt:0,clock);
   if(vis)vis.render(dt,clock);else renderer.render(scene,camera);}
@@ -707,8 +691,8 @@ paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ov
 window.__foxOK=true;
 setTimeout(hideHint,14000);
 renderer.setAnimationLoop(frame);
-window.__fox={fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
-  nades,solids,barrels,WET,FUSES,get wetLive(){return wetLive},get wetT(){return wetT},get fuseN(){return fuseN},get said(){return sayLast},say,basis:()=>[Math.sin(ctrlYaw),Math.cos(ctrlYaw)],get ctrlYaw(){return ctrlYaw},get rcFrozen(){return rcFrozen},get camIdle(){return camIdle},reset};
+window.__fox={scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
+  nades,solids,barrels,WET,FUSES,get wetLive(){return wetLive},get wetT(){return wetT},get fuseN(){return fuseN},get said(){return sayLast},say,basis:camBasis,get camPitch(){return camPitch},get camArm(){return camArm},reset};
 </script>
 </body>
 </html>

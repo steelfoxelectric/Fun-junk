@@ -63,18 +63,49 @@ function worldTex(m,tex,size,tint=0xffffff){tex.wrapS=tex.wrapT=THREE.RepeatWrap
       .replace('#include <map_fragment>','vec3 an=abs(normalize(vWN));vec2 wuv=an.y>.5?vWP.xz:(an.x>.5?vWP.zy:vWP.xy);diffuseColor.rgb*=texture2D(uWT,wuv*uWS).rgb;diffuseColor.rgb*=.5+.5*smoothstep(0.,1.1,vWP.y);');};
   m.customProgramCacheKey=()=>'wt';m.needsUpdate=true;}
 
-function charMat(uRim){const m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide});
-  m.onBeforeCompile=s=>{s.uniforms.uRim=uRim;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRim;')
+function charMat(uRim,bend,kind){const m=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  m.onBeforeCompile=s=>{s.uniforms.uRim=uRim;
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aFur;varying float vFur;varying vec3 vO;').replace('#include <begin_vertex>','vFur=aFur;vO=position;\n#include <begin_vertex>');
+    if(bend)soften(s,bend,kind);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+      uniform float uRim;varying float vFur;varying vec3 vO;
+      float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5);}
+      float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+    .replace('#include <color_fragment>',`#include <color_fragment>
+      float fade=smoothstep(9.,2.5,length(vViewPosition)); // fine hair only close up, so it never shimmers at a distance
+      vec3 fp=vO+.05*vec3(n3(vO*9.),n3(vO*9.+7.),n3(vO*9.+13.));
+      float hair=n3(fp*vec3(85.,17.,60.))*.6+n3(fp*vec3(150.,30.,110.))*.4,clump=n3(fp*vec3(16.,5.,13.));
+      float cloth=n3(vO*140.);
+      diffuseColor.rgb*=mix(1.+(cloth-.5)*.3*fade,(1.+(hair-.5)*1.05*fade)*(.8+.4*clump),vFur);`)
     .replace('#include <opaque_fragment>',`float rim=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.2);
       outgoingLight+=diffuseColor.rgb*(.16+.2*max(normal.y,0.));
       outgoingLight+=rim*(normal.x>0.?vec3(.05,.55,.8):vec3(.8,.1,.45))*(.25+diffuseColor.rgb)*uRim;
       #include <opaque_fragment>`);};
+  m.customProgramCacheKey=()=>'char'+(bend?kind:'');
   return m;}
+// knees and elbows bend in one smooth curve; the tail curls along its whole length
+const JOINT={arm:'.21,.1',leg:'.2,.09',barm:'.24,.13',bleg:'.25,.12'};
+function soften(s,bend,kind){const rot='mat3 bendM(vec3 p,vec2 b){'+(kind==='tail'
+    ?'float k=clamp(length(p)/1.15,0.,1.);vec2 a=b*k*k;float c=cos(a.x),n=sin(a.x),d=cos(a.y),e=sin(a.y);return mat3(d,0.,-e,0.,1.,0.,e,0.,d)*mat3(1.,0.,0.,0.,c,n,0.,-n,c);}'
+    :'vec2 J=vec2('+JOINT[kind]+');float a=b.x*smoothstep(-J.y,J.y,-p.y-J.x),c=cos(a),n=sin(a);return mat3(1.,0.,0.,0.,c,n,0.,-n,c);}'),J=kind==='tail'?'0.':JOINT[kind].split(',')[0];
+  s.uniforms.uB=bend;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 uB;\n'+rot)
+  .replace('#include <beginnormal_vertex>','mat3 bM=bendM(position,uB);vec3 objectNormal=bM*normal;')
+  .replace('#include <begin_vertex>','vec3 transformed=bM*(position+vec3(0.,'+J+',0.))-vec3(0.,'+J+',0.);');}
 const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
-function partGeo([n,p,c]){const q=new Int16Array(bytes(p).buffer),P=new Float32Array(q.length),src=bytes(c),C=new Float32Array(n*9),k=new THREE.Color();
+// Triangles arrive loose. Corners that meet gently share a normal and colour (soft fur, cloth); sharp ones stay crisp (gear).
+function partGeo([n,p,c]){const q=new Int16Array(bytes(p).buffer),P=new Float32Array(q.length),src=bytes(c),C=new Float32Array(n*9),M=new Float32Array(n*9),A=new Float32Array(n*3),F=new Float32Array(n*3),at=new Map(),k=new THREE.Color();
   for(let i=0;i<q.length;i++)P[i]=q[i]/SCALE;
-  for(let i=0;i<n;i++){k.setRGB(src[i*3]/255,src[i*3+1]/255,src[i*3+2]/255,THREE.SRGBColorSpace);for(let j=0;j<3;j++)C.set([k.r,k.g,k.b],i*9+j*3);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.computeVertexNormals();return g;}
+  const e=(a,b,j)=>P[b*3+j]-P[a*3+j];
+  for(let i=0;i<n;i++){const v=i*3,a=[e(v,v+1,0),e(v,v+1,1),e(v,v+1,2)],b=[e(v,v+2,0),e(v,v+2,1),e(v,v+2,2)];
+    F[v]=a[1]*b[2]-a[2]*b[1];F[v+1]=a[2]*b[0]-a[0]*b[2];F[v+2]=a[0]*b[1]-a[1]*b[0];
+    for(let j=0;j<3;j++){const w=(v+j)*3,key=q[w]+','+q[w+1]+','+q[w+2],l=at.get(key);if(l)l.push(i);else at.set(key,[i]);}}
+  const len=i=>Math.hypot(F[i*3],F[i*3+1],F[i*3+2])||1e-9;
+  for(let i=0;i<n;i++){const L=len(i),r=src[i*3],g=src[i*3+1],b=src[i*3+2],fur=(r>95&&r>g*1.35&&g>b*1.15)||(r>150&&g>r*.72&&b<g*.95&&b>g*.55)?1:0;
+    for(let j=0;j<3;j++){const v=i*3+j,w=v*3;let x=0,y=0,z=0,R=0,G=0,B=0,m=0;
+      for(const o of at.get(q[w]+','+q[w+1]+','+q[w+2])){const d=(F[i*3]*F[o*3]+F[i*3+1]*F[o*3+1]+F[i*3+2]*F[o*3+2])/(L*len(o));if(d<.55)continue;x+=F[o*3];y+=F[o*3+1];z+=F[o*3+2];
+        const s=o*3;if(Math.abs(src[s]/(r+8)-src[s+1]/(g+8))+Math.abs(src[s+1]/(g+8)-src[s+2]/(b+8))<.3){R+=src[s];G+=src[s+1];B+=src[s+2];m++;}}
+      const l=Math.hypot(x,y,z)||1;M[w]=x/l;M[w+1]=y/l;M[w+2]=z/l;if(!m){R=r;G=g;B=b;m=1;}k.setRGB(R/m/255,G/m/255,B/m/255,THREE.SRGBColorSpace);C[w]=k.r;C[w+1]=k.g;C[w+2]=k.b;A[v]=fur;}}
+  const g=new THREE.BufferGeometry();for(const[t,a,z]of[['position',P,3],['color',C,3],['normal',M,3],['aFur',A,1]])g.setAttribute(t,new THREE.BufferAttribute(a,z));return g;}
 
 export function initVisuals(o){
   if(/[?&]plain\b/.test(location.search))return null;
@@ -179,9 +210,9 @@ export function initVisuals(o){
 
   /* ---- characters: sculpted models hang on the game's own moving parts ---- */
   const cm=charMat(U.rim),geos=Object.fromEntries(Object.entries(PARTS).map(([k,v])=>[k,v.map(p=>p&&partGeo(p))]));
-  const glowF=new THREE.MeshBasicMaterial({color:col(CYAN).multiplyScalar(2.2)}),glowB=new THREE.MeshBasicMaterial({color:col(0xff4030).multiplyScalar(2)});
+  const glowF=new THREE.MeshBasicMaterial({color:col(CYAN).multiplyScalar(1.15)}),glowB=new THREE.MeshBasicMaterial({color:col(0xff4030).multiplyScalar(2)});
   const hide=(g,keep=()=>false)=>{for(const c of g.children)if((c.isMesh||c===fox.tailInner)&&!keep(c))c.visible=false;};
-  const hang=(g,name,glow)=>{const[a,b]=geos[name];if(a)g.add(new THREE.Mesh(a,cm));if(b)g.add(new THREE.Mesh(b,glow));};
+  const hang=(g,name,glow)=>{const[a,b]=geos[name];const B=o.bend&&o.bend[name];if(a)g.add(new THREE.Mesh(a,B?charMat(U.rim,B,name.replace(/[LR]$/,'')):cm));if(b)g.add(new THREE.Mesh(b,glow));};
   for(const k of['body','head','armL','armR','legL','legR','tail']){hide(fox[k]);hang(fox[k],k,glowF);}
   hide(bear.root,m=>m.material.transparent);hang(bear.root,'bbody',glowB);
   hide(bear.head,m=>m.material===bear.eyeM);hang(bear.head,'bhead',glowB);
@@ -196,10 +227,10 @@ export function initVisuals(o){
   const pass=(u,f)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:V_FS,fragmentShader:f,depthTest:false,depthWrite:false,toneMapped:false});
   const mBright=pass({t:{value:null},px:{value:new THREE.Vector2()}},'uniform sampler2D t;uniform vec2 px;varying vec2 vUv;void main(){vec3 c=vec3(0);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=min(texture2D(t,vUv+o*px).rgb,vec3(6.));}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.55,1.3,l),1.);}');
   const mBlur=pass({t:{value:null},d:{value:new THREE.Vector2()}},'uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*.316;c+=(texture2D(t,vUv+d*3.23).rgb+texture2D(t,vUv-d*3.23).rgb)*.0703;gl_FragColor=vec4(c,1.);}');
-  const mOut=pass({t:{value:null},a:{value:b1.texture},b:{value:c1.texture},uT:U.t,uB:{value:1}},`uniform sampler2D t,a,b;uniform float uT,uB;varying vec2 vUv;
+  const mOut=pass({t:{value:null},a:{value:b1.texture},b:{value:c1.texture},uT:U.t,uB:{value:1},uS:{value:new THREE.Vector4(0,0,9,0)},uF:{value:0},uA:{value:1}},`uniform sampler2D t,a,b;uniform float uT,uB,uF,uA;uniform vec4 uS;varying vec2 vUv;
     vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-    void main(){vec2 q=vUv-.5;float r=dot(q,q);vec2 o=q*r*.012;vec3 c=vec3(texture2D(t,vUv+o).r,texture2D(t,vUv).g,texture2D(t,vUv-o).b);
-      c+=(texture2D(a,vUv).rgb*.55+texture2D(b,vUv).rgb*.75)*uB;c*=1.-r*.75;c=aces(c*1.25);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.1);
+    void main(){vec2 q=vUv-.5;float r=dot(q,q);vec2 o=q*r*.012,sd=(vUv-uS.xy)*vec2(uA,1.);float sl=length(sd),sw=smoothstep(.09,0.,abs(sl-uS.z))*uS.w;vec2 V=vUv-(sl>.001?sd/sl:vec2(0.))*sw*.045/vec2(uA,1.);o+=(vUv-uS.xy)*sw*.03;vec3 c=vec3(texture2D(t,V+o).r,texture2D(t,V).g,texture2D(t,V-o).b);
+      c+=(texture2D(a,vUv).rgb*.55+texture2D(b,vUv).rgb*.75)*uB;c*=1.-r*.75;c+=vec3(1.,.72,.42)*uF;c=aces(c*1.25);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.1);
       c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(sin(dot(gl_FragCoord.xy+fract(uT)*61.,vec2(12.99,78.23)))*43758.5)-.5)*.022;gl_FragColor=vec4(c,1.);}`);
   const draw=(m,t)=>{fsQ.material=m;renderer.setRenderTarget(t);renderer.render(fsS,fsC);};
 
@@ -231,6 +262,7 @@ export function initVisuals(o){
     mBright.uniforms.t.value=main.texture;mBright.uniforms.px.value.set(1/w,1/h);draw(mBright,b1);
     const blur=(a,b)=>{mBlur.uniforms.t.value=a.texture;mBlur.uniforms.d.value.set(1/a.width,0);draw(mBlur,b);mBlur.uniforms.t.value=b.texture;mBlur.uniforms.d.value.set(0,1/a.height);draw(mBlur,a);};
     blur(b1,b2);mBlur.uniforms.t.value=b1.texture;mBlur.uniforms.d.value.set(1/w,1/h);draw(mBlur,c1);blur(c1,c2);blur(c1,c2);
+    const X=o.shock,mu=mOut.uniforms;mu.uA.value=w/h;if(X&&X.t<.5){const p=dir.set(X.x,X.y,X.z).project(camera),d=camera.position.distanceTo(tgt.set(X.x,X.y,X.z)),on=p.z<1;mu.uS.value.set(p.x*.5+.5,p.y*.5+.5,(1-Math.exp(-X.t*6))*9/d,on?(1-X.t/.5)*Math.min(1,9/d):0);mu.uF.value=X.flash*Math.exp(-X.t*22);}else{mu.uS.value.w=0;mu.uF.value=0;}
     mOut.uniforms.t.value=main.texture;draw(mOut,null);
   },get level(){return level}};
 }
