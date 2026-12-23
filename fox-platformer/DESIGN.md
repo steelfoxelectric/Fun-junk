@@ -144,3 +144,14 @@ Not built yet. The part of GoldenEye we want most is its multiplayer: small maps
 - **The twist:** the breaker is a weapon. Cut the power and the map goes dark for everyone, water traps go dead and robot players nap.
 - **Build for people later:** bots should press the same "buttons" a player does (move, jump, throw, use). Then a real person can take a bot's place without rewriting the game.
 - **Online play comes last.** It needs a server and a lot of work to feel fair, so prove it is fun against bots first.
+
+## Second playable character: the hacker fox (working name: Hex)
+
+Not built yet. He handles power, she handles tech.
+
+- **Look:** silver-gray fur with a cyan streak through a huge tail, a fitted black stealth suit with glowing circuit lines, cropped bomber jacket, fingerless gloves, boots, one cracked AR lens. Sleek, athletic and confident. Her outline should read as different from his at a glance.
+- **Attitude:** fast-talking, teasing, always two steps ahead. The two of them bicker like old partners.
+- **Plays differently:** lighter and quicker, with a double jump, but only 2 health pips. Instead of pineapples she throws a hack chip that turns a camera, door or bear to her side for a few seconds.
+- **Neon Alley as Hex:** the same room with a third way through: hack the bear and have him open the door himself.
+- **Arena mode:** she is one of the three bots first, then a pick on the character screen, then a second player if the game goes online.
+- **Build order:** after movement feels right on a real phone. Both foxes share the same movement code with different numbers.
