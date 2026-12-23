@@ -12,7 +12,7 @@ export function initBooms(scene){
       void main(){float t=uT-aT.x,a=t/aT.y;vQ=position.xy;vA=a;vK=aK.x;vS=aK.w;vY=1.;
         if(a<0.||a>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
         float d=max(aK.y,.01);vec3 p=aP+aV*(1.-exp(-d*t))/d;p.y+=aK.z*t*t;
-        float s=mix(aT.z,aT.w,1.-pow(1.-a,2.6));vec4 v;
+        float s=mix(aT.z,aT.w,1.-pow(max(1.-a,0.),2.6));vec4 v;
         if(vK>3.5&&vK<4.5){vec3 q=p;if(q.y<.03)q.y=abs(q.y-.03)*.3+.03;v=viewMatrix*vec4(q,1.);vec3 w=aV*exp(-d*t);w.y+=2.*aK.z*t;if(p.y<.03)w.y*=-.3;vec2 u=(viewMatrix*vec4(w,0.)).xy;float l=length(u);u=l>.01?u/l:vec2(0.,1.);
           v.xy+=u*position.y*s*(1.+l*.32)+vec2(-u.y,u.x)*position.x*s;}
         else{v=viewMatrix*vec4(p,1.);float r=aK.w*6.28+t*(aK.w-.5)*1.6,c=cos(r),n=sin(r);v.xy+=mat2(c,n,-n,c)*position.xy*s;v.z+=min(s*.5,1.);vY=p.y+(mat2(c,n,-n,c)*position.xy).y*s;}

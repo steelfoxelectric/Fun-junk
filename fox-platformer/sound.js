@@ -27,8 +27,8 @@ function noise(t,len,vol,f0,f1,type='lowpass',to=out){const s=ac.createBufferSou
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(b);b.connect(g);g.connect(to);s.start(t,Math.random()*.5);s.stop(t+len+.02);}
 const hz=m=>440*Math.pow(2,(m-69)/12),pick=a=>a[Math.random()*a.length|0];
 // Chapter 3's lullaby: a music box over the speakers. m: 0 off, 1 playing, 2 running down. It stops by itself if the game stops asking for it (pause)
-let lbS=0,lbM=0,lbTill=0,lbI=0,lbNext=0;
-export function lullaby(m){if(!m){lbM=0;lbI=0;return;}if(!ac)return;if(!lbM)lbNext=ac.currentTime+.05;lbM=m;lbTill=ac.currentTime+.4;}
+let lbV=1,lbS=0,lbM=0,lbTill=0,lbI=0,lbNext=0;
+export function lullaby(m,v=1){lbV=v;if(!m){lbM=0;lbI=0;return;}if(!ac)return;if(!lbM)lbNext=ac.currentTime+.05;lbM=m;lbTill=ac.currentTime+.4;}
 const LB=[76,0,79,81,79,0, 74,0,76,72,0,0, 69,0,72,74,76,0, 71,0,67,0,0,0, 76,0,79,84,83,0, 81,0,79,76,0,0, 77,0,76,74,71,0, 72,0,0,0,0,0],LBB=[48,45,41,43,48,45,43,48];
 function boxNote(m,t,v){tone('sine',hz(m),hz(m),t,1.3,v,out);tone('sine',hz(m)*3,hz(m)*3,t,.35,v*.22,out);tone('triangle',hz(m)*2,hz(m)*2,t,.6,v*.16,echo);}
 const lbOn=()=>lbM&&ac.currentTime<lbTill;
@@ -38,7 +38,7 @@ function pluck(m,t,vol){tone('triangle',hz(m),hz(m),t,.9,vol,filt);tone('sine',h
 function key(m,t,vol){for(const to of[musicG,echo]){tone('sine',hz(m),hz(m),t,1.5,vol,to);tone('sine',hz(m)*2,hz(m)*2,t,.5,vol*.22,to);}}
 function tick(){if(!ac||ac.state!=='running')return;if(next<ac.currentTime-.3)next=ac.currentTime+.05;
   filt.frequency.setTargetAtTime(pw?700+dangerLevel*500:320,ac.currentTime,.6);
-  if(lbOn()){if(lbNext<ac.currentTime-.3)lbNext=ac.currentTime+.05;while(lbNext<ac.currentTime+.15){const i=lbI++%LB.length;if(LB[i])boxNote(LB[i],lbNext,.1);if(i%6===0)boxNote(LBB[i/6],lbNext,.07);if(lbM===2)lbNext+=.24+Math.min(.4,(lbS+=.045));else{lbS=0;lbNext+=.24;}}}
+  if(lbOn()){if(lbNext<ac.currentTime-.3)lbNext=ac.currentTime+.05;while(lbNext<ac.currentTime+.15){const i=lbI++%LB.length;if(LB[i])boxNote(LB[i],lbNext,.1*lbV);if(i%6===0)boxNote(LBB[i/6],lbNext,.07*lbV);if(lbM===2)lbNext+=.24+Math.min(.4,(lbS+=.045));else{lbS=0;lbNext+=.24;}}}
   while(next<ac.currentTime+.2){const t=next,i=step%16,c=CH[(step>>4)%4];step++;next+=.42;if(quiet||lbOn())continue; // one chord every 6.7 s
     if(i===0)for(const m of c.slice(1))swell(m-(pw?0:12),t,8,.035);
     if(pw){if(i===0)pluck(c[0]+12,t,.17);else if((i===6||i===11)&&Math.random()<.6)pluck(c[0]+pick([12,19,24]),t,.1);

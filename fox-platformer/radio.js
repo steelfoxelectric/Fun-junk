@@ -1,4 +1,4 @@
-// Volt's radio call at the end of each chapter, and her short messages while you play Chapters 2 and 3. Picture: volt.jpg (cropped from the owner's concept art). Voice: volt.mp3 (Chapter 1) and volt2.mp3 (Chapter 2) and volt3.mp3 (Chapter 3), all lines in one file each (computer-made with the Supertonic 3 model, OpenRAIL-M license, voice F1, pitched up a little).
+// Volt's radio call at the end of each chapter, and her short messages while you play Chapters 2 to 4. Picture: volt.jpg (cropped from the owner's concept art). Voice: volt.mp3 (Chapter 1) and volt2.mp3, volt3.mp3 and volt4.mp3 (one per chapter), all lines in one file each (computer-made with the Supertonic 3 model, OpenRAIL-M license, voice F1, pitched up a little).
 // With sound off, or if the voice can't load, the words still play out on screen at the same pace.
 import {sfx,voice,voiceStop} from './sound.js';
 const LINES={ // words, start and length in volt.mp3 (seconds), and how long she waits before the next line if it isn't the usual .7
@@ -24,7 +24,20 @@ const LINES={ // words, start and length in volt.mp3 (seconds), and how long she
   f1:["You're in. Next stop, the top floor.",21.089,2.058,1.1],
   f2:["Flint, there's something I didn't tell you. The bears aren't the weapon. The lullaby is.",23.397,5.171,1.1],
   f3:["It works on people, too. One song, and the whole city does what it's told.",28.818,4.101],
-  f4:["I know, because I wrote it. So I'm the only one who can shut it off.",33.169,3.821]
+  f4:["I know, because I wrote it. So I'm the only one who can shut it off.",33.169,3.821],
+  o1:["This is it, Flint, the control room. That giant music box is playing my lullaby.",0.25,5.497],
+  o2:["It works on you too. If you get sleepy, get inside a quiet booth.",5.997,3.83],
+  p1:["Nice. That's one switch off. I'll light up the next one.",10.078,3.274],
+  p2:["One more. You're doing great. Don't yawn.",13.601,2.168],
+  p3:["That's all three! It should be shutting down. Why isn't it shutting down?",16.02,4.787],
+  b1:["Oh no. That's Number One, the first bear they ever made. My chips won't work on him.",21.056,4.863],
+  b2:["He hugs whatever he runs into. So get behind the music box!",26.169,3.786],
+  h1:["It's cracking! Make him do that again!",30.205,2.447],
+  h2:["One more hit, Flint!",32.902,1.071],
+  g1:["Listen. It's quiet. The whole city is waking up.",34.223,2.824],
+  g2:["I've had that song stuck in my head for three years. Thank you, Flint.",37.297,4.07,1.2],
+  g3:["Wait. Somebody made a copy of it last night, from inside this building.",41.617,4.324,1.2],
+  g4:["And Flint? They signed it with my name.",46.192,2.263]
 };
 const $=i=>document.getElementById(i);let q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0;
 export const calling=()=>!!done;

@@ -16,7 +16,8 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `index.html` | Chapter 1. All its gameplay: level layout, movement, bear, grenades, HUD, controls |
 | `chapter2.html`, `level2.js` | Chapter 2, the war room: the room, posters and the bears' rounds |
 | `chapter3.html`, `level3.js` | Chapter 3, the showroom: same |
-| `squad.js` | How Chapters 2 and 3 play: rifle, squads, path-finding, power, plans, lullaby, locks, elevator. Movement and camera started as a copy of Chapter 1, so a change to the feel has to be made in both |
+| `chapter4.html`, `level4.js` | Chapter 4, the control room: the room and its own rules (sleepiness, switches, the boss) |
+| `squad.js` | How Chapters 2 to 4 play: rifle, squads, path-finding, power, plans, lullaby, locks, elevator. Movement and camera started as a copy of Chapter 1, so a change to the feel has to be made in both |
 | `title.jpg`, `title-wide.jpg` | Title and loading picture (the owner's concept art of Volt and Flint, its on-screen gauges cropped or painted out), for upright and sideways screens |
 | `style.css` | Buttons, text and menus for all chapters |
 | `visuals.js` | How it looks: textures, wet floor, skyline, holograms, rain, glow. Never changes game state. Add `?plain` to the address to play without it, `?q=0` to `?q=3` to start at a lower quality |
@@ -24,7 +25,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `motion.js` | How the fox and bear move their bodies: bending knees and elbows, weight, tail, naps, backflips. Poses only, never position |
 | `boom.js` | Explosions: fire, smoke, dust, embers, wreckage, scorch marks |
 | `rooftop.js` | The loose sign, the two roofs, and Volt on her ledge |
-| `radio.js`, `volt.jpg`, `volt.mp3`, `volt2.mp3`, `volt3.mp3` | Volt's calls at the end of each chapter and her short messages in Chapters 2 and 3: words, portrait and voice |
+| `radio.js`, `volt.jpg`, `volt.mp3`, `volt2.mp3`, `volt3.mp3`, `volt4.mp3` | Volt's calls at the end of each chapter and her short messages in Chapters 2 to 4: words, portrait and voice |
 | `sound.js` | All sound effects and music, made in code (no audio files) |
 
 To avoid collisions, one person or bot works in this folder at a time. If two must, split by file.
@@ -193,6 +194,27 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 **Stars:** caught the elevator, popped the whole squad, no damage.
 
 **Story:** Volt admits the bears were never the weapon. The lullaby is, it works on people too, and she wrote it. (Approved by the owner.) Next stop: the control room.
+
+## Chapter 4: The Control Room (built Dec 23)
+
+Top floor of the tower. A giant music box in the middle plays the lullaby to the whole city. Last chapter of the first story.
+
+**The song works on Flint too.** It plays 10 s, then rests 8 s. While it plays he gets sleepy in about 5.5 s: the picture darkens, his eyelids droop, he slows to half speed. All the way under, he nods off for 2.4 s (no damage by itself). The four mint-green **quiet booths** clear it in under a second. The guards wear earmuffs.
+
+**Part 1:** pull three switches in order (2.4 s each, stay close). The next one stands in a column of light. Three guards, three chips, one spare on the crates in the south-west corner.
+
+**Part 2: Number One,** the first bear they ever made, drops from the ceiling. Chips bounce off him; a pineapple only makes him dizzy for a moment.
+- He winds up (the key on his back spins), then charges in a straight line and hugs whatever he hits. Get him to hit the music box three times.
+- He needs a run-up of 2.5 units, or it doesn't count.
+- First round he backs off and charges. After each hit he comes around the music box after you, so you have to keep it between you. Standing still doesn't work any more.
+- He flattens his own guards if they are in the way (they count as popped).
+- He can't get into a booth.
+
+**Knocked out:** back to the start, but switches stay off and cracks stay in the music box.
+
+**Stars:** stopped the lullaby, popped the whole squad, no damage.
+
+**Story:** the city wakes up. Then Volt finds that somebody copied the song last night from inside the building, and signed it with her name. (The last part is waiting for the owner's OK.)
 
 ## Weapons (chip rifle built Dec 23, EMP grenade not yet)
 

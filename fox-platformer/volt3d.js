@@ -23,7 +23,7 @@ function skin(rim){const m=new THREE.MeshLambertMaterial({vertexColors:true,side
       float hair=n3(fp*vec3(230.,42.,170.))*.6+n3(fp*vec3(420.,75.,320.))*.4,clump=n3(fp*vec3(40.,13.,34.)),grain=n3(vO*300.),crease=n3(vO*vec3(26.,44.,26.));
       if(vM<.5)diffuseColor.rgb*=(1.+(hair-.5)*1.15*near)*(.78+.44*clump);
       else if(vM<2.5)diffuseColor.rgb*=(1.+(grain-.5)*.5*near)*(.72+.56*crease);`)
-    .replace('#include <opaque_fragment>',`vec3 V_=normalize(vViewPosition);float nv=abs(dot(V_,normal)),rim=pow(1.-nv,2.4);vec3 rf=reflect(-V_,normal);
+    .replace('#include <opaque_fragment>',`vec3 V_=normalize(vViewPosition);float nv=abs(dot(V_,normal)),rim=pow(max(1.-nv,0.),2.4);vec3 rf=reflect(-V_,normal);
       outgoingLight+=diffuseColor.rgb*(.3+.3*max(normal.y,0.));
       // wet alley neon caught by the leather, suit and metal
       float gl=vM<.5?0.:vM<1.5?.05:vM<2.5?.15:vM<3.5?.34:1.;float tight=vM<2.5?1.4+crease*.5:3.;

@@ -28,14 +28,14 @@
 <div class="btn" id="bChip">CHIP<br>&#9672;</div>
 <div class="btn" id="bUse">USE</div>
 <div class="btn" id="bPause" role="button" aria-label="Pause">&#10074;&#10074;</div>
-<div id="ov" class="title" style="display:flex"><h1 id="ovT">CYBERFOX</h1><div id="ovS"></div><p id="ovA">THE SHOWROOM</p><p id="ovB">Chapter 3. Keep quiet. They just went down.</p><button id="ovBtn" disabled>LOADING</button><button id="ovBtn2">RESTART</button><button id="ovNext" style="display:none">CHAPTER 3 &#9654;</button><button id="ovMute" class="sm"></button><button id="ovMus" class="sm"></button></div>
+<div id="ov" class="title" style="display:flex"><h1 id="ovT">CYBERFOX</h1><div id="ovS"></div><p id="ovA">THE SHOWROOM</p><p id="ovB">Chapter 3. Keep quiet. They just went down.</p><button id="ovBtn" disabled>LOADING</button><button id="ovBtn2">RESTART</button><button id="ovNext" style="display:none">CHAPTER 4 &#9654;</button><button id="ovMute" class="sm"></button><button id="ovMus" class="sm"></button></div>
 <div id="radio" role="button" aria-label="Skip Volt's call"><div id="rdB"><div id="rdP"><img src="volt.jpg" alt="Volt"></div><div id="rdT"><b>VOLT//9</b><i></i><p id="rdW"></p></div></div><small>tap to skip</small></div>
 <div id="err">Could not start the game. It needs a modern browser (iOS 16.4+ / recent Chrome) and must be opened from a web server (not a bare file), so the local ./vendor module can load.</div>
 <script>
 function foxFail(m){var d=document.getElementById('err');if(window.__foxOK||d.style.display==='block')return;d.style.display='block';d.textContent+=' ['+m+']';}
 addEventListener('error',function(e){foxFail(e.message||'load error');});
-addEventListener('load',function(){setTimeout(function(){foxFail('files did not load');},300);});
+setTimeout(function(){foxFail('files did not load');},25000); // slow phone connections need the time; hidden again if the game does start
 </script>
-<script type="module" src="./squad.js"></script>
+<script type="module" src="./squad.js" onerror="foxFail('files did not load')"></script>
 </body>
 </html>

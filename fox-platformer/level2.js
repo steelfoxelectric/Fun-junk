@@ -1,7 +1,7 @@
 // CYBERFOX Chapter 2: the war room. The room, the bears' rounds and the posters. How it plays is in squad.js.
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
-export const ID=2,TITLE='THE WAR ROOM',BLURB='Chapter 2. Four bears. Two chips. One map.',CALL=['e1','e2','e3'];
+export const ID=2,TITLE='THE WAR ROOM',BLURB='Chapter 2. Four bears. Two chips. One map.',GOAL='Got the plans',CALL=['e1','e2','e3'];
 export const START={x:-15.2,z:0},CASE={x:-15.4,z:5.2},SPARE=[-.2,2.7,10.3],TABLE={x:4,z:0,w:4.4,d:2.6},PANEL={x:15.4,z:-11.7,y:1.6};
 export const BARRELS=[[-.6,-4.6],[8.4,7.6],[15.9,-3],[-13.4,8.2]];
 export const SQUAD=[

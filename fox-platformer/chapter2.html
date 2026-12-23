@@ -34,8 +34,8 @@
 <script>
 function foxFail(m){var d=document.getElementById('err');if(window.__foxOK||d.style.display==='block')return;d.style.display='block';d.textContent+=' ['+m+']';}
 addEventListener('error',function(e){foxFail(e.message||'load error');});
-addEventListener('load',function(){setTimeout(function(){foxFail('files did not load');},300);});
+setTimeout(function(){foxFail('files did not load');},25000); // slow phone connections need the time; hidden again if the game does start
 </script>
-<script type="module" src="./squad.js"></script>
+<script type="module" src="./squad.js" onerror="foxFail('files did not load')"></script>
 </body>
 </html>
