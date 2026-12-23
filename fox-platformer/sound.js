@@ -16,7 +16,7 @@ function start(){ // browsers only allow sound after a tap or key
   const dl=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter();dl.delayTime.value=.46;fb.gain.value=.38;lp.type='lowpass';lp.frequency.value=1500;echo=ac.createGain();echo.gain.value=.5;echo.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(musicG);
   drive=ac.createWaveShaper();{const k=new Float32Array(257);for(let i=0;i<257;i++)k[i]=Math.tanh((i/128-1)*2.6);drive.curve=k;}drive.connect(out);
   nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  fetch('./volt.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>{vb=b;}).catch(()=>{});
+  fetch('./'+(document.documentElement.dataset.voice||'volt.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>{vb=b;}).catch(()=>{});
   next=ac.currentTime+.1;setInterval(tick,60);ac.resume().catch(()=>{});}
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,start,{passive:true});
 export function setPlaying(p){playing=p;if(!ac)return;if(p)ac.resume().catch(()=>{});else ac.suspend().catch(()=>{});}
@@ -58,6 +58,9 @@ const FX={
   door:t=>{noise(t,.8,.2,300,900);tone('square',70,95,t,.8,.10);},deny:t=>{tone('square',170,170,t,.1,.13);tone('square',120,120,t+.13,.18,.13);},
   alert:t=>{tone('square',620,620,t,.08,.14);tone('square',930,930,t+.09,.18,.14);},
   talk:t=>{for(let i=0;i<7;i++){const f=230+Math.random()*320;tone(i%3?'square':'sawtooth',f,f*(Math.random()<.3?2:.9),t+i*.075,.06,.055);}},
+  chip:t=>{tone('sine',1900,500,t,.12,.22);noise(t,.07,.22,7000,2500,'highpass');tone('square',90,60,t,.1,.14);},beep:(t,v)=>tone('square',1480,1480,t,.05,.07*v),
+  pop:(t,v)=>{noise(t,.12,.6*v,2600,300);tone('sine',420,90,t,.2,.5*v);for(let i=0;i<5;i++)tone('triangle',900+Math.random()*1400,500,t+.05+i*.06,.09,.1*v);},
+  alarm:t=>{for(let i=0;i<4;i++){tone('square',520,760,t+i*.42,.2,.12);tone('square',760,520,t+.2+i*.42,.2,.12);}},
   ko:t=>{[784,659,523,392,262].forEach((f,i)=>tone('square',f,f*.94,t+i*.09,.1,.11));},
   win:t=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>{tone('square',f,f,t+i*.11,.18,.11);tone('triangle',f/2,f/2,t+i*.11,.2,.16);});}
 };
