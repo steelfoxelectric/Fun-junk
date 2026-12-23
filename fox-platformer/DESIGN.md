@@ -149,11 +149,31 @@ Not built yet. The part of GoldenEye we want most is its multiplayer: small maps
 
 ## Second playable character: Volt, the hacker fox
 
-Not built yet. He handles power, she handles tech. The VOLT//9 signs around the alley can be her tag: she was here first.
+Not built yet. The best hacker in Neon Alley, two steps ahead of everyone and happy to tell you about it. He handles power, she handles tech.
 
-- **Look:** silver-gray fur with a cyan streak through a huge tail, a fitted black stealth suit with glowing circuit lines, cropped bomber jacket, fingerless gloves, boots, one cracked AR lens. Sleek, athletic and confident. Her outline should read as different from his at a glance.
-- **Attitude:** fast-talking, teasing, always two steps ahead. The two of them bicker like old partners.
-- **Plays differently:** lighter and quicker, with a double jump, but only 2 health pips. Instead of pineapples she throws a hack chip that turns a camera, door or bear to her side for a few seconds.
-- **Neon Alley as Volt:** the same room with a third way through: hack the bear and have him open the door himself.
-- **Arena mode:** she is one of the three bots first, then a pick on the character screen, then a second player if the game goes online.
-- **Build order:** after movement feels right on a real phone. Both foxes share the same movement code with different numbers.
+**Look**
+- Adult fox, tall, lean and athletic. Slimmer and quicker-looking than him, so the two read apart by outline alone.
+- Silver-gray fur, charcoal ears, hands and feet, pale cream face and chest.
+- Huge swishing tail with a glowing cyan streak. It flickers when she hacks and flares when she is angry.
+- Sharp cheekbones, bright cyan eyes, one eyebrow always slightly raised, crooked smirk, a notch missing from her left ear.
+- Hair tuft swept to one side with cyan tips.
+
+**Outfit**
+- Fitted matte-black stealth suit with thin glowing cyan circuit lines.
+- Cropped charcoal bomber jacket, collar up, VOLT//9 on the back.
+- AR lens over one eye, cracked, and she refuses to replace it.
+- Fingerless gloves, small keyboard on her left forearm, hack chips on her hip, tall boots with quiet soles.
+
+**Personality:** fast-talking, teasing, fearless. She flirts to throw people off, jokes when she is nervous, and hates being told to wait. They bicker like old partners: he blows the door open, she points out it was already unlocked.
+- "I had that door open ten seconds ago. But sure, use the pineapple."
+- "Relax. I've only been caught twice. Today."
+
+**Backstory:** she wrote code for the company that made the teddy bears. She found out what they were turning into and tried to warn people, and the company erased her. Now she tags their city with her name: the VOLT//9 signs around the alley are hers, so players see her name all through Chapter 1 before they meet her.
+
+**How she plays**
+- Faster than him, with a double jump, but only 2 health pips.
+- Throws hack chips instead of pineapples. A chip turns a camera, door or bear to her side for a few seconds.
+- Neon Alley as Volt: the same room with a third way through. Hack the bear and have him open the door himself.
+- Arena mode: one of the three bots first, then a pick on the character screen, then a second player if the game goes online.
+
+**Build order:** after movement feels right on a real phone. Both foxes share the same movement code with different numbers.
