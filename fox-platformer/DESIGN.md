@@ -45,7 +45,7 @@ The fox (russet fur, bushy tail, tactical vest, goggles) has to get through a lo
 
 **Made more grown-up (Dec 24).** The owner found parts cheesy. What changed, and should stay that way:
 - **The hero is called FOX** (a nod to the game that inspired this one). He used to be Flint. He speaks in text only, few words, dry.
-- **Why he is there:** his little brother **Kit** got a test bear in the mail and has been asleep for eleven days. Fuzz Tech is trying the song on 1,100 homes before the launch, so people are already asleep while the bears still count down the days. At the end Kit phones.
+- **Why he is there:** Fox is an electrician. He wired the Fuzz Tech tower, six months of nights, and they sent him a bear instead of a check. He asked what needed so much power; they said a night light. Now his street is asleep and he still hasn't been paid. He is petty about the bill and a little guilty about the rest. His own bear stayed in the truck, so it never got near his bed: that is why he is awake. It started humming, he threw it in the river, it walked back to the truck. In Chapter 5 it has taken the truck.
 - **Bears are quiet and polite** ("You are up late."). No capitals, no hug jokes, at most a few words. They mean it.
 - **Volt says less** and does not repeat the goal line. She holds back that she wrote the song until the end of Chapter 3.
 - **Messages state facts.** No jokes, no exclamation marks, no emoji.
@@ -225,9 +225,9 @@ Top floor of the tower. A giant music box in the middle plays the lullaby to the
 
 **Why the machine matters:** it sends the song to every bear. The bears are walking speakers. Only homes with a bear are asleep (1,100 so far), so the rest of the city is awake. Up here the song is at full strength, so it works on Fox.
 
-**Why Kit is still asleep:** Fox threw his bear in the river and it walked home. The song keeps you under until the machine stops. All four chapters are the same night, three days before launch.
+**When it happens:** all four chapters are the same night, three days before launch.
 
-**Story:** the city wakes up. Kit phones: he is awake. Then Volt finds that somebody copied the song last night from inside the building, and signed it with her name. Fox asks if it was her. She doesn't answer.
+**Story:** the street wakes up. Fox's phone rings: a customer. Quiet way through Chapter 1: the block has been out since midnight. Loud way: something exploded on their street. Either way it was him. Then Volt finds that somebody copied the song last night from inside the building, and signed it with her name; Fox's name is on all the wiring. He asks if it was her. She doesn't answer. (It was Number One, the first bear, who heard the song first and is lonely. They don't know that yet.)
 
 ## Weapons (chip rifle built Dec 23, EMP grenade not yet)
 

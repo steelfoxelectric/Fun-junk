@@ -1,7 +1,7 @@
 // CYBERFOX Chapter 4: the control room, top of Fuzz Tech Tower. The room, the drowsy song, the three switches and Number One, the first bear.
 // Movement, camera, rifle and the ordinary bears are in squad.js; everything special to this chapter is here.
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export const ID=4,TITLE='THE CONTROL ROOM',BLURB='Chapter 4. Whatever you do, stay awake.',CALL=['g1','xp','kit','xh','g2','g3','g4','xv'],GOAL='Stopped the lullaby',INTRO=['o1','o2'],CHIPS=3;
+export const ID=4,TITLE='THE CONTROL ROOM',BLURB='Chapter 4. Whatever you do, stay awake.',CALL=['g1','xp','cust','xh','g2','g3','g4','xw','xv'],GOAL='Stopped the lullaby',INTRO=['o1','o2'],CHIPS=3;
 export const START={x:-14.4,z:0},CASE=null,SPARE=[-17.6,2.7,10.2];
 export const BARRELS=[[18.9,-10.6],[5.6,9]];
 export const LOCKS=[{x:0,z:-10.9},{x:17.9,z:5.4},{x:0,z:10.9}]; // the switches, in order

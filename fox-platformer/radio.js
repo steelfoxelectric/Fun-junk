@@ -6,16 +6,16 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   boom:["So much for the quiet way in.",3.42,1.59,1.1],
   a:["Easy, Fox. If I wanted you caught, you'd be caught. My name is Volt.",5.26,4.53,0.7],
   b:["I used to work for Fuzz Tech. I wrote the code inside those bears.",10.04,4.21,0.7],
-  c:["I know what's wrong with him. And he's not the only one. They're testing it on your whole neighborhood.",14.5,5.79,0.7],
-  d:["Not from out here. But the answer is in their war room, right through that door.",20.54,4.89,0.7],
-  e:["I left you a rifle in there. Bring it back in one piece.",25.68,3.19,0.7],
+  c:["It's bigger than money. They're the reason your whole street won't wake up.",14.5,4.03,0.7],
+  d:["Not from out here. But the answer is in their war room, right through that door.",18.78,4.89,0.7],
+  e:["I left you a rifle in there. Bring it back in one piece.",23.92,3.19,0.7],
   i1:["One chip, and he turns on whoever is closest. I'm not proud of it.",0.25,4.0,0.7],
   i2:["The plans are on the map table. That's what you came for.",4.5,2.76,0.7],
   pop:["Huh. That still works.",7.51,1.48,0.7],
   got:["That's it. Now get the hell out of there.",9.24,2.23,0.7],
   e1:["I'm looking at the plans. Eleven hundred homes so far. And that was just the test.",11.72,5.13,0.7],
   e2:["In three days, every home in the city gets a bear. They call it Operation Bedtime.",17.1,5.42,0.7],
-  e3:["No. He wouldn't. Get to their tower, Fox. I'll explain on the way up.",22.77,4.36,0.7],
+  e3:["Yeah, they do that. Get to their tower, Fox. I'll explain on the way up.",22.77,4.69,0.7],
   s1:["This is their showroom. The control room is at the top, so you need that elevator.",0.25,4.91,0.7],
   s2:["When the lullaby plays, they sleep. When it stops, don't be standing there.",5.41,4.6,0.7],
   k1:["That's one lock. Two to go.",10.26,1.45,0.7],
@@ -35,26 +35,29 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   h1:["It's cracking. Make him do that again.",33.98,2.3,0.7],
   h2:["One more. Finish it.",36.53,1.55,0.7],
   g1:["Listen. It's off. It's finally off.",38.33,2.23,0.7],
-  g2:["Go home, Fox. Go see him.",40.81,1.73,0.7],
-  g3:["Wait. Somebody copied the song last night, from inside the building.",42.79,3.98,1.2],
-  g4:["They signed it with my name.",47.02,1.27,1.2],
-  // Fox and his brother speak in text only: no voice, so no start time
-  n1:["My little brother Kit has been asleep for eleven days.",-1,3.4,.9,'fox'],
-  n2:["Last night he sat up and said, \"We hold you close.\" His eyes were shut.",-1,4.6,1,'fox'],
-  n3:["That's printed on the bear he got in the mail. So I'm going to go talk to the people who made it.",-1,5.4,.9,'fox'],
-  xb:["Then you know what's wrong with my brother.",-1,2.4,.6,'fox'],
-  xc:["Can you wake him up?",-1,1.5,.6,'fox'],
-  xe:["I threw his bear in the river. It walked home. He still won't wake up.",-1,4.4,.8,'fox'],
+  g2:["Go home, Fox. Get some sleep.",40.81,2.26,0.7],
+  g3:["Wait. Somebody copied the song last night, from inside the building.",43.32,3.98,1.2],
+  g4:["They signed it with my name.",47.55,1.27,1.2],
+  // Fox and his customer speak in text only: no voice, so no start time
+  n1:["I'm an electrician. I wired that tower. Six months of nights.",-1,3.9,.9,'fox'],
+  n2:["They sent me a bear instead of a check. I left it in the truck.",-1,4.1,1,'fox'],
+  n3:["Now my whole street won't wake up, and I still haven't been paid.",-1,4.2,.9,'fox'],
+  xb:["Do they owe you money too?",-1,1.7,.6,'fox'],
+  xc:["Can you shut it off?",-1,1.5,.6,'fox'],
+  xe:["Mine started humming, so I threw it in the river. It walked back to the truck.",-1,4.8,.9,'fox'],
   xf:["All right. Explain.",-1,1.3,.7,'fox'],
   xg:["And how would you know that?",-1,1.7,1.3,'fox'],
   xp:["Hold on. My phone.",-1,1.6,.6,'fox','ring'],
-  kit:["Fox? Why am I on the floor? I'm starving.",-1,3,.9,'kit'],
-  xh:["Stay right there. I'm coming home.",-1,2.4,.9,'fox'],
+  cp:["Is this the electrician? The whole block's been out since midnight.",-1,4,1,'cust'],
+  cb:["Is this the electrician? Something exploded on my street.",-1,3.6,1,'cust'],
+  xh:["Could be anything. I'll come take a look.",-1,2.7,1,'fox'],
+  xi:["I ran the power for that thing. I asked what needed so much. They said a night light.",-1,5,.9,'fox'],
+  xw:["My name's on all the wiring.",-1,1.9,1.2,'fox'],
   xv:["Volt. Was it you?",-1,1.8,1.6,'fox']
 };
 const $=i=>document.getElementById(i);let q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0;
-const WHO={volt:['VOLT//9','volt.jpg'],fox:['FOX','fox.jpg'],kit:['KIT','']};
-function face(l){const w=l&&l[4]||'volt',r=$('radio'),i=r.querySelector('img');r.classList.toggle('fox',w==='fox');r.classList.toggle('kit',w==='kit');r.querySelector('b').textContent=WHO[w][0];if(WHO[w][1])i.src='./'+WHO[w][1];i.alt=WHO[w][0];}
+const WHO={volt:['VOLT//9','volt.jpg'],fox:['FOX','fox.jpg'],cust:['CUSTOMER','']};
+function face(l){const w=l&&l[4]||'volt',r=$('radio'),i=r.querySelector('img');r.classList.toggle('fox',w==='fox');r.classList.toggle('cust',w==='cust');r.querySelector('b').textContent=WHO[w][0];if(WHO[w][1])i.src='./'+WHO[w][1];i.alt=WHO[w][0];}
 new Image().src='./fox.jpg';
 export const calling=()=>!!done;
 export function call(keys,then){q=keys.map(k=>LINES[k]);cur=null;wait=.9;age=0;done=then;$('rdW').textContent='';face(q[0]);$('radio').style.display='flex';document.body.classList.add('call');$('radio').classList.remove('talk');sfx('radio');}
