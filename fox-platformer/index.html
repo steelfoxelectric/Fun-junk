@@ -24,7 +24,7 @@
 <div class="btn" id="bJump">JUMP</div>
 <div class="btn" id="bUse">USE</div>
 <div class="btn" id="bPause" role="button" aria-label="Pause">&#10074;&#10074;</div>
-<div id="ov" class="title" style="display:flex"><h1 id="ovT">CYBERFOX</h1><div id="ovS"></div><p id="ovA">NEON ALLEY</p><p id="ovB">2099. The city sleeps. The bears don&rsquo;t.</p><button id="ovBtn" disabled>LOADING</button><button id="ovBtn2">RESTART</button><button id="ovNext" class="sm">CHAPTER 2 &#9654;</button><button id="ovMute" class="sm"></button><button id="ovMus" class="sm"></button></div>
+<div id="ov" class="title" style="display:flex"><h1 id="ovT">CYBERFOX</h1><div id="ovS"></div><p id="ovA">NEON ALLEY</p><p id="ovB">2099. The city sleeps. The bears don&rsquo;t.</p><button id="ovBtn" disabled>LOADING</button><button id="ovBtn2">RESTART</button><button id="ovNext" class="sm" style="display:none">CHAPTER 2 &#9654;</button><button id="ovMute" class="sm"></button><button id="ovMus" class="sm"></button></div>
 <div id="radio" role="button" aria-label="Skip Volt's call"><div id="rdB"><div id="rdP"><img src="volt.jpg" alt="Volt"></div><div id="rdT"><b>VOLT//9</b><i></i><p id="rdW"></p></div></div><small>tap to skip</small></div>
 <div id="err">Could not start the game. It needs a modern browser (iOS 16.4+ / recent Chrome) and must be opened from a web server (not a bare file), so the local ./vendor module can load.</div>
 <script>
@@ -378,7 +378,7 @@ $('ovBtn').addEventListener('click',()=>{if(paused&&$('ov').classList.contains('
 function drawMute(){$('ovMute').textContent=isMuted()?'SOUND: OFF':'SOUND: ON';$('ovMus').textContent=musicOff()?'MUSIC: OFF':'MUSIC: ON';$('ovMus').style.display=isMuted()?'none':'';}drawMute();
 $('ovMus').addEventListener('click',()=>{setMusicOff(!musicOff());drawMute();});
 $('ovMute').addEventListener('click',()=>{setMuted(!isMuted());drawMute();});
-try{if(Object.keys(localStorage).some(k=>k.startsWith('foxBest_')))$('ovNext').style.display='';}catch(_){} // finished before: the title offers the next chapter too
+try{if(Object.keys(localStorage).some(k=>k.startsWith('foxBest_')&&!k.startsWith('foxBest_ch')))$('ovNext').style.display='';}catch(_){} // only once Chapter 1 has been beaten on this device
 $('ovNext').addEventListener('click',()=>{location.href='./chapter2.html'+location.search;});
 $('ovBtn2').addEventListener('click',()=>{resume();reset();});
 
