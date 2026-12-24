@@ -324,6 +324,7 @@ export function initVisuals(o){
     const e=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:eyeT,emissive:0xffffff,emissiveMap:eyeT,emissiveIntensity:.32}));e.position.set(m*.115,.115,.227);e.scale.set(.073,.063,.046);fox.head.add(e);eyes.push(e);was.push(e);}
   // the real 3D Fox takes over as soon as he has loaded; if he can't, the simpler one stays
   let hero=null;if(o.motion)makeActor('fox',{renderer,rim:U.rim,parts:fox,M:o.motion,head:1.14}).then(a=>{for(const m of was)m.removeFromParent();for(const m of was){const i=furs.indexOf(m);if(i>=0)furs.splice(i,1);}
+    const top=new THREE.Group();top.position.set(0,.11,-.03);top.scale.setScalar(.62);a.bones.head.add(top);for(const c of[...fox.head.children])if(c.visible)top.add(c); // earmuffs, if this chapter gave him some
     fox.body.parent.add(a.root);hero=a;if(street)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('fox model:',e));
   const troop=[],geoSet=new Set(Object.values(geos).flat());
   for(const bear of bears){const old=new Set();for(const k of['root','head','armL','armR','legL','legR'])for(const c of bear[k].children)old.add(c);
