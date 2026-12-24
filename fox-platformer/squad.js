@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import {initVisuals,wireBear} from './visuals.js';
 import {call,endCall,updCall,calling,chat,endChat,updChat} from './radio.js';
+import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
 import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
 import {sfx,mood,lullaby,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
@@ -285,7 +286,7 @@ function updObjective(){
   else if(aiming)setObj(lock?(lockHead?'lockh':'lock'):'aim',lock?(lockHead?'Head shot: let go':'Let go to fire'):'Put the beam on a bear',lock?(lockHead?'':'Aim for the head and it goes off sooner'):'Miss, and you have to go get the chip');
   else if(copying)setObj('c'+(copy*20|0),'Copying the plans \u2014 '+(copy*100|0)+'%',power?(nearTable()?'Stay by the table':'Go back to the table'):'The table is dead. Turn the power back on');
   else if(c)setObj('chip'+Math.ceil(c.chip),'Chip goes off in '+Math.ceil(c.chip)+'s','He hugs whoever is nearest');
-  else if(!hasRifle)setObj('rifle','Pick up Volt\u2019s rifle','In the open case by the wall');
+  else if(!hasRifle)setObj('rifle','Pick up Volt\u2019s Chipper','In the open case by the wall');
   else if(!power)setObj('dark','The squad is asleep, not for long','The map table is dead without power');
   else setObj('plans'+(chips?1:0),'Get the plans off the map table',chips?'Hold CHIP, drag to aim, let go to fire':'Sneak round behind them');
 }
@@ -322,7 +323,7 @@ function reset(keep){
 const wayIn=()=>{try{const w=localStorage.getItem('foxPath');return (w?w==='power':!!localStorage.getItem('foxBest_power'))?'cp':'cb';}catch(_){return 'cb';}};
 const hud0=()=>{songHud='';if(!C3&&!RU)$('fuses').textContent='';};
 function win(){
-  state='win';showNext(true);endAim(false);endChat();clearInput();$('ovBtn').textContent='PLAY AGAIN';call(LV.CALL.map(k=>k==='cust'?wayIn():k),()=>{$('ov').style.display='flex';sfx('win');});
+  state='win';winMenu(LV.ID);endAim(false);endChat();clearInput();call(LV.CALL.map(k=>k==='cust'?wayIn():k),()=>{$('ov').style.display='flex';sfx('win');});
   $('ovT').textContent='CHAPTER '+LV.ID+' COMPLETE';$('ovT').style.color='#8ff3ff';const all=popped===bears.length,ok=!(stats.hits||hitsBefore),n=1+all+ok;let best=0;
   try{best=+localStorage.getItem('foxBest_ch'+LV.ID)||0;if(!best||gameT<best)localStorage.setItem('foxBest_ch'+LV.ID,gameT.toFixed(2));}catch(_){}
   $('ovS').innerHTML=[0,1,2].map(i=>'<span class="'+(i<n?'':'no')+'" style="animation-delay:'+(.15+i*.22)+'s">'+(i<n?'\u2605':'\u2606')+'</span>').join('');
@@ -330,8 +331,6 @@ function win(){
   $('ovB').innerHTML=[[1,LV.GOAL,'done'],[all,'Took out the whole squad',popped+' / '+bears.length],[ok,'No damage',ok?'done':(stats.hits+hitsBefore)+' hit'+(stats.hits+hitsBefore===1?'':'s')]].map(([y,a,b])=>'<span class="r'+(y?' y':'')+'"><span><b>\u2605</b>'+a+'</span><span>'+b+'</span></span>').join('');
 }
 $('ovBtn').addEventListener('click',()=>{if(paused){resume();return;}reset();});
-$('ovNext').addEventListener('click',()=>{location.href='./chapter'+(LV.ID+1)+'.html'+location.search;});
-const showNext=y=>{$('ovNext').style.display=y&&LV.ID<5?'':'none';};try{showNext(!!localStorage.getItem('foxBest_ch'+LV.ID));}catch(_){showNext(false);} // on the title once this chapter has been finished
 function drawMute(){$('ovMute').textContent=isMuted()?'SOUND: OFF':'SOUND: ON';$('ovMus').textContent=musicOff()?'MUSIC: OFF':'MUSIC: ON';$('ovMus').style.display=isMuted()?'none':'';}drawMute();
 $('ovMus').addEventListener('click',()=>{setMusicOff(!musicOff());drawMute();});
 $('ovMute').addEventListener('click',()=>{setMuted(!isMuted());drawMute();});
@@ -390,9 +389,9 @@ addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if
   if(k===' '||k.startsWith('arrow'))e.preventDefault();
   if(k===' '||k==='enter'){if($('ov').classList.contains('title')){resume();return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='c')startAim();if(k==='r'){if(paused)resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='c')endAim(true);keys[e.key.toLowerCase()]=false;});
-function pause(){if(state!=='play'||paused)return;paused=true;showNext(false);$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';$('ovBtn').textContent='RESUME';$('ovBtn2').style.display='block';$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();endAim(false);}
+function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';pauseMenu();$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();endAim(false);}
 function clearInput(){sv=[0,0];stickId=null;knob.style.transform='';throwReq=interactReq=false;endAim(false);jumpBuf=0;for(const k in keys)keys[k]=false;}
-function resume(){paused=false;$('ov').classList.remove('title');setPlaying(true);clearInput();$('ovBtn2').style.display='none';$('ovBtn').textContent='RESTART';$('ov').style.display='none';last=performance.now();}
+function resume(){paused=false;$('ov').classList.remove('title');setPlaying(true);clearInput();$('ovBtn2').style.display='none';againMenu();$('ov').style.display='none';last=performance.now();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();endCall();}});
 addEventListener('pagehide',pause);addEventListener('blur',()=>clearInput());
 function camBasis(){return [Math.sin(camYaw),Math.cos(camYaw)];}
@@ -487,7 +486,7 @@ function updRifle(dt){rifleCd=Math.max(0,rifleCd-dt);recoil*=Math.exp(-9*dt);
   if(aiming){if(held())endAim(false);else{const n=trace();if(n&&n!==lock)sfx('beep');lock=n;document.body.classList.toggle('hot',!!n);document.body.classList.toggle('head',!!n&&lockHead);fox.ry+=angDiff(fox.ry,camYaw)*Math.min(1,18*dt);}}
   holdT=held()?0:Math.max(0,holdT-dt);aimK+=((aiming||holdT>0?1:0)-aimK)*(1-Math.exp(-(aiming?11:8)*dt));if((traceT-=dt)<=0)tracer.visible=false;else{const k=traceT/TRACE,w=.015+.13*k*k;tracer.scale.x=tracer.scale.y=w;tracer.material.opacity=.95*k;}
   flash.visible=(flashT-=dt)>0;if(flash.visible){flash.position.copy(muzzle);foxRifle.getWorldQuaternion(flash.quaternion);flash.scale.setScalar(.22+flashT*5);}
-  if(!hasRifle&&CASE&&Math.hypot(fox.x-CASE.x,fox.z-CASE.z)<1.9){hasRifle=true;chips=CHIPS;caseRifle.visible=false;drawAmmo();sfx('pick');chat('i1','i2');}
+  if(!hasRifle&&CASE&&Math.hypot(fox.x-CASE.x,fox.z-CASE.z)<1.9){hasRifle=true;chips=CHIPS;caseRifle.visible=false;drawAmmo();sfx('pick');chat('i0','i1','i2');}
   if(spare.visible&&hasRifle&&Math.hypot(fox.x-spare.position.x,fox.z-spare.position.z)<1.1&&fox.y>SPARE[1]-1.3){spare.visible=false;chips++;drawAmmo();sfx('pick');toast('+1 chip');}}
 
 /* ---------- power, plans, door ---------- */
@@ -759,7 +758,7 @@ function frame(){const n=performance.now(),el=n-last;let dt=Math.min(.05,el/1000
   if(vis)vis.render(dt,clock);else renderer.render(scene,camera);}
 resize();reset();
 // title card: the PLAY tap also unlocks sound on phones
-paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent=LV.TITLE;$('ovB').textContent=LV.BLURB;$('ovBtn').disabled=false;$('ovBtn').textContent='PLAY';$('ov').style.display='flex';
+paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent=LV.TITLE;$('ovB').textContent=LV.BLURB;$('ovBtn').disabled=false;titleMenu(LV.ID);$('ov').style.display='flex';arrive(()=>vis?vis.ready:0);
 window.__foxOK=true;$('err').style.display='none';
 renderer.setAnimationLoop(frame);
 window.__fox={RU,big,scene,fox,bears,PANEL,DOORX,TABLE,CASE,camera,nades,solids,barrels,START,get state(){return state},get power(){return power},get ammo(){return ammo},get chips(){return chips},get hasRifle(){return hasRifle},get aiming(){return aiming},get aimK(){return aimK},get lock(){return lock},get copy(){return copy},get plans(){return plans},get locks(){return locks},set locks(v){locks=v},get lift(){return lift},get songT(){return songT},set songT(v){songT=v},get songOn(){return songOn()},get popped(){return popped},get doorOpen(){return doorOpen},get stats(){return stats},get losses(){return losses},get camYaw(){return camYaw},set camYaw(v){camYaw=v},get aimP(){return aimP},set aimP(v){aimP=v},get lockHead(){return lockHead},get aimTo(){return aimTo},loose,LV,basis:camBasis,reset,startAim,endAim,cutPower,restorePower,win};

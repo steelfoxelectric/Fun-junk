@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="data:,">
 <meta name="theme-color" content="#07060d">
 <title>CYBERFOX: Neon Alley</title>
 <link rel="preload" as="image" href="title.jpg" media="(max-aspect-ratio:1/1)"><link rel="preload" as="image" href="title-wide.jpg" media="(min-aspect-ratio:1/1)">
+<script>try{if(sessionStorage.foxGo){sessionStorage.removeItem("foxGo");document.documentElement.classList.add("go");}}catch(e){}</script>
 <link rel="stylesheet" href="./style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
@@ -24,7 +26,7 @@
 <div class="btn" id="bJump">JUMP</div>
 <div class="btn" id="bUse">USE</div>
 <div class="btn" id="bPause" role="button" aria-label="Pause">&#10074;&#10074;</div>
-<div id="ov" class="title" style="display:flex"><h1 id="ovT">CYBERFOX</h1><div id="ovS"></div><p id="ovA">NEON ALLEY</p><p id="ovB">2099. The city sleeps. The bears don&rsquo;t.</p><button id="ovBtn" disabled>LOADING</button><button id="ovBtn2">RESTART</button><button id="ovNext" class="sm" style="display:none">CHAPTER 2 &#9654;</button><button id="ovMute" class="sm"></button><button id="ovMus" class="sm"></button></div>
+<div id="ov" class="title" style="display:flex"><h1 id="ovT">CYBERFOX</h1><div id="ovS"></div><p id="ovA">NEON ALLEY</p><p id="ovB">2099. The city sleeps. The bears don&rsquo;t.</p><button id="ovBtn" class="main" disabled>LOADING</button><button id="ovBtn2">RESTART</button><button id="ovNext" style="display:none"></button><div id="ovCh" style="display:none"></div><div id="ovSet"><button id="ovMute" class="sm"></button><button id="ovMus" class="sm"></button></div><a id="ovHome" href="https://steelfoxelectric.com/cyberfox">Back to Steel Fox</a><div id="ovGo"><i></i><b>TAP TO START</b></div></div>
 <div id="radio" role="button" aria-label="Skip Volt's call"><div id="rdB"><div id="rdP"><img src="volt.jpg" alt="Volt"></div><div id="rdT"><b>VOLT//9</b><i></i><p id="rdW"></p></div></div><small>tap to skip</small></div>
 <div id="err">Could not start the game. It needs a modern browser (iOS 16.4+ / recent Chrome) and must be opened from a web server (not a bare file), so the local ./vendor module can load.</div>
 <script>
@@ -36,6 +38,7 @@ setTimeout(function(){foxFail('files did not load');},25000); // slow phone conn
 import * as THREE from 'three';
 import {initVisuals} from './visuals.js';
 import {call,endCall,updCall,calling} from './radio.js';
+import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
 import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
 import {initRoof} from './rooftop.js';
@@ -366,7 +369,7 @@ function reset(){
   drawHP();drawAmmo();updObjective();
 }
 function win(){
-  state='win';clearInput();$('ovNext').style.display='';$('ovBtn').textContent='PLAY AGAIN';call([pathUsed==='power'?'power':'boom','a','b','xb','c','xc','d','e'],()=>{$('ov').style.display='flex';sfx('win');}); // Volt calls first, then the score
+  state='win';clearInput();winMenu(1);call([pathUsed==='power'?'power':'boom','a','b','xb','c','xc','d'],()=>{$('ov').style.display='flex';sfx('win');}); // Volt calls first, then the score
   $('ovT').textContent='LEVEL COMPLETE';$('ovT').style.color='#8ff3ff';
   const stars=1+(fuseN===FUSES.length?1:0)+(fox.hp===3?1:0),route=pathUsed==='power'?'power':'boom';let best=0;
   try{localStorage.setItem('foxPath',route);best=+localStorage.getItem('foxBest_'+route)||0;if(!best||gameT<best)localStorage.setItem('foxBest_'+route,gameT.toFixed(2));}catch(_){}
@@ -378,8 +381,6 @@ $('ovBtn').addEventListener('click',()=>{if(paused&&$('ov').classList.contains('
 function drawMute(){$('ovMute').textContent=isMuted()?'SOUND: OFF':'SOUND: ON';$('ovMus').textContent=musicOff()?'MUSIC: OFF':'MUSIC: ON';$('ovMus').style.display=isMuted()?'none':'';}drawMute();
 $('ovMus').addEventListener('click',()=>{setMusicOff(!musicOff());drawMute();});
 $('ovMute').addEventListener('click',()=>{setMuted(!isMuted());drawMute();});
-try{if(Object.keys(localStorage).some(k=>k.startsWith('foxBest_')&&!k.startsWith('foxBest_ch')))$('ovNext').style.display='';}catch(_){} // only once Chapter 1 has been beaten on this device
-$('ovNext').addEventListener('click',()=>{location.href='./chapter2.html'+location.search;});
 $('ovBtn2').addEventListener('click',()=>{resume();reset();});
 
 /* ---------- physics helpers ---------- */
@@ -435,9 +436,9 @@ function updTips(dt){const h=$('hint');if(tip>=TIPS.length){h.style.opacity=0;re
   if(tipT<.7){h.style.opacity=0;return;}
   if(h.textContent!==TIPS[tip][0])h.textContent=TIPS[tip][0];h.style.opacity=1;
   if(TIPS[tip][1]()||tipT>14){tip++;tipT=0;if(tip>=TIPS.length)try{localStorage.setItem('foxTips','1');}catch(_){}}}
-function pause(){if(state!=='play'||paused)return;paused=true;$('ovNext').style.display='none';$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';$('ovBtn').textContent='RESUME';$('ovBtn2').style.display='block';$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();}
+function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';pauseMenu();$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();}
 function clearInput(){sv=[0,0];stickId=null;knob.style.transform='';throwReq=interactReq=false;jumpBuf=0;for(const k in keys)keys[k]=false;}
-function resume(){paused=false;$('ov').classList.remove('title');setPlaying(true);clearInput();$('ovBtn2').style.display='none';$('ovBtn').textContent='RESTART';$('ov').style.display='none';last=performance.now();}
+function resume(){paused=false;$('ov').classList.remove('title');setPlaying(true);clearInput();$('ovBtn2').style.display='none';againMenu();$('ov').style.display='none';last=performance.now();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();endCall();}});
 addEventListener('pagehide',pause);addEventListener('blur',()=>clearInput());
 
@@ -707,11 +708,11 @@ function frame(){const n=performance.now(),el=n-last;let dt=Math.min(.05,el/1000
   if(vis)vis.render(dt,clock);else renderer.render(scene,camera);}
 resize();reset();
 // title card: the PLAY tap also unlocks sound on phones
-paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent='NEON ALLEY';$('ovB').textContent='2099. The city sleeps. The bears don\u2019t.';$('ovBtn').disabled=false;$('ovBtn').textContent='PLAY';$('ov').style.display='flex';
+paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent='NEON ALLEY';$('ovB').textContent='2099. The city sleeps. The bears don\u2019t.';$('ovBtn').disabled=false;titleMenu(1);$('ov').style.display='flex';arrive(()=>vis?vis.ready:0);
 window.__foxOK=true;$('err').style.display='none';
 if(vis)setTimeout(()=>ROOF.load(renderer),400);
 renderer.setAnimationLoop(frame);
-window.__fox={scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
+window.__fox={win,scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
   nades,solids,barrels,ROOF,WET,FUSES,get wetLive(){return wetLive},get wetT(){return wetT},get fuseN(){return fuseN},get said(){return sayLast},say,basis:camBasis,get camPitch(){return camPitch},get camArm(){return camArm},reset};
 </script>
 </body>

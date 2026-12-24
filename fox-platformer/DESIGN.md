@@ -27,7 +27,8 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `boom.js` | Explosions: fire, smoke, dust, embers, wreckage, scorch marks |
 | `rooftop.js` | The loose sign, the two roofs, and Volt on her ledge |
 | `radio.js`, `volt.jpg`, `volt.mp3`, `volt2.mp3`, `volt3.mp3`, `volt4.mp3` | Volt's calls at the end of each chapter and her short messages in Chapters 2 to 4: words, portrait and voice |
-| `sound.js` | All sound effects and music, made in code (no audio files) |
+| `sound.js`, `fx.mp3` | Sound effects: CC0 recordings mixed into one file by `tools/build_fx.py` (sources: the npm packages `game-sound-effects` and `@fastmotion/sfx`, both CC0; the bear mumble and the hug squeaks are generated). Simple coded versions play until it loads. Music is still made in code |
+| `menu.js` | Title and score buttons, chapter row, going straight into the next chapter |
 
 To avoid collisions, one person or bot works in this folder at a time. If two must, split by file.
 
@@ -159,11 +160,11 @@ Finishing the door shows **Level Complete** (route used, time, grenades thrown, 
 
 ## Chapter 2: The War Room (built Dec 23)
 
-Fuzz Tech Industries' command room. Four bears, one of them the captain (red cap). Fox borrows Volt's **chip rifle**.
+Fuzz Tech Industries' command room. Four bears, one of them the captain (red cap). Fox borrows Volt's chip rifle, called **the Chipper**.
 
-**Goal:** pick up the rifle, copy the plans off the map table (4 s, power on, stay close), get out the far door. Taking the plans wakes the whole squad and sends everyone who is left after you.
+**Goal:** pick up the Chipper, copy the plans off the map table (4 s, power on, stay close), get out the far door. Taking the plans wakes the whole squad and sends everyone who is left after you.
 
-**The chip rifle**
+**The Chipper**
 - Hold CHIP to raise it, slide the same thumb to aim (up, down and sideways), let go to fire. **No auto-aim:** the shot goes exactly where the ring in the middle of the screen points. The only help is that turning slows down while you are on a bear. The ring goes yellow on a body, red on a head.
 - **Body: 8 s fuse. Head: 3 s.** A quick tap lowers the rifle again without firing.
 - **A miss** leaves the chip lying where it landed. Walk over it to get it back, so nobody can run dry.
@@ -188,7 +189,7 @@ Fuzz Tech Industries' command room. Four bears, one of them the captain (red cap
 
 ## Chapter 3: The Showroom (built Dec 23)
 
-The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bedrooms, each with a bear asleep beside the bed. Fox starts with the rifle.
+The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bedrooms, each with a bear asleep beside the bed. Fox starts with the Chipper.
 
 **Goal:** open three elevator locks (disguised as moon night-lights, one per bedroom, 2.2 s each, stay close), call the elevator at the far end, stay alive 13 s until it arrives, get in.
 
@@ -250,16 +251,22 @@ The first outdoor level, about four times as long as a room. The song is back, c
 
 **Voices (Dec 24):** Volt, Fox and the customer all speak now, from recordings the owner supplied. Volt is raised one half step from the originals (two in Chapter 4, which was recorded lower), keeping her natural tone; more than that made her hard to understand. The customer sounds like a phone line. One mp3 per chapter holds all its lines; `radio.js` says where each starts and how long it runs.
 
+## Between chapters
+
+After a win the big button is NEXT. It goes straight into the next chapter behind a short title card, with no second PLAY screen; the next chapter's files load while Volt is still talking. iPhones only allow sound after a tap on each page, so there the card says TAP TO START. On the title, someone who has beaten a chapter gets CONTINUE and a row of chapters 1 to 5.
+
+**Language:** no swearing, in text or in the voices (owner, Dec 24).
+
 ## Weapons (chip rifle built Dec 23, EMP grenade not yet)
 
 | Weapon | Who | What it does |
 |---|---|---|
 | **Pineapple** | Fox | The one we have: loud, blows things up, wakes everyone |
 | **EMP grenade** | Volt | A quiet pulse. Bears caught in it drop into a nap |
-| **Chip rifle** | Volt | A precision shot that sticks a computer chip in a bear and starts a countdown. He wanders on as normal, then turns on his own side: he bear-hugs the nearest bear until both pop in a burst of stuffing |
+| **The Chipper** | Volt | A precision shot that sticks a computer chip in a bear and starts a countdown. He wanders on as normal, then turns on his own side: he bear-hugs the nearest bear until both pop in a burst of stuffing |
 
 How they should work:
-- **Chip rifle:** the fun is in the wait. Tag a bear, watch him walk back to his friends, then boom. The chip blinks and beeps faster as time runs out, so you can always read it.
+- **The Chipper:** the fun is in the wait. Tag a bear, watch him walk back to his friends, then boom. The chip blinks and beeps faster as time runs out, so you can always read it.
 - **If no other bear is near when the time is up,** he hugs himself and pops alone. The shot is never wasted, just not as good.
 - **Pops are stuffing, buttons and springs,** never blood. They are toys.
 - **The EMP must not replace the breaker.** Small circle, short nap, few of them. The breaker still puts the whole building to sleep and opens doors.

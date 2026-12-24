@@ -1,4 +1,4 @@
-// All sound is made in code (no audio files). The chapters call sfx(name, strength) and mood(power, danger).
+// Sound effects are recordings, mixed together in fx.mp3 by tools/build_fx.py (all CC0); until it has loaded, or if it can't, the simple ones made in code play instead. The chapters call sfx(name, strength) and mood(power, danger).
 // Music is a slow, sparse late-night backdrop: soft chords, a few plucked bass notes, now and then a lone key. Nothing loops tightly.
 let vbad=false,vb=null,vs=null,quiet=false,echo=null,drive=null,ac=null,out=null,musicG=null,filt=null,muted=false,step=0,next=0,pw=1,dangerLevel=0,playing=true,nb=null;
 try{muted=localStorage.getItem('foxMute')==='1';}catch(_){}
@@ -9,6 +9,14 @@ export function setMusicOff(q){quiet=q;try{localStorage.setItem('foxMusic',q?'0'
 export function setMuted(m){muted=m;try{localStorage.setItem('foxMute',m?'1':'0');}catch(_){}if(out)out.gain.setTargetAtTime(m?0:.8,ac.currentTime,.03);}
 // Volt's lines start downloading with the page, so they are ready when PLAY is tapped
 const getVoice=()=>fetch('./'+(document.documentElement.dataset.voice||'volt.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()),early=getVoice().catch(()=>null);
+const getFx=()=>fetch('./fx.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()),earlyFx=getFx().catch(()=>null);let fxB=null;
+// where each effect starts in fx.mp3 and how long it is (seconds); more than one = picked at random
+const FXT={jump:[[0.1,0.248]],land:[[0.438,0.175]],step:[[0.702,0.159],[0.952,0.147],[1.188,0.15],[1.428,0.153],[1.671,0.164]],stomp:[[1.925,0.815],[2.83,0.758],[3.678,0.901]],throw:[[4.669,0.25]],fuse:[[5.009,0.429]],pick:[[5.528,0.475]],boom:[[6.092,2.182],[8.364,2.441]],ring:[[10.895,1.435]],radio:[[12.421,0.507]],radioOff:[[13.017,0.229]],thud:[[13.337,1.104]],squeak:[[14.53,1.036]],creak:[[15.657,1.557]],clang:[[17.303,1.497]],hurt:[[18.89,0.314]],zap:[[19.295,0.587]],buzz:[[19.971,0.156],[20.218,0.154],[20.461,0.156]],down:[[20.707,1.3]],up:[[22.097,1.706]],door:[[23.894,1.827]],deny:[[25.811,0.423]],alert:[[26.323,0.974]],talk:[[27.388,0.812],[28.29,0.886],[29.266,0.818],[30.174,0.886],[31.151,0.796]],beep:[[32.037,0.098]],shot:[[32.225,1.244]],smack:[[33.559,0.548],[34.197,0.523]],chime:[[34.809,2.0]],ding:[[36.899,1.644]],unlock:[[38.633,0.813]],pop:[[39.535,0.674]],alarm:[[40.3,2.6]],ko:[[42.99,1.592]],win:[[44.671,2.313]],ui:[[47.075,0.063]],go:[[47.228,1.5]]};
+const SAME=new Set(['ring','radio','up','down','deny','chime','ding','unlock','alarm','ko','win','ui']);let lastV={};
+function clip(n,v){const L=FXT[n];let i=L.length>1?Math.random()*L.length|0:0;if(L.length>1&&i===lastV[n])i=(i+1)%L.length;lastV[n]=i;const s=ac.createBufferSource(),g=ac.createGain(),r=SAME.has(n)?1:.94+Math.random()*.12;s.buffer=fxB;s.playbackRate.value=r;g.gain.value=v;s.connect(g);g.connect(out);s.start(0,L[i][0],L[i][1]);
+  if(n==='boom'&&!quiet){const t=ac.currentTime;musicG.gain.cancelScheduledValues(t);musicG.gain.setValueAtTime(MV*.15,t);musicG.gain.linearRampToValueAtTime(MV,t+2.4);}}
+// can this page make sound before anyone taps it? (yes on most Android and desktop browsers when they just tapped the page before)
+export async function canPlay(){if(muted)return true;if(navigator.userActivation&&!navigator.userActivation.hasBeenActive&&/iP(hone|ad|od)|Version\/.*Safari/.test(navigator.userAgent))return false;playing=true;start();if(!ac)return true;ac.resume().catch(()=>{});for(let i=0;i<8&&ac.state!=='running';i++)await new Promise(r=>setTimeout(r,50));return ac.state==='running';}
 function start(){ // browsers only allow sound after a tap or key
   if(ac){if(ac.state!=='running'&&playing)ac.resume().catch(()=>{});return;}
   const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
@@ -19,6 +27,7 @@ function start(){ // browsers only allow sound after a tap or key
   drive=ac.createWaveShaper();{const k=new Float32Array(257);for(let i=0;i<257;i++)k[i]=Math.tanh((i/128-1)*2.6);drive.curve=k;}drive.connect(out);
   nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   early.then(b=>b||getVoice()).then(b=>ac.decodeAudioData(b)).then(b=>{vb=b;}).catch(()=>{vbad=true;});
+  earlyFx.then(b=>b||getFx()).then(b=>ac.decodeAudioData(b)).then(b=>{fxB=b;}).catch(()=>{});
   next=ac.currentTime+.1;setInterval(tick,60);ac.resume().catch(()=>{});}
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,start,{passive:true});
 export function setPlaying(p){playing=p;if(!ac)return;if(p)ac.resume().catch(()=>{});else ac.suspend().catch(()=>{});}
@@ -84,4 +93,4 @@ export const voiceLoading=()=>!!ac&&!vb&&!vbad&&!muted;
 export function voiceStop(){if(vs){try{vs.stop();}catch(_){}vs=null;}if(musicG&&!quiet)musicG.gain.setTargetAtTime(MV,ac.currentTime,.5);}
 export function voice(at,len){voiceStop();if(!ac||!vb||muted||ac.state!=='running')return false;const g=ac.createGain();vs=ac.createBufferSource();vs.buffer=vb;g.gain.value=.95;vs.connect(g);g.connect(out);vs.start(0,at,len);
   if(!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(MV*.3,ac.currentTime,.1);}return true;}
-export function sfx(n,v=1){if(!ac||muted||ac.state!=='running'||!FX[n])return;try{FX[n](ac.currentTime+.002,v);}catch(_){}}
+export function sfx(n,v=1){if(!ac||muted||ac.state!=='running'||!FX[n]&&!(fxB&&FXT[n]))return;try{if(fxB&&FXT[n])clip(n,v);else FX[n](ac.currentTime+.002,v);}catch(_){}}
