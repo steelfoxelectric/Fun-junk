@@ -1,6 +1,6 @@
 // All sound is made in code (no audio files). The chapters call sfx(name, strength) and mood(power, danger).
 // Music is a slow, sparse late-night backdrop: soft chords, a few plucked bass notes, now and then a lone key. Nothing loops tightly.
-let vb=null,vs=null,quiet=false,echo=null,drive=null,ac=null,out=null,musicG=null,filt=null,muted=false,step=0,next=0,pw=1,dangerLevel=0,playing=true,nb=null;
+let vbad=false,vb=null,vs=null,quiet=false,echo=null,drive=null,ac=null,out=null,musicG=null,filt=null,muted=false,step=0,next=0,pw=1,dangerLevel=0,playing=true,nb=null;
 try{muted=localStorage.getItem('foxMute')==='1';}catch(_){}
 try{quiet=localStorage.getItem('foxMusic')==='0';}catch(_){}
 const MV=.5;
@@ -18,7 +18,7 @@ function start(){ // browsers only allow sound after a tap or key
   const dl=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter();dl.delayTime.value=.46;fb.gain.value=.38;lp.type='lowpass';lp.frequency.value=1500;echo=ac.createGain();echo.gain.value=.5;echo.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(musicG);
   drive=ac.createWaveShaper();{const k=new Float32Array(257);for(let i=0;i<257;i++)k[i]=Math.tanh((i/128-1)*2.6);drive.curve=k;}drive.connect(out);
   nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  early.then(b=>b||getVoice()).then(b=>ac.decodeAudioData(b)).then(b=>{vb=b;}).catch(()=>{});
+  early.then(b=>b||getVoice()).then(b=>ac.decodeAudioData(b)).then(b=>{vb=b;}).catch(()=>{vbad=true;});
   next=ac.currentTime+.1;setInterval(tick,60);ac.resume().catch(()=>{});}
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,start,{passive:true});
 export function setPlaying(p){playing=p;if(!ac)return;if(p)ac.resume().catch(()=>{});else ac.suspend().catch(()=>{});}
@@ -80,6 +80,7 @@ const FX={
   ko:t=>{[784,659,523,392,262].forEach((f,i)=>tone('square',f,f*.94,t+i*.09,.1,.11));},
   win:t=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>{tone('square',f,f,t+i*.11,.18,.11);tone('triangle',f/2,f/2,t+i*.11,.2,.16);});}
 };
+export const voiceLoading=()=>!!ac&&!vb&&!vbad&&!muted;
 export function voiceStop(){if(vs){try{vs.stop();}catch(_){}vs=null;}if(musicG&&!quiet)musicG.gain.setTargetAtTime(MV,ac.currentTime,.5);}
 export function voice(at,len){voiceStop();if(!ac||!vb||muted||ac.state!=='running')return false;const g=ac.createGain();vs=ac.createBufferSource();vs.buffer=vb;g.gain.value=.95;vs.connect(g);g.connect(out);vs.start(0,at,len);
   if(!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(MV*.3,ac.currentTime,.1);}return true;}

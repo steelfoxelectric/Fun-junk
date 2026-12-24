@@ -45,7 +45,7 @@ The fox (russet fur, bushy tail, tactical vest, goggles) has to get through a lo
 - **Pineapples stay as the grenades.** "Pineapple" is old army slang for a grenade, so it is a pun that fits a spy game. Nobody explains it.
 
 **Made more grown-up (Dec 24).** The owner found parts cheesy. What changed, and should stay that way:
-- **The hero is called FOX** (a nod to the game that inspired this one). He used to be Flint. He speaks in text only, few words, dry.
+- **The hero is called FOX** (a nod to the game that inspired this one). He used to be Flint. Few words, dry.
 - **Why he is there:** Fox is an electrician. He wired the Fuzz Tech tower, six months of nights, and they sent him a bear instead of a check. He asked what needed so much power; they said a night light. Now his street is asleep and he still hasn't been paid. He is petty about the bill and a little guilty about the rest. His own bear stayed in the truck, so it never got near his bed: that is why he is awake. It started humming, he threw it in the river, it walked back to the truck. In Chapter 5 it has taken the truck.
 - **Bears are quiet and polite** ("You are up late."). No capitals, no hug jokes, at most a few words. They mean it.
 - **Volt says less** and does not repeat the goal line. She holds back that she wrote the song until the end of Chapter 3.
@@ -248,7 +248,7 @@ The first outdoor level, about four times as long as a room. The song is back, c
 
 **Shiny things (street only so far):** car paint, glass, chrome, the truck and the metal on Fox and the bears mirror a made-up street (`streetEnv` in visuals.js): lamps overhead, lit windows down both sides. Highlights slide as things move. In a level file, `material.userData.shine` says how strongly.
 
-**Volt's voice (Dec 24):** the script in `radio.js` is the owner's final wording. A real person may record it. The files in the game now are stand-ins: each chapter is one mp3, and `radio.js` holds where every line starts and how long it runs, so new recordings need new times there.
+**Voices (Dec 24):** Volt, Fox and the customer all speak now, from recordings the owner supplied. Volt is raised one half step from the originals (two in Chapter 4, which was recorded lower), keeping her natural tone; more than that made her hard to understand. The customer sounds like a phone line. One mp3 per chapter holds all its lines; `radio.js` says where each starts and how long it runs.
 
 ## Weapons (chip rifle built Dec 23, EMP grenade not yet)
 
