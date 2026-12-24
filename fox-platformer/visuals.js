@@ -88,12 +88,22 @@ const N3=`uniform mediump sampler3D uNB;
 const RIM=`outgoingLight+=diffuseColor.rgb*(.16+.2*max(normal.y,0.));
       outgoingLight+=rim*(normal.x>0.?vec3(.05,.55,.8):vec3(.8,.1,.45))*(.25+diffuseColor.rgb)*uRim;`;
 // aMat: 0 hair, 1 plush, 2 cloth, 3 leather/rubber, 4 metal, 5 camo cloth, 6 smooth paint
+// what shiny things outdoors mirror: a made-up street with lamps overhead and lit windows down both sides, worked out from where the thing stands, so highlights slide as it moves
+let STREET=false;
+const ENV=`vec3 streetEnv(vec3 P,vec3 d){vec3 c=mix(vec3(.008,.01,.016),vec3(.008,.01,.03),smoothstep(-.1,.3,d.y));c+=vec3(.13,.03,.12)*exp(-abs(d.y)*12.)*smoothstep(.3,1.,abs(d.x));
+  if(d.y>.05){vec3 q=P+d*((5.3-P.y)/d.y);float w=.9;vec2 a=vec2((fract((q.x+42.)/26.4+.5)-.5)*26.4,q.z+4.5),b=vec2((fract((q.x+28.)/25.8+.5)-.5)*25.8,q.z-4.5);c+=vec3(1.9,1.15,.55)*exp(-dot(a,a)*w)+vec3(.65,1.05,1.9)*exp(-dot(b,b)*w);}
+  if(abs(d.z)>.06){float k=(sign(d.z)*13.-P.z)/d.z;vec3 q=P+d*k;vec2 u=q.xy/vec2(2.5,2.5),i=floor(u),f=fract(u);float r=fract(sin(dot(i,vec2(12.99,78.23))+sign(d.z)*3.)*4375.5);float on=step(.62,r)*step(0.,q.y)*step(q.y,14.)*smoothstep(.12,.2,f.x)*smoothstep(.88,.8,f.x)*smoothstep(.12,.2,f.y)*smoothstep(.88,.8,f.y);c+=on*smoothstep(60.,20.,k)*(r>.9?vec3(1.1,.2,.75):r>.76?vec3(1.1,.62,.25):vec3(.2,.6,1.2))*.8;}
+  return c;}`;
+function shine(m,k){m.onBeforeCompile=s=>{s.uniforms.uK={value:k};s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uK;\n'+ENV)
+  .replace('#include <opaque_fragment>',`{vec3 V_=normalize(vViewPosition);float fr=.2+.8*pow(1.-max(dot(V_,normal),0.),4.);outgoingLight+=uK*fr*streetEnv(cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz,inverseTransformDirection(reflect(-V_,normal),viewMatrix));}
+  #include <opaque_fragment>`);};m.customProgramCacheKey=()=>'shine';m.needsUpdate=true;}
 function charMat(uRim,bend,kind){const m=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
   m.onBeforeCompile=s=>{s.uniforms.uRim=uRim;s.uniforms.uNB=noiseBlock;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aMat;varying float vM;varying vec3 vO;').replace('#include <begin_vertex>','vM=aMat;vO=position;\n#include <begin_vertex>');
     if(bend)soften(s,bend,kind);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
       uniform float uRim;varying float vM;varying vec3 vO;
+      ${STREET?ENV:''}
       ${N3}`)
     .replace('#include <color_fragment>',`#include <color_fragment>
       float fade=smoothstep(11.,3.,length(vViewPosition)); // fine detail only close up, so it never shimmers at a distance
@@ -111,7 +121,8 @@ function charMat(uRim,bend,kind){const m=new THREE.MeshLambertMaterial({vertexCo
       vec3 bump(vec3 n,float h){vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);return normalize(abs(d)*n-sign(d)*(dFdx(h)*r1+dFdy(h)*r2));}`)
     .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(vM>1.5&&vM<5.5)normal=bump(normal,hgt);')
     .replace('#include <opaque_fragment>',`vec3 V_=normalize(vViewPosition);float rim=pow(max(1.-abs(dot(V_,normal)),0.),2.2)*(vM>2.5&&vM<4.5?.4:1.);
-      if(gloss>0.){vec3 rf=reflect(-V_,normal);outgoingLight+=gloss*(.55+.45*uRim)*(vec3(.16,.42,.85)*pow(max(dot(rf,normalize(vec3(-.75,.35,.45))),0.),7.)*1.4+vec3(.75,.2,.55)*pow(max(dot(rf,normalize(vec3(.85,.15,.35))),0.),8.)*.8+vec3(.6,.68,.8)*pow(max(dot(rf,normalize(vec3(.15,.9,.4))),0.),14.)*1.3);} // wet alley neon
+      if(gloss>0.){vec3 rf=reflect(-V_,normal);outgoingLight+=gloss*(.55+.45*uRim)*(vec3(.16,.42,.85)*pow(max(dot(rf,normalize(vec3(-.75,.35,.45))),0.),7.)*1.4+vec3(.75,.2,.55)*pow(max(dot(rf,normalize(vec3(.85,.15,.35))),0.),8.)*.8+vec3(.6,.68,.8)*pow(max(dot(rf,normalize(vec3(.15,.9,.4))),0.),14.)*1.3);
+        ${STREET?'outgoingLight+=gloss*1.1*(.3+.7*pow(1.-max(dot(V_,normal),0.),3.))*streetEnv(cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz,inverseTransformDirection(rf,viewMatrix));':''}} // wet alley neon
       ${RIM}
       #include <opaque_fragment>`);};
   m.customProgramCacheKey=()=>'char'+(bend?kind:'');
@@ -170,7 +181,7 @@ function partGeo([n,ix,p,c,mt]){const I=new Uint16Array(bytes(ix).buffer),q0=new
 export function initVisuals(o){
   if(/[?&]plain\b/.test(location.search))return null;
   const {renderer,scene,camera,fox,mats,lights,solids,getPower}=o,bears=o.bears||[{...o.bear,bend:o.bend}],inside=o.place==='inside',street=o.place==='street',look=o.look||{};
-  if(o.room)Object.assign(ROOM,o.room);
+  if(o.room)Object.assign(ROOM,o.room);STREET=street;
   const U={t:{value:0},f:{value:1},rim:{value:1},mir:{value:1},fogC:{value:col(0x0b1024)},boom:{value:0},boomP:{value:new THREE.Vector3()}};
   const own=new THREE.Group();scene.add(own);
   const noRefl=m=>{m.layers.set(1);return m;};camera.layers.enable(1);
@@ -181,6 +192,7 @@ export function initVisuals(o){
   const wt=wallTex(),lt=laneTex(),ct=crateTex(),bt=barrelTex(),dt_=doorTex();
   if(look.paper)worldTex(mats.wallM,paperTex(),3,0xc9b8a8);else worldTex(mats.wallM,wt,6,0xb9c4d6);worldTex(mats.metal,lt.clone(),3,0x9aa4b0);
   mats.crateM.map=ct;mats.crateM.color.set(0xffffff);mats.crateM.needsUpdate=true;mats.crateTop.color.set(0x7c8b66);
+  if(street)scene.traverse(m=>{const q=m.isMesh&&m.material;if(q&&q.userData.shine){shine(q,q.userData.shine);q.userData.shine=0;}});
   const floorOld=[];
   scene.traverse(m=>{if(!m.isMesh&&!m.isLineSegments)return;if(m.isLineSegments){floorOld.push(m);return;}
     const c=m.material.color&&m.material.isMeshLambertMaterial&&m.material.emissiveIntensity===1?m.material.color.getHex():-1;

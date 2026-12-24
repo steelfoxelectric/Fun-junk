@@ -246,6 +246,8 @@ The first outdoor level, about four times as long as a room. The song is back, c
 
 **Shadows (outdoors only so far):** one moon light follows Fox and throws real shadows for people, cars, lamps and crates. The wet ground has its own shader, so it reads the shadow picture itself. A faint spot stays under everyone so jumps are easy to judge. Buildings high up throw none, or they would stripe the road. On a slow phone they switch off at quality 2/4 and below, and the street looks as it did before.
 
+**Shiny things (street only so far):** car paint, glass, chrome, the truck and the metal on Fox and the bears mirror a made-up street (`streetEnv` in visuals.js): lamps overhead, lit windows down both sides. Highlights slide as things move. In a level file, `material.userData.shine` says how strongly.
+
 **Volt's voice (Dec 24):** the script in `radio.js` is the owner's final wording. A real person may record it. The files in the game now are stand-ins: each chapter is one mp3, and `radio.js` holds where every line starts and how long it runs, so new recordings need new times there.
 
 ## Weapons (chip rifle built Dec 23, EMP grenade not yet)
