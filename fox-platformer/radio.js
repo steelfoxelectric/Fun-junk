@@ -65,12 +65,12 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   re:["Is this going to cost extra?",40.12,1.62,.9,'ryker'],
   rf:["Yes.",41.94,0.72,.5,'fox'],
   yr:["There was a guy in the back.",28.51,1.40,1.1,'fox'],
-  cp:["Is this the electrician? The whole block's been out since midnight.",55.07,3.48,1,'cust'],
-  cb:["Is this the electrician? Something exploded on my street.",58.75,3.21,1,'cust'],
-  xh:["Could be anything. I'll come take a look.",62.16,2.08,1,'fox'],
+  cp:["Is this the electrician? The whole block's been out since midnight.",55.07,3.55,1,'cust'],
+  cb:["Is this the electrician? Something exploded on my street.",58.82,3.33,1,'cust'],
+  xh:["Could be anything. I'll come take a look.",62.35,2.08,1,'fox'],
   xi:["I ran the power for that thing. Asked what needed that much juice. They said a night light.",37.07,4.87,.9,'fox'],
-  xw:["My name's on all the wiring.",64.44,1.59,1.2,'fox'],
-  xv:["Volt. Was it you?",66.23,1.67,1.6,'fox']
+  xw:["My name's on all the wiring.",64.63,1.59,1.2,'fox'],
+  xv:["Volt. Was it you?",66.42,1.67,1.6,'fox']
 };
 // a line that starts at -1 has no recording yet: the words show by themselves
 const say=l=>l[1]<0?voiceStop():voice(l[1],l[2]);

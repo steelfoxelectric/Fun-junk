@@ -27,6 +27,7 @@ function start(){ // browsers only allow sound after a tap or key
   drive=ac.createWaveShaper();{const k=new Float32Array(257);for(let i=0;i<257;i++)k[i]=Math.tanh((i/128-1)*2.6);drive.curve=k;}drive.connect(out);
   nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   early.then(b=>b||getVoice()).then(b=>ac.decodeAudioData(b)).then(b=>{vb=b;}).catch(()=>{vbad=true;});
+  earlyBears.then(b=>b&&ac.decodeAudioData(b)).then(b=>{bb=b||null;}).catch(()=>{});
   earlyFx.then(b=>b||getFx()).then(b=>ac.decodeAudioData(b)).then(b=>{fxB=b;}).catch(()=>{});
   next=ac.currentTime+.1;setInterval(tick,60);ac.resume().catch(()=>{});}
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,start,{passive:true});
@@ -97,3 +98,9 @@ export function voiceStop(){if(vs){try{vs.stop();}catch(_){}vs=null;}if(musicG&&
 export function voice(at,len){voiceStop();if(!ac||!vb||muted||ac.state!=='running')return false;const g=ac.createGain();vs=ac.createBufferSource();vs.buffer=vb;g.gain.value=.95;vs.connect(g);g.connect(out);vs.start(0,at,len);
   if(!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(MV*.3,ac.currentTime,.1);}return true;}
 export function sfx(n,v=1){if(!ac||muted||ac.state!=='running'||!FX[n]&&!(fxB&&FXT[n]))return;try{if(fxB&&FXT[n])clip(n,v);else FX[n](ac.currentTime+.002,v);}catch(_){}}
+// The bears' own voices (bears.mp3): where each line starts and how long it is, by the words on screen. * = Number One. A line that isn't here is mumbled
+const BEAR={"You are up late.":[0.1,0.83],"Hello, little one.":[1.05,0.983],"It is past your bedtime.":[2.153,1.34],"I know you are here.":[3.613,1.04],"There you are.":[4.773,0.75],"Shhh. Go to sleep.":[5.643,1.43],"That was not nice.":[7.193,0.94],"I can not see.":[8.253,0.93],"Is anybody there?":[9.303,0.82],"Good night.":[10.243,0.594],"*I was the first.":[10.958,2.341],"*Come here.":[13.419,1.693],"*Hold still.":[15.232,1.841],"*That was a wall.":[17.193,2.233],"*That is not you.":[19.546,2.301],"*There, there.":[21.967,2.017]};
+let bb=null,bs=null;const earlyBears=fetch('./bears.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+export const spoken=(t,big)=>!!BEAR[(big?'*':'')+t];
+export function bark(t,big,near=1){const l=BEAR[(big?'*':'')+t];if(!l||!bb){sfx('talk');return;}if(!ac||muted||ac.state!=='running')return;if(bs)try{bs.stop();}catch(_){}
+  const g=ac.createGain(),r=big?1:.96+Math.random()*.08;bs=ac.createBufferSource();bs.buffer=bb;bs.playbackRate.value=r;g.gain.value=(big?1:.85)*Math.max(.18,Math.min(1,near))*(vs?.5:1);bs.connect(g);g.connect(out);bs.start(0,l[0],l[1]);} // half as loud under a radio line
