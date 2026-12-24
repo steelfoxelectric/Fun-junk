@@ -11,7 +11,7 @@ export function setMuted(m){muted=m;try{localStorage.setItem('foxMute',m?'1':'0'
 const getVoice=()=>fetch('./'+(document.documentElement.dataset.voice||'volt.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()),early=getVoice().catch(()=>null);
 const getFx=()=>fetch('./fx.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()),earlyFx=getFx().catch(()=>null);let fxB=null;
 // where each effect starts in fx.mp3 and how long it is (seconds); more than one = picked at random
-const FXT={jump:[[0.1,0.248]],land:[[0.438,0.175]],step:[[0.702,0.159],[0.952,0.147],[1.188,0.15],[1.428,0.153],[1.671,0.164]],stomp:[[1.925,0.815],[2.83,0.758],[3.678,0.901]],throw:[[4.669,0.25]],fuse:[[5.009,0.429]],pick:[[5.528,0.475]],boom:[[6.092,2.182],[8.364,2.441]],ring:[[10.895,1.435]],radio:[[12.421,0.507]],radioOff:[[13.017,0.229]],thud:[[13.337,1.104]],squeak:[[14.53,1.036]],creak:[[15.657,1.557]],clang:[[17.303,1.497]],hurt:[[18.89,0.314]],zap:[[19.295,0.587]],buzz:[[19.971,0.156],[20.218,0.154],[20.461,0.156]],down:[[20.707,1.3]],up:[[22.097,1.706]],door:[[23.894,1.827]],deny:[[25.811,0.423]],alert:[[26.323,0.974]],talk:[[27.388,0.812],[28.29,0.886],[29.266,0.818],[30.174,0.886],[31.151,0.796]],beep:[[32.037,0.098]],shot:[[32.225,1.244]],smack:[[33.559,0.548],[34.197,0.523]],chime:[[34.809,2.0]],ding:[[36.899,1.644]],unlock:[[38.633,0.813]],pop:[[39.535,0.674]],alarm:[[40.3,2.6]],ko:[[42.99,1.592]],win:[[44.671,2.313]],ui:[[47.075,0.063]],go:[[47.228,1.5]]};
+const FXT={jump:[[0.1,0.248]],land:[[0.438,0.175]],step:[[0.702,0.159],[0.952,0.147],[1.188,0.15],[1.428,0.153],[1.671,0.164]],stomp:[[1.925,0.815],[2.83,0.758],[3.678,0.901]],throw:[[4.669,0.25]],fuse:[[5.009,0.429]],pick:[[5.528,0.475]],boom:[[6.092,2.182],[8.364,2.441]],ring:[[10.895,1.435]],radio:[[12.421,0.507]],radioOff:[[13.017,0.229]],thud:[[13.337,1.104]],creak:[[14.53,1.449]],clang:[[16.07,1.5]],hurt:[[17.66,0.314]],zap:[[18.063,0.588]],buzz:[[18.742,0.156],[18.988,0.154],[19.232,0.156]],down:[[19.477,1.311]],up:[[20.878,1.685]],door:[[22.653,1.84]],deny:[[24.583,0.423]],alert:[[25.096,0.945]],talk:[[26.131,0.848],[27.068,0.874],[28.032,0.802],[28.924,0.846],[29.86,0.814]],beep:[[30.764,0.098]],shot:[[30.952,1.229]],smack:[[32.271,0.565],[32.926,0.51]],chime:[[33.526,2.0]],ding:[[35.616,1.68]],unlock:[[37.386,0.81]],pop:[[38.286,0.643]],alarm:[[39.019,2.6]],ko:[[41.709,1.496]],win:[[43.295,2.313]],peel:[[45.698,3.205]],ui:[[48.993,0.063]],go:[[49.146,1.455]]};
 const SAME=new Set(['ring','radio','up','down','deny','chime','ding','unlock','alarm','ko','win','ui']);let lastV={};
 function clip(n,v){const L=FXT[n];let i=L.length>1?Math.random()*L.length|0:0;if(L.length>1&&i===lastV[n])i=(i+1)%L.length;lastV[n]=i;const s=ac.createBufferSource(),g=ac.createGain(),r=SAME.has(n)?1:.94+Math.random()*.12;s.buffer=fxB;s.playbackRate.value=r;g.gain.value=v;s.connect(g);g.connect(out);s.start(0,L[i][0],L[i][1]);
   if(n==='boom'&&!quiet){const t=ac.currentTime;musicG.gain.cancelScheduledValues(t);musicG.gain.setValueAtTime(MV*.15,t);musicG.gain.linearRampToValueAtTime(MV,t+2.4);}}
@@ -27,6 +27,7 @@ function start(){ // browsers only allow sound after a tap or key
   drive=ac.createWaveShaper();{const k=new Float32Array(257);for(let i=0;i<257;i++)k[i]=Math.tanh((i/128-1)*2.6);drive.curve=k;}drive.connect(out);
   nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   early.then(b=>b||getVoice()).then(b=>ac.decodeAudioData(b)).then(b=>{vb=b;}).catch(()=>{vbad=true;});
+  earlyBears.then(b=>b&&ac.decodeAudioData(b)).then(b=>{bb=b||null;}).catch(()=>{});
   earlyFx.then(b=>b||getFx()).then(b=>ac.decodeAudioData(b)).then(b=>{fxB=b;}).catch(()=>{});
   next=ac.currentTime+.1;setInterval(tick,60);ac.resume().catch(()=>{});}
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,start,{passive:true});
@@ -38,6 +39,7 @@ function noise(t,len,vol,f0,f1,type='lowpass',to=out){const s=ac.createBufferSou
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(b);b.connect(g);g.connect(to);s.start(t,Math.random()*.5);s.stop(t+len+.02);}
 const hz=m=>440*Math.pow(2,(m-69)/12),pick=a=>a[Math.random()*a.length|0];
 // The lullaby over the speakers (Chapters 3 to 5). m: 0 off, 1 playing, 2 running down. It stops by itself if the game stops asking for it (pause)
+const LBV=.34; // how loud it is: measured to sit level with the background music, well under the voices. MUSIC: OFF silences it too; the screen still shows when it plays
 let lbV=1,lbS=0,lbM=0,lbTill=0,lbI=0,lbNext=0;
 export function lullaby(m,v=1){lbV=v;if(!m){lbM=0;lbI=0;return;}if(!ac)return;if(!lbM)lbNext=ac.currentTime+.05;lbM=m;lbTill=ac.currentTime+.4;}
 const LB=[76,0,79,81,79,0, 74,0,76,72,0,0, 69,0,72,74,76,0, 71,0,67,0,0,0, 76,0,79,84,83,0, 81,0,79,76,0,0, 77,0,76,74,71,0, 72,0,0,0,0,0],LBB=[48,45,41,43,48,45,43,48];
@@ -51,7 +53,7 @@ function pluck(m,t,vol){tone('triangle',hz(m),hz(m),t,.9,vol,filt);tone('sine',h
 function key(m,t,vol){for(const to of[musicG,echo]){tone('sine',hz(m),hz(m),t,1.5,vol,to);tone('sine',hz(m)*2,hz(m)*2,t,.5,vol*.22,to);}}
 function tick(){if(!ac||ac.state!=='running')return;if(next<ac.currentTime-.3)next=ac.currentTime+.05;
   filt.frequency.setTargetAtTime(pw?700+dangerLevel*500:320,ac.currentTime,.6);
-  if(lbOn()){if(lbNext<ac.currentTime-.3)lbNext=ac.currentTime+.05;while(lbNext<ac.currentTime+.15){const i=lbI++%LB.length;if(LB[i])boxNote(LB[i],lbNext,.1*lbV);if(i%6===0)boxNote(LBB[i/6],lbNext,.07*lbV);if(lbM===2)lbNext+=.36+Math.min(.5,(lbS+=.06));else{lbS=0;lbNext+=.36;if(lbV<.15&&lbI%LB.length===0)lbNext+=9;}}}
+  if(lbOn()){if(lbNext<ac.currentTime-.3)lbNext=ac.currentTime+.05;while(lbNext<ac.currentTime+.15){const i=lbI++%LB.length;if(!quiet){if(LB[i])boxNote(LB[i],lbNext,.1*LBV*lbV);if(i%6===0)boxNote(LBB[i/6],lbNext,.07*LBV*lbV);}if(lbM===2)lbNext+=.36+Math.min(.5,(lbS+=.06));else{lbS=0;lbNext+=.36;if(lbV<.15&&lbI%LB.length===0)lbNext+=9;}}}
   while(next<ac.currentTime+.2){const t=next,i=step%16,c=CH[(step>>4)%4];step++;next+=.42;if(quiet||lbOn())continue; // one chord every 6.7 s
     if(i===0)for(const m of c.slice(1))swell(m-(pw?0:12),t,8,.035);
     if(pw){if(i===0)pluck(c[0]+12,t,.17);else if((i===6||i===11)&&Math.random()<.6)pluck(c[0]+pick([12,19,24]),t,.1);
@@ -69,9 +71,9 @@ const FX={
   radio:t=>{noise(t,.32,.16,2600,1500,'bandpass');tone('square',1180,1180,t+.3,.06,.05);tone('square',1570,1570,t+.38,.09,.05);},radioOff:t=>{noise(t,.14,.14,2200,1200,'bandpass');},
   thud:t=>{tone('sine',95,38,t,.25,.55,drive);noise(t,.16,.3,700,120);},
   stomp:(t,v)=>{tone('sine',88,40,t,.13,.42*v);noise(t,.05,.12*v,500,140);},
-  squeak:t=>{for(let i=0;i<3;i++){tone('triangle',620+i*90,1240+i*120,t+i*.25,.11,.2);tone('triangle',1180+i*100,700,t+.11+i*.25,.1,.14);}},
   creak:t=>{tone('sawtooth',210,70,t,.75,.12);tone('sawtooth',317,96,t+.08,.65,.07);noise(t,.6,.1,1800,300,'bandpass');},
   clang:t=>{[311,467,733,1130].forEach((f,i)=>tone('triangle',f,f*.985,t,.5-i*.08,.13));noise(t,.12,.4,5000,900);},
+  peel:t=>{noise(t,2.6,.35,1400,500,'bandpass');tone('sawtooth',55,120,t,2.6,.2);},
   hurt:t=>{tone('sawtooth',420,110,t,.22,.2);noise(t,.1,.2,3000,800);},
   zap:t=>{for(let i=0;i<4;i++)tone('sawtooth',1700-i*260,240,t+i*.04,.05,.10);noise(t,.18,.16,6500,2200,'highpass');},
   buzz:t=>{tone('sawtooth',118,112,t,.14,.05);noise(t,.07,.05,5200,3200,'highpass');},
@@ -96,3 +98,9 @@ export function voiceStop(){if(vs){try{vs.stop();}catch(_){}vs=null;}if(musicG&&
 export function voice(at,len){voiceStop();if(!ac||!vb||muted||ac.state!=='running')return false;const g=ac.createGain();vs=ac.createBufferSource();vs.buffer=vb;g.gain.value=.95;vs.connect(g);g.connect(out);vs.start(0,at,len);
   if(!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(MV*.3,ac.currentTime,.1);}return true;}
 export function sfx(n,v=1){if(!ac||muted||ac.state!=='running'||!FX[n]&&!(fxB&&FXT[n]))return;try{if(fxB&&FXT[n])clip(n,v);else FX[n](ac.currentTime+.002,v);}catch(_){}}
+// The bears' own voices (bears.mp3): where each line starts and how long it is, by the words on screen. * = Number One. A line that isn't here is mumbled
+const BEAR={"You are up late.":[0.1,0.83],"Hello, little one.":[1.05,0.983],"It is past your bedtime.":[2.153,1.34],"I know you are here.":[3.613,1.04],"There you are.":[4.773,0.75],"Shhh. Go to sleep.":[5.643,1.43],"That was not nice.":[7.193,0.94],"I can not see.":[8.253,0.93],"Is anybody there?":[9.303,0.82],"Good night.":[10.243,0.594],"*I was the first.":[10.958,2.341],"*Come here.":[13.419,1.693],"*Hold still.":[15.232,1.841],"*That was a wall.":[17.193,2.233],"*That is not you.":[19.546,2.301],"*There, there.":[21.967,2.017]};
+let bb=null,bs=null;const earlyBears=fetch('./bears.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+export const spoken=(t,big)=>!!BEAR[(big?'*':'')+t];
+export function bark(t,big,near=1){const l=BEAR[(big?'*':'')+t];if(!l||!bb){sfx('talk');return;}if(!ac||muted||ac.state!=='running')return;if(bs)try{bs.stop();}catch(_){}
+  const g=ac.createGain(),r=big?1:.96+Math.random()*.08;bs=ac.createBufferSource();bs.buffer=bb;bs.playbackRate.value=r;g.gain.value=(big?1:.85)*Math.max(.18,Math.min(1,near))*(vs?.5:1);bs.connect(g);g.connect(out);bs.start(0,l[0],l[1]);} // half as loud under a radio line

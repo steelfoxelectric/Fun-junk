@@ -42,7 +42,7 @@ import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
 import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
 import {initRoof} from './rooftop.js';
-import {sfx,mood,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
+import {sfx,bark,spoken,mood,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
@@ -296,10 +296,10 @@ const LINES={patrol:["All quiet.", "Nobody should be awake.", "It is very late."
 const sayC=document.createElement('canvas');sayC.width=640;sayC.height=112;const sayT=new THREE.CanvasTexture(sayC);sayT.colorSpace=THREE.SRGBColorSpace;
 const sayS=new THREE.Sprite(new THREE.SpriteMaterial({map:sayT,transparent:true,depthTest:false,toneMapped:false}));sayS.visible=false;sayS.renderOrder=10;scene.add(sayS);
 let sayFor=0,sayNext=4,sayLast='';
-function say(k,len=2.4){const L=LINES[k];if(!L)return;let t=L[Math.random()*L.length|0];if(t===sayLast&&L.length>1)t=L[(L.indexOf(t)+1)%L.length];sayLast=t;
+function say(k,len=2.4){let L=LINES[k];if(!L)return;const V=L.filter(t=>spoken(t));if(V.length)L=V;let t=L[Math.random()*L.length|0];if(t===sayLast&&L.length>1)t=L[(L.indexOf(t)+1)%L.length];sayLast=t;
   const x=sayC.getContext('2d');x.clearRect(0,0,640,112);let f=34;do{x.font='bold '+f+'px ui-monospace,Menlo,monospace';f-=2;}while(x.measureText(t).width>590);
   const w=x.measureText(t).width+44,l=320-w/2;x.fillStyle='rgba(8,9,20,.88)';x.strokeStyle='#ff5a4a';x.lineWidth=4;x.fillRect(l,14,w,66);x.strokeRect(l,14,w,66);x.beginPath();x.moveTo(306,80);x.lineTo(320,104);x.lineTo(334,80);x.fillStyle='#ff5a4a';x.fill();
-  x.fillStyle='#ffe9df';x.textAlign='center';x.textBaseline='middle';x.fillText(t,320,49);sayT.needsUpdate=true;sayFor=len;sfx('talk');}
+  x.fillStyle='#ffe9df';x.textAlign='center';x.textBaseline='middle';x.fillText(t,320,49);sayT.needsUpdate=true;sayFor=len;bark(t,false,1.15-Math.hypot(fox.x-guard.x,fox.z-guard.z)/24);}
 let sayState='patrol';
 function updSay(dt){const st=guard.state;if(st!==sayState){sayState=st;if(st==='hug')say('caught');else if(guard.thief&&(st==='wake'||st==='alert')){guard.thief=false;say('card');}else if(guard.hug&&st==='alert')guard.hug=false;else if(st!=='patrol'&&LINES[st])say(st);sayNext=5+Math.random()*4;}
   if(st==='patrol'&&(sayNext-=dt)<0){sayNext=7+Math.random()*6;if(Math.hypot(fox.x-guard.x,fox.z-guard.z)<24)say('patrol',3);}
@@ -599,7 +599,7 @@ function updateGuard(dt){
     spd=guardGo(fox.x,fox.z,g.timer>8.3?3.4:5.5,dt,face,'fox');g.timer-=dt;const d=Math.hypot(fox.x-g.x,fox.z-g.z);
     if(wetLive&&Math.hypot(g.x-WET.x,g.z-WET.z)<WET.r-.2){guardFlee(WET.x,WET.z);toast('Zapped');sfx('zap');for(let i=0;i<18;i++)emit('elec',g.x+(Math.random()-.5),Math.random()*1.8,g.z+(Math.random()-.5),(Math.random()-.5)*3,Math.random()*3,(Math.random()-.5)*3,.5,.13,7);}
     else if(fox.y>1.5||segHit(g.x,g.z,fox.x,fox.z)||d>13)g.lost+=dt;else g.lost=Math.max(0,g.lost-dt*2);
-    if(g.state==='flee'){}else if(g.timer<8.6&&fox.inv<=0&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;g.hug=true;g.vx=g.vz=g.sp=0;g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('squeak');shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
+    if(g.state==='flee'){}else if(g.timer<8.6&&fox.inv<=0&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;g.hug=true;g.vx=g.vz=g.sp=0;g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('thud',.6);shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
     else if(g.timer<=0||g.lost>2.4){g.state=power?'home':'check';g.calm=2.5;if(power)toast('You lost him');}
   }else if(S==='hug'){ // he has you: a squeeze, then he drops you and it costs a pip
     const a=g.h,k=.72;g.timer-=dt;fox.x=clamp(g.x+Math.sin(a)*k,-19.5,19.2);fox.z=clamp(g.z+Math.cos(a)*k,-10.9,10.9);unstick();fox.y=.28+Math.sin(g.t*22)*.03;fox.vx=fox.vy=fox.vz=0;fox.grounded=false;fox.ry=a+Math.PI;fox.anim+=dt*16;

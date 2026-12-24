@@ -8,7 +8,7 @@ import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
 import {chipper} from './props.js';
 import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
-import {sfx,mood,lullaby,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
+import {sfx,bark,spoken,mood,lullaby,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
@@ -222,10 +222,10 @@ const sayC=document.createElement('canvas');sayC.width=640;sayC.height=112;const
 const sayS=new THREE.Sprite(new THREE.SpriteMaterial({map:sayT,transparent:true,depthTest:false,toneMapped:false}));sayS.visible=false;sayS.renderOrder=10;scene.add(sayS);
 let sayFor=0,sayNext=4,sayLast='';
 let sayer=null;
-function say(g,k,len=2.4){sayer=g;const L=LINES[k];if(!L)return;let t=L[Math.random()*L.length|0];if(t===sayLast&&L.length>1)t=L[(L.indexOf(t)+1)%L.length];sayLast=t;
+function say(g,k,len=2.4){sayer=g;let L=LINES[k];if(!L)return;const V=L.filter(t=>spoken(t,g===big));if(V.length)L=V;let t=L[Math.random()*L.length|0];if(t===sayLast&&L.length>1)t=L[(L.indexOf(t)+1)%L.length];sayLast=t;
   const x=sayC.getContext('2d');x.clearRect(0,0,640,112);let f=34;do{x.font='bold '+f+'px ui-monospace,Menlo,monospace';f-=2;}while(x.measureText(t).width>590);
   const w=x.measureText(t).width+44,l=320-w/2;x.fillStyle='rgba(8,9,20,.88)';x.strokeStyle='#ff5a4a';x.lineWidth=4;x.fillRect(l,14,w,66);x.strokeRect(l,14,w,66);x.beginPath();x.moveTo(306,80);x.lineTo(320,104);x.lineTo(334,80);x.fillStyle='#ff5a4a';x.fill();
-  x.fillStyle='#ffe9df';x.textAlign='center';x.textBaseline='middle';x.fillText(t,320,49);sayT.needsUpdate=true;sayFor=len;sfx('talk');}
+  x.fillStyle='#ffe9df';x.textAlign='center';x.textBaseline='middle';x.fillText(t,320,49);sayT.needsUpdate=true;sayFor=len;bark(t,g===big,1.15-Math.hypot(fox.x-g.x,fox.z-g.z)/24);}
 function talk(g){const st=g.state;if(st===g.said)return;g.said=st;const k=st==='hug'?'caught':st==='clinch'?'':st;if(LINES[k]&&k!=='patrol'&&(sayFor<.6||sayer===g||st==='alert'||st==='turn'))say(g,k);}
 function updSay(dt){
   if((sayNext-=dt)<0){sayNext=6+Math.random()*6;const L=bears.filter(g=>g.state==='patrol'&&Math.hypot(fox.x-g.x,fox.z-g.z)<22);if(L.length&&sayFor<=0){const g=L[Math.random()*L.length|0];say(g,g.boss?'boss':'patrol',3);}}
@@ -616,7 +616,7 @@ function updateBear(g,dt){
     spd=goTo(g,fox.x,fox.z,g.timer>8.3?3.4:5.3-g.i*.15,dt,face,'fox');g.timer-=dt;const d=Math.hypot(fox.x-g.x,fox.z-g.z);
     if(fox.y>1.5||segHit(g.x,g.z,fox.x,fox.z)||d>13)g.lost+=dt;else g.lost=Math.max(0,g.lost-dt*2);
     if(safe()&&g.timer>0){g.lost+=dt*5;g.timer=Math.min(g.timer,8.6);}
-    if(!safe()&&g.timer<8.6&&fox.inv<=0&&!held()&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;still();g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('squeak');shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
+    if(!safe()&&g.timer<8.6&&fox.inv<=0&&!held()&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;still();g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('thud',.6);shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
     else if(g.timer<=0||g.lost>2.4){g.calm=2;if(g.hunt)seek(8);else{g.state=power?'home':'check';toast('You lost him');}}
   }else if(S==='hug'){
     const a=g.h,k=.72;g.timer-=dt;fox.x=clamp(g.x+Math.sin(a)*k,AREA.x0,AREA.x1);fox.z=clamp(g.z+Math.cos(a)*k,AREA.z0,AREA.z1);fox.y=.28+Math.sin(g.t*22)*.03;unstick();fox.vx=fox.vy=fox.vz=0;fox.grounded=false;fox.ry=a+Math.PI;fox.anim+=dt*16;
@@ -640,7 +640,7 @@ function updateBear(g,dt){
     g.timer-=dt;face(Math.PI,6);if(g.timer<=0){if(!power)restorePower();g.state=g.hunt?'search':'home';if(g.hunt)seek(8);}
   }else if(S==='turn'){ // the chip has him: he runs at his friend, arms out
     const m=g.mate;g.timer-=dt;if(!m||busy(m)||g.timer<=0){g.mate=null;turnOn(g);}else{
-      spd=goTo(g,m.x,m.z,6.2,dt,face,'mate');if(Math.hypot(m.x-g.x,m.z-g.z)<1.15){release(m);const a=Math.atan2(m.x-g.x,m.z-g.z);g.state=m.state='clinch';g.timer=1.15;m.timer=9;m.mate=g;m.chip=0;g.h=a;m.h=a+Math.PI;g.vx=g.vz=m.vx=m.vz=0;m.x=g.x+Math.sin(a)*.98;m.z=g.z+Math.cos(a)*.98;sfx('squeak');sfx('alarm');}}
+      spd=goTo(g,m.x,m.z,6.2,dt,face,'mate');if(Math.hypot(m.x-g.x,m.z-g.z)<1.15){release(m);const a=Math.atan2(m.x-g.x,m.z-g.z);g.state=m.state='clinch';g.timer=1.15;m.timer=9;m.mate=g;m.chip=0;g.h=a;m.h=a+Math.PI;g.vx=g.vz=m.vx=m.vz=0;m.x=g.x+Math.sin(a)*.98;m.z=g.z+Math.cos(a)*.98;sfx('thud',.6);sfx('alarm');}}
   }else if(S==='clinch'){
     still();g.timer-=dt;if(g.timer<=0){const m=g.mate,first=!popped,n=m&&!gone(m)?2:1,x=g.x,z=g.z;stopT=.06;Object.assign(shock,{x,y:1.2,z,t:0,flash:.1});pop(g);if(n===2)pop(m);noise(x,z,11);toast(n===2?'Two down':'One down');if(first&&!C3&&!C4)chat('pop');return;}
   }
@@ -723,14 +723,24 @@ function animate(dt,t){
 }
 // both hands on the rifle when he aims, slung on his back when he doesn't
 const FWD=new THREE.Vector3();
-function holdRifle(dt){foxRifle.visible=hasRifle&&foxG.visible;beam.visible=dot.visible=false;if(!hasRifle)return;const k=aimK;
-  const up=vis&&vis.hero?1:0;foxRifle.position.set(.02+.16*k,.78+.17*up+.2*k+recoil*.08*k,-.3+.62*k+.07*up*k-recoil*.3*k);foxRifle.rotation.set(-recoil*.38*k,Math.PI/2*(1-k),.75*(1-k),'YXZ');
-  if(k>.02){const b=MO.bend,m=(o,p,v)=>{o[p]+=(v-o[p])*k;};m(armR.rotation,'x',-1.32);m(armR.rotation,'y',0);m(armR.rotation,'z',-.12);m(b.armR.value,'x',-.35);m(armL.rotation,'x',-1.45);m(armL.rotation,'y',0);m(armL.rotation,'z',.62);m(b.armL.value,'x',-.15);m(body.rotation,'x',.05);m(body.rotation,'y',0);}
+function holdRifle(dt){SL.dt=dt;foxRifle.visible=hasRifle&&foxG.visible;beam.visible=dot.visible=false;if(!hasRifle)return;
+  const up=vis&&vis.hero?1:0,k=up?1:aimK;foxRifle.position.set(.02+.16*k,.78+.17*up+.2*k+recoil*.08*k,-.3+.62*k+.07*up*k-recoil*.3*k);foxRifle.rotation.set(-recoil*.38*k,0,0,'YXZ');if(!up)foxRifle.quaternion.slerp(SLINGQ,1-k);aimAtP.copy(foxRifle.position);aimAtQ.copy(foxRifle.quaternion);
+  if(aimK>.02){const k=aimK,b=MO.bend,m=(o,p,v)=>{o[p]+=(v-o[p])*k;};m(armR.rotation,'x',-1.32);m(armR.rotation,'y',0);m(armR.rotation,'z',-.12);m(b.armR.value,'x',-.35);m(armL.rotation,'x',-1.45);m(armL.rotation,'y',0);m(armL.rotation,'z',.62);m(b.armL.value,'x',-.15);m(body.rotation,'x',.05);m(body.rotation,'y',0);}
   foxG.updateMatrixWorld();muzzle.set(0,.02,.8);foxRifle.localToWorld(muzzle);
-  if(!aiming||k<.5)return;
+  if(!aiming||aimK<.5)return;
   line(beam,muzzle,aimTo,lock?.034:.018);beamM_.color.setHex(lock?0xffe45e:0x35d6ff);beamM_.opacity=lock?.75:.45;dot.visible=true;dot.position.copy(aimTo);dot.material.color.setHex(lock?0xffe45e:0x9ff0ff);dot.scale.setScalar(lock?1.7:1);}
 const gripR=new THREE.Vector3(),gripL=new THREE.Vector3();
-function holdHands(a){if(!hasRifle)return;foxRifle.updateMatrix();if(aimK>.02){a.reach('R',gripR.set(.03,-.13,-.12).applyMatrix4(foxRifle.matrix),aimK);a.reach('L',gripL.set(-.03,-.1,.24).applyMatrix4(foxRifle.matrix),aimK);}}
+// On his back the rifle hangs from his chest bone, on a loose sling: it drops when he lands, lifts as he falls and swings when he turns or runs. Drawing it swings it round his right side.
+const SL={dt:0,y:0,vy:0,r:0,vr:0,py:0,pv:0,ph:0},slM=new THREE.Matrix4(),slG=new THREE.Matrix4(),slP=new THREE.Vector3(),slQ=new THREE.Quaternion(),slS=new THREE.Vector3(),slE=new THREE.Euler(),slQ2=new THREE.Quaternion();
+const SLING=new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(.866,.5,0),new THREE.Vector3(-.5,.866,0)).setPosition(.05,-.1,-.27),SLINGQ=new THREE.Quaternion().setFromRotationMatrix(SLING),aimAtP=new THREE.Vector3(),aimAtQ=new THREE.Quaternion(); // where it hangs from the chest, and where it goes when he aims
+function sling(a){const k=aimK,dt=Math.min(.033,SL.dt),c=a.bones.chest;if(!c)return;c.updateWorldMatrix(true,false);foxG.updateWorldMatrix(true,false);slM.copy(foxG.matrixWorld).invert().multiply(c.matrixWorld);
+  slG.multiplyMatrices(slM,SLING);slG.decompose(slP,slQ,slS);
+  if(dt>0){const y=foxG.position.y+slP.y,v=(y-SL.py)/dt,acc=clamp((v-SL.pv)/dt,-90,90);SL.py=y;SL.pv=v;let w=fox.ry-SL.ph;w=Math.atan2(Math.sin(w),Math.cos(w))/dt;SL.ph=fox.ry;
+    SL.vy+=(-SL.y*260-SL.vy*15-acc*.16)*dt;SL.y=clamp(SL.y+SL.vy*dt,-.07,.07);SL.vr+=(-SL.r*130-SL.vr*9-clamp(w,-9,9)*3.2-acc*.22)*dt;SL.r=clamp(SL.r+SL.vr*dt,-.3,.3);}
+  const j=1-k;slP.y+=SL.y*j;slP.z-=Math.abs(SL.r)*.08*j;slQ.premultiply(slQ2.setFromEuler(slE.set(0,0,SL.r*j)));
+  if(k>.001){const arc=Math.sin(k*Math.PI);slP.lerp(aimAtP,k);slP.x+=arc*.3;slP.y+=arc*.1;slQ.slerp(aimAtQ,k);}
+  foxRifle.position.copy(slP);foxRifle.quaternion.copy(slQ);}
+function holdHands(a){if(!hasRifle)return;sling(a);foxRifle.updateMatrix();if(aimK>.02){a.reach('R',gripR.set(.03,-.13,-.12).applyMatrix4(foxRifle.matrix),aimK);a.reach('L',gripL.set(-.03,-.1,.24).applyMatrix4(foxRifle.matrix),aimK);}foxRifle.updateMatrixWorld(true);}
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
 let vis=null,st_=0;
 try{vis=initVisuals({crowd:room.dressCrowd,shadowM,place:OUT?'street':'inside',room:LV.FLOOR,follow:fox,look:LV.LOOK,clear:LV.CLEAR,tilt:()=>1-aimK,bend:MO.bend,motion:MO,hands:holdHands,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},

@@ -23,9 +23,15 @@ def mix(layers,peak,wet=0,t=.4,cap=0,drive=0):
     env=np.maximum.accumulate(abs(o)[::-1])[::-1];o=o[:np.where(env>abs(o).max()*.006)[0][-1]+1]
     if cap and len(o)>cap*R:o=o[:int(cap*R)];k=int(.35*cap*R);o[-k:]*=np.linspace(1,0,k)**1.5
     k=min(len(o),220);o[-k:]*=np.linspace(1,0,k);return o/abs(o).max()*peak
-def rubber(f0,f1,d): # a squeeze toy: a reed that slides, plus breath
-    n=int(d*R);u=np.linspace(0,1,n);f=f0+(f1-f0)*np.sin(np.pi*u)**.7+rng.normal(0,1,n).cumsum()*.25;p=2*np.pi*np.cumsum(f)/R
-    x=np.tanh(2.2*np.sin(p)+.8*np.sin(2*p+.5)+.5*np.sin(3.01*p));b=rng.normal(0,.22,n);b=np.diff(b,prepend=0);return (x*.8+b)*np.sin(np.pi*u)**.45
+def peel(): # tires spinning on a wet street, then biting: rough stick-slip tones kept low so they don't whine, hiss, and the engine under it
+    r=np.random.default_rng(11);n=int(3.1*R);t=np.arange(n)/R;w=lambda c,k:np.interp(t,np.linspace(0,3.1,k),r.normal(0,c,k))
+    def band(x,a,b):F=np.fft.rfft(x);f=np.fft.rfftfreq(n,1/R);F*=1/(1+(a/np.maximum(f,1))**4)/(1+(f/b)**4);return np.fft.irfft(F,n)
+    y=np.zeros(n)
+    for f0,g in((505,1),(548,.8),(655,.5)):
+        f=f0*(1+w(.035,26))*np.interp(t,[0,.25,1.3,2,3.1],[.8,1,1.04,1.12,.92]);x=2*((np.cumsum(f)/R)%1)-1;y+=g*x*(1+.6*np.sin(2*np.pi*np.cumsum(31+w(6,20))/R))
+    y=band(np.tanh(y*.8),330,1500)*np.clip(.75+w(.3,30),.1,1.2);h=band(r.normal(0,1,n),500,2600);e=np.interp(t,[0,.12,1.5,2.1,3.1],[0,1,1,.6,0])
+    q=np.interp(t,[0,.3,1,1.5,3.1],[48,95,118,88,150]);c=np.cumsum(q)/R;m=band(np.tanh(3*np.sin(2*np.pi*c)+1.5*np.sin(np.pi*c)+r.normal(0,.3,n)),40,420)
+    o=(y/abs(y).max()*.55+h/abs(h).max()*.4)*e+m/abs(m).max()*.75*np.interp(t,[0,.1,1.8,3.1],[0,1,.8,0]);return o/abs(o).max()
 def mumble(seed): # a talking toy behind a felt mouth: no words, just a polite voice
     r=np.random.default_rng(seed);n=int((.62+r.random()*.2)*R);t=np.arange(n)/R;y=np.zeros(n);k=int(r.integers(3,5));f=98*(1+.1*np.interp(t,np.linspace(0,n/R,k*2),r.normal(0,.8,k*2)))*(1.05-.12*t);p=np.cumsum(f)/R;x=2*(p%1)-1+r.normal(0,.06,n)
     syl=np.clip(np.sin(np.pi*(t/(n/R)*k)%np.pi),0,1)**.6
@@ -48,7 +54,6 @@ FX={
 'radio':[lambda:mix([(L('digital-radio',a=.15,d=.5),.8),(L('click-latch-firm',.9),.7,.47)],.26)],
 'radioOff':[lambda:mix([(L('click-latch-firm',.8),.8),(L('digital-static',d=.22),.45,.02)],.24)],
 'thud':[lambda:mix([(L('impact-heavy-hard',.8),1),(L('impact-deep-firm',.85),.8),(L(K+'impactPlate_heavy_001',.8),.35)],.8,.2,.4,1.3)],
-'squeak':[lambda:mix([(rubber(520,1150,.17),.5,.05),(rubber(480,980,.2),.55,.32),(rubber(430,760,.3),.5,.62),(L(P+'cloth4',.8,d=.5),.7),(L(K+'impactSoft_heavy_001',.7),.9)],.42,.08,.2)],
 'creak':[lambda:mix([(L(P+'creak1',.6),1),(L(P+'creak2',.75),.7,.3)],.5,.25,.5)],
 'clang':[lambda:mix([(L(K+'impactMetal_heavy_001',.85),1),(L('cinematic-metal-big',1.1),.6)],.62,.15,.5,1.5)],
 'hurt':[lambda:mix([(L(K+'impactPunch_medium_000',.9),1),(L('impact-medium-firm',.8),.7),(L(P+'cloth2',1.1,d=.2),.3)],.6,.06,.2)],
@@ -70,6 +75,7 @@ FX={
 'alarm':[lambda:mix([(L('digital-breach',.72,hi=3200),1),(L('digital-breach',.72,hi=3200),.8,1.3)],.34,.4,.7,2.6)],
 'ko':[lambda:mix([(L(K+'impactPunch_heavy_002',.75),1),(L('bass-sub-drop-short',.9),.8,.05),(L('notification-failure-low',.8),.35,.35)],.6,.25,.6,2)],
 'win':[lambda:mix([(L('sting-bold-long',1.0),1)],.6)],
+'peel':[lambda:mix([(peel(),1)],.55,.15,.5)],
 'ui':[lambda:mix([(L('mechanical-switch-heavy',1.25),.8),(L('click-button-firm'),.6)],.26)],
 'go':[lambda:mix([(L('mechanical-latch-heavy',.9),.8),(L('boom-hit-medium',.8),.8,.03),(L('whoosh-fast-medium',.55),.5)],.6,.2,.5,1.5)]}
 out=[np.zeros(int(.1*R))];pos=.1;T={}

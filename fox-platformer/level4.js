@@ -95,19 +95,19 @@ export function play(a){
   const speed=()=>1-.35*doze;
   const show=y=>{big.root.visible=big.sh.visible=y;};
   function begin(from){V.boss=true;V.step=3;B.st='wait';B.tm=from?1.2:6.5;show(false);}
-  function wind(){B.st='wind';B.tm=[1.15,1,.85][V.cracks]||.85;sfx('creak');sfx('squeak');}
+  function wind(){B.st='wind';B.tm=[1.15,1,.85][V.cracks]||.85;sfx('thud',.5);sfx('creak',.2);}
   const through=()=>{let x0=big.x,z0=big.z,dx=fox.x-x0,dz=fox.z-z0,t0=0,t1=1;for(const[p,q]of[[x0,dx],[z0,dz]]){if(Math.abs(q)<1e-6){if(Math.abs(p)>M)return false;}else{let u=(-M-p)/q,w=(M-p)/q;if(u>w)[u,w]=[w,u];t0=Math.max(t0,u);t1=Math.min(t1,w);}}return t0<t1;};
   // what his round body runs into at a spot: 'box' the music box, 'wall' anything else
   function bump(x,z){const c=(x0,x1,z0,z1)=>{const px=clamp(x,x0,x1),pz=clamp(z,z0,z1);return Math.hypot(x-px,z-pz)<R;};if(c(-M,M,-M,M))return'box';if(Math.abs(x)>19.3-R||Math.abs(z)>11.3-R)return'wall';for(const s of a.solids)if(s.top>.6&&!(s.x0===-M&&s.z0===-M)&&c(s.x0,s.x1,s.z0,s.z1))return'wall';return'';}
   function move(vx,vz,dt){let ok=false;if(!bump(big.x+vx*dt,big.z)){big.x+=vx*dt;ok=true;}if(!bump(big.x,big.z+vz*dt)){big.z+=vz*dt;ok=true;}return ok;}
   const turn=(to,w,dt)=>{let d=(to-big.h)%(2*N);if(d>N)d-=2*N;if(d<-N)d+=2*N;big.h+=d*Math.min(1,w*dt);};
-  function hug(){B.st='gloat';B.tm=1.9;B.cd=1.4;hurtFox(big.x,big.z,'big');sfx('squeak');say(big,'bighug',2);}
-  function crack(){V.cracks++;V.hit=1;B.st='hugbox';B.tm=2.3;fx({shake:1,stop:.09,kick:1,x:0,y:1.6,z:0});sfx('clang');sfx('boom',.55);for(let i=0;i<4;i++)fluff(big.x*.6,1+i*.5,big.z*.6);a.sparks(big.x*.55,1.8,big.z*.55,26);lullaby(0);
+  function hug(){B.st='gloat';B.tm=1.9;B.cd=1.4;hurtFox(big.x,big.z,'big');sfx('thud',.8);say(big,'bighug',2);}
+  function crack(){V.cracks++;V.hit=1;B.st='hugbox';B.tm=2.3;fx({shake:1,stop:.09,kick:1,x:0,y:1.6,z:0});sfx('clang',.5);sfx('boom',.55);for(let i=0;i<4;i++)fluff(big.x*.6,1+i*.5,big.z*.6);a.sparks(big.x*.55,1.8,big.z*.55,26);lullaby(0);
     if(V.cracks>=HITS){finish();return;}t=SONG+3.5;toast(V.cracks===1?'Cracked. Two more':'Cracked. One more');chat(V.cracks===1?'h1':'h2');say(big,'bigbox',2.2);}
   function finish(){V.broken=true;a.endChat();a.hud(hud='');endT=3.6;B.st='gone';fox.inv=99;boom(0,1.4,0,1.5);boom(big.x*.7,1.2,big.z*.7,1.1);sfx('boom');sfx('pop');sfx('down');fx({shake:1.15,stop:.12,slow:1.3,kick:1.2,x:0,y:1.6,z:0});for(let i=0;i<9;i++)fluff(big.x+(Math.random()-.5)*2,.8+Math.random()*2.4,big.z+(Math.random()-.5)*2);show(false);toast('THE SONG HAS STOPPED');
     for(const g of bears)if(!gone(g)){release(g);g.state='sleep';g.timer=1e9;g.chip=0;g.hunt=false;g.vx=g.vz=0;}}
   function updBig(dt){B.cd-=dt;B.tm-=dt;const dx=fox.x-big.x,dz=fox.z-big.z,d=Math.hypot(dx,dz)||.01,to=Math.atan2(dx,dz);big.t+=dt;let pose='alert',sp=0;
-    if(B.st==='wait'){if(B.tm<=0){B.st='drop';B.drop=10;B.v=0;big.x=fox.x>0?-8.5:8.5;big.z=0;big.h=fox.x>0?E:W;big.motion.reset();show(true);sfx('alarm');}return;}
+    if(B.st==='wait'){if(B.tm<=0){B.st='drop';B.drop=10;B.v=0;big.x=fox.x>0?-8.5:8.5;big.z=0;big.h=fox.x>0?E:W;big.motion.reset();show(true);sfx('alarm',.22);}return;}
     if(B.st==='off'||B.st==='gone')return;
     if(B.st==='drop'){B.v+=26*dt;B.drop=Math.max(0,B.drop-B.v*dt);if(!B.drop){B.st='roar';B.tm=1.9;fx({shake:1.15,kick:.8,stop:.05,x:big.x,y:.4,z:big.z});sfx('thud');sfx('boom',.5);for(let i=0;i<4;i++)fluff(big.x,.4,big.z);say(big,'big',2.6);chat('b1','b2');for(const g of bears)if(!gone(g)&&Math.hypot(g.x-big.x,g.z-big.z)<2){release(g);pop(g);}}}
     else if(B.st==='roar'){turn(to,3,dt);if(B.tm<=0){B.st='walk';B.cd=1.2;}}
@@ -116,7 +116,7 @@ export function play(a){
         const q=Math.max(.01,md),v2=v*1.15,k=clamp((6.3-md)*1.2,-1,1);if(move((-big.z/q*B.dir+big.x/q*k)*v2,(big.x/q*B.dir+big.z/q*k)*v2,dt))sp=v2;else B.dir*=-1;}
       else if(!hid&&d>1.6){if(move(dx/d*v,dz/d*v,dt))sp=v;}else if(hid&&md<7.2){const q=Math.max(.01,md);if(move(big.x/q*v,big.z/q*v,dt))sp=v;} // the music box is in the way: he backs up for a run at it
       if(B.cd<=0&&(!hid||md>(V.cracks?5.4:6.6)||B.cd<-1.6)&&(d<17||B.cd<-2.5))wind();}
-    else if(B.st==='wind'){pose='wind';if(B.tm>.32)turn(to,9,dt);if(B.tm<=0){B.st='charge';B.tm=2;B.run=0;big.cx=Math.sin(big.h);big.cz=Math.cos(big.h);sfx('alert');say(big,'bigrun',1.2);}}
+    else if(B.st==='wind'){pose='wind';if(B.tm>.32)turn(to,9,dt);if(B.tm<=0){B.st='charge';B.tm=2;B.run=0;big.cx=Math.sin(big.h);big.cz=Math.cos(big.h);sfx('alert',.45);say(big,'bigrun',1.2);}}
     else if(B.st==='charge'){pose='chase';const v=Math.min(12.5,5+B.run*3);sp=v;const n=Math.ceil(v*dt/.12);let hit='';for(let i=0;i<n&&!hit;i++){const s=v*dt/n,x=big.x+big.cx*s,z=big.z+big.cz*s;hit=bump(x,z);if(!hit){big.x=x;big.z=z;B.run+=s;}}
       for(const g of bears)if(!gone(g)&&Math.hypot(g.x-big.x,g.z-big.z)<1.9){release(g);const m=g.mate;if(m&&m.mate===g&&!gone(m))pop(m);pop(g);toast('Number One crushed his own guard');}
       if(hit==='box'){if(B.run>2.5)crack();else{B.st='daze';B.tm=1;sfx('thud');toast('Too close. He needs a run-up');}}
@@ -140,8 +140,8 @@ export function play(a){
       const booth=inBooth();
       // once the three switches are off, the song only goes out to the bears: it can't make him sleepy during the fight
       if(V.boss){V.song=true;V.warn=false;lullaby(0);doze=Math.max(0,doze-dt*2);nod=0;}else{lullaby(on?(t>SONG-2.6?2:1):0,booth?.22:1);
-      const warn=!on&&V.left<=WARN;if(warn&&!V.warn){sfx('creak');}if(warn&&Math.ceil(V.left)!==tick){tick=Math.ceil(V.left);sfx('beep');}if(!warn)tick=0;V.warn=warn;
-      if(nod>0){nod-=dt;if(nod<=0){doze=.25;sfx('squeak');toast('You\u2019re awake');}}
+      const warn=!on&&V.left<=WARN;if(warn&&!V.warn){sfx('creak',.35);}if(warn&&Math.ceil(V.left)!==tick){tick=Math.ceil(V.left);sfx('beep');}if(!warn)tick=0;V.warn=warn;
+      if(nod>0){nod-=dt;if(nod<=0){doze=.25;toast('You\u2019re awake');}}
       else{doze=clamp(doze+(booth?-dt/.8:on?dt/SLEEPY:-dt/2.2),0,1);if(doze>=1){nod=NOD;flipping=false;a.dropAim();sfx('down');toast('You passed out');}}}
       if(flipping){if(nearSwitch()&&nod<=0){V.flip+=dt/FLIP;if(V.flip>=1){flipping=false;V.flip=0;V.step++;sfx('unlock');sfx('clang');fx({shake:.35});toast('SWITCH '+V.step+' OF 3');if(V.step<3)chat('p'+V.step);else{chat('p3');begin(false);}}}else if(!nearSwitch()){flipping=false;V.flip=0;}}
       updBig(dt);
