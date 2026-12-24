@@ -1,0 +1,43 @@
+// Characters made as real 3D models (assets/*.glb). Each has bones, and every frame its bones copy the pose motion.js gave the game's own moving parts.
+import * as THREE from 'three';
+import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
+import {clone} from './vendor/utils/SkeletonUtils.js';
+import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js';
+const Z=new THREE.Vector3(0,0,1),DOWN=new THREE.Vector3(0,-1,0),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),ID=new THREE.Quaternion(),e1=new THREE.Euler(),v1=new THREE.Vector3(),v2=new THREE.Vector3(),v3=new THREE.Vector3(),v4=new THREE.Vector3(),m1=new THREE.Matrix4();
+let loader;const files={};
+const load=n=>files[n]||=(loader||=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)).loadAsync(new URL(`./assets/${n}.glb`,import.meta.url).href);
+/* What leather and metal reflect: a dark alley with neon on both sides and a cold sky. */
+let env;
+export function neonEnv(renderer){if(env)return env;const s=new THREE.Scene(),p=new THREE.PMREMGenerator(renderer),box=new THREE.BoxGeometry();s.background=new THREE.Color(0x0a0e1c);
+  for(const[c,k,x,y,z,a,b,d]of[[0x2f9dff,5,-6,1.5,1,.2,4,5],[0xff3aa8,3.2,6,1,1.5,.2,3,4],[0xbfd4ff,2.6,0,7,2,6,.2,4],[0xffa860,1.6,1,.6,7,5,1.2,.2],[0x3a5cff,1.6,-1,2,-7,7,3,.2]]){const m=new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.scale.set(a,b,d);s.add(m);}
+  env=p.fromScene(s,.03).texture;p.dispose();return env;}
+function dress(m,rim){m.envMapIntensity=1;m.onBeforeCompile=s=>{s.uniforms.uRim=rim;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRim;').replace('#include <opaque_fragment>',`float rm=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6);
+    outgoingLight+=diffuseColor.rgb*(.16+.16*max(normal.y,0.))+rm*uRim*(normal.x>0.?vec3(.42,.12,.36):vec3(.07,.36,.75))*(.35+diffuseColor.rgb);
+    #include <opaque_fragment>`);};m.customProgramCacheKey=()=>'cast';}
+/* parts: the game's moving groups (body, head, armL...). M: what initMotion returned. */
+export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.86}){
+  const g=await load(name),root=clone(g.scene),b={};let skin;root.traverse(o=>{if(o.isBone)b[o.name]=o;if(o.isSkinnedMesh)skin=o;});
+  const mt=skin.material;if(!mt.envMap){mt.envMap=neonEnv(renderer);dress(mt,rim);}for(const t of[mt.map,mt.normalMap])if(t)t.anisotropy=4;skin.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),1.9);b.head.scale.setScalar(head);
+  root.updateMatrixWorld(true);const at={},rest={};for(const k in b)at[k]=b[k].getWorldPosition(new THREE.Vector3());const hip0=b.hips.position.clone();
+  // the model was made with its arms held out; this turns them to hang, which is where every move starts from
+  const len={};for(const s of['L','R']){const d=at['fore'+s].clone().sub(at['arm'+s]);rest[s]=new THREE.Quaternion().setFromAxisAngle(Z,(-Math.PI/2-Math.atan2(d.y,d.x))*hang);rest['i'+s]=rest[s].clone().invert();len['a'+s]=d.length();len['f'+s]=at['hand'+s].distanceTo(at['fore'+s]);}
+  const thigh=at.legR.distanceTo(at.shinR),shin=at.shinR.distanceTo(at.footR);
+  if(M.leg&&!pre){M.leg.L=(thigh+shin)/2;M.leg.H=(thigh+shin)*.992;}
+  const tail=b.tail1&&{r:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.atan2(at.tail3.x-at.tail1.x,at.tail1.z-at.tail3.z)*.85)};
+  function update(){const P=parts,B=M.bend,body=P.body;
+    b.hips.position.set(hip0.x+(M.sway||0),hip0.y+(M.sink||0),hip0.z);if(body)root.scale.copy(body.scale);
+    b.spine.quaternion.copy(ID);if(body)b.spine.quaternion.slerp(body.quaternion,.5);b.chest.quaternion.copy(b.spine.quaternion);b.head.quaternion.copy(P.head.quaternion);
+    for(const s of['L','R']){b['arm'+s].quaternion.copy(P['arm'+s].quaternion).multiply(rest[s]);
+      b['fore'+s].quaternion.copy(rest['i'+s]).multiply(q1.setFromEuler(e1.set(B[pre+'arm'+s].value.x,B[pre+'arm'+s].value.y,0))).multiply(rest[s]);
+      const L=P['leg'+s],k=B[pre+'leg'+s].value.x;b['leg'+s].quaternion.copy(L.quaternion);b['shin'+s].rotation.set(k,0,0);b['foot'+s].rotation.set(-(L.rotation.x+k)*.8,0,-L.rotation.z);}
+    if(tail){const t=P.tail.rotation,v=B.tail.value;b.tail1.quaternion.setFromEuler(e1.set(t.x*.8-v.x*.25+.25,t.y+v.y*.3,0)).multiply(tail.r);for(const k of['tail2','tail3'])b[k].quaternion.copy(q1.copy(tail.r).invert()).multiply(q2.setFromEuler(e1.set(-v.x*.4+.16,v.y*.42,0))).multiply(tail.r);}}
+  // put a hand on something (a point in the actor's own space): turn the shoulder, bend the elbow out to the side
+  function reach(s,p,k){const A=b['arm'+s],F=b['fore'+s],a=len['a'+s],f=len['f'+s];root.updateMatrixWorld(true);A.getWorldPosition(v1);v2.copy(p);root.localToWorld(v2);b.chest.worldToLocal(v1);b.chest.worldToLocal(v2);v2.sub(v1);
+    const d=Math.min(v2.length(),(a+f)*.995);v2.normalize();const ca=(a*a+d*d-f*f)/(2*a*d),sa=Math.sqrt(Math.max(0,1-ca*ca));
+    v3.set(s==='L'?-.75:.75,-1,-.1).addScaledVector(v2,-v3.dot(v2)).normalize();v4.copy(v2).multiplyScalar(ca).addScaledVector(v3,sa); // upper arm direction
+    const u=v1.copy(at['fore'+s]).sub(at['arm'+s]).normalize();q1.setFromUnitVectors(u,v4);A.quaternion.slerp(q1,k);
+    v3.copy(v2).multiplyScalar(d).addScaledVector(v4,-a).normalize().applyQuaternion(q2.copy(q1).invert());u.copy(at['hand'+s]).sub(at['fore'+s]).normalize();F.quaternion.slerp(q2.setFromUnitVectors(u,v3),k);}
+  update();return {root,skin,bones:b,update,reach,mat:mt};}
+// Volt, standing. Turn her parts like the old model's, then call update().
+export async function makeVolt(renderer){const parts={},bend={};for(const k of['body','head','armL','armR','legL','legR','tail']){parts[k]=new THREE.Group();bend[k]={value:new THREE.Vector2()};}
+  bend.armL.value.x=-.35;bend.armR.value.x=-.35;const a=await makeActor('volt',{renderer,rim:{value:.9},parts,M:{bend},head:1.12});a.mat.emissive.set(0x5cc4ff);a.mat.emissiveIntensity=1.5;a.mat.envMapIntensity=.7;const root=new THREE.Group();root.add(a.root);return {root,parts,update:a.update};}

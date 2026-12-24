@@ -3,6 +3,7 @@
 // Add ?plain to the address to see the game without it.
 import * as THREE from 'three';
 import {SCALE,PARTS} from './models.js';
+import {makeActor} from './cast.js';
 
 const BLUE=0x0090ff,PINK=0xff2fa8,CYAN=0x19e0ff,AMBER=0xffa030;
 const ROOM={cx:-2.8,w:47,d:25};               // floor area, same as the floor slab in index.html
@@ -310,7 +311,7 @@ export function initVisuals(o){
   const cut=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a))),HAIR={head:(x,y,z)=>.026-.02*cut(z,-.02,.16)*(1-.5*cut(-y,.0,.06)),body:()=>.024,armL:()=>.016,armR:()=>.016,tail:(x,y,z)=>.018+.03*cut(-z,.1,.45),bhead:(x,y,z)=>.034-.016*cut(z,.12,.36),bbody:()=>.034,barmL:()=>.03,barmR:()=>.03,blegL:()=>.03,blegR:()=>.03},furs=[];
   const hang=(g,name,glow,bd=o.bend,far=15)=>{const[a,b]=geos[name],B=bd&&bd[name],kind=name.replace(/[LR]$/,'');if(a){const w=new THREE.Mesh(a,B?charMat(U.rim,B,kind):cm);if(B&&street)w.customDepthMaterial=bendShadow(B,kind);g.add(w);
       const f=HAIR[name]&&furGeo(a,HAIR[name]);if(f){f.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1.4);const q=noRefl(new THREE.Mesh(f,furMat(U.rim,B,kind)));q.userData.far=far;g.add(q);furs.push(q);}}if(b)g.add(new THREE.Mesh(b,glow));};
-  for(const k of['body','head','armL','armR','legL','legR','tail']){hide(fox[k]);hang(fox[k],k,glowF);}
+  const was=[];for(const k of['body','head','armL','armR','legL','legR','tail']){hide(fox[k]);const n=fox[k].children.length;hang(fox[k],k,glowF);was.push(...fox[k].children.slice(n));}
   // his eyes: painted iris, and he blinks
   const eyeT=canvas(512,256,(x)=>{for(const k of[0,1]){x.save();x.translate(k*256,0);x.beginPath();x.rect(0,0,256,256);x.clip();let g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#8d8a86');g.addColorStop(.4,'#f4efe4');g.addColorStop(1,'#cfc8ba');x.fillStyle=g;x.fillRect(0,0,256,256);
       g=x.createRadialGradient(128,150,8,128,128,74);g.addColorStop(0,'#b8ffe9');g.addColorStop(.4,'#2fc7b4');g.addColorStop(.8,'#0e6f77');g.addColorStop(1,'#04262e');x.fillStyle=g;x.beginPath();x.arc(128,128,74,0,7);x.fill();
@@ -320,13 +321,24 @@ export function initVisuals(o){
       if(k){x.fillStyle='#8f3c12';x.fillRect(0,0,256,256);x.strokeStyle='#1c0b05';x.lineWidth=14;x.beginPath();x.moveTo(20,140);x.quadraticCurveTo(128,196,236,140);x.stroke();}x.restore();}});
   eyeT.repeat.set(.5,1);const eyes=[];
   for(const m of[-1,1]){const g=new THREE.SphereGeometry(1,20,14),P=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<P.count;i++)uv.setXY(i,P.getX(i)*.62+.5-m*-.06,P.getY(i)*.55+.5);
-    const e=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:eyeT,emissive:0xffffff,emissiveMap:eyeT,emissiveIntensity:.32}));e.position.set(m*.115,.115,.227);e.scale.set(.073,.063,.046);fox.head.add(e);eyes.push(e);}
-  for(const bear of bears){
+    const e=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:eyeT,emissive:0xffffff,emissiveMap:eyeT,emissiveIntensity:.32}));e.position.set(m*.115,.115,.227);e.scale.set(.073,.063,.046);fox.head.add(e);eyes.push(e);was.push(e);}
+  // the real 3D Fox takes over as soon as he has loaded; if he can't, the simpler one stays
+  let hero=null;if(o.motion)makeActor('fox',{renderer,rim:U.rim,parts:fox,M:o.motion,head:1.14}).then(a=>{for(const m of was)m.removeFromParent();for(const m of was){const i=furs.indexOf(m);if(i>=0)furs.splice(i,1);}
+    fox.body.parent.add(a.root);hero=a;if(street)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('fox model:',e));
+  const troop=[],geoSet=new Set(Object.values(geos).flat());
+  for(const bear of bears){const old=new Set();for(const k of['root','head','armL','armR','legL','legR'])for(const c of bear[k].children)old.add(c);
   hide(bear.root,m=>m.material.transparent);hang(bear.root,'bbody',glowB,bear.bend,bears.length>1?9:15);
   hide(bear.head,m=>m.material===bear.eyeM);hang(bear.head,'bhead',glowB,bear.bend,bears.length>1?9:15);
   for(const m of bear.head.children)if(m.material===bear.eyeM){m.position.set(.182,.089,.385);m.scale.set(.07,.07,.032);}
   hide(bear.armL);hang(bear.armL,'barmL',glowB,bear.bend,bears.length>1?9:15);hide(bear.armR,m=>m.material.emissiveIntensity>1);hang(bear.armR,'barmR',glowB,bear.bend,bears.length>1?9:15);
-  hide(bear.legL);hang(bear.legL,'blegL',glowB,bear.bend,bears.length>1?9:15);hide(bear.legR);hang(bear.legR,'blegR',glowB,bear.bend,bears.length>1?9:15);}
+  hide(bear.legL);hang(bear.legL,'blegL',glowB,bear.bend,bears.length>1?9:15);hide(bear.legR);hang(bear.legR,'blegR',glowB,bear.bend,bears.length>1?9:15);
+    if(bear.motion)makeActor(bear.model,{renderer,rim:U.rim,parts:bear,M:bear.motion,pre:'b',hang:.3}).then(a=>{const b=a.bones,first=bear.model==='one';
+      for(const k of['root','head','armL','armR','legL','legR'])for(const c of[...bear[k].children])if(c.isMesh&&!old.has(c)&&(geoSet.has(c.geometry)||furs.includes(c))){c.removeFromParent();const i=furs.indexOf(c);if(i>=0)furs.splice(i,1);}
+      const top=new THREE.Group();top.position.set(0,.25,0);b.head.add(top); // hats, the chip: whatever else the game put on his head
+      for(const c of[...bear.head.children]){if(c.material===bear.eyeM){if(first||!c.visible)c.visible=false;else{b.head.add(c);c.position.set(.158,.272,.352);c.scale.set(.056,.056,.024);c.rotation.set(0,.3,0);}}else if(old.has(c)&&!c.visible)continue;else if(bear.model==='guard'||c.isGroup)top.add(c);else c.visible=false;}
+      if(first)for(const c of bear.root.children)if(c.isMesh&&!c.material.transparent)c.visible=false; // he has his own bow tie and medal
+      if(bear.baton){if(first)bear.baton.visible=false;bear.motion.soft=false;b.handR.add(bear.baton);bear.baton.position.set(0,-.09,.2);bear.baton.rotation.set(0,0,0);}
+      bear.root.add(a.root);troop.push(a);a.up=()=>{if(bear.root.visible)a.update();};if(street)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('bear model:',e));}
 
   /* ---- real shadows, outdoors: one light that follows Fox ---- */
   const sun=lights.sun,SR=15,sunD=new THREE.Vector3(-5,13,8.5).normalize(),sR=new THREE.Vector3(0,1,0).cross(sunD).normalize(),sU=sunD.clone().cross(sR);let shOn=false;
@@ -363,7 +375,8 @@ export function initVisuals(o){
     texM.copy(bias).multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse);floor.visible=false;U.mir.value=.22;renderer.setRenderTarget(refl);renderer.render(scene,vcam);U.mir.value=1;floor.visible=true;}
 
   const fp_=new THREE.Vector3();
-  return {render(dt,clock){for(const q of furs){const d=q.getWorldPosition(fp_).distanceTo(camera.position);q.visible=level<2&&d<q.userData.far;q.material.userData.uC.value=q.geometry.instanceCount=Math.max(2,Math.min(level?4:SHELLS,Math.round(9-d*.95)));}
+  return {get hero(){return hero},troop,render(dt,clock){
+    if(hero){hero.update();if(o.hands)o.hands(hero);hero.mat.envMapIntensity=.35+.65*lights.pL1.intensity/60;}for(const a of troop){a.up();a.mat.envMapIntensity=.3+.5*lights.pL1.intensity/60;}for(const q of furs){const d=q.getWorldPosition(fp_).distanceTo(camera.position);q.visible=level<2&&d<q.userData.far;q.material.userData.uC.value=q.geometry.instanceCount=Math.max(2,Math.min(level?4:SHELLS,Math.round(9-d*.95)));}
     eyeT.offset.x=clock%3.7<.11||(clock+.9)%9.1<.1?.5:0;
     const now=performance.now(),el=now-lastT;lastT=now;n++;
     if(n>90&&el<250){slow=el>24?slow+1:Math.max(0,slow-.5);if(slow>70&&level<3){level++;slow=0;n=0;applyLevel();}}

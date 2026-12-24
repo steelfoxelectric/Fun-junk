@@ -308,7 +308,7 @@ Heard but not playable yet: she calls on the radio when you get through the door
 
 **Story role (decided Dec 23):** she stays in the background for a while, as a voice on the radio, before you play as her in the story. She can be played early in Arena mode.
 
-**3D model:** `volt3d.js` + `volt-model.js`, sculpted by `tools/build_volt.py`. Built to match the reference picture. She appears in Chapter 1 watching from a ledge (`rooftop.js`). She only sways and looks around so far; no walking yet.
+**3D model:** `assets/volt.glb`, loaded by `cast.js`. Built to match the reference picture. She appears in Chapter 1 watching from a ledge (`rooftop.js`). She only sways and looks around so far; no walking yet.
 
 **How she plays**
 - Faster than him, with a double jump, but only 2 health pips.
@@ -323,3 +323,9 @@ Heard but not playable yet: she calls on the radio when you get through the door
 ## How they walk (motion.js)
 
 Feet are planted: each foot stays on the floor and slides back under the body at walking speed, then lifts and swings through. Knees are worked out from where the foot is. The weight shifts over the standing foot, shoulders turn against the hips. Walking always has one foot down; running has a moment with neither. Bears waddle: they lean over the standing foot. Shared by all chapters. Legs are short, so at full run the feet still slip a little.
+
+## The characters (real 3D models)
+Fox, Volt, the guard bears and Number One are the owner's own sculpted models in `assets/*.glb`. `tools/rig_model.py` slims each one (15,000 triangles for Fox and Volt, 10,000 for a bear), adds bones and shrinks its pictures; `gltfpack -cc -kn -km` then packs it. `cast.js` loads them, and each frame their bones copy the poses `motion.js` makes, so every move works on every character.
+- `guard.glb` is `bear.glb` without the earmuffs. Earmuffs mean the song can't put him to sleep, so only the bears that should have them do.
+- Packed with meshopt, not Draco: the decoder is 25 KB instead of 250 KB.
+- If a model can't load, the older shapes from `models.js` stay on screen and the game still plays.

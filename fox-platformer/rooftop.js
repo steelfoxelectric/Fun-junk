@@ -50,8 +50,8 @@ export function initRoof({scene,solids,solid,bx,mat,neonMat,signs,sign,emit,sfx,
       if(V){const show=d<27&&(!gone||seen>0);V.root.visible=show;if(show){const w=Math.atan2(fox.x-LEDGE.x,fox.z-LEDGE.z);
           V.root.rotation.y=w+.45;V.parts.head.rotation.set(.22+Math.sin(time*.9)*.03,-.45+Math.sin(time*.6)*.05,0);V.parts.tail.rotation.set(Math.sin(time*1.1)*.06,Math.sin(time*1.4)*.16,0);
           V.parts.armL.rotation.z=-.05;V.parts.armR.rotation.z=.05;V.parts.body.scale.y=1+Math.sin(time*1.8)*.006;
-          if(gone){const k=seen/.55,j=Math.sin(seen*90)>0?1:.55;V.root.scale.set(.74*k*j+.02,.74*(2-k),.74*k*j+.02);if(Math.random()<dt*70)emit('elec',LEDGE.x+(Math.random()-.5),LEDGE.y+Math.random()*1.6,LEDGE.z+(Math.random()-.5),0,2,0,.35,.13);}else V.root.scale.setScalar(.74);}}
+          if(gone){const k=seen/.55,j=Math.sin(seen*90)>0?1:.55;V.root.scale.set(k*j+.02,2-k,k*j+.02);if(Math.random()<dt*70)emit('elec',LEDGE.x+(Math.random()-.5),LEDGE.y+Math.random()*1.6,LEDGE.z+(Math.random()-.5),0,2,0,.35,.13);}else V.root.scale.setScalar(1);V.update();}}
     },
     // her model is big, so it loads on its own while the title is up; the level plays fine without it
-    load(){import('./volt3d.js').then(m=>{const v=m.makeVolt();v.root.position.set(LEDGE.x,LEDGE.y,LEDGE.z);v.root.traverse(o=>o.layers.set(1));v.root.visible=false;scene.add(v.root);V=v;}).catch(()=>{});}
+    load(renderer){import('./cast.js').then(m=>m.makeVolt(renderer)).then(v=>{v.root.position.set(LEDGE.x,LEDGE.y,LEDGE.z);v.root.traverse(o=>o.layers.set(1));v.root.visible=false;scene.add(v.root);V=v;}).catch(()=>{});}
   };return R;}

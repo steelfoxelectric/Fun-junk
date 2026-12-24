@@ -33,13 +33,13 @@ export function initMotion({foxG,fox,gg,bear}){
     const ph=f.anim,g=1-air,r=run*g,m=mv*g,idle=(1-mv)*g,jog=smooth(cl((sp-2.4)/2.6,0,1)),s=sin(ph),c=cos(ph),br=sin(T*2.1),up=cl(f.vy/8,-1,1);
     const lean=S.lean.to(run*.2+af*.0075-air*up*.12,dt),roll=S.roll.to(cl(-yr*sp*.011,-.32,.32),dt),sq=cl(S.sq.to(air*-.05*abs(up),dt),-.22,.3);
     // legs: feet planted on the floor, body carried over them. A walk always has a foot down; a run has a moment with neither
-    const duty=mix(.6,.36,jog),reach=min(mix(.28,.31,jog),sp*duty*PI/max(1,strideRate(sp)))*m,lift=mix(.09,.2,jog)*m,mid=cos(2*(ph-PI*duty));
+    const duty=mix(.6,M.leg.L>.25?.29:.36,jog),lk=M.leg.L/.2,reach=min(mix(.28,.31,jog)*lk,sp*duty*PI/max(1,strideRate(sp)))*m,lift=mix(.09,.2,jog)*m*lk,mid=cos(2*(ph-PI*duty));
     const hip=S.hip.to((-max(0,sq)*.42-.012*idle)*g,dt)+m*mix(-.03+.016*mid,-.022-.04*mid,jog);
-    const leg=(q,o,k)=>{foot(o,duty,reach,lift,ft);solve(ft.z+.02*idle*(k?1:-1),.4+hip-ft.y,.2,an);
+    const leg=(q,o,k)=>{foot(o,duty,reach,lift,ft);solve(ft.z+.02*idle*(k?1:-1),M.leg.H+hip*lk-ft.y,M.leg.L,an);
       q.rotation.x=-(an.F*g+air*(k?mix(.15,.95,max(0,up)*.6+.4):mix(-.1,-.5,max(0,up))));bend[k?'legL':'legR'].value.x=an.K*g+air*(k?1.25:.75)*mix(.45,1,max(0,up));};
     leg(fox.legL,ph,1);leg(fox.legR,ph+PI,0);
     fox.legL.position.y=fox.legR.position.y=.4+hip;fox.legL.rotation.z=-idle*.07-air*.1+m*.03;fox.legR.rotation.z=idle*.07+air*.1-m*.03;
-    const over=-sin(ph+PI*(.5-duty))*m*mix(.04,.018,jog); // weight goes over the foot he is standing on
+    const over=-sin(ph+PI*(.5-duty))*m*mix(.04,.018,jog);M.sway=over;M.sink=hip*lk; // weight goes over the foot he is standing on
     // torso pivots at the hips, twists against the legs, breathes at rest
     const w=thr<.5?thr/.5:1,whip=thr<.5?sin(min(1,w*1.5)*PI)*(1-w*.4):0;
     wd.set(lean+whip*.28+max(0,sq)*.7,-c*mix(.13,.24,jog)*m+whip*-.45,roll-over*1.1+sin(T*.9)*.018*idle);fox.body.rotation.copy(wd);
@@ -84,5 +84,5 @@ export function initMotion({foxG,fox,gg,bear}){
     bear.head.rotation.set(B.hx.to(ko?-.25:sit?.5+br*.09:cower?.5:alert?.12:-pitch*.6+abs(c)*.05*wk,dt),B.hy.to(cl(hr*.16,-.55,.55)+look,dt)+gro,B.hz.to(ko?.4:sit?.22:-s*.1*wk,dt)-s*.05*wk);
     if(M.soft&&bear.baton){const e=bend.barmR.value.x;bear.baton.position.set(0,-.24+(-.21)*cos(e)-.28*sin(e),(-.21)*sin(e)+.28*cos(e));bear.baton.rotation.x=e;}
   }
-  const M={bend,foxPose,bearPose,soft:false,reset(){first=bf=true;}};return M;
+  const M={bend,leg:{H:.4,L:.2},sway:0,sink:0,foxPose,bearPose,soft:false,reset(){first=bf=true;}};return M;
 }

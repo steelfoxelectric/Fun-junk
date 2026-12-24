@@ -690,8 +690,8 @@ function animate(dt,t){
 
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
 let vis=null,st_=0;
-try{vis=initVisuals({bend:MO.bend,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
-  fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bear:{root:gg,head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,eyeM}});MO.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
+try{vis=initVisuals({bend:MO.bend,motion:MO,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
+  fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bear:{root:gg,head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,eyeM,baton,motion:MO,model:'guard'}});MO.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
 
 /* ---------- loop ---------- */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?66:55;camera.updateProjectionMatrix();}
@@ -709,7 +709,7 @@ resize();reset();
 // title card: the PLAY tap also unlocks sound on phones
 paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent='NEON ALLEY';$('ovB').textContent='2099. The city sleeps. The bears don\u2019t.';$('ovBtn').disabled=false;$('ovBtn').textContent='PLAY';$('ov').style.display='flex';
 window.__foxOK=true;$('err').style.display='none';
-if(vis)setTimeout(()=>ROOF.load(),400);
+if(vis)setTimeout(()=>ROOF.load(renderer),400);
 renderer.setAnimationLoop(frame);
 window.__fox={scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
   nades,solids,barrels,ROOF,WET,FUSES,get wetLive(){return wetLive},get wetT(){return wetT},get fuseN(){return fuseN},get said(){return sayLast},say,basis:camBasis,get camPitch(){return camPitch},get camArm(){return camArm},reset};

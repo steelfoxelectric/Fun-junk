@@ -174,7 +174,7 @@ function makeBear(def,i){
   const chipM=new THREE.MeshBasicMaterial({color:0x35d6ff,toneMapped:false}),chipG=new THREE.Group();bx(.15,.15,.05,mat(0x10161f),0,0,0,chipG);bx(.09,.09,.06,chipM,0,0,0,chipG);
   const cc=document.createElement('canvas');cc.width=cc.height=96;const ct=new THREE.CanvasTexture(cc),cnt=new THREE.Sprite(new THREE.SpriteMaterial({map:ct,transparent:true,depthTest:false,toneMapped:false}));cnt.renderOrder=11;cnt.visible=false;scene.add(cnt);
   const motion=initMotion({foxG:new THREE.Group(),fox:{},gg,bear:{head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,baton}});
-  const g={y:1,i,def,boss:!!def.boss,root:gg,parts:{root:gg,head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,eyeM,bend:motion.bend},motion,cone,edge,coneF,coneS,edgeF,edgeS,coneM,edgeM,spEx,spQ,spZ,stars,sh,chipG,chipM,cnt,cc,ct,eyeM};
+  const g={y:1,i,def,boss:!!def.boss,root:gg,parts:{root:gg,head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,eyeM,baton,motion,model:i>=SQUAD.length?'one':C4||OUT||C3&&def.boss?'bear':'guard',bend:motion.bend},motion,cone,edge,coneF,coneS,edgeF,edgeS,coneM,edgeM,spEx,spQ,spZ,stars,sh,chipG,chipM,cnt,cc,ct,eyeM};
   resetBear(g);return g;}
 function resetBear(g){const p=g.def.round[0];Object.assign(g,{x:p[0],z:p[1],h:p[2]||0,vx:0,vz:0,wp:0,pause:p[3]||.8,look:p[2]??null,state:'patrol',prev:'patrol',timer:0,meter:0,t:g.i*1.7,phase:'',tx:0,tz:0,anim:0,downT:0,scan:0,hv:0,sp:0,koT:9,calm:0,lost:0,hunt:false,woke:false,chip:0,beep:0,mate:null,way:null,pathT:0,pathTo:'',shown:-1});g.jolt=0;g.motion.reset();g.root.visible=g.sh.visible=true;}
 const MO=initMotion({foxG,fox:{body,head,armL,armR,legL,legR,tail},gg:new THREE.Group(),bear:{}});
@@ -724,14 +724,16 @@ function animate(dt,t){
 // both hands on the rifle when he aims, slung on his back when he doesn't
 const FWD=new THREE.Vector3();
 function holdRifle(dt){foxRifle.visible=hasRifle&&foxG.visible;beam.visible=dot.visible=false;if(!hasRifle)return;const k=aimK;
-  foxRifle.position.set(.02+.16*k,.78+.2*k+recoil*.08*k,-.3+.62*k-recoil*.3*k);foxRifle.rotation.set(-recoil*.38*k,Math.PI/2*(1-k),.75*(1-k),'YXZ');
+  const up=vis&&vis.hero?1:0;foxRifle.position.set(.02+.16*k,.78+.17*up+.2*k+recoil*.08*k,-.3+.62*k+.07*up*k-recoil*.3*k);foxRifle.rotation.set(-recoil*.38*k,Math.PI/2*(1-k),.75*(1-k),'YXZ');
   if(k>.02){const b=MO.bend,m=(o,p,v)=>{o[p]+=(v-o[p])*k;};m(armR.rotation,'x',-1.32);m(armR.rotation,'y',0);m(armR.rotation,'z',-.12);m(b.armR.value,'x',-.35);m(armL.rotation,'x',-1.45);m(armL.rotation,'y',0);m(armL.rotation,'z',.62);m(b.armL.value,'x',-.15);m(body.rotation,'x',.05);m(body.rotation,'y',0);}
   foxG.updateMatrixWorld();muzzle.set(0,.02,.8);foxRifle.localToWorld(muzzle);
   if(!aiming||k<.5)return;
   line(beam,muzzle,aimTo,lock?.034:.018);beamM_.color.setHex(lock?0xffe45e:0x35d6ff);beamM_.opacity=lock?.75:.45;dot.visible=true;dot.position.copy(aimTo);dot.material.color.setHex(lock?0xffe45e:0x9ff0ff);dot.scale.setScalar(lock?1.7:1);}
+const gripR=new THREE.Vector3(),gripL=new THREE.Vector3();
+function holdHands(a){if(!hasRifle)return;foxRifle.updateMatrix();if(aimK>.02){a.reach('R',gripR.set(.03,-.13,-.12).applyMatrix4(foxRifle.matrix),aimK);a.reach('L',gripL.set(-.03,-.1,.24).applyMatrix4(foxRifle.matrix),aimK);}}
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
 let vis=null,st_=0;
-try{vis=initVisuals({shadowM,place:OUT?'street':'inside',room:LV.FLOOR,follow:fox,look:LV.LOOK,clear:LV.CLEAR,tilt:()=>1-aimK,bend:MO.bend,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
+try{vis=initVisuals({shadowM,place:OUT?'street':'inside',room:LV.FLOOR,follow:fox,look:LV.LOOK,clear:LV.CLEAR,tilt:()=>1-aimK,bend:MO.bend,motion:MO,hands:holdHands,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
   pools:LV.POOLS,holos:LV.HOLOS,haze:LV.HAZE,
   fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bears:(big?[...bears,big]:bears).map(g=>g.parts)});MO.soft=!!vis;for(const g of big?[...bears,big]:bears)g.motion.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
 for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;g.parts.head.add(g.chipG);g.chipG.visible=false;
