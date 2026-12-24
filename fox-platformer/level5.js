@@ -36,8 +36,9 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
       x.fillStyle='#1a2230';x.fillRect(X+38,Y,4,80);y.fillStyle='#000';y.fillRect(X+38,Y,4,80);}
     const m=t=>{const q=new THREE.CanvasTexture(t);q.colorSpace=THREE.SRGBColorSpace;q.wrapS=q.wrapT=THREE.RepeatWrapping;q.anisotropy=4;return q;};return new THREE.MeshLambertMaterial({map:m(c),emissive:0xffffff,emissiveMap:m(e),emissiveIntensity:.9});};
   const F=[front('#4a3a3c',.3),front('#333d4c',.26),front('#40453c',.22)];
+  const high=mat(0x2a2f3a);high.userData.far=true; // trims up on the buildings throw no shadow, or they would stripe the road
   const wall=(cx,w,h,s,m)=>{const g=new THREE.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/10,u.getY(i)*h/10+.02);const o=mesh(g,m,cx,h/2+3.2,s*13);o.rotation.y=s<0?0:N;
-    bx(w,3.3,.5,darkB,cx,1.65,s*13.2);bx(w+.3,.3,.9,trim,cx,3.35,s*12.95);bx(w+.3,.45,.8,trim,cx,h+3.3,s*13);for(const e of[-1,1])bx(.4,h+3,.5,trim,cx+e*(w/2-.1),(h+3)/2,s*12.95);};
+    bx(w,3.3,.5,darkB,cx,1.65,s*13.2);bx(w+.3,.3,.9,high,cx,3.35,s*12.95);bx(w+.3,.45,.8,high,cx,h+3.3,s*13);for(const e of[-1,1])bx(.4,h+3,.5,high,cx+e*(w/2-.1),(h+3)/2,s*12.95);};
   for(const s of[-1,1]){let x=-52;while(x<70){const w=s<0&&x<0&&x>-9?8:8+r()*5,h=7+r()*9;wall(x+w/2,w,h,s,F[r()*3|0]);x+=w;}}
   for(const s of[-1,1])bx(124,.16,.24,kerbM,9,.08,s*5.1); // kerbs
   // the end of the street: a cross road, a train bridge over it and the next block behind
@@ -47,7 +48,7 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   // shutters, lit shop windows and doors along the pavement
   const shut=mat(0x39414e);for(let i=0;i<22;i++){const s=i%2?1:-1,x=-47+i*4.9;if(s<0&&x>-1.5&&x<13||Math.abs(x+34)<2.4&&s<0||Math.abs(x+4.4)<4&&s>0)continue;if(r()<.62){bx(2.8,2.4,.1,shut,x,1.25,s*12.9);for(let j=0;j<6;j++)bx(2.8,.04,.04,trim,x,.3+j*.38,s*12.83);}else{bx(3,1.7,.1,glassM,x,1.5,s*12.9);bx(3.2,.12,.3,trim,x,.6,s*12.8);bx(3.3,.1,.8,i%3?red:cyanN,x,2.6,s*12.6);}}
   /* ---- the tower door behind him, closed ---- */
-  bx(.6,14,27,mat(0x171c28),-52.8,7,0);bx(.3,4.4,5,trim,-52.4,2.2,0);bx(.2,.12,5.4,cyanN,-52.2,4.5,0);for(const s of[-1,1])bx(.2,4.4,.12,cyanN,-52.2,2.2,s*2.7);
+  const tower=mat(0x171c28);tower.userData.far=true;bx(.6,14,27,tower,-52.8,7,0);bx(.3,4.4,5,trim,-52.4,2.2,0);bx(.2,.12,5.4,cyanN,-52.2,4.5,0);for(const s of[-1,1])bx(.2,4.4,.12,cyanN,-52.2,2.2,s*2.7);
   /* ---- the Fuzz Tech shop, open all night ---- */
   bx(13,3.2,.2,neonMat(0x2a6fd8,.75),5.5,1.6,-12.88);for(let i=0;i<8;i++)bx(.14,3.2,.3,trim,-.9+i*1.83,1.6,-12.78);for(const x of[2.6,8.4]){bx(1.7,2.7,.12,white,x,1.35,-12.72);bx(2.1,.16,.4,cyanN,x,2.84,-12.6);}
   sign('IN','#8fe6ff',1.2,.4,2.6,3.12,-12.35,0);sign('OUT','#8fe6ff',1.2,.4,8.4,3.12,-12.35,0);

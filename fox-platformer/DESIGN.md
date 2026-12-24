@@ -244,6 +244,8 @@ The first outdoor level, about four times as long as a room. The song is back, c
 
 **Engine:** a level with `AREA` and `FLOOR` is outdoors: own size, sky, rain that follows the camera, no walls or door from squad.js.
 
+**Shadows (outdoors only so far):** one moon light follows Fox and throws real shadows for people, cars, lamps and crates. The wet ground has its own shader, so it reads the shadow picture itself. A faint spot stays under everyone so jumps are easy to judge. Buildings high up throw none, or they would stripe the road. On a slow phone they switch off at quality 2/4 and below, and the street looks as it did before.
+
 ## Weapons (chip rifle built Dec 23, EMP grenade not yet)
 
 | Weapon | Who | What it does |

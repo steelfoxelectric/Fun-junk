@@ -148,6 +148,8 @@ function soften(s,bend,kind){const rot='mat3 bendM(vec3 p,vec2 b){'+(kind==='tai
   s.uniforms.uB=bend;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 uB;\n'+rot)
   .replace('#include <beginnormal_vertex>','mat3 bM=bendM(position,uB);vec3 objectNormal=bM*normal;')
   .replace('#include <begin_vertex>','vec3 transformed=bM*(position+vec3(0.,'+J+',0.))-vec3(0.,'+J+',0.);');}
+// the same bend for the shadow they throw
+function bendShadow(bend,kind){const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});m.onBeforeCompile=s=>{soften(s,bend,kind);s.vertexShader=s.vertexShader.replace('vec3 transformed=bM*','vec3 transformed=bendM(position,uB)*').replace('mat3 bM=bendM(position,uB);vec3 objectNormal=bM*normal;','#include <beginnormal_vertex>');};m.customProgramCacheKey=()=>'bs'+kind;return m;}
 const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 // Triangles arrive loose. Corners that meet gently share a normal and colour (soft fur, cloth); sharp ones stay crisp (gear).
 function partGeo([n,ix,p,c,mt]){const I=new Uint16Array(bytes(ix).buffer),q0=new Int16Array(bytes(p).buffer),q=new Int16Array(n*9),mat=bytes(mt);for(let i=0;i<n*3;i++)for(let j=0;j<3;j++)q[i*3+j]=q0[I[i]*3+j];
@@ -202,9 +204,12 @@ export function initVisuals(o){
     x.shadowBlur=26;if(!street){x.fillRect(0,-20,w,24+Z(-12));x.fillRect(0,Z(12),w,40);x.fillRect(X(-20.2)-60,0,60,h);}});
   const refl=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}),vcam=new THREE.PerspectiveCamera(),texM=new THREE.Matrix4();
   const floor=noRefl(add(new THREE.PlaneGeometry(ROOM.w,ROOM.d).rotateX(-Math.PI/2),new THREE.ShaderMaterial({
-    uniforms:{tR:{value:refl.texture},tG:{value:glowMap},uM:{value:texM},uT:U.t,uF:U.f,uFog:U.fogC,uOn:{value:1},uB:U.boom,uBP:U.boomP,uRn:{value:inside?0:1},uK:{value:look.floor||0}},
-    vertexShader:'uniform mat4 uM;varying vec4 vR;varying vec3 vP;varying vec2 vUv;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vR=uM*w;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:NOISE+`uniform sampler2D tR,tG;uniform float uT,uF,uOn,uB,uRn,uK;uniform vec3 uFog,uBP;varying vec4 vR;varying vec3 vP;varying vec2 vUv;
+    uniforms:{tR:{value:refl.texture},tG:{value:glowMap},uM:{value:texM},uT:U.t,uF:U.f,uFog:U.fogC,uOn:{value:1},uB:U.boom,uBP:U.boomP,uRn:{value:inside?0:1},uK:{value:look.floor||0},uSh:{value:null},uShM:{value:lights.sun.shadow.matrix},uShK:{value:0}},
+    vertexShader:'uniform mat4 uM,uShM;varying vec3 vS;varying vec4 vR;varying vec3 vP;varying vec2 vUv;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vR=uM*w;vS=(uShM*w).xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:'#include <packing>\n'+NOISE+`uniform sampler2D uSh;uniform float uShK;varying vec3 vS;
+    float sh1(vec2 u){return step(unpackRGBAToDepth(texture2D(uSh,u)),vS.z-.0015);}
+    float shade(){if(uShK<=0.)return 0.;vec2 e=smoothstep(.5,.42,abs(vS.xy-.5));float k=e.x*e.y;if(k<=0.)return 0.;vec2 q=vS.xy*1024.,f=fract(q),o=(floor(q)+.5)/1024.;float s=0.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 d=vec2(float(i),float(j)),w=mix(mix(.5*f*f,.5*(1.-f)*(1.-f),step(d,vec2(-.5))),.75-(f-.5)*(f-.5),step(abs(d),vec2(.5)));s+=w.x*w.y*sh1(o+d/1024.);}return s*k*uShK;}
+    uniform sampler2D tR,tG;uniform float uT,uF,uOn,uB,uRn,uK;uniform vec3 uFog,uBP;varying vec4 vR;varying vec3 vP;varying vec2 vUv;
     vec2 drop(vec2 p){vec2 id=floor(p),f=fract(p)-.5;float r=h21(id),t=fract(uT*.9+r*7.);f-=(vec2(h21(id+3.),h21(id+9.))-.5)*.5;float d=length(f),w=sin((d-t*.45)*60.)*smoothstep(.07,0.,abs(d-t*.45))*(1.-t);return f/(d+.001)*w;}
     void main(){vec2 p=vP.xz;vec2 cell=abs(fract(p/2.)-.5)*2.;float seam=smoothstep(.965,.99,max(cell.x,cell.y));
       float n=fbm(p*.42),fine=fbm(p*5.);float wet=smoothstep(.4,.56,n+(fine-.5)*.08);
@@ -217,12 +222,12 @@ export function initVisuals(o){
         asp=mix(asp,vec3(.42,.36,.2),dash*.7*step(.35,fine));asp=mix(asp,vec3(.42),zeb*.6*step(.38,fine));
         alb=mix(alb*1.05,asp,road);alb=mix(alb,vec3(.3),kerb*.7);wet=mix(wet*.6,max(wet,.35),road);}
       else if(uK>1.5){vec2 c4=abs(fract(p/4.)-.5)*2.;float ln=smoothstep(.988,.994,max(c4.x,c4.y)),vein=smoothstep(.035,.0,abs(fbm(p*.55+fbm(p*1.3)*1.6)-.5));alb=vec3(.045,.05,.065)+vein*vec3(.09,.1,.12);alb=mix(alb,vec3(.32,.22,.09),ln);wet=.62;still=.12;} // polished black stone, brass lines
-      vec3 g=texture2D(tG,vUv).rgb;vec3 lit=alb*(g*3.4*(.12+.88*uF)+vec3(.055,.075,.12));lit*=mix(1.,.5,wet);
+      vec3 g=texture2D(tG,vUv).rgb;vec3 lit=alb*(g*3.4*(.12+.88*uF)+vec3(.055,.075,.12));lit*=mix(1.,.5,wet);float sd=shade();lit*=1.-.7*sd;if(uShK>0.)lit+=(alb+.03)*vec3(.40,.52,1.)*.5*(1.-sd)*(1.-.45*wet);
       float bd=length(vP-uBP);lit+=alb*vec3(1.,.5,.15)*uB*8./(1.+bd*bd*.5);
       vec3 V=normalize(cameraPosition-vP);float fr=mix(.10,1.,pow(max(1.-max(V.y,0.),0.),3.));
       vec2 rip=(drop(p*1.6)+drop(p*1.1+5.3))*.5*wet*uRn+(vec2(fbm(p*2.+uT*.25),fbm(p*2.+9.-uT*.2))-.5)*mix(.13,.04,wet)*still;
       vec3 R=texture2D(tR,vR.xy/vR.w+rip*.055).rgb;
-      vec3 c=lit+R*uOn*fr*(uK>.5&&uK<1.5?.05:mix(.30,1.25,wet))+vec3(.35,.5,.6)*length(drop(p*1.6))*wet*.045*uRn;
+      vec3 c=lit+R*(1.-.45*sd)*uOn*fr*(uK>.5&&uK<1.5?.05:mix(.30,1.25,wet))+vec3(.35,.5,.6)*length(drop(p*1.6))*wet*.045*uRn;
       float d=length(cameraPosition-vP);c=mix(c,uFog,smoothstep(24.,62.,d)*.8);gl_FragColor=vec4(c,1.);}`}),ROOM.cx,.012,0));
   floor.renderOrder=-1;
 
@@ -291,7 +296,7 @@ export function initVisuals(o){
   const hide=(g,keep=()=>false)=>{for(const c of g.children)if((c.isMesh||c===fox.tailInner)&&!keep(c))c.visible=false;};
   // hair length, by part: short on faces and hands, long on ruffs and the tail
   const cut=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a))),HAIR={head:(x,y,z)=>.026-.02*cut(z,-.02,.16)*(1-.5*cut(-y,.0,.06)),body:()=>.024,armL:()=>.016,armR:()=>.016,tail:(x,y,z)=>.018+.03*cut(-z,.1,.45),bhead:(x,y,z)=>.034-.016*cut(z,.12,.36),bbody:()=>.034,barmL:()=>.03,barmR:()=>.03,blegL:()=>.03,blegR:()=>.03},furs=[];
-  const hang=(g,name,glow,bd=o.bend,far=15)=>{const[a,b]=geos[name],B=bd&&bd[name],kind=name.replace(/[LR]$/,'');if(a){g.add(new THREE.Mesh(a,B?charMat(U.rim,B,kind):cm));
+  const hang=(g,name,glow,bd=o.bend,far=15)=>{const[a,b]=geos[name],B=bd&&bd[name],kind=name.replace(/[LR]$/,'');if(a){const w=new THREE.Mesh(a,B?charMat(U.rim,B,kind):cm);if(B&&street)w.customDepthMaterial=bendShadow(B,kind);g.add(w);
       const f=HAIR[name]&&furGeo(a,HAIR[name]);if(f){f.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1.4);const q=noRefl(new THREE.Mesh(f,furMat(U.rim,B,kind)));q.userData.far=far;g.add(q);furs.push(q);}}if(b)g.add(new THREE.Mesh(b,glow));};
   for(const k of['body','head','armL','armR','legL','legR','tail']){hide(fox[k]);hang(fox[k],k,glowF);}
   // his eyes: painted iris, and he blinks
@@ -311,6 +316,15 @@ export function initVisuals(o){
   hide(bear.armL);hang(bear.armL,'barmL',glowB,bear.bend,bears.length>1?9:15);hide(bear.armR,m=>m.material.emissiveIntensity>1);hang(bear.armR,'barmR',glowB,bear.bend,bears.length>1?9:15);
   hide(bear.legL);hang(bear.legL,'blegL',glowB,bear.bend,bears.length>1?9:15);hide(bear.legR);hang(bear.legR,'blegR',glowB,bear.bend,bears.length>1?9:15);}
 
+  /* ---- real shadows, outdoors: one light that follows Fox ---- */
+  const sun=lights.sun,SR=15,sunD=new THREE.Vector3(-5,13,8.5).normalize(),sR=new THREE.Vector3(0,1,0).cross(sunD).normalize(),sU=sunD.clone().cross(sR);let shOn=false;
+  if(street){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;const c=sun.shadow.camera;c.left=c.bottom=-SR;c.right=c.top=SR;c.near=1;c.far=70;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun.target);
+    scene.traverse(m=>{if(!m.isMesh||!m.material.isMeshLambertMaterial||floorOld.includes(m)||furs.includes(m))return;m.receiveShadow=true;const t=m.material;m.castShadow=!t.transparent&&!t.userData.far&&!(t.emissive&&t.emissive.getHex()||t.emissiveMap&&t.map);});}
+  function shadows(on){shOn=sun.castShadow=on;floor.material.uniforms.uShK.value=on?1:0;if(o.shadowM)o.shadowM.opacity=on?.17:.45;} // a faint spot stays under everyone, so a jump is still easy to judge
+  function aimSun(){const f=o.follow||fox;camera.getWorldDirection(dir);dir.y=0;dir.normalize();tgt.set(f.x+dir.x*7,0,f.z+dir.z*7);
+    const px=SR*2/1024,a=tgt.dot(sR),b=tgt.dot(sU);tgt.addScaledVector(sR,Math.round(a/px)*px-a).addScaledVector(sU,Math.round(b/px)*px-b); // whole steps, so edges don't crawl
+    sun.target.position.copy(tgt);sun.position.copy(tgt).addScaledVector(sunD,36);sun.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true;}
+
   /* ---- glow and grading ---- */
   const RT=(s=0,depth=false)=>new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:s,depthBuffer:depth});
   let main=RT(4,true);const b1=RT(),b2=RT(),c1=RT(),c2=RT();
@@ -327,9 +341,9 @@ export function initVisuals(o){
 
   /* ---- quality steps down by itself if the phone can't keep up ---- */
   let level=+(new URLSearchParams(location.search).get('q')||0),sz=new THREE.Vector2(),slow=0,lastT=0,n=0,w=0,h=0;const baseDPR=renderer.getPixelRatio();
-  function applyLevel(){renderer.setPixelRatio(Math.min(baseDPR,[2,1.5,1.2,1][level]));renderer.setSize(innerWidth,innerHeight,false);if(level>=2&&main.samples){main.dispose();main=RT(0,true);}w=0;}
+  function applyLevel(){renderer.setPixelRatio(Math.min(baseDPR,[2,1.5,1.2,1][level]));renderer.setSize(innerWidth,innerHeight,false);if(level>=2&&main.samples){main.dispose();main=RT(0,true);}w=0;if(street)shadows(level<2);}
   function size(){renderer.getDrawingBufferSize(sz);if(sz.x===w&&sz.y===h)return;w=sz.x;h=sz.y;main.setSize(w,h);const s=(t,k)=>t.setSize(Math.max(2,w/k|0),Math.max(2,h/k|0));s(b1,4);s(b2,4);s(c1,12);s(c2,12);s(refl,level?3:2);}
-  if(level)applyLevel();
+  if(level)applyLevel();else if(street)shadows(true);
 
   const dir=new THREE.Vector3(),tgt=new THREE.Vector3(),bias=new THREE.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
   function mirror(){camera.updateMatrixWorld();camera.getWorldDirection(dir);const p=camera.position;vcam.position.set(p.x,-p.y,p.z);tgt.set(p.x+dir.x,-(p.y+dir.y),p.z+dir.z);vcam.up.set(0,1,0);vcam.lookAt(tgt);
@@ -342,7 +356,7 @@ export function initVisuals(o){
     const now=performance.now(),el=now-lastT;lastT=now;n++;
     if(n>90&&el<250){slow=el>24?slow+1:Math.max(0,slow-.5);if(slow>70&&level<3){level++;slow=0;n=0;applyLevel();}}
     U.t.value=now/1000%3600;const f=lights.pL1.intensity/60;U.f.value=f; // 1 = power on, 0 = cut, flickers in between
-    lights.hemi.intensity=.75+1.1*f;lights.sun.intensity=.75+.9*f;lights.pL1.intensity=130*f;lights.pL2.intensity=120*f; // the game resets these every frame
+    lights.hemi.intensity=.75+(shOn?.75:1.1)*f;lights.sun.intensity=.75+(shOn?1.9:.9)*f;lights.pL1.intensity=130*f;lights.pL2.intensity=120*f; // the game resets these every frame
     U.fogC.value.set(getPower()?0x100d26:0x080b1c);scene.fog.color.copy(U.fogC.value);
     U.boom.value=lights.boomL.intensity/260;U.boomP.value.copy(lights.boomL.position);U.rim.value=.55+.35*f;
     for(const b of bulbs)b.material.color.copy(b.userData.c).multiplyScalar(.04+.96*f);
@@ -351,6 +365,8 @@ export function initVisuals(o){
     camera.rotateX((innerWidth<innerHeight?.065:.075)*(o.tilt?o.tilt():1)); // tip the view up a little so the skyline shows (the game re-aims the camera every frame)
     size();floor.material.uniforms.uOn.value=level<3?1:0;
     if(level<3&&(level<1||n%2))mirror();
+    if(shOn){aimSun();}
+    if(shOn&&sun.shadow.map)floor.material.uniforms.uSh.value=sun.shadow.map.texture;
     renderer.setRenderTarget(main);renderer.render(scene,camera);
     mBright.uniforms.t.value=main.texture;mBright.uniforms.px.value.set(1/w,1/h);draw(mBright,b1);
     const blur=(a,b)=>{mBlur.uniforms.t.value=a.texture;mBlur.uniforms.d.value.set(1/a.width,0);draw(mBlur,b);mBlur.uniforms.t.value=b.texture;mBlur.uniforms.d.value.set(0,1/a.height);draw(mBlur,a);};

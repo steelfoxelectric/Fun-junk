@@ -341,7 +341,8 @@ $('ovBtn2').addEventListener('click',()=>{resume();reset();});
 function blocked(x,z,y){for(const s of solids)if(x+FR>s.x0&&x-FR<s.x1&&z+FR>s.z0&&z-FR<s.z1&&y<s.top-.12)return true;return false;}
 function floorAt(x,z,y){let b=0;for(const s of solids)if(x+FR>s.x0&&x-FR<s.x1&&z+FR>s.z0&&z-FR<s.z1&&s.top<=y+.13&&s.top>b)b=s.top;return b;}
 // safety net: if the fox ever overlaps a solid (shoved by the bear, odd landings), slide him out the nearest side
-function unstick(){for(const s of solids){if(fox.y>=s.top-.12)continue;const a=fox.x+FR-s.x0,b=s.x1-fox.x+FR,c=fox.z+FR-s.z0,d=s.z1-fox.z+FR,m=Math.min(a,b,c,d);if(m<=0)continue;
+function unstick(){for(const s of solids){if(fox.y>=s.top-.12)continue;const a=fox.x+FR-s.x0,b=s.x1-fox.x+FR;let c=fox.z+FR-s.z0,d=s.z1-fox.z+FR;if(Math.min(a,b,c,d)<=0)continue;if(OUT){if(s.z0-FR<AREA.z0)c=99;if(s.z1+FR>AREA.z1)d=99;}const m=Math.min(a,b,c,d); // never out through the edge of the street
+  
   if(m===a)fox.x=s.x0-FR-.001;else if(m===b)fox.x=s.x1+FR+.001;else if(m===c)fox.z=s.z0-FR-.001;else fox.z=s.z1+FR+.001;}}
 function segHit(ax,az,bx_,bz){for(const s of solids){if(s.top<1.3)continue;let t0=0,t1=1;const dx=bx_-ax,dz=bz-az;
   for(const [p,q,lo,hi] of [[ax,dx,s.x0,s.x1],[az,dz,s.z0,s.z1]]){if(Math.abs(q)<1e-9){if(p<lo||p>hi){t0=2;break;}}else{let a=(lo-p)/q,b=(hi-p)/q;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);}}
@@ -520,7 +521,9 @@ function noise(x,z,r,loud){for(const g of bears){const d=Math.hypot(g.x-x,g.z-z)
   if(g.state==='patrol'||g.state==='home'||g.state==='search'&&!g.hunt){g.state='search';g.timer=7;g.tx=x;g.tz=z;g.scan=99;g.way=null;}}}
 function release(g){ // he lets go of Fox without hurting him
   if(g.state==='hug'){fox.y=0;fox.inv=Math.max(fox.inv,1.2);}}
-function turnOn(g){release(g);g.chip=0;let m=null,md=CHIP_REACH;for(const o of bears){if(o===g||busy(o))continue;const d=Math.hypot(o.x-g.x,o.z-g.z);if(d<md){md=d;m=o;}}
+function turnOn(g){release(g);g.chip=0;let m=null,md=CHIP_REACH;buildWalk();const at=cellNear(g.x,g.z);if(at>=0)flood(at);
+  for(const o of bears){if(o===g||busy(o))continue;if(at>=0&&dist[cellNear(o.x,o.z)]<0)continue; // only a friend he can walk to
+    const d=Math.hypot(o.x-g.x,o.z-g.z);if(d<md){md=d;m=o;}}
   g.mate=m;g.way=null;g.woke=false;if(m){g.state='turn';g.timer=7;g.sp=2;}else{g.state='clinch';g.timer=1.5;g.vx=g.vz=0;say(g,'lonely');g.said='clinch';}}
 function pop(g){if(gone(g))return;g.state='out';popped++;g.root.visible=false;g.chip=0;g.cone.visible=false;for(const m of[g.spEx,g.spQ,g.spZ,g.stars,g.sh,g.cnt])m.visible=false;
   BOOM.fluff(g.x,1.1,g.z);BOOM.fluff(g.x,1.6,g.z);const cols=['spark','smoke','elec'];for(let i=0;i<16;i++){const a=Math.random()*6.28,s=2+Math.random()*4;emit(cols[i%3],g.x,1.1,g.z,Math.cos(a)*s,2+Math.random()*4,Math.sin(a)*s,.7+Math.random()*.4,.07+Math.random()*.07,11);}
@@ -728,7 +731,7 @@ function holdRifle(dt){foxRifle.visible=hasRifle&&foxG.visible;beam.visible=dot.
   line(beam,muzzle,aimTo,lock?.034:.018);beamM_.color.setHex(lock?0xffe45e:0x35d6ff);beamM_.opacity=lock?.75:.45;dot.visible=true;dot.position.copy(aimTo);dot.material.color.setHex(lock?0xffe45e:0x9ff0ff);dot.scale.setScalar(lock?1.7:1);}
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
 let vis=null,st_=0;
-try{vis=initVisuals({place:OUT?'street':'inside',room:LV.FLOOR,follow:fox,look:LV.LOOK,clear:LV.CLEAR,tilt:()=>1-aimK,bend:MO.bend,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
+try{vis=initVisuals({shadowM,place:OUT?'street':'inside',room:LV.FLOOR,follow:fox,look:LV.LOOK,clear:LV.CLEAR,tilt:()=>1-aimK,bend:MO.bend,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
   pools:LV.POOLS,holos:LV.HOLOS,haze:LV.HAZE,
   fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bears:(big?[...bears,big]:bears).map(g=>g.parts)});MO.soft=!!vis;for(const g of big?[...bears,big]:bears)g.motion.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
 for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;g.parts.head.add(g.chipG);g.chipG.visible=false;
