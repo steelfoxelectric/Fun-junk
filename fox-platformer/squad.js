@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import {initVisuals,wireBear} from './visuals.js';
 import {call,endCall,updCall,calling,chat,endChat,updChat} from './radio.js';
 import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
+import {chipper} from './props.js';
 import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
 import {sfx,mood,lullaby,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
@@ -104,9 +105,7 @@ const beacon=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors
 
 // Volt's rifle, waiting in an open case by the way in
 if(CASE){solid(CASE.x,CASE.z,1.7,.8,.5,mat(0x20242e));const l=bx(1.7,.06,.8,mat(0x20242e),CASE.x,.82,CASE.z+.55);l.rotation.x=-1.25;bx(1.5,.02,.6,neonMat(0x19e0ff,1.3),CASE.x,.52,CASE.z);}
-function makeRifle(){const g=new THREE.Group(),a=mat(0x272c36),b=mat(0x59636f),c=neonMat(0x35d6ff,2.2);
-  bx(.075,.11,.5,a,0,0,0,g);bx(.05,.05,.52,b,0,.02,.48,g);bx(.09,.09,.1,a,0,.02,.74,g);bx(.06,.15,.24,a,0,-.05,-.33,g);bx(.05,.16,.08,a,0,-.12,-.1,g).rotation.x=.3;bx(.05,.17,.1,b,0,-.13,.1,g);
-  const q=mesh(CYL,a,0,.125,.03,g);q.scale.set(.042,.3,.042);q.rotation.x=Math.PI/2;const l=mesh(CYL,c,0,.125,.185,g);l.scale.set(.034,.012,.034);l.rotation.x=Math.PI/2;bx(.082,.016,.34,c,0,.04,.02,g);return g;}
+const makeRifle=()=>chipper(new THREE.Group(),neonMat(0x35d6ff,2.2));
 const caseRifle=makeRifle();caseRifle.position.set(CASE?CASE.x:0,.78,CASE?CASE.z:0);caseRifle.rotation.set(0,Math.PI/2,0);caseRifle.scale.setScalar(1.25);scene.add(caseRifle);
 const spare=new THREE.Group();spare.position.set(...SPARE);scene.add(spare);bx(.3,.3,.07,mat(0x1d2a38),0,0,0,spare);bx(.2,.2,.09,neonMat(0x35d6ff,2.4,5),0,0,0,spare);
 const pick=new THREE.Group();scene.add(pick);
@@ -732,7 +731,7 @@ const gripR=new THREE.Vector3(),gripL=new THREE.Vector3();
 function holdHands(a){if(!hasRifle)return;foxRifle.updateMatrix();if(aimK>.02){a.reach('R',gripR.set(.03,-.13,-.12).applyMatrix4(foxRifle.matrix),aimK);a.reach('L',gripL.set(-.03,-.1,.24).applyMatrix4(foxRifle.matrix),aimK);}}
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
 let vis=null,st_=0;
-try{vis=initVisuals({shadowM,place:OUT?'street':'inside',room:LV.FLOOR,follow:fox,look:LV.LOOK,clear:LV.CLEAR,tilt:()=>1-aimK,bend:MO.bend,motion:MO,hands:holdHands,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
+try{vis=initVisuals({crowd:room.dressCrowd,shadowM,place:OUT?'street':'inside',room:LV.FLOOR,follow:fox,look:LV.LOOK,clear:LV.CLEAR,tilt:()=>1-aimK,bend:MO.bend,motion:MO,hands:holdHands,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
   pools:LV.POOLS,holos:LV.HOLOS,haze:LV.HAZE,
   fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bears:(big?[...bears,big]:bears).map(g=>g.parts)});MO.soft=!!vis;for(const g of big?[...bears,big]:bears)g.motion.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
 for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;g.parts.head.add(g.chipG);g.chipG.visible=false;
