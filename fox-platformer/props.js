@@ -1,4 +1,4 @@
-// The Chipper, the parked cars and Fox's van. Each is built here from bevelled shapes and glued into one piece per material, so the phone draws very little.
+// The Chipper, the parked cars and Fox's wagon. Each is built here from bevelled shapes and glued into one piece per material, so the phone draws very little.
 import * as THREE from 'three';
 const std=(o)=>new THREE.MeshStandardMaterial({vertexColors:true,...o});
 // visuals.js gives these the neon street to reflect
@@ -46,28 +46,31 @@ function car(k,c,lights,tone){if(!CAR)carParts();const c2=new THREE.Color(c).mul
   for(const s of[-1,1])k.box(DARK,.75,.012,.014,c2,1.42,.808,s*.42,0,0,-.17);for(const s of[-1,1])k.add(METAL,CAR.pipe||(CAR.pipe=tube(.045,.1,10)),0x8b95a3,-2.05,.3,s*.45,0,0,E);
   k.box(DARK,.02,.012,1.1,0x05060a,-1.6,.925,0);if(tone)k.box(PAINT,.34,.02,1.2,c,-1.88,1.02,0,0,0,.1),k.box(DARK,.05,.1,.06,0x101218,-1.86,.96,.4),k.box(DARK,.05,.1,.06,0x101218,-1.86,.96,-.4);}
 export function parkedCars(scene,list,lights){const k=new Kit();list.forEach(([x,z,c,d],i)=>{k.m=new THREE.Matrix4().makeRotationY(d>0?0:Math.PI).setPosition(x,0,z);car(k,c,{...lights,sill:i%3===1?lights.cyan:i%3===2?lights.pink:DARK},i%3===2);});return k.build(scene);}
-/* ---- Fox's van, nose along +x: a cargo box, and a cab you can see into ---- */
-export function van(tk){const k=new Kit(),w=0xd3d7dd,o=0xd2691e,g=0x15171d,R=.42,A=[-1.55,1.6];
-  const arch=(s,x)=>{s.lineTo(x-.52,.32);s.absarc(x,R,.53,Math.PI+.2,-.2,true);s.lineTo(x+.52,.32);};
-  const lean=y=>1-Math.max(0,y-1.25)*.055;
-  k.add(PAINT,side(s=>{s.moveTo(-2.5,.42);s.lineTo(-2.4,.32);arch(s,A[0]);s.lineTo(.78,.32);s.lineTo(.78,2.42);s.quadraticCurveTo(.5,2.5,0,2.5);s.lineTo(-2.3,2.48);s.quadraticCurveTo(-2.5,2.46,-2.5,2.25);s.lineTo(-2.5,.42);},2,.07,3,lean),w);
-  k.add(PAINT,side(s=>{s.moveTo(.7,.32);arch(s,A[1]);s.lineTo(2.4,.32);s.lineTo(2.55,.45);s.quadraticCurveTo(2.6,.85,2.48,1);s.quadraticCurveTo(2.35,1.16,1.95,1.28);s.lineTo(.7,1.28);s.lineTo(.7,.32);},1.98,.08,3,(y,x)=>1-Math.max(0,x-1.9)*.16),w);
-  k.add(PAINT,side(poly([[.6,2.28],[1.28,2.2],[1.3,2.27],[1,2.4,.6,2.46]]),1.84,.03,2),w);
-  k.box(DARK,1.15,.03,1.7,g,1.25,1.285,0);k.box(DARK,.05,1.1,1.75,0x0b0c10,.79,1.75,0);k.box(DARK,.3,.12,1.7,0x1c1f27,1.78,1.34,0); // floor of the cab, wall behind the driver, dash
-  k.add(DARK,crease(new THREE.TorusGeometry(.17,.02,6,18),60),g,1.62,1.46,.0,0,E,.0);
-  k.box(DARK,4.7,.62,1.66,0x08090c,0,.66,0); // the dark behind the wheels
-  const wl=Math.hypot(.68,.92),wa=Math.atan2(.68,.92);k.box(SHIELD,.012,wl,1.72,0,1.62,1.74,0,0,0,wa);
-  for(const s of[-1,1]){for(const a of A){wheel(k,a,s*.86,R,s,.28);k.add(DARK,crease(new THREE.TorusGeometry(.535,.04,5,20,Math.PI+.3),60),g,a,R,s*.98,0,0,-.15);}
-    k.box(PAINT,.07,wl+.03,.07,w,1.62,1.74,s*.89,0,0,wa);k.box(PAINT,.09,1,.07,w,.83,1.78,s*.925,s*-.05);k.add(SHIELD,side(poly([[.87,1.3],[1.93,1.3],[1.27,2.2],[.87,2.24]]),.02,0,1),0,0,0,s*.92);
-    k.box(DARK,.014,.86,.012,0x23262e,.8,.86,s*.992);k.box(DARK,.014,.42,.012,0x23262e,1.98,1.02,s*.98);k.box(METAL,.2,.035,.035,0x9aa5b4,1,1.12,s*1.0);k.box(DARK,1.9,.1,.05,g,.02,.36,s*.99);
-    k.box(PAINT,1.98,.13,.02,o,.01,.6,s*.998);k.box(PAINT,.42,.13,.02,o,-2.24,.6,s*.998);k.box(DARK,.014,1.75,.012,0x9ba0a8,.55,1.5,s*.99,s*-.02);k.box(DARK,2.6,.02,.02,0x7d838d,-.8,2.02,s*.985);
-    k.add(DARK,side.vm||(side.vm=side(poly([[-.06,-.17],[.07,-.17],[.08,.16],[-.04,.18]]),.13,.025,1)),g,1.86,1.56,s*1.1);k.box(DARK,.04,.04,.18,g,1.84,1.44,s*1);
-    k.box(DARK,.05,.34,.4,0x0b0c10,2.515,.93,s*.64);k.box(METAL,.03,1.5,.014,0x8b95a3,-2.51,1.5,s*.03);k.box(GLASS,.02,.5,.62,0,-2.505,1.95,s*.44);k.box(METAL,.05,.05,.16,0x8b95a3,-2.53,1.3,s*.16);for(const y of[.9,1.5,2.15])k.box(METAL,.06,.12,.04,0x6c7684,-2.5,y,s*.9);
-    k.box(METAL,3,.05,.05,0x8b95a3,-.85,2.7,s*.72);}
-  k.box(DARK,.12,.2,1.9,g,2.53,.42,0);k.box(DARK,.05,.24,.8,0x0a0b0e,2.54,.76,0);for(let i=0;i<4;i++)k.box(METAL,.03,.016,.78,0x8b95a3,2.57,.68+i*.055,0);k.box(DARK,.14,.14,1.9,g,-2.55,.4,0);k.box(METAL,.02,.13,.46,0xd8dde4,-2.52,.72,0);k.box(PAINT,.02,.13,.98,o,2.585,.56,0);
-  for(const x of[-2.2,-1.3,-.4,.5]){k.box(METAL,.05,.05,1.5,0x8b95a3,x,2.67,0);for(const s of[-1,1])k.box(METAL,.05,.2,.05,0x6c7684,x,2.58,s*.72);}
-  for(const z of[.1,.5])k.box(METAL,3.3,.07,.035,0xc98a2e,-.8,2.76,z);for(let i=0;i<10;i++)k.box(METAL,.035,.035,.4,0xc98a2e,-2.3+i*.33,2.76,.3); // the ladder
-  k.add(DARK,tube(.09,2.6,12),0xd9d4c6,-.8,2.78,-.4,0,0,E); // a length of conduit
+/* ---- Fox's wagon, nose along +x: modelled on the owner's own car, ladder and all. No badges, a blank plate. Tinted in the back, clear in the front so you can see who is driving ---- */
+export const WAGON={paint:0x4a4c53,hinge:[-2.06,1.80],lid:[[-2.56,.74],[-2.57,1.16],[-2.06,1.80]]};
+export function wagon(tk){const k=new Kit(),w=WAGON.paint,g=0x15171d,R=.4,A=[-1.5,1.62],lean=y=>1-Math.max(0,y-1.1)*.27-Math.max(0,.55-y)*.12;
+  const arch=(s,x)=>{s.lineTo(x-.48,.27);s.absarc(x,R,.49,Math.PI+.27,-.27,true);s.lineTo(x+.48,.27);};
+  k.add(PAINT,side(s=>{s.moveTo(-2.52,.42);s.lineTo(-2.36,.27);arch(s,A[0]);arch(s,A[1]);s.lineTo(2.32,.27);s.lineTo(2.5,.38);s.quadraticCurveTo(2.6,.66,2.46,.84);s.quadraticCurveTo(2.26,1.03,1.62,1.15);s.lineTo(-2.3,1.2);s.quadraticCurveTo(-2.56,1.2,-2.56,1.02);s.lineTo(-2.52,.42);},1.94,.1,4,(y,x)=>lean(y)*(1-Math.max(0,x-1.75)*.2-Math.max(0,-x-2.1)*.22)),w);
+  k.box(DARK,4.5,.5,1.56,0x08090c,0,.56,0); // the dark behind the wheels
+  k.add(GLASS,side(poly([[-2.5,1.14],[.06,1.14],[.16,1.80],[-1.9,1.78],[-2.02,1.76,-2.5,1.14]]),1.8,.04,2,lean)); // everything behind the front seats
+  k.add(PAINT,side(poly([[-2.16,1.74],[-1.9,1.76],[.62,1.79],[.86,1.71],[.6,1.86,.1,1.885],[-1.2,1.90],[-1.9,1.88,-2.3,1.80]]),1.80,.03,3,lean),w); // roof, running out into the lip over the back glass
+  k.box(DARK,.05,.62,1.6,0x0b0c10,.1,1.44,0);k.box(DARK,.34,.1,1.62,0x1c1f27,1.5,1.18,0,0,0,-.12);k.add(DARK,crease(new THREE.TorusGeometry(.16,.02,6,18),60),g,1.26,1.27,.36,0,E,0,1,1,1);
+  const wl=Math.hypot(.92,.58),wa=Math.atan2(.92,.58);k.box(SHIELD,.012,wl,1.56,0,1.26,1.44,0,0,0,wa);
+  for(const s of[-1,1]){for(const a of A){wheel(k,a,s*.83,R,s,.23);k.add(DARK,crease(new THREE.TorusGeometry(.49,.03,5,20,Math.PI+.4),60),0x0e0f13,a,R,s*.945,0,0,-.2);}
+    k.box(PAINT,.06,wl+.02,.06,w,1.26,1.44,s*.80,s*-.13,0,wa);k.box(PAINT,.07,.62,.05,w,.09,1.46,s*.865,s*-.26);k.box(DARK,.035,.6,.02,0x0a0b0f,-1.02,1.46,s*.868,s*-.26); // windscreen post, door posts
+    k.add(SHIELD,side(poly([[.14,1.18],[1.52,1.18],[.74,1.72],[.18,1.76]]),.015,0,1),0,0,0,s*.85,s*-.13);
+    for(const x of[-1.02,.1,1.2])k.box(DARK,.014,.74,.012,0x101116,x,.76,s*.968);k.box(DARK,2.24,.014,.012,0x101116,.1,.4,s*.955);k.box(DARK,3.9,.02,.02,0x0c0d11,-.36,1.165,s*.95); // door gaps, the line under the windows
+    for(const x of[-.8,.32])k.box(METAL,.2,.035,.035,0x8b919c,x,1.0,s*.98);k.box(DARK,2.1,.08,.05,0x0e0f13,.06,.29,s*.93);
+    k.add(DARK,side.wm||(side.wm=side(poly([[-.09,-.06],[.08,-.08],[.1,.06],[-.05,.1]]),.17,.025,1)),0x202228,1.18,1.27,s*1.03);k.box(DARK,.05,.04,.16,g,1.2,1.2,s*.94);
+    k.box(DARK,.05,.19,.4,0x0b0c10,2.44,.82,s*.64,0,s*-.42,.25);k.box(DARK,.03,.13,.03,0x5a1018,-2.55,.48,s*.72);
+    k.box(DARK,.16,.13,.1,0x101116,-1.2,1.93,s*.68);k.box(DARK,.16,.13,.1,0x101116,.2,1.92,s*.68);}
+  for(const x of[-1.2,.2])k.box(DARK,.09,.045,1.6,0x17181d,x,2.0,0); // the rack
+  // the stepladder, folded: blue rails, metal steps, black feet at the back, yellow cap at the front
+  const B=0x1f86c4;for(const s of[-1,1]){k.box(PAINT,3.3,.1,.03,B,-.62,2.08,s*.27);k.box(PAINT,3.16,.08,.03,B,-.6,2.19,s*.2);k.box(DARK,.09,.13,.06,0x0d0e12,-2.29,2.08,s*.27);k.box(DARK,.08,.1,.05,0x0d0e12,-2.18,2.19,s*.2);for(const x of[-.2,.55])k.box(METAL,.5,.018,.012,0xc4ccd6,x,2.14,s*.25,0,0,s*.04);}
+  for(let i=0;i<8;i++)k.box(METAL,.075,.02,.52,0xaab3bf,-2.02+i*.385,2.09,0);for(let i=0;i<4;i++)k.box(METAL,.03,.03,.38,0x98a2af,-1.9+i*.8,2.19,0);k.box(PAINT,.13,.2,.62,0xf2c41c,1.06,2.12,0);
+  for(const x of[-1.2,-.55,.2]){k.box(DARK,.05,.012,.6,0x08090b,x,2.24,0);for(const s of[-1,1])k.box(DARK,.05,.24,.012,0x08090b,x,2.12,s*.3);}
+  k.box(DARK,.03,.1,.96,0x0a0b0e,2.52,.5,0);k.box(DARK,.03,.03,1.1,0x0a0b0e,2.53,.72,0);k.box(METAL,.02,.022,.9,0x9aa2ae,2.55,.75,0);k.box(DARK,.1,.07,1.5,0x1a1b20,-2.56,.66,0);
+  k.box(METAL,.02,.14,.36,0xd8dde4,-2.575,.9,0);k.box(DARK,.016,.03,.42,0x0a0b0e,-2.49,1.24,-.1,.04,0,-.67);k.add(DARK,tube(.007,.34,6),0x0a0b0e,-1.86,2.02,.0,0,0,.55); // plate, wiper, aerial
   k.build(tk);return tk;}
 /* ---- the Chipper, muzzle along +z ---- */
 export function chipper(g,glow){const k=new Kit(),a=0x353c49,b=0x6b7686,d=0x15181f,o=0xe08a2c,rz=(draw,w,bev,seg)=>side(draw,w,bev,seg).rotateY(-E),q=(mat,l,w,c,x=0,bev=.008)=>k.add(mat,rz(poly(l),w,bev,1),c,x);
