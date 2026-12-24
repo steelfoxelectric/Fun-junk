@@ -18,7 +18,7 @@ export function dress(m,rim){m.envMapIntensity=1;m.onBeforeCompile=s=>{s.uniform
 /* parts: the game's moving groups (body, head, armL...). M: what initMotion returned. */
 export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.86}){
   const g=await load(name),root=clone(g.scene),b={};let skin;root.traverse(o=>{if(o.isBone)b[o.name]=o;if(o.isSkinnedMesh)skin=o;});
-  const mt=skin.material;if(!mt.envMap){mt.envMap=neonEnv(renderer);dress(mt,rim);}for(const t of[mt.map,mt.normalMap])if(t)t.anisotropy=4;skin.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),1.9);b.head.scale.setScalar(head);
+  const mt=skin.material;if(!mt.envMap){mt.envMap=neonEnv(renderer);dress(mt,rim);}for(const t of[mt.map,mt.normalMap])if(t)t.anisotropy=4;skin.updateMatrix();skin.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),1.9).applyMatrix4(m1.copy(skin.matrix).invert());b.head.scale.setScalar(head);
   root.updateMatrixWorld(true);const at={},rest={};for(const k in b)at[k]=b[k].getWorldPosition(new THREE.Vector3());const hip0=b.hips.position.clone();
   // the model was made with its arms held out; this turns them to hang, which is where every move starts from
   const len={};for(const s of['L','R']){const d=at['fore'+s].clone().sub(at['arm'+s]);rest[s]=new THREE.Quaternion().setFromAxisAngle(Z,(-Math.PI/2-Math.atan2(d.y,d.x))*hang);rest['i'+s]=rest[s].clone().invert();len['a'+s]=d.length();len['f'+s]=at['hand'+s].distanceTo(at['fore'+s]);}

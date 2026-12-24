@@ -370,7 +370,7 @@ function reset(){
 }
 function win(){
   state='win';clearInput();winMenu(1);call([pathUsed==='power'?'power':'boom','a','b','xb','c','xc','d'],()=>{$('ov').style.display='flex';sfx('win');}); // Volt calls first, then the score
-  $('ovT').textContent='LEVEL COMPLETE';$('ovT').style.color='#8ff3ff';
+  $('ovT').textContent='LEVEL COMPLETE';$('ovT').style.color='';
   const stars=1+(fuseN===FUSES.length?1:0)+(fox.hp===3?1:0),route=pathUsed==='power'?'power':'boom';let best=0;
   try{localStorage.setItem('foxPath',route);best=+localStorage.getItem('foxBest_'+route)||0;if(!best||gameT<best)localStorage.setItem('foxBest_'+route,gameT.toFixed(2));}catch(_){}
   $('ovS').innerHTML=[0,1,2].map(i=>'<span class="'+(i<stars?'':'no')+'" style="animation-delay:'+(.15+i*.22)+'s">'+(i<stars?'\u2605':'\u2606')+'</span>').join('');

@@ -3,7 +3,7 @@
 // Movement, camera, buttons and path-finding started as a copy of index.html. If the feel changes in one, change the other.
 import * as THREE from 'three';
 import {initVisuals,wireBear} from './visuals.js';
-import {call,endCall,updCall,calling,chat,endChat,updChat} from './radio.js';
+import {call,endCall,updCall,calling,chat,chatNow,endChat,updChat} from './radio.js';
 import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
 import {chipper} from './props.js';
 import {initMotion,strideRate} from './motion.js';
@@ -323,7 +323,7 @@ const wayIn=()=>{try{const w=localStorage.getItem('foxPath');return (w?w==='powe
 const hud0=()=>{songHud='';if(!C3&&!RU)$('fuses').textContent='';};
 function win(){
   state='win';winMenu(LV.ID);endAim(false);endChat();clearInput();call(LV.CALL.map(k=>k==='cust'?wayIn():k),()=>{$('ov').style.display='flex';sfx('win');});
-  $('ovT').textContent='CHAPTER '+LV.ID+' COMPLETE';$('ovT').style.color='#8ff3ff';const all=popped===bears.length,ok=!(stats.hits||hitsBefore),n=1+all+ok;let best=0;
+  $('ovT').textContent='CHAPTER '+LV.ID+' COMPLETE';$('ovT').style.color='';const all=popped===bears.length,ok=!(stats.hits||hitsBefore),n=1+all+ok;let best=0;
   try{best=+localStorage.getItem('foxBest_ch'+LV.ID)||0;if(!best||gameT<best)localStorage.setItem('foxBest_ch'+LV.ID,gameT.toFixed(2));}catch(_){}
   $('ovS').innerHTML=[0,1,2].map(i=>'<span class="'+(i<n?'':'no')+'" style="animation-delay:'+(.15+i*.22)+'s">'+(i<n?'\u2605':'\u2606')+'</span>').join('');
   $('ovA').textContent=LV.TITLE+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 NEW BEST':' \u00B7 best '+best.toFixed(1)+'s');
@@ -526,7 +526,7 @@ function turnOn(g){release(g);g.chip=0;let m=null,md=CHIP_REACH;buildWalk();cons
   g.mate=m;g.way=null;g.woke=false;if(m){g.state='turn';g.timer=7;g.sp=2;}else{g.state='clinch';g.timer=1.5;g.vx=g.vz=0;say(g,'lonely');g.said='clinch';}}
 function pop(g){if(gone(g))return;g.state='out';popped++;g.root.visible=false;g.chip=0;g.cone.visible=false;for(const m of[g.spEx,g.spQ,g.spZ,g.stars,g.sh,g.cnt])m.visible=false;
   BOOM.fluff(g.x,1.1,g.z);BOOM.fluff(g.x,1.6,g.z);const cols=['spark','smoke','elec'];for(let i=0;i<16;i++){const a=Math.random()*6.28,s=2+Math.random()*4;emit(cols[i%3],g.x,1.1,g.z,Math.cos(a)*s,2+Math.random()*4,Math.sin(a)*s,.7+Math.random()*.4,.07+Math.random()*.07,11);}
-  sfx('pop');sfx('squeak');shake=Math.max(shake,.35*clamp(1.3-Math.hypot(fox.x-g.x,fox.z-g.z)/14,.2,1));}
+  sfx('pop');sfx('thud',.8);shake=Math.max(shake,.35*clamp(1.3-Math.hypot(fox.x-g.x,fox.z-g.z)/14,.2,1));}
 /* ---------- bears find their own way round racks and crates ---------- */
 const OX=OUT?AREA.x0+.25:-19.25,OZ=OUT?AREA.z0+.25:-10.75,GX=OUT?Math.round((AREA.x1-AREA.x0)*2):78,GZ=OUT?Math.round((AREA.z1-AREA.z0)*2):44,gX=i=>OX+i*.5,gZ=j=>OZ+j*.5,walk=new Uint8Array(GX*GZ),dist=new Int16Array(GX*GZ),queue=new Int32Array(GX*GZ);let walkN=-1;
 const noBear=(x,z)=>C4&&LV.BOOTHS.some(([bx,s])=>Math.abs(x-bx)<1.7&&z*s>7.6); // the inside of a booth
@@ -691,7 +691,7 @@ function animate(dt,t){
   MO.foxPose(dt,fox,RUN);
   if(RU)RU.animate(dt,t);
   holdRifle(dt);
-  foxG.visible=fox.inv<=0||Math.sin(t*40)>0;
+  document.body.classList.toggle('cine',state==='play'&&!!RU&&RU.frozen());foxG.visible=fox.inv<=0||!!RU&&RU.frozen()||Math.sin(t*40)>0;
   const gy=Math.max(0,floorAt(fox.x,fox.z,fox.y+.1));foxSh.position.set(fox.x,gy+.03,fox.z);foxSh.scale.setScalar(Math.max(.4,1-(fox.y-gy)*.15));
   // chase camera: everything hangs off one smoothed point, so position and aim can't fight each other
   const asp=innerWidth/innerHeight,sc=asp<1?1.22:1,fw=camBasis(),dtc=dt>0?dt:0;
@@ -744,7 +744,7 @@ for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;
 /* ---------- loop ---------- */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?66:55;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);addEventListener('orientationchange',resize);
-if(LV.play){RU=LV.play({THREE,scene,room,aiming:()=>aiming,armL,armR,LINES,shadowM,fox:Object.defineProperties(fox,{body:{value:body},head:{value:head}}),bears,big,solids,sfx,lullaby,toast,chat,endChat,say,setObj,hurtFox,pop,gone,release,win,mesh,bx,sph,cyl,mat,sprite,doze:$('doze'),stride:strideRate,playing:()=>state==='play',dropAim:()=>endAim(false),hud:h=>{$('fuses').innerHTML=h;},
+if(LV.play){RU=LV.play({THREE,scene,room,aiming:()=>aiming,armL,armR,LINES,shadowM,fox:Object.defineProperties(fox,{body:{value:body},head:{value:head}}),bears,big,solids,sfx,lullaby,toast,chat,endChat,say,setObj,hurtFox,pop,gone,release,win,mesh,bx,sph,cyl,mat,sprite,doze:$('doze'),stride:strideRate,playing:()=>state==='play',dropAim:()=>endAim(false),chatNow,hud:h=>{$('fuses').innerHTML=h;},
   fluff:(x,y,z)=>BOOM.fluff(x,y,z),boom:(x,y,z,b)=>BOOM.boom(x,y,z,b),dress:f=>f(),
   sparks:(x,y,z,n)=>{for(let i=0;i<n;i++)emit(i%2?'spark':'elec',x,y,z,(Math.random()-.5)*9,1+Math.random()*6,(Math.random()-.5)*9,.7,.09,10);},
   fx:o=>{shake=Math.max(shake,o.shake||0);kick=Math.max(kick,o.kick||0);if(o.stop)stopT=o.stop;if(o.slow)slowT=o.slow;if(o.stop)Object.assign(shock,{x:o.x,y:o.y,z:o.z,t:0,flash:.08});}});

@@ -58,6 +58,13 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   xf:["All right. Explain.",34.01,1.50,.7,'fox'],
   xg:["And how would you know that?",35.71,1.16,1.3,'fox'],
   xp:["Hold on. My phone.",53.35,1.52,.6,'fox','ring'],
+  ra:["Why am I outside?",30.11,1.18,.7,'cust'],
+  rb:["You were sleepwalking. Everybody is.",31.49,2.42,.8,'fox'],
+  rc:["Are you the electrician? I called about the power.",34.11,2.60,.8,'cust'],
+  rd:["Put these on. Get in the back. Don't touch anything.",36.91,3.01,.8,'fox'],
+  re:["Is this going to cost extra?",40.12,1.62,.9,'cust'],
+  rf:["Yes.",41.94,0.72,.5,'fox'],
+  yr:["There was a guy in the back.",28.51,1.40,1.1,'fox'],
   cp:["Is this the electrician? The whole block's been out since midnight.",55.07,3.48,1,'cust'],
   cb:["Is this the electrician? Something exploded on my street.",58.75,3.21,1,'cust'],
   xh:["Could be anything. I'll come take a look.",62.16,2.08,1,'fox'],
@@ -65,6 +72,8 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   xw:["My name's on all the wiring.",64.44,1.59,1.2,'fox'],
   xv:["Volt. Was it you?",66.23,1.67,1.6,'fox']
 };
+// a line that starts at -1 has no recording yet: the words show by themselves
+const say=l=>l[1]<0?voiceStop():voice(l[1],l[2]);
 const $=i=>document.getElementById(i);let q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0,rung=false,held=0;
 const WHO={volt:['VOLT//9','volt.jpg'],fox:['FOX','fox.jpg'],cust:['CUSTOMER','']};
 function face(l){const w=l&&l[4]||'volt',r=$('radio'),i=r.querySelector('img');r.classList.toggle('fox',w==='fox');r.classList.toggle('cust',w==='cust');r.querySelector('b').textContent=WHO[w][0];if(WHO[w][1])i.src='./'+WHO[w][1];i.alt=WHO[w][0];}
@@ -76,13 +85,14 @@ export function updCall(dt){if(!done)return;age+=dt;
   if(!cur){if((wait-=dt)>0)return;if(!q.length){endCall();return;}
     if(q[0][5]&&!rung){rung=true;sfx(q[0][5]);wait=1.5;return;} // let the phone ring first
     if(voiceLoading()&&(held+=dt)<2.5)return; // the very first call can beat the download
-    rung=false;cur=q.shift();t=0;shown=-1;face(cur);voice(cur[1],cur[2]);$('radio').classList.add('talk');}
+    rung=false;cur=q.shift();t=0;shown=-1;face(cur);say(cur);$('radio').classList.add('talk');}
   t+=dt;const w=cur[0].split(' '),n=Math.min(w.length,Math.ceil(t/(cur[2]*.92)*w.length));if(n!==shown){shown=n;$('rdW').textContent=w.slice(0,n).join(' ');}
   if(t>=cur[2]){wait=q.length?cur[3]||.7:1.3;cur=null;$('radio').classList.remove('talk');}}
 // a short message in a small box; the game keeps running
 let cq=[],cc=null,ct=0,cw=0;
 export function chat(...keys){cq=keys.map(k=>LINES[k]);cc=null;cw=.25;voiceStop();}
+export const chatNow=()=>cc?Object.keys(LINES).find(k=>LINES[k]===cc):cq.length?'-':'';
 export function endChat(){cq=[];if(cc)voiceStop();cc=null;const m=$('mini');if(m)m.style.display='none';}
-export function updChat(dt){const m=$('mini');if(!cc){if(!cq.length||(cw-=dt)>0)return;cc=cq.shift();ct=0;$('miniT').textContent=cc[0];m.style.display='flex';sfx('beep');voice(cc[1],cc[2]);}
+export function updChat(dt){const m=$('mini');if(!cc){if(!cq.length||(cw-=dt)>0)return;cc=cq.shift();ct=0;$('miniT').textContent=cc[0];m.style.display='flex';const w=cc[4]||'volt',im=m.querySelector('img');m.classList.toggle('cust',w==='cust');if(WHO[w][1]){im.src='./'+WHO[w][1];im.alt=WHO[w][0];}if(w==='volt')sfx('beep');say(cc);}
   ct+=dt;if(ct>cc[2]+.7){cc=null;cw=.1;if(!cq.length)m.style.display='none';}}
 $('radio').addEventListener('click',()=>{if(age>.8)endCall();});

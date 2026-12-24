@@ -28,7 +28,8 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `rooftop.js` | The loose sign, the two roofs, and Volt on her ledge |
 | `radio.js`, `volt.jpg`, `volt.mp3`, `volt2.mp3`, `volt3.mp3`, `volt4.mp3` | Volt's calls at the end of each chapter and her short messages in Chapters 2 to 4: words, portrait and voice |
 | `sound.js`, `fx.mp3` | Sound effects: CC0 recordings mixed into one file by `tools/build_fx.py` (sources: the npm packages `game-sound-effects` and `@fastmotion/sfx`, both CC0; the bear mumble and the hug squeaks are generated). Simple coded versions play until it loads. Music is still made in code |
-| `crowd.js` | Chapter 5's sleepwalkers (`assets/rabbit.glb`, `beagle.glb`, `ryker.glb`): each kind drawn in one go, legs swung on the graphics chip. The old simple shapes in `level5.js` show if the models don't load |
+| `ryker.js` | The man at the truck (`assets/ryker.glb`, bones from `tools/rig_model.py`): asleep, waking, climbing in |
+| `crowd.js` | Chapter 5's sleepwalkers (`assets/rabbit.glb`, `beagle.glb`): each kind drawn in one go, legs swung on the graphics chip. The old simple shapes in `level5.js` show if the models don't load |
 | `tools/build_walkers.py` | Makes the three sleepwalker models from one sculpted dog and two pictures |
 | `props.js` | The Chipper, the parked cars and Fox's van: bevelled shapes glued into one piece per material |
 | `menu.js` | Title and score buttons, chapter row, going straight into the next chapter |
@@ -196,7 +197,7 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 
 **Goal:** open three elevator locks (disguised as moon night-lights, one per bedroom, 2.2 s each, stay close), call the elevator at the far end, stay alive 13 s until it arrives, get in.
 
-**The lullaby.** It plays over the speakers for 11 s, then stops for 7.5 s, over and over.
+**The lullaby.** Soft and low on purpose: the first version was a bright music box and it grated. It plays over the speakers for 11 s, then stops for 7.5 s, over and over.
 - Playing: every bear with a nightcap sleeps where he stands, even in the middle of a chase. So the song is also a rescue.
 - Stopped: they are up and walking their rounds.
 - You can hear it slow down for the last couple of seconds. With sound off, the counter under the hearts, the moon/eye over the elevator and the light strips on the bedroom walls (blue, then red) say the same.
@@ -244,7 +245,11 @@ The first outdoor level, about four times as long as a room. The song is back, c
 
 **Sleepwalkers can't be hurt.** They walk round people, mumble when bumped, and sleep through explosions.
 
-**End:** his bear is in the truck with his cap on: the one he burned (`assets/burnt.glb`, black down one side, half an ear gone; made by `tools/build_burnt.py`). The camera goes in close while it leans out, looks back, signals, and drives off with the wiring maps for every fuse box in the city. "He isn't running away. He's making deliveries."
+**The customer (Ryker):** the last thing on the street is a man asleep, walking into the back doors of Fox's truck over and over. Fox can't leave with someone walking into his truck, so whichever way he got past the gate he has to shut off the speaker beside it (USE). The song dies, the man wakes, looks at his slippers, and they talk. He is the customer who phoned at the end of Chapter 4. He gets earmuffs and climbs in the back. During a scene (`body.cine`) the buttons go away and the lines sit where subtitles go. Nobody can hurt Fox. `ryker.js` poses him; the scene itself is `scene()` in level5.js.
+
+**End:** then the truck leaves with him in it. Fox's bear is at the wheel with his cap on: the one he burned (`assets/burnt.glb`, black down one side, half an ear gone; made by `tools/build_burnt.py`). The camera goes in close while it leans out, looks back, signals, and drives off with the wiring maps for every fuse box in the city. "There was a guy in the back." "He isn't running away. He's making deliveries."
+
+**Next (idea agreed, not built):** Chapter 6, played as Ryker in the back of the truck: slip out at the delivery stops, wreck the deliveries, take out the bear with Fox's tools, drive the truck home.
 
 **Engine:** a level with `AREA` and `FLOOR` is outdoors: own size, sky, rain that follows the camera, no walls or door from squad.js.
 
