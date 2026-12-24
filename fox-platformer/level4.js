@@ -83,7 +83,7 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
 // The rules of this chapter. `a` is what squad.js lends it: the fox, the bears, sounds, messages and a few actions
 export function play(a){
   const{fox,bears,big,sfx,lullaby,toast,chat,say,setObj,fluff,boom,hurtFox,pop,gone,release,fx,win,THREE,mesh,bx,sph,cyl,mat,doze:el,sprite}=a;
-  const V={song:true,left:0,step:0,flip:0,cracks:0,boss:false,broken:false,hit:0};let t=-10,doze=0,nod=0,flipping=false,endT=0,tick=0,hud='',warned=false,ever=false;
+  const V={song:true,left:0,step:0,flip:0,cracks:0,boss:false,broken:false,hit:0};let t=-10,doze=0,nod=0,flipping=false,endT=0,tick=0,hud='';
   const zz=sprite('Z','#ffd0f0',1);
   // Number One's looks: a wind-up key, a bow tie and a medal
   const key=new THREE.Group();
@@ -132,7 +132,7 @@ export function play(a){
     big.root.scale.multiplyScalar(2.35);big.root.position.y=big.root.position.y*2.2+B.drop;if(st==='wind'){big.root.rotation.x-=.22;big.root.position.x+=Math.sin(big.t*60)*.05;}big.root.updateMatrixWorld();
     key.rotation.z=big.t*(B.st==='wind'?14:B.st==='charge'?9:1.5);big.sh.position.set(big.x,.03,big.z);big.sh.scale.setScalar(3*(1-B.drop*.06));big.eyeM.color.setHex(B.st==='daze'||B.st==='hugbox'?0xffc040:0xff3020);}
   return {V,B,get doze(){return doze},set doze(v){doze=v},get nod(){return nod},get t(){return t},set t(v){t=v},begin,inBooth,crack,
-    reset(keep){const s=V.step,c=V.cracks,b=V.boss;Object.assign(V,{step:0,flip:0,cracks:0,boss:false,broken:false,hit:0});doze=nod=endT=0;flipping=false;hud='';B.st='off';B.drop=0;big.x=0;big.z=40;big.anim=0;show(false);t=-10;zz.visible=false;if(keep){V.step=s;if(b){V.cracks=c;begin(true);}}else warned=ever=false;},
+    reset(keep){const s=V.step,c=V.cracks,b=V.boss;Object.assign(V,{step:0,flip:0,cracks:0,boss:false,broken:false,hit:0});doze=nod=endT=0;flipping=false;hud='';B.st='off';B.drop=0;big.x=0;big.z=40;big.anim=0;show(false);t=-10;zz.visible=false;if(keep){V.step=s;if(b){V.cracks=c;begin(true);}}},
     speed,frozen:()=>nod>0||V.broken,
     update(dt){
       if(V.broken){lullaby(0);V.song=false;V.flip=0;doze=Math.max(0,doze-dt);fox.inv=9;if(endT>0&&(endT-=dt)<=0)win();return;}

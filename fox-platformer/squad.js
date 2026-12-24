@@ -349,7 +349,8 @@ function rayDist(x,z,a,L){const dx=Math.sin(a)*L,dz=Math.cos(a)*L;let best=1;for
   for(const [p,q,lo,hi] of [[x,dx,s.x0,s.x1],[z,dz,s.z0,s.z1]]){if(Math.abs(q)<1e-9){if(p<lo||p>hi)t0=2;}else{let a_=(lo-p)/q,b_=(hi-p)/q;if(a_>b_)[a_,b_]=[b_,a_];t0=Math.max(t0,a_);t1=Math.min(t1,b_);}}
   if(t0<=t1&&t0<best)best=t0;}return best*L;}
 const coneOf=()=>power?CONE_FULL:CONE_SHORT;
-function shapeCone(g){const C=coneOf(),p=g.cone.geometry.attributes.position,n=p.count-2,k=1/g.root.scale.x;for(let i=0;i<=n;i++){const a=-C.half+2*C.half*i/n,d=rayDist(g.x,g.z,g.h+a,C.L)*k;p.setXYZ(i+1,Math.sin(a)*d,0,Math.cos(a)*d);}p.needsUpdate=true;}
+function shapeCone(g){const C=coneOf(),key=[g.x.toFixed(3),g.z.toFixed(3),g.h.toFixed(3),g.root.scale.x.toFixed(3),solids.length,power].join();if(g.coneKey===key)return;g.coneKey=key; // standing still: nothing to redo
+  const p=g.cone.geometry.attributes.position,n=p.count-2,k=1/g.root.scale.x;for(let i=0;i<=n;i++){const a=-C.half+2*C.half*i/n,d=rayDist(g.x,g.z,g.h+a,C.L)*k;p.setXYZ(i+1,Math.sin(a)*d,0,Math.cos(a)*d);}p.needsUpdate=true;}
 const safe=()=>!!RU&&RU.inBooth(); // Chapter 4's booths: no bear can see in or get in
 function sees(g){const C=coneOf(),dx=fox.x-g.x,dz=fox.z-g.z,d=Math.hypot(dx,dz);if(d>C.L||fox.y>2.5||safe())return false;if(d<.5)return true;
   return (dx*Math.sin(g.h)+dz*Math.cos(g.h))/d>=Math.cos(C.half)&&!segHit(g.x,g.z,fox.x,fox.z);}
@@ -465,13 +466,14 @@ function trace(){rayO.copy(camera.position);rayD.set(Math.sin(camYaw)*Math.cos(a
   if(segHit(fox.x,fox.z,aimTo.x-rayD.x*.7,aimTo.z-rayD.z*.7)&&fox.y<1.2){const a=Math.atan2(aimTo.x-fox.x,aimTo.z-fox.z),d=rayDist(fox.x,fox.z,a,40),D=Math.hypot(aimTo.x-fox.x,aimTo.z-fox.z);if(d<D-.7){hit=null;aimTo.set(fox.x+Math.sin(a)*d,1.2+(aimTo.y-1.2)*d/D,fox.z+Math.cos(a)*d);}} // a corner is in the way of the barrel
   return hit;}
 const loose=[]; // missed chips: they lie where they landed until Fox picks them up
-function dropChip(){const c=cellNear(clamp(aimTo.x,-19,18.5),clamp(aimTo.z,-10.5,10.5)),m=new THREE.Group();bx(.26,.26,.07,mat(0x1d2a38),0,0,0,m);bx(.17,.17,.09,neonMat(0x35d6ff,2.4,5),0,0,0,m);m.position.set(gX(c%GX),.55,gZ(c/GX|0));scene.add(m);loose.push(m);}
+const chipA=mat(0x1d2a38),chipB=neonMat(0x35d6ff,2.4,5); // shared by every dropped chip
+function dropChip(){buildWalk();const c=cellNear(clamp(aimTo.x,-19,18.5),clamp(aimTo.z,-10.5,10.5)),m=new THREE.Group();bx(.26,.26,.07,chipA,0,0,0,m);bx(.17,.17,.09,chipB,0,0,0,m);m.position.set(c<0?fox.x:gX(c%GX),.55,c<0?fox.z:gZ(c/GX|0));scene.add(m);loose.push(m);}
 function shoot(g){const head=g&&lockHead,dx=Math.sin(camYaw),dz=Math.cos(camYaw);
   chips--;stats.shots++;rifleCd=.7;recoil=1;kick=Math.max(kick,1.1);shake=Math.max(shake,.72);stopT=g?.06:.03;drawAmmo();sfx('shot');if(navigator.vibrate)try{navigator.vibrate([70,30,40]);}catch(_){}
   fox.vx-=dx*4.2;fox.vz-=dz*4.2;flashT=.09;holdT=.6;boomL.color.setHex(0x6fdcff);boomL.position.copy(muzzle);boomL.intensity=190;
   line(tracer,muzzle,aimTo,1);traceT=TRACE;for(let i=0;i<6;i++)emit('smoke',muzzle.x,muzzle.y,muzzle.z,dx*(1+Math.random()*2),.6+Math.random(),dz*(1+Math.random()*2),.5,.1,0);
   for(let i=0;i<(g?26:12);i++)emit(i%3?'elec':'spark',aimTo.x,aimTo.y,aimTo.z,(Math.random()-.5)*8+(g?dx*4:-dx*3),Math.random()*5,(Math.random()-.5)*8+(g?dz*4:-dz*3),.45,.07+Math.random()*.07,9);
-  if(!g){buildWalk();dropChip();toast('Missed. Go pick the chip up');return;}
+  if(!g){dropChip();toast('Missed. Go pick the chip up');return;}
   if(g===big){RU.bounce();dropChip();return;}
   if(head)stats.heads=(stats.heads||0)+1;g.chip=head?HEAD_TIME:CHIP_TIME;g.beep=.5;g.shown=-1;sfx('smack',clamp(1.3-Math.hypot(g.x-fox.x,g.z-fox.z)/26,.4,1));BOOM.fluff(aimTo.x,aimTo.y,aimTo.z);Object.assign(shock,{x:g.x,y:1.4,z:g.z,t:0,flash:.02});
   g.jolt=JOLT;g.jhead=head;g.jx=dx;g.jz=dz;g.meter=0;
@@ -651,7 +653,6 @@ function updateBear(g,dt){
   // what you see
   const st=g.state,ko=st==='ko',asleep=st==='sleep',pose=st==='turn'?'chase':st==='clinch'?'hug':st;
   g.pose=g.pose||Object.create(g);g.pose.state=pose;g.motion.bearPose(dt,g.pose,{wakeLeft:Math.min(1,g.timer/WAKE)});if(g.boss)g.root.scale.multiplyScalar(1.13);
-  if(g.jolt>0){g.jolt-=dt;const k=Math.max(0,g.jolt/.45),q=k*k;g.root.position.x+=g.jx*q*.35+Math.sin(g.t*90)*.05*k;g.root.position.z+=g.jz*q*.35;g.root.position.y+=Math.sin(k*3.14)*.22;}
   if(g.jolt>0){ // shot: knocked back a step, arms thrown up, head snapped back, then he settles
     g.jolt-=dt;const u=1-Math.max(0,g.jolt)/JOLT,k=Math.min(1,u*9)*(1-u)*(1-u),P=g.parts,away=Math.cos(Math.atan2(g.jx,g.jz)-g.h),b=ko?.3:1; // away: +1 shot from behind, -1 from the front
     if(!ko&&!asleep&&u<.35){const X=g.x+g.jx*3.4*dt*(1-u/.35),Z=g.z+g.jz*3.4*dt*(1-u/.35);if(clearWalk(g.x,g.z,X,Z)){g.x=X;g.z=Z;if(st==='search'){g.tx=X;g.tz=Z;}}}
@@ -668,7 +669,7 @@ function updateBear(g,dt){
     const k=clamp(camera.position.distanceTo(g)*.075,.7,1.7)*(1-.4*aimK)*(1+(g.blink>0?.12:0));g.cnt.scale.set(k,k,1);g.cnt.position.set(g.x,sy+.15,g.z);}
 }
 /* ---------- render-side animation ---------- */
-const heroP=new THREE.Vector3(),aimC=new THREE.Vector3();
+const heroP=new THREE.Vector3(),aimC=new THREE.Vector3(),camO=new THREE.Vector3(),camD=new THREE.Vector3(),camP=new THREE.Vector3();
 function animate(dt,t){
   const f=power?1:(powerT<.7?(Math.sin(powerT*70)>0?1:0):0);
   for(const n of neon){n.m.emissiveIntensity=n.i*(power?(n.blink?.65+.35*Math.sin(t*n.blink+n.o):1):f*.9)+(power?0:.02);}
@@ -693,10 +694,10 @@ function animate(dt,t){
   const asp=innerWidth/innerHeight,sc=asp<1?1.22:1,fw=camBasis(),dtc=dt>0?dt:0;
   const a=dtc?1-Math.exp(-10*dtc):0,ay=dtc?1-Math.exp(-5*dtc):0;
   camAnchor.x+=(fox.x-camAnchor.x)*a;camAnchor.z+=(fox.z-camAnchor.z)*a;camAnchor.y+=(camGY-camAnchor.y)*ay;
-  const mx=(a,b)=>a+(b-a)*aimK,pt=mx(camPitch,aimP),D=mx(CAM.dist*sc,asp<1?3.5:3),cy=Math.sin(pt)*D,ch=Math.cos(pt)*D,o=new THREE.Vector3(camAnchor.x,camAnchor.y+1.2+.5*aimK,camAnchor.z);
-  const sd=(asp<1?1:1.15)*aimK,d=new THREE.Vector3(-fw[0]*ch-fw[1]*sd,cy,-fw[1]*ch+fw[0]*sd),tt=camClip(o,d);
+  const mx=(a,b)=>a+(b-a)*aimK,pt=mx(camPitch,aimP),D=mx(CAM.dist*sc,asp<1?3.5:3),cy=Math.sin(pt)*D,ch=Math.cos(pt)*D,o=camO.set(camAnchor.x,camAnchor.y+1.2+.5*aimK,camAnchor.z);
+  const sd=(asp<1?1:1.15)*aimK,d=camD.set(-fw[0]*ch-fw[1]*sd,cy,-fw[1]*ch+fw[0]*sd),tt=camClip(o,d);
   camArm=dtc?(tt<camArm?Math.max(tt,camArm+(tt-camArm)*(1-Math.exp(-16*dtc))):camArm+(tt-camArm)*(1-Math.exp(-2.6*dtc))):Math.min(camArm,tt);camArm=Math.min(camArm,tt+.05); // it may ease in, but never through a wall
-  const cp=o.clone().addScaledVector(d,camArm);cp.y+=(1-camArm)*2.6*(1-aimK);
+  const cp=camP.copy(o).addScaledVector(d,camArm);cp.y+=(1-camArm)*2.6*(1-aimK);
   cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,ROOM.y1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
   st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
   camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;

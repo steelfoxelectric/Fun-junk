@@ -7,6 +7,8 @@ const MV=.5;
 export const isMuted=()=>muted,musicOff=()=>quiet;
 export function setMusicOff(q){quiet=q;try{localStorage.setItem('foxMusic',q?'0':'1');}catch(_){}if(musicG)musicG.gain.setTargetAtTime(q?0:MV,ac.currentTime,.15);}
 export function setMuted(m){muted=m;try{localStorage.setItem('foxMute',m?'1':'0');}catch(_){}if(out)out.gain.setTargetAtTime(m?0:.8,ac.currentTime,.03);}
+// Volt's lines start downloading with the page, so they are ready when PLAY is tapped
+const getVoice=()=>fetch('./'+(document.documentElement.dataset.voice||'volt.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()),early=getVoice().catch(()=>null);
 function start(){ // browsers only allow sound after a tap or key
   if(ac){if(ac.state!=='running'&&playing)ac.resume().catch(()=>{});return;}
   const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
@@ -16,7 +18,7 @@ function start(){ // browsers only allow sound after a tap or key
   const dl=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter();dl.delayTime.value=.46;fb.gain.value=.38;lp.type='lowpass';lp.frequency.value=1500;echo=ac.createGain();echo.gain.value=.5;echo.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(musicG);
   drive=ac.createWaveShaper();{const k=new Float32Array(257);for(let i=0;i<257;i++)k[i]=Math.tanh((i/128-1)*2.6);drive.curve=k;}drive.connect(out);
   nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  fetch('./'+(document.documentElement.dataset.voice||'volt.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>{vb=b;}).catch(()=>{});
+  early.then(b=>b||getVoice()).then(b=>ac.decodeAudioData(b)).then(b=>{vb=b;}).catch(()=>{});
   next=ac.currentTime+.1;setInterval(tick,60);ac.resume().catch(()=>{});}
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,start,{passive:true});
 export function setPlaying(p){playing=p;if(!ac)return;if(p)ac.resume().catch(()=>{});else ac.suspend().catch(()=>{});}
