@@ -50,19 +50,12 @@ The fox (russet fur, bushy tail, tactical vest, goggles) has to get through a lo
 
 **Made more grown-up (Dec 24).** The owner found parts cheesy. What changed, and should stay that way:
 - **The hero is called FOX** (a nod to the game that inspired this one). He used to be Flint. Few words, dry.
-- **Why he is there:** Fox is an electrician. He wired the Fuzz Tech tower, six months of nights, and they sent him a bear instead of a check. He asked what needed so much power; they said a night light. Now his street is asleep and he still hasn't been paid. He is petty about the bill and a little guilty about the rest. His own bear stayed in the truck, so it never got near his bed: that is why he is awake. It started humming, he threw it in the river, it walked back to the truck. In Chapter 5 it has taken the truck.
+- **Why he is there:** Fox is an electrician. He wired the Fuzz Tech tower, six months of nights, and they sent him a bear instead of a check. He asked what needed so much power; they said a night light. Now his street is asleep and he still hasn't been paid. He is petty about the bill and a little guilty about the rest. The bears were a free giveaway (the beta test), so his was never payment. The neighbours took theirs to bed; he burned his, which is why he is awake. Next morning it was sitting in his truck, and in Chapter 5 it has taken the truck.
 - **Bears are quiet and polite** ("You are up late."). No capitals, no hug jokes, at most a few words. They mean it.
 - **Volt says less** and does not repeat the goal line. She holds back that she wrote the song until the end of Chapter 3.
 - **Messages state facts.** No jokes, no exclamation marks, no emoji.
 - **Each chapter looks like its own place:** wet alley, metal bunker, warm showroom (wallpaper with bears, carpet, wood, brass), glass penthouse (black stone, the city outside, a big dark machine). `LOOK` in each level file picks walls, floor and light colours.
 - **Bright colour is for goals and danger.** Buttons and text are thin, off-white field gear; amber means "do this".
-
-**New opening words (agreed Dec 24, waiting for the voice recordings; change words and voice together):**
-1. "I wired that tower. Six months of late nights."
-2. "Instead of a check, they sent me a teddy bear."
-3. "Turns out the whole street got one, free. They took theirs to bed. I burned mine."
-4. "Now I can't wake any of them up. And I still haven't been paid."
-And at the end of Chapter 2, in place of the river line: "I burned mine. Next morning it was sitting in my truck."
 
 ## Room layout
 
