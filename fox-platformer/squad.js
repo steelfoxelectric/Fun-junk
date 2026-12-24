@@ -216,7 +216,7 @@ function updFx(dt){
 }
 /* ---------- the bear's glitchy voice box ---------- */
 // polite and quiet on purpose: they mean every word
-const LINES={patrol:["All quiet.", "Nobody should be awake.", "It is very late.", "I can hear breathing.", "We hold you close."],alert:["You are up late.", "Hello, little one.", "I see you."],sleep:["Good night."],flee:["No. No, no."],return:["Much better."],search:["It is past your bedtime.", "I know you are here.", "You can come out now."],card:["That is mine.", "Give it back, please."],home:["He will get tired.", "Good night, then."],caught:["There you are.", "Shhh. Go to sleep."],check:["Something is broken."],turn:["Come here, brother.", "Hold still."],lonely:["Is anybody there?", "I do not feel well."],alarm:["Somebody took the plans."],lift:["Nobody called the elevator."],hit:["That was not nice.", "What was that?"],hith:["My eye.", "I can not see."],hitz:["...mm..."],big:["I was the first."],bigrun:["Come here.", "Hold still."],bigwall:["That was a wall.", "Where did you go?"],bigbox:["That is not you.", "It broke."],bighug:["There, there.", "Shhh."],wake:C3?['It stopped.','Who turned it off?']:['It got dark.'],boss:C3?['Do not wake the stock.','Two days.','Something moved.']:C4?['They sleep so well.','One more day.','Let it play.']:['Every home. Every bed.','Three days.','They will thank us.']};
+const LINES={patrol:["All quiet.", "Nobody should be awake.", "It is very late.", "I can hear breathing.", "We hold you close."],alert:["You are up late.", "Hello, little one.", "I see you."],sleep:["Good night."],flee:["No. No, no."],return:["Much better."],search:["It is past your bedtime.", "I know you are here.", "You can come out now."],card:["That is mine.", "Give it back, please."],home:["He will get tired.", "Good night, then."],caught:["There you are.", "Shhh. Go to sleep."],check:["Something is broken."],turn:["Come here, brother.", "Hold still."],lonely:["Is anybody there?", "I do not feel well."],alarm:["Somebody took the plans."],lift:["Nobody called the elevator."],hit:["That was not nice.", "What was that?"],hith:["My eye.", "I can not see."],hitz:["...mm..."],big:["I was the first."],bigrun:["Come here.", "Hold still."],bigwall:["That was a wall.", "Where did you go?"],bigbox:["That is not you.", "It broke."],bighug:["There, there.", "Shhh."],wake:C3?['It stopped.','Who turned it off?']:['It got dark.'],boss:C3?['Do not wake the stock.','Three more days.','Something moved.']:C4?['They sleep so well.','Three more days.','Let it play.']:['Every home. Every bed.','Three days.','They will thank us.']};
 const sayC=document.createElement('canvas');sayC.width=640;sayC.height=112;const sayT=new THREE.CanvasTexture(sayC);sayT.colorSpace=THREE.SRGBColorSpace;
 const sayS=new THREE.Sprite(new THREE.SpriteMaterial({map:sayT,transparent:true,depthTest:false,toneMapped:false}));sayS.visible=false;sayS.renderOrder=10;scene.add(sayS);
 let sayFor=0,sayNext=4,sayLast='';
@@ -348,7 +348,8 @@ function rayDist(x,z,a,L){const dx=Math.sin(a)*L,dz=Math.cos(a)*L;let best=1;for
   if(t0<=t1&&t0<best)best=t0;}return best*L;}
 const coneOf=()=>power?CONE_FULL:CONE_SHORT;
 function shapeCone(g){const C=coneOf(),p=g.cone.geometry.attributes.position,n=p.count-2,k=1/g.root.scale.x;for(let i=0;i<=n;i++){const a=-C.half+2*C.half*i/n,d=rayDist(g.x,g.z,g.h+a,C.L)*k;p.setXYZ(i+1,Math.sin(a)*d,0,Math.cos(a)*d);}p.needsUpdate=true;}
-function sees(g){const C=coneOf(),dx=fox.x-g.x,dz=fox.z-g.z,d=Math.hypot(dx,dz);if(d>C.L||fox.y>2.5)return false;if(d<.5)return true;
+const safe=()=>!!RU&&RU.inBooth(); // Chapter 4's booths: no bear can see in or get in
+function sees(g){const C=coneOf(),dx=fox.x-g.x,dz=fox.z-g.z,d=Math.hypot(dx,dz);if(d>C.L||fox.y>2.5||safe())return false;if(d<.5)return true;
   return (dx*Math.sin(g.h)+dz*Math.cos(g.h))/d>=Math.cos(C.half)&&!segHit(g.x,g.z,fox.x,fox.z);}
 // camera ray: shorten the camera arm so it never ends up inside the room shell or any solid
 function camClip(o,d){let t=1;
@@ -521,9 +522,10 @@ function pop(g){if(gone(g))return;g.state='out';popped++;g.root.visible=false;g.
   sfx('pop');sfx('squeak');shake=Math.max(shake,.35*clamp(1.3-Math.hypot(fox.x-g.x,fox.z-g.z)/14,.2,1));}
 /* ---------- bears find their own way round racks and crates ---------- */
 const GX=78,GZ=44,gX=i=>-19.25+i*.5,gZ=j=>-10.75+j*.5,walk=new Uint8Array(GX*GZ),dist=new Int16Array(GX*GZ),queue=new Int32Array(GX*GZ);let walkN=-1;
-function buildWalk(){const n=solids.length;if(walkN===n)return;walkN=n;for(let j=0;j<GZ;j++)for(let i=0;i<GX;i++){const x=gX(i),z=gZ(j);let ok=x<18.7?1:0;for(const s of solids)if(x>s.x0-.5&&x<s.x1+.5&&z>s.z0-.5&&z<s.z1+.5){ok=0;break;}walk[j*GX+i]=ok;}}
+const noBear=(x,z)=>C4&&LV.BOOTHS.some(([bx,s])=>Math.abs(x-bx)<1.7&&z*s>7.6); // the inside of a booth
+function buildWalk(){const n=solids.length;if(walkN===n)return;walkN=n;for(let j=0;j<GZ;j++)for(let i=0;i<GX;i++){const x=gX(i),z=gZ(j);let ok=x<18.7&&!noBear(x,z)?1:0;for(const s of solids)if(x>s.x0-.5&&x<s.x1+.5&&z>s.z0-.5&&z<s.z1+.5){ok=0;break;}walk[j*GX+i]=ok;}}
 function cellNear(x,z){const ci=clamp(Math.round((x+19.25)*2),0,GX-1),cj=clamp(Math.round((z+10.75)*2),0,GZ-1);let b=-1,bd=1e9;for(let j=Math.max(0,cj-6);j<=Math.min(GZ-1,cj+6);j++)for(let i=Math.max(0,ci-6);i<=Math.min(GX-1,ci+6);i++)if(walk[j*GX+i]){const d=(gX(i)-x)**2+(gZ(j)-z)**2;if(d<bd){bd=d;b=j*GX+i;}}return b;}
-function clearWalk(ax,az,bx_,bz){const n=Math.ceil(Math.hypot(bx_-ax,bz-az)/.2);for(let k=1;k<=n;k++){const x=ax+(bx_-ax)*k/n,z=az+(bz-az)*k/n;for(const s of solids)if(x>s.x0-.45&&x<s.x1+.45&&z>s.z0-.45&&z<s.z1+.45)return false;}return true;}
+function clearWalk(ax,az,bx_,bz){const n=Math.ceil(Math.hypot(bx_-ax,bz-az)/.2);for(let k=1;k<=n;k++){const x=ax+(bx_-ax)*k/n,z=az+(bz-az)*k/n;if(noBear(x,z))return false;for(const s of solids)if(x>s.x0-.45&&x<s.x1+.45&&z>s.z0-.45&&z<s.z1+.45)return false;}return true;}
 function flood(goal){dist.fill(-1);let h=0,t=0;dist[goal]=0;queue[t++]=goal;while(h<t){const c=queue[h++],i=c%GX,j=c/GX|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,z=j+b;if(x<0||z<0||x>=GX||z>=GZ)continue;const q=z*GX+x;if(walk[q]&&dist[q]<0){dist[q]=dist[c]+1;queue[t++]=q;}}}}
 function goTo(g,tx,tz,top,dt,face,key){buildWalk();g.pathT-=dt;if(g.jolt>0){g.sp=g.vx=g.vz=0;return 0;}
   if(g.pathT<=0||g.pathTo!==key||!g.way||Math.hypot(g.way[0]-g.x,g.way[1]-g.z)<.2){g.pathT=.2;g.pathTo=key;
@@ -606,7 +608,8 @@ function updateBear(g,dt){
   }else if(S==='chase'){
     spd=goTo(g,fox.x,fox.z,g.timer>8.3?3.4:5.3-g.i*.15,dt,face,'fox');g.timer-=dt;const d=Math.hypot(fox.x-g.x,fox.z-g.z);
     if(fox.y>1.5||segHit(g.x,g.z,fox.x,fox.z)||d>13)g.lost+=dt;else g.lost=Math.max(0,g.lost-dt*2);
-    if(g.timer<8.6&&fox.inv<=0&&!held()&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;still();g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('squeak');shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
+    if(safe()&&g.timer>0){g.lost+=dt*5;g.timer=Math.min(g.timer,8.6);}
+    if(!safe()&&g.timer<8.6&&fox.inv<=0&&!held()&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;still();g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('squeak');shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
     else if(g.timer<=0||g.lost>2.4){g.calm=2;if(g.hunt)seek(8);else{g.state=power?'home':'check';toast('You lost him');}}
   }else if(S==='hug'){
     const a=g.h,k=.72;g.timer-=dt;fox.x=clamp(g.x+Math.sin(a)*k,-19.5,19.2);fox.z=clamp(g.z+Math.cos(a)*k,-10.9,10.9);fox.y=.28+Math.sin(g.t*22)*.03;unstick();fox.vx=fox.vy=fox.vz=0;fox.grounded=false;fox.ry=a+Math.PI;fox.anim+=dt*16;
@@ -614,7 +617,7 @@ function updateBear(g,dt){
   }else if(S==='home'){
     const w=P[0];spd=goTo(g,w[0],w[1],CHECK_SPEED,dt,face,'home');if(Math.hypot(g.x-w[0],g.z-w[1])<.12){still();g.state='patrol';g.wp=0;g.pause=.6;g.look=w[2]??null;}
   }else if(S==='search'){
-    if(g.hunt&&(g.scan-=dt)<=0||g.scan===0){g.scan=2.2;g.tx=fox.x;g.tz=fox.z;}
+    if(g.hunt&&(g.scan-=dt)<=0||g.scan===0){g.scan=2.2;if(safe()){const w=P[g.wp%P.length];g.tx=w[0];g.tz=w[1];g.wp++;}else{g.tx=fox.x;g.tz=fox.z;}}
     if(Math.hypot(g.tx-g.x,g.tz-g.z)>1.2)spd=goTo(g,g.tx,g.tz,g.hunt?3.8:3.2,dt,face,'s'+g.tx.toFixed(1)+g.tz.toFixed(1));else{still();face(g.h+.9,5);}
     if((g.timer-=dt)<=0){if(g.hunt)seek(8);else g.state='home';}
   }else if(S==='flee'){
@@ -675,7 +678,7 @@ function animate(dt,t){
   door.position.y=doorOpen*3.7;
   lockM.color.setHex((C3?lift>=0:plans)?0x30ff80:0xff2040);
   beyond.visible=doorOpen>0;
-  room.animate(t,{lit:f,plans,song:songOn(),songT,locks,at:copying?ci:-1,copy,lift,doorOpen,v:RU&&RU.V});
+  room.animate(t,{lit:f,plans,song:songOn(),songT,locks,at:copying?ci:-1,copy,lift,doorOpen,v:RU&&RU.V,fox});
   if(caseRifle.visible){caseRifle.position.y=.82+Math.sin(t*2)*.05;}spare.rotation.y=t*2;spare.position.y=SPARE[1]+.05+Math.sin(t*3)*.1;
   updAim(t);
   // fox

@@ -5,7 +5,7 @@ export const ID=4,TITLE='THE CONTROL ROOM',BLURB='Chapter 4. Whatever you do, st
 export const START={x:-14.4,z:0},CASE=null,SPARE=[-17.6,2.7,10.2];
 export const BARRELS=[[18.9,-10.6],[5.6,9]];
 export const LOCKS=[{x:0,z:-10.9},{x:17.9,z:5.4},{x:0,z:10.9}]; // the switches, in order
-const BOOTHS=[[-9.5,-1],[9.5,-1],[-9.5,1],[9.5,1]];
+export const BOOTHS=[[-9.5,-1],[9.5,-1],[-9.5,1],[9.5,1]];
 export const SQUAD=[ // all in earmuffs: the song does nothing to them
   {boss:true,round:[[5,0,E,1.6],[5,-5],[-5,-5,W,1.4],[-5,5],[5,5,S_,1.2]]},
   {round:[[14.8,-5,N,1.6],[14.8,4.6,S_,1.8]]},
@@ -15,7 +15,7 @@ export const HOLOS=[];
 export const LIGHTS=[[0xff7a3a,0,5.4,0],[0x4f8cff,12,4.6,3]];
 export const LOOK={glass:true,floor:2,hemi:0x6f86c0,sun:0x9fb6ff};
 // how the song and the boss are tuned
-export const SONG=10,QUIET=8,SLEEPY=5.5,FLIP=2.4,NOD=2.4,HITS=3;
+export const SONG=9,QUIET=11,WARN=3,SLEEPY=7,FLIP=2.4,NOD=1.8,HITS=3;
 const M=2.2,R=1.35; // half the music box, and how wide Number One is
 
 export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,face,sign,metal,crateM,crateTop,cyanN,BOXG}){
@@ -35,14 +35,15 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   const frame=mat(0x0d0f15);for(const s of[-1,1]){bx(41,.45,.5,frame,0,.22,s*12.1);bx(41,.12,.2,frame,0,4.6,s*12.1);bx(41,.6,.5,frame,0,7.7,s*12.1);bx(41,.05,.52,brass,0,.47,s*12.1);for(let i=0;i<9;i++)bx(.16,8,.3,frame,-20+i*5,4,s*12.1);}
   bx(.5,.45,25,frame,-20.3,.22,0);bx(.2,.12,25,frame,-20.3,4.6,0);bx(.5,.6,25,frame,-20.3,7.7,0);bx(.52,.05,25,brass,-20.3,.47,0);for(let i=0;i<6;i++)bx(.3,8,.16,frame,-20.3,4,-12+i*4.8);
   // wall of sleeping customers: what the song is for
-  for(const s of[-1,1])board(5,2,0,4.6,s*11.78,s<0?0:N,(x,w,h)=>{x.fillStyle='#04101f';x.fillRect(0,0,w,h);T(x,'TRIAL HOMES: 1,100',w/2,42,'bold 34px sans-serif','#8fe6ff');for(let i=0;i<8;i++)for(let j=0;j<3;j++){const X=70+i*(w-140)/7,Y=88+j*62;x.fillStyle='#0d2a4c';x.fillRect(X-36,Y-26,72,50);x.fillStyle=(i*3+j)%7?'#5cc0ff':'#ffd070';x.beginPath();x.arc(X-10,Y+2,12,0,7);x.fill();T(x,'z',X+14,Y-2,'bold 20px sans-serif','#cfeaff');}T(x,'99.2% OBEDIENT',w/2,h-14,'bold 28px sans-serif','#ff8fd0');},700);
+  for(const s of[-1,1])board(5,2,0,4.6,s*11.78,s<0?0:N,(x,w,h)=>{x.fillStyle='#04101f';x.fillRect(0,0,w,h);T(x,'BEARS PLAYING: 1,100',w/2,42,'bold 34px sans-serif','#8fe6ff');for(let i=0;i<8;i++)for(let j=0;j<3;j++){const X=70+i*(w-140)/7,Y=88+j*62;x.fillStyle='#0d2a4c';x.fillRect(X-36,Y-26,72,50);x.fillStyle=(i*3+j)%7?'#5cc0ff':'#ffd070';x.beginPath();x.arc(X-10,Y+2,12,0,7);x.fill();T(x,'z',X+14,Y-2,'bold 20px sans-serif','#cfeaff');}T(x,'99.2% ASLEEP',w/2,h-14,'bold 28px sans-serif','#ff8fd0');},700);
   // control desks along the walls
   const desk=(x,z,w,ry)=>{const s=Math.abs(ry)===E;solid(x,z,s?1:w,s?w:1,.9,dark);for(let i=0;i<w/1.1-1;i++){const o=(i+.5)*1.1-w/2+.3;bx(s?.06:.7,.4,s?.7:.06,neonMat([0x35d6ff,0xff3fae,0x40ff90][i%3],1.1),s?x:x+o,1.15,s?z+o:z);}};
   desk(-4.6,-11.2,4,0);desk(4.6,-11.2,4,0);desk(-4.6,11.2,3.4,0);desk(18.9,-5.4,5,E);
   // quiet booths: open toward the middle of the room
-  const glass=new THREE.MeshBasicMaterial({color:0x9fe8d8,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide}),mint=neonMat(0x40ffb0,1.8),foam=mat(0x2b4a48);
+  const glass=new THREE.MeshBasicMaterial({color:0x9fe8d8,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide}),mint=neonMat(0x40ffb0,1.8),foam=mat(0x2b4a48),doors=[];let lastT=0;
   for(const[x,s]of BOOTHS){for(const m of[-1,1]){solid(x+m*1.4,s*9.8,.16,3.4,2.6,foam,false);bx(.06,2.3,3.3,glass,x+m*1.4,1.35,s*9.8);bx(.16,.24,3.4,foam,x+m*1.4,.12,s*9.8);bx(.2,2.7,.2,foam,x+m*1.4,1.35,s*8.1);bx(.05,2.6,.05,mint,x+m*1.4,1.35,s*7.98);}
-    bx(2.7,2.6,.12,foam,x,1.3,s*11.5);for(let i=0;i<4;i++)for(let j=0;j<4;j++)bx(.5,.5,.1,i+j&1?dark:foam,x-.95+i*.63,.45+j*.62,s*11.42);bx(3.1,.16,3.7,dark,x,2.7,s*9.75);bx(2.5,.04,3,mat(0x1d5a4c),x,.03,s*9.8);
+    bx(2.7,2.6,.12,foam,x,1.3,s*11.5);for(let i=0;i<4;i++)for(let j=0;j<4;j++)bx(.5,.5,.1,i+j&1?dark:foam,x-.95+i*.63,.45+j*.62,s*11.42);bx(2.5,.04,3,mat(0x1d5a4c),x,.03,s*9.8);
+    {const d=new THREE.Group();d.position.set(x,0,s*8);scene.add(d);bx(2.64,2.5,.06,new THREE.MeshBasicMaterial({color:0x8fffe0,transparent:true,opacity:.2,depthWrite:false}),0,1.27,0,d);bx(2.64,.07,.09,mint,0,.06,0,d);bx(2.64,.07,.09,mint,0,1.3,0,d);const lid=new THREE.Group();scene.add(lid);bx(3.1,.16,3.7,dark,x,2.7,s*9.75,lid);doors.push({d,x,s,k:0,lid});}
     sign('QUIET BOOTH','#7dffd0',2.6,.5,x,3.1,s*7.95,s<0?0:N);}
   // stacked crates: a way up to the spare chip
   solid(-17.6,8.2,1.7,1.7,1,crateM);bx(1.76,.06,1.76,crateTop,-17.6,1,8.2);solid(-17.6,10.2,1.9,1.9,2,crateM);bx(1.96,.06,1.96,crateTop,-17.6,2,10.2);
@@ -70,8 +71,10 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   const dancer=new THREE.Group();dancer.position.y=.7;lid.add(dancer);cyl(.11,1.5,.11,brassD,0,.75,0,dancer);for(const s of[-1,1]){const q=mesh(new THREE.TorusGeometry(.5,.12,10,26),brass,s*.52,1.75,0,dancer);q.scale.y=.86;}bx(.5,.22,.2,brass,0,1.55,0,dancer);
   const crackM=new THREE.MeshBasicMaterial({color:0xffd27a,toneMapped:false}),cracks=[0,1,2].map(i=>{const g=new THREE.Group();box.add(g);for(let j=0;j<4;j++)for(let q=0;q<7;q++){const s=j%2?1:-1,ax=j<2,t=(q-3)*.3+(i-1)*1.2,y=.5+q*.21,z=s*(M+.15),b=bx(ax?.36:.03,.045,ax?.03:.36,crackM,ax?t:z,y,ax?z:t,g);b.rotation[ax?'z':'x']=(q%2?1.1:-.3)*(ax?1:-1);}return g;});
   sign('NO EXIT','#ff6a7a',2.4,.6,19.7,4.4,0,W);
-  return {box,animate(t,o){const v=o.v||{};const on=v.song,b=v.broken;
-    rt.offset.y=(t*1.7)%1;if(on){drum.rotation.x=t*1.1;dancer.rotation.y=t*.8;for(const[g,s]of gears)g.rotation.z=t*s*.7;}glow.emissiveIntensity=b?.1:on?1.3+.3*Math.sin(t*5):.45;cue.emissive.setHex(b?0x201018:on?(v.left<2.4&&Math.sin(t*14)>0?0x35d6ff:0xff3fae):0x35d6ff);
+  return {box,animate(t,o){const v=o.v||{};const dt=clamp(t-lastT,0,.1);lastT=t;
+    for(const q of doors){const f=o.fox,shut=f&&Math.abs(f.x-q.x)<1.35&&f.z*q.s>8.5;q.k+=((shut?1:0)-q.k)*(1-Math.exp(-14*dt));q.d.position.y=(1-q.k)*-2.7;q.d.visible=q.k>.02;q.lid.visible=!shut;} // the glass comes up behind him
+    const on=v.song,b=v.broken;
+    rt.offset.y=(t*1.7)%1;if(on){drum.rotation.x=t*1.1;dancer.rotation.y=t*.8;for(const[g,s]of gears)g.rotation.z=t*s*.7;}glow.emissiveIntensity=b?.1:on?1.3+.3*Math.sin(t*5):.45;cue.emissive.setHex(b?0x201018:on?(v.left<2.4&&!v.boss&&Math.sin(t*14)>0?0x35d6ff:0xff3fae):v.warn&&Math.sin(t*16)>0?0xffa020:0x35d6ff);
     const w=(v.boss?.03:0)+(v.hit||0)*.12;box.rotation.z=b?.09:Math.sin(t*31)*w;box.rotation.x=b?-.06:Math.sin(t*27+1)*w;box.position.y=b?-.25:0;lid.rotation.z=b?.5:(v.cracks||0)*.07;lid.position.y=b?3.2:4.35;lid.position.x=b?.9:0;drum.position.y=b?2.75:3.15;
     horns.forEach((h,i)=>{h.visible=i>=(v.cracks||0);h.scale.setScalar(on?1+.035*Math.sin(t*8+i):1);});dancer.visible=!b;cracks.forEach((c,i)=>c.visible=i<(v.cracks||0));crackM.color.setHex(Math.sin(t*9)>0?0xffd27a:0xff7a3a);
     sw.forEach((s,i)=>{const done=i<v.step,cur=i===v.step&&!v.boss;s.m.color.setHex(done?0x40ff90:cur?0xffe45e:0x5a2030);s.a.rotation.x=done?.9:cur?-.7+1.6*(v.flip||0):-.7;s.col.visible=cur&&!v.flip;s.col.material.opacity=.13+.05*Math.sin(t*4);});}};
@@ -80,16 +83,16 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
 // The rules of this chapter. `a` is what squad.js lends it: the fox, the bears, sounds, messages and a few actions
 export function play(a){
   const{fox,bears,big,sfx,lullaby,toast,chat,say,setObj,fluff,boom,hurtFox,pop,gone,release,fx,win,THREE,mesh,bx,sph,cyl,mat,doze:el,sprite}=a;
-  const V={song:true,left:0,step:0,flip:0,cracks:0,boss:false,broken:false,hit:0};let t=-3,doze=0,nod=0,flipping=false,endT=0,bossT=0,hud='',warned=false,ever=false;
+  const V={song:true,left:0,step:0,flip:0,cracks:0,boss:false,broken:false,hit:0};let t=-10,doze=0,nod=0,flipping=false,endT=0,tick=0,hud='',warned=false,ever=false;
   const zz=sprite('Z','#ffd0f0',1);
   // Number One's looks: a wind-up key, a bow tie and a medal
   const key=new THREE.Group();
   a.dress(()=>{const gold=mat(0xd9a53a),red=mat(0xa52438),h=big.parts.head,r=big.root;key.position.set(0,.95,-.5);r.add(key);const s=mesh(new THREE.CylinderGeometry(.05,.05,.4,8),gold,0,0,-.18,key);s.rotation.x=E;for(const m of[-1,1]){const q=mesh(new THREE.TorusGeometry(.17,.055,8,16),gold,m*.2,0,-.42,key);q.scale.y=.8;}
     for(const m of[-1,1]){const q=mesh(new THREE.ConeGeometry(.15,.26,8),red,m*.15,1.2,.5,r);q.rotation.z=m*E;}sph(.07,.07,.07,gold,0,1.2,.54,r);const md=mesh(new THREE.CylinderGeometry(.15,.15,.04,18),gold,.27,.92,.53,r);md.rotation.x=E;bx(.035,.16,.03,mat(0x3a2408),.27,.92,.56,r);
     const b=mat(0xb8d8e8),st=mat(0x24303a);const e=mesh(new THREE.CylinderGeometry(.11,.11,.05,16),b,.18,.09,.4,h);e.rotation.x=E;for(const x of[-1,1])for(const y of[-1,1])sph(.018,.018,.02,st,.18+x*.035,.09+y*.035,.43,h);big.baton&&(big.baton.visible=false);});
-  const inBooth=()=>BOOTHS.some(([x,s])=>Math.abs(fox.x-x)<1.35&&fox.z*s>8.2);
+  const inBooth=()=>BOOTHS.some(([x,s])=>Math.abs(fox.x-x)<1.35&&fox.z*s>8.05);
   const B={st:'off',tm:0,cd:0,v:0,run:0,drop:0,dir:1};
-  const speed=()=>1-.5*doze;
+  const speed=()=>1-.35*doze;
   const show=y=>{big.root.visible=big.sh.visible=y;};
   function begin(from){V.boss=true;V.step=3;B.st='wait';B.tm=from?1.2:6.5;show(false);}
   function wind(){B.st='wind';B.tm=[1.15,1,.85][V.cracks]||.85;sfx('creak');sfx('squeak');}
@@ -129,17 +132,20 @@ export function play(a){
     big.root.scale.multiplyScalar(2.35);big.root.position.y=big.root.position.y*2.2+B.drop;if(st==='wind'){big.root.rotation.x-=.22;big.root.position.x+=Math.sin(big.t*60)*.05;}big.root.updateMatrixWorld();
     key.rotation.z=big.t*(B.st==='wind'?14:B.st==='charge'?9:1.5);big.sh.position.set(big.x,.03,big.z);big.sh.scale.setScalar(3*(1-B.drop*.06));big.eyeM.color.setHex(B.st==='daze'||B.st==='hugbox'?0xffc040:0xff3020);}
   return {V,B,get doze(){return doze},set doze(v){doze=v},get nod(){return nod},get t(){return t},set t(v){t=v},begin,inBooth,crack,
-    reset(keep){const s=V.step,c=V.cracks,b=V.boss;Object.assign(V,{step:0,flip:0,cracks:0,boss:false,broken:false,hit:0});doze=nod=endT=0;flipping=false;hud='';B.st='off';B.drop=0;big.x=0;big.z=40;big.anim=0;show(false);t=keep?4:-3;zz.visible=false;if(keep){V.step=s;if(b){V.cracks=c;begin(true);}}else warned=ever=false;},
+    reset(keep){const s=V.step,c=V.cracks,b=V.boss;Object.assign(V,{step:0,flip:0,cracks:0,boss:false,broken:false,hit:0});doze=nod=endT=0;flipping=false;hud='';B.st='off';B.drop=0;big.x=0;big.z=40;big.anim=0;show(false);t=-10;zz.visible=false;if(keep){V.step=s;if(b){V.cracks=c;begin(true);}}else warned=ever=false;},
     speed,frozen:()=>nod>0||V.broken,
     update(dt){
       if(V.broken){lullaby(0);V.song=false;V.flip=0;doze=Math.max(0,doze-dt);fox.inv=9;if(endT>0&&(endT-=dt)<=0)win();return;}
       const L=SONG+QUIET;t+=dt;if(t>=L)t-=L;const on=t<SONG&&t>=0,was=V.song;V.song=on;V.left=on?SONG-t:t<0?-t:L-t;V.hit=Math.max(0,V.hit-dt*1.4);if(was&&!on)sfx('chime');
-      const booth=inBooth();lullaby(on?(t>SONG-2.6?2:1):0,booth?.22:1);
-      if(nod>0){nod-=dt;if(nod<=0){doze=.4;sfx('squeak');toast('You\u2019re awake');}}
-      else{doze=clamp(doze+(booth?-dt/.8:on?dt/SLEEPY:-dt/2.2),0,1);if(doze>=1){nod=NOD;flipping=false;a.dropAim();sfx('down');toast('You passed out');}}
+      const booth=inBooth();
+      // once the three switches are off, the song only goes out to the bears: it can't make him sleepy during the fight
+      if(V.boss){V.song=true;V.warn=false;lullaby(0);doze=Math.max(0,doze-dt*2);nod=0;}else{lullaby(on?(t>SONG-2.6?2:1):0,booth?.22:1);
+      const warn=!on&&V.left<=WARN;if(warn&&!V.warn){sfx('creak');}if(warn&&Math.ceil(V.left)!==tick){tick=Math.ceil(V.left);sfx('beep');}if(!warn)tick=0;V.warn=warn;
+      if(nod>0){nod-=dt;if(nod<=0){doze=.25;sfx('squeak');toast('You\u2019re awake');}}
+      else{doze=clamp(doze+(booth?-dt/.8:on?dt/SLEEPY:-dt/2.2),0,1);if(doze>=1){nod=NOD;flipping=false;a.dropAim();sfx('down');toast('You passed out');}}}
       if(flipping){if(nearSwitch()&&nod<=0){V.flip+=dt/FLIP;if(V.flip>=1){flipping=false;V.flip=0;V.step++;sfx('unlock');sfx('clang');fx({shake:.35});toast('SWITCH '+V.step+' OF 3');if(V.step<3)chat('p'+V.step);else{chat('p3');begin(false);}}}else if(!nearSwitch()){flipping=false;V.flip=0;}}
       updBig(dt);
-      const n=Math.max(1,Math.ceil(V.left)),h=on?'<span style="color:#ff8fd0">\u266A SONG '+n+'</span>':'<span style="color:#8ff3ff">QUIET '+n+'</span>';if(h!==hud)a.hud(hud=h);},
+      const n=Math.max(1,Math.ceil(V.left)),aw=Math.round((1-doze)*25)*4,h=V.boss?'':'<span style="color:'+(on?'#ff8fd0':V.warn?'#ffb84d':'#b9c2c9')+'">'+(on?'SONG PLAYING  ':'SONG IN  ')+n+'</span><div class="awk'+(aw<50?' lo':'')+'"><i style="width:'+aw+'%"></i></div><small>'+(booth?'SAFE':'AWAKE')+'</small>';if(h!==hud)a.hud(hud=h);},
     use(){if(nearSwitch()&&!flipping){flipping=true;V.flip=.001;sfx('fuse');}},
     prompt:()=>nearSwitch()&&!flipping&&nod<=0?['USE: pull the switch',true]:['',false],
     bar:()=>flipping?V.flip:-1,
@@ -147,9 +153,11 @@ export function play(a){
     blast(x,z){if(!V.boss||!['walk','wind','roar','gloat','charge'].includes(B.st)||Math.hypot(x-big.x,z-big.z)>4.4)return;B.st='daze';B.tm=2.2;say(big,'bigwall',1.8);toast('That only slowed him down');},
     bounce(){sfx('clang');toast('It bounced off. Chips don\u2019t work on him');},
     objective(common){if(V.broken){setObj('end','The song has stopped','');return;}if(nod>0){setObj('nod','Zzz...','');return;}
-      if(doze>.45&&V.song&&!inBooth()){setObj('doze','You\u2019re getting sleepy','Get in a quiet booth');return;}if(common())return;
+      if(!V.boss&&inBooth()){setObj('in'+V.song,'You\u2019re safe in here',V.song?'Go when the song stops':'The song is off. Go');return;}
+      if(!V.boss&&V.song&&!inBooth()){setObj(doze>.45?'doze2':'doze',doze>.45?'You\u2019re falling asleep':'The song is playing','Get in a green booth');return;}if(common())return;
+      if(V.warn&&!inBooth()&&!flipping){setObj('warn','The song is about to start','Get to a green booth');return;}
       if(flipping){setObj('f'+(V.flip*10|0),'Pulling the switch \u2014 '+(V.flip*100|0)+'%','Stay close');return;}
-      if(!V.boss)setObj('s'+V.step+(inBooth()&&V.song?'b':''),inBooth()&&V.song?'Safe from the song in here':'Pull the lit switch \u2014 '+V.step+' of 3 done',inBooth()&&V.song?'Go when it stops':'Look for the column of light');
+      if(!V.boss)setObj('s'+V.step+(inBooth()&&V.song?'b':''),inBooth()&&V.song?'Safe in here, from the song and the guards':'Pull the lit switch \u2014 '+V.step+' of 3 done',inBooth()&&V.song?'Go when it stops':'In the column of light. All three, and the song can\u2019t touch you');
       else if(B.st==='wait'||B.st==='drop')setObj('bw','What was that?','');
       else if(B.st==='wind')setObj('bwind','He\u2019s about to charge','Get behind the music box');
       else if(B.st==='charge')setObj('bch','Move','');

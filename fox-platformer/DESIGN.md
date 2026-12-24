@@ -208,7 +208,7 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 
 Top floor of the tower. A giant music box in the middle plays the lullaby to the whole city. Last chapter of the first story.
 
-**The song works on Fox too.** It plays 10 s, then rests 8 s. While it plays he gets sleepy in about 5.5 s: the picture darkens, his eyelids droop, he slows to half speed. All the way under, he nods off for 2.4 s (no damage by itself). The four mint-green **quiet booths** clear it in under a second. The guards wear earmuffs.
+**The song works on Fox too.** It plays 9 s, then rests 11 s, with a 3 s warning (ticks, amber lights, a message) before it starts. While it plays he falls asleep in about 7 s: an AWAKE bar runs down, the picture darkens, he slows. All the way under, he nods off for 1.8 s. The four mint-green **quiet booths** clear it in under a second. A glass door shuts behind him: guards can't see in, get in or wait outside. The song can't touch him during the boss fight. The guards wear earmuffs.
 
 **Part 1:** pull three switches in order (2.4 s each, stay close). The next one stands in a column of light. Three guards, three chips, one spare on the crates in the south-west corner.
 
@@ -222,6 +222,10 @@ Top floor of the tower. A giant music box in the middle plays the lullaby to the
 **Knocked out:** back to the start, but switches stay off and cracks stay in the music box.
 
 **Stars:** stopped the lullaby, popped the whole squad, no damage.
+
+**Why the machine matters:** it sends the song to every bear. The bears are walking speakers. Only homes with a bear are asleep (1,100 so far), so the rest of the city is awake. Up here the song is at full strength, so it works on Fox.
+
+**Why Kit is still asleep:** Fox threw his bear in the river and it walked home. The song keeps you under until the machine stops. All four chapters are the same night, three days before launch.
 
 **Story:** the city wakes up. Kit phones: he is awake. Then Volt finds that somebody copied the song last night from inside the building, and signed it with her name. Fox asks if it was her. She doesn't answer.
 
