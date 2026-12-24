@@ -1,74 +1,59 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="data:,">
 <meta name="theme-color" content="#07060d">
-<title>Fox Platformer - Ch.1 Neon Alley</title>
-<style>
-html,body{margin:0;height:100%;background:#07060d;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:#e8f6ff}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000}
-#top{left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left))}
-#hp{display:flex;gap:6px}
-.pip{width:22px;height:22px;border-radius:5px;background:#ff3d6e;box-shadow:0 0 10px #ff3d6e;transition:all .25s}
-.pip.off{background:#2a1622;box-shadow:none;opacity:.6}
-#ammo{font-weight:700;font-size:20px;margin-top:2px}
-#objw{position:fixed;left:0;right:0;top:calc(72px + env(safe-area-inset-top));text-align:center;pointer-events:none;padding:0 64px}
-#obj{display:inline-block;background:rgba(5,4,12,.62);border:1px solid #1fe3ff66;border-radius:8px;padding:6px 12px;font-weight:700;font-size:15px;color:#8ff3ff}
-#obj small{display:block;font-weight:400;font-size:12px;color:#c8d6e0;margin-top:2px}
-#hint{left:0;right:0;bottom:calc(200px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#cfe;transition:opacity 1s;padding:0 20px}
-#toast{left:0;right:0;top:32%;text-align:center;font-weight:800;font-size:22px;color:#fff;opacity:0;transition:opacity .35s;padding:0 20px}
-#dmg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(transparent 40%,rgba(255,20,60,.75));opacity:0;transition:opacity .5s}
-.btn{position:fixed;border-radius:50%;border:2px solid #1fe3ffaa;background:rgba(10,12,28,.55);color:#bff;font-weight:800;display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 0 14px #1fe3ff55;font-size:13px;text-align:center;line-height:1.1}
-.btn.down{background:rgba(31,227,255,.4)}
-#bJump{right:calc(16px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:84px;height:84px}
-#bThrow{right:calc(112px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:74px;height:74px;border-color:#ff8a30aa;color:#ffb070;box-shadow:0 0 14px #ff8a3055}
-#bUse{display:none;right:calc(24px + env(safe-area-inset-right));bottom:calc(132px + env(safe-area-inset-bottom));width:70px;height:70px;border-color:#ffe45eaa;color:#ffe45e;box-shadow:0 0 14px #ffe45e44}
-#bUse.hot{animation:pl .7s infinite alternate;background:rgba(255,228,94,.25)}
-@keyframes pl{to{box-shadow:0 0 26px #ffe45e;transform:scale(1.08)}}
-#stick{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:140px;height:140px;border:2px solid #1fe3ff88;border-radius:50%;background:rgba(10,12,28,.4);touch-action:none;box-shadow:0 0 14px #1fe3ff33}
-#knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:#1fe3ff77;border:2px solid #8ff3ff;pointer-events:none}
-#prompt{left:0;right:0;bottom:calc(228px + env(safe-area-inset-bottom));text-align:center;font-weight:800;font-size:16px;color:#ffe45e;display:none}
-#ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,3,10,.8);text-align:center;padding:20px;z-index:5}
-#ov h1{margin:0 0 8px;font-size:32px;letter-spacing:2px}
-#ov p{margin:4px 0;color:#cde;font-size:16px}
-#ov button{margin-top:18px;font-size:20px;font-weight:800;padding:14px 34px;border-radius:12px;border:2px solid #1fe3ff;background:#0b2a35;color:#8ff3ff;touch-action:manipulation}
-#err{position:fixed;left:0;right:0;top:40%;text-align:center;padding:20px;color:#ff9db3;display:none;z-index:9}
-</style>
+<title>CYBERFOX: Neon Alley</title>
+<link rel="preload" as="image" href="title.jpg" media="(max-aspect-ratio:1/1)"><link rel="preload" as="image" href="title-wide.jpg" media="(min-aspect-ratio:1/1)">
+<script>try{if(sessionStorage.foxGo){sessionStorage.removeItem("foxGo");document.documentElement.classList.add("go");}}catch(e){}</script>
+<link rel="stylesheet" href="./style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="dmg"></div>
-<div class="hud" id="top"><div id="hp"></div><div id="ammo"></div></div>
+<div class="hud" id="top"><div id="hp"></div><div id="ammo"></div><div id="fuses"></div></div>
+<div id="low"></div>
 <div id="objw"><div id="obj"></div></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="hint"></div>
 <div id="stick"><div id="knob"></div></div>
-<div class="btn" id="bThrow">THROW<br>&#127821;</div>
+<div class="btn" id="bThrow"><i class="ic pine"></i>THROW</div>
 <div class="btn" id="bJump">JUMP</div>
 <div class="btn" id="bUse">USE</div>
-<div id="ov"><h1 id="ovT"></h1><p id="ovA"></p><p id="ovB"></p><button id="ovBtn">RESTART</button></div>
+<div class="btn" id="bPause" role="button" aria-label="Pause">&#10074;&#10074;</div>
+<div id="ov" class="title" style="display:flex"><h1 id="ovT">CYBERFOX</h1><div id="ovS"></div><p id="ovA">NEON ALLEY</p><p id="ovB">2099. The city sleeps. The bears don&rsquo;t.</p><button id="ovBtn" class="main" disabled>LOADING</button><button id="ovBtn2">RESTART</button><button id="ovNext" style="display:none"></button><div id="ovCh" style="display:none"></div><div id="ovSet"><button id="ovMute" class="sm"></button><button id="ovMus" class="sm"></button></div><a id="ovHome" href="https://steelfoxelectric.com/cyberfox">Back to Steel Fox</a><div id="ovGo"><i></i><b>TAP TO START</b></div></div>
+<div id="radio" role="button" aria-label="Skip Volt's call"><div id="rdB"><div id="rdP"><img src="volt.jpg" alt="Volt"></div><div id="rdT"><b>VOLT//9</b><i></i><p id="rdW"></p></div></div><small>tap to skip</small></div>
 <div id="err">Could not start the game. It needs a modern browser (iOS 16.4+ / recent Chrome) and must be opened from a web server (not a bare file), so the local ./vendor module can load.</div>
 <script>
-addEventListener('error',function(e){if(!window.__foxOK){var d=document.getElementById('err');d.style.display='block';d.textContent+=' ['+(e.message||'load error')+']';}});
+function foxFail(m){var d=document.getElementById('err');if(window.__foxOK||d.style.display==='block')return;d.style.display='block';d.textContent+=' ['+m+']';}
+addEventListener('error',function(e){foxFail(e.message||'load error');});
+setTimeout(function(){foxFail('files did not load');},25000); // slow phone connections need the time; hidden again if the game does start
 </script>
-<script type="module">
+<script type="module" onerror="foxFail('files did not load')">
 import * as THREE from 'three';
-window.__foxOK=true;
+import {initVisuals} from './visuals.js';
+import {call,endCall,updCall,calling} from './radio.js';
+import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
+import {initMotion,strideRate} from './motion.js';
+import {initBooms} from './boom.js';
+import {initRoof} from './rooftop.js';
+import {sfx,mood,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
 
 /* ---------- tuning ---------- */
 const G=24, JUMP=8.7, RUN=6.4, ACC=30, FRIC=17, AIRACC=11, FR=0.38;
-const LANE={x0:11,x1:16.5,speed:1.7};
+const LANE={x0:11,x1:16.5};
+const PATROL=[[4.4,-1],[-3.4,-5.6],[-5.4,-9,-1.75,3.2],[4.4,-6.2],[5.2,3.2],[12.5,0]],PATROL_SPEED=2.8,KO_TIME=9,HUNT_TIME=12,BREAK=[-10.8,-10.2]; // his round: out through the yard, right up to the breaker, then back up the lane. Third and fourth numbers: which way he turns to look, and for how long
 const CONE_FULL={L:9,half:38*Math.PI/180}, CONE_SHORT={L:3.4,half:30*Math.PI/180};
 const R_KO=2.8,R_FLEE=5.2,FUSE_AFTER=0.35;
-const SLEEP=15,WAKE=1.4,CHECK_SPEED=3.2;
+const SLEEP=12,WAKE=1.4,CHECK_SPEED=3.2;
 const DOORX=19.95;
 const ROOM={x0:-19.7,x1:19.5,z0:-11.5,z1:11.5,y0:.5,y1:7.2};
 
@@ -103,6 +88,7 @@ function solid(cx,cz,w,d,top,m,vis=true,y0=0){
 function tex(txt,col,w=256,h=64,bg='rgba(0,0,0,0)'){
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.fillStyle=bg;x.fillRect(0,0,w,h);x.font='bold '+(h*.6|0)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';
+  for(let f=h*.6|0;f>10&&x.measureText(txt).width>w*.9;f--)x.font='bold '+f+'px sans-serif';
   x.shadowColor=col;x.shadowBlur=12;x.fillStyle=col;x.fillText(txt,w/2,h/2+2);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
@@ -133,7 +119,7 @@ sign('SEC DOOR 12 \u25B6','#ffb020',5,1.25,19.7,4.4,-6,-Math.PI/2);
 sign('NO ENTRY','#ff3d6e',4,1,19.7,4.4,6,-Math.PI/2);
 sign('BREAKER','#ffe45e',3,.8,-11,4.4,-11.9,0);
 for(let i=0;i<5;i++){
-  const x=-1.5+i*2.1;bx(1.5,3,1,mat(0x22252d),x,1.5,-11);
+  const x=-1.5+i*2.1;solid(x,-11,1.5,1,3,mat(0x22252d));
   const ledM=neonMat([0x30ff80,0x19e0ff,0xff2fa8,0xffb020,0x30ff80][i],1.8,3+i);
   bx(1.2,.1,.05,ledM,x,2.4,-10.48);bx(1.2,.1,.05,ledM,x,1.7,-10.48);bx(1.2,.1,.05,neonMat(0x30ff80,1.4,5+i),x,1.0,-10.48);
 }
@@ -143,10 +129,10 @@ crate(-8.2,-6.3,2,2,1.0);crate(-14,-5.6,1.8,1.8,1.0);
 solid(-11.5,9.8,6,2.4,2.0,mat(0x2b2f38));bx(6,.08,.1,amberN,-11.5,2.04,8.57);
 crate(-6.4,7.6,1.6,1.6,1.0);
 crate(-2.5,6,2,2,1.0);crate(.2,6.6,1.6,1.6,1.0);crate(-1.5,3.7,1.4,1.4,.8);
-[[-3,-3],[-2.1,-3.9],[9.5,7.2],[4,-9]].forEach(([x,z])=>{
-  solids.push({x0:x-.45,x1:x+.45,z0:z-.45,z1:z+.45,top:1.1});
-  mesh(new THREE.CylinderGeometry(.45,.45,1.1,10),mat(0x3b4a3a),x,.55,z);
-  mesh(new THREE.CylinderGeometry(.47,.47,.1,10),neonMat(0xffb020,1.2),x,.7,z);
+const barrels=[]; // fuel barrels: any blast nearby sets them off, and they set each other off
+[[-3,-3],[-2.1,-3.9],[9.5,7.2],[4,-9],[12.6,2.35],[15.4,-2.35]].forEach(([x,z])=>{
+  const s={x0:x-.45,x1:x+.45,z0:z-.45,z1:z+.45,top:1.1};solids.push(s);
+  barrels.push({s,x,z,live:true,m:[mesh(new THREE.CylinderGeometry(.45,.45,1.1,10),mat(0x3b4a3a),x,.55,z),mesh(new THREE.CylinderGeometry(.47,.47,.1,10),neonMat(0xffb020,1.2),x,.7,z)]});
 });
 // security lane: tall north wall, low south rail
 solid(14,-3.1,12,.4,3.2,mat(0x23212e));
@@ -172,7 +158,8 @@ bx(.14,.6,.1,mat(0xcc2222),.2,.1,.2,panel);
 const pLed=new THREE.MeshBasicMaterial({color:0x30ff60});bx(.2,.2,.1,pLed,-.3,.55,.2,panel);
 bx(.1,.1,.02,mat(0xd8b400),0,-.7,.18,panel);
 bx(2.4,.04,1.2,mat(0xd8b400),PANEL.x,.03,-11.1);
-const beacon=mesh(new THREE.CylinderGeometry(.7,.7,6,12,1,true),new THREE.MeshBasicMaterial({color:0xffe45e,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),PANEL.x,3.5,-10.4);
+const beamG=new THREE.CylinderGeometry(.95,.6,6,24,1,true);{const q=beamG.attributes.position,a=[];for(let i=0;i<q.count;i++)a.push(1,1,1,q.getY(i)>0?0:1);beamG.setAttribute('color',new THREE.Float32BufferAttribute(a,4));}
+const beacon=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),PANEL.x,3.5,-10.4);
 
 /* ---------- fox ---------- */
 const russet=mat(0xc8531c),cream=mat(0xf2dcb8),dark=mat(0x1c1a20),vestM=mat(0x2f3d2c),olive=mat(0x4a5a3a);
@@ -222,14 +209,16 @@ const wireA=bx(.03,.3,.03,mat(0xff3030),.3,.0,-.1,bHead);wireA.rotation.z=-.7;
 const wireB=bx(.03,.26,.03,mat(0x19e0ff),-.3,-.05,-.08,bHead);wireB.rotation.z=.8;
 const bArmL=new THREE.Group(),bArmR=new THREE.Group();bArmL.position.set(-.55,1.0,0);bArmR.position.set(.55,1.0,0);gg.add(bArmL,bArmR);
 cyl(.13,.5,.13,fur,0,-.22,0,bArmL);cyl(.13,.5,.13,fur,0,-.22,0,bArmR);cyl(.15,.1,.15,greenU,0,-.02,0,bArmL);cyl(.15,.1,.15,greenU,0,-.02,0,bArmR);
-bx(.07,.07,.6,neonMat(0x19e0ff,2),0,-.45,.28,bArmR);       // stun baton
+const baton=bx(.07,.07,.6,neonMat(0x19e0ff,2),0,-.45,.28,bArmR);       // stun baton
 const bLegL=new THREE.Group(),bLegR=new THREE.Group();bLegL.position.set(-.22,.5,0);bLegR.position.set(.22,.5,0);gg.add(bLegL,bLegR);
 cyl(.17,.5,.17,fur,0,-.25,0,bLegL);cyl(.17,.5,.17,fur,0,-.25,0,bLegR);bx(.24,.1,.32,greenD,0,-.48,.05,bLegL);bx(.24,.1,.32,greenD,0,-.48,.05,bLegR);
-function makeCone(c){const v=[0,0,0],N=14;for(let i=0;i<=N;i++){const a=-c.half+2*c.half*i/N;v.push(Math.sin(a)*c.L,0,Math.cos(a)*c.L);}
-  const idx=[];for(let i=1;i<=N;i++)idx.push(0,i+1,i);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);return g;}
+function makeCone(c){const v=[0,0,0],N=32;for(let i=0;i<=N;i++){const a=-c.half+2*c.half*i/N;v.push(Math.sin(a)*c.L,0,Math.cos(a)*c.L);}
+  const idx=[];for(let i=1;i<=N;i++)idx.push(0,i+1,i);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);const c4=[];for(let i=0;i<N+2;i++)c4.push(1,1,1,i?.1:.8);g.setAttribute('color',new THREE.Float32BufferAttribute(c4,4));return g;}
 const coneGeoFull=makeCone(CONE_FULL),coneGeoShort=makeCone(CONE_SHORT);
-const coneM=new THREE.MeshBasicMaterial({color:0xff2040,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});
+const coneM=new THREE.MeshBasicMaterial({color:0xff2040,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide,vertexColors:true});
 const cone=new THREE.Mesh(coneGeoFull,coneM);cone.position.y=.06;gg.add(cone);
+const edgeOf=g=>{const e=new THREE.BufferGeometry();e.setAttribute('position',g.attributes.position);return e;},edgeFull=edgeOf(coneGeoFull),edgeShort=edgeOf(coneGeoShort),edgeM=new THREE.LineBasicMaterial({color:0xff5a70,transparent:true,opacity:.75,depthWrite:false});
+const edge=new THREE.LineLoop(edgeFull,edgeM);edge.frustumCulled=false;edge.layers.set(1);cone.add(edge);
 function sprite(txt,col,s){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.font='bold 54px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=6;x.strokeStyle='#000';x.strokeText(txt,32,34);x.fillStyle=col;x.fillText(txt,32,34);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));m.scale.set(s,s,1);m.visible=false;m.renderOrder=9;scene.add(m);return m;}
 const spEx=sprite('!','#ff3d6e',1),spQ=sprite('?','#8ff3ff',.9),spZ=sprite('Z','#8ff3ff',.9);
@@ -240,106 +229,173 @@ const gShadow=new THREE.Mesh(SHG,shadowM);gShadow.scale.setScalar(1.3);gShadow.r
 const card=new THREE.Group();scene.add(card);card.visible=false;
 bx(.5,.05,.32,mat(0xe8eef4),0,0,0,card);bx(.5,.06,.08,new THREE.MeshBasicMaterial({color:0x19e0ff}),0,0,.06,card);bx(.1,.06,.1,new THREE.MeshBasicMaterial({color:0xffe45e}),-.15,0,-.07,card);
 
+const MO=initMotion({foxG,fox:{body,head,armL,armR,legL,legR,tail},gg,bear:{head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,baton}});
+
 /* ---------- particles / grenades ---------- */
 const pMats={trail:new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}),
   spark:new THREE.MeshBasicMaterial({color:0xffe080,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),
+  drop:new THREE.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:.6,depthWrite:false}),
   smoke:new THREE.MeshBasicMaterial({color:0x40404c,transparent:true,opacity:.55,depthWrite:false}),
   elec:new THREE.MeshBasicMaterial({color:0x66ccff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false})};
 const parts=[];for(let i=0;i<110;i++){const m=new THREE.Mesh(BOXG,pMats.spark);m.visible=false;scene.add(m);parts.push({m,life:0,max:1,s:.1,vx:0,vy:0,vz:0,g:0});}
 let pi=0;
 function emit(kind,x,y,z,vx,vy,vz,life,s,g=0){const p=parts[pi++%parts.length];p.m.material=pMats[kind];p.m.position.set(x,y,z);p.vx=vx;p.vy=vy;p.vz=vz;p.life=p.max=life;p.s=s;p.g=g;p.m.visible=true;}
+function splash(x,y,z,n,v){for(let i=0;i<n;i++){const a=Math.random()*6.283;emit('drop',x+Math.cos(a)*.12,y+.05,z+Math.sin(a)*.12,Math.cos(a)*v*(.4+Math.random()*.6),v*(.6+Math.random()*.8),Math.sin(a)*v*(.4+Math.random()*.6),.32,.055,12);}}
 function updParts(dt){for(const p of parts){if(p.life<=0)continue;p.life-=dt;if(p.life<=0){p.m.visible=false;continue;}
   p.vy-=p.g*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;const k=p.life/p.max;p.m.scale.setScalar(p.s*(p.m.material===pMats.smoke?2-k:k));}}
 const nadeGeo=new THREE.SphereGeometry(.17,8,6),nadeM=mat(0xc9a21a),leafM=mat(0x2f8a2f);
 const fuseM=new THREE.MeshBasicMaterial({color:0xff3010});
 const streakM=new THREE.MeshBasicMaterial({color:0xffb050,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false});
-const nades=[],fx=[];
-const flashM=new THREE.MeshBasicMaterial({color:0xffc060,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false});
+const nadeLeafG=new THREE.ConeGeometry(.08,.2,4),nadeFuseG=new THREE.SphereGeometry(.05,6,4);
+const nades=[];let slowT=0;
+const ROOF=initRoof({scene,solids,solid,bx,mat,neonMat,signs,sign,emit,sfx,nadeGeo,nadeM,toast:s=>toast(s),quake:v=>{shake=Math.max(shake,v);},onGift:()=>{ammo+=3;drawAmmo();sfx('pick');toast('+3 grenades');},getFox:()=>fox});
+const BOOM=initBooms(scene),shock={x:0,y:0,z:0,t:9,flash:0};let stopT=0,kick=0;
 function explode(n){
-  const {x,y,z}=n.p;boomL.position.set(x,y+1,z);boomL.intensity=260;shake=.6;
-  const f=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),flashM.clone());f.position.set(x,y+.3,z);scene.add(f);
-  const r=new THREE.Mesh(new THREE.RingGeometry(.92,1,32),new THREE.MeshBasicMaterial({color:0xff7a30,transparent:true,depthWrite:false,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.set(x,.06,z);scene.add(r);
-  fx.push({f,r,t:0});
-  for(let i=0;i<26;i++){const a=Math.random()*6.28,s=3+Math.random()*7;emit('spark',x,y+.3,z,Math.cos(a)*s,2+Math.random()*7,Math.sin(a)*s,.5+Math.random()*.5,.16,18);}
-  for(let i=0;i<12;i++){const a=Math.random()*6.28,s=Math.random()*2.5;emit('smoke',x,y+.4,z,Math.cos(a)*s,1+Math.random()*2.5,Math.sin(a)*s,1.2+Math.random()*.8,.5);}
+  const {x,y,z}=n.p,big=n.big||1,near=clamp(1.25-Math.hypot(fox.x-x,fox.z-z)/20,.35,1);boomL.position.set(x,y+1.2,z);boomL.intensity=300*big;
+  shake=Math.min(1.15,Math.max(shake,.95*near*big));kick=Math.max(kick,near);
+  const again=shock.t<.45;Object.assign(shock,{x,y:y+.6,z,t:0,flash:again?0:.22*near});if(!again)stopT=.07; // one short freeze and one flash per chain, never a strobe
+  BOOM.boom(x,y,z,big,n.big?[0x8a2f1c,0x5a2014,0xd8b400,0x39393f]:undefined);
+  sfx('boom',near);if(navigator.vibrate)try{navigator.vibrate([90,40,60]);}catch(_){}
+  ROOF.hit(x,z);
+  for(const b of barrels)if(b.live&&Math.hypot(b.x-x,b.z-z)<3.4&&!segHit(x,z,b.x,b.z)){b.live=false;booms.push({b,t:.08+Math.random()*.08});}
   const dg=Math.hypot(guard.x-x,guard.z-z),df=Math.hypot(fox.x-x,fox.z-z);
-  if(guard.state!=='ko'){if(dg<R_KO)guardKO();else if(dg<R_FLEE)guardFlee(x,z);}
-  if(df<2.4&&Math.abs(fox.y-y)<2.5){toast('Ouch! Too close!');hurtFox(x,z);}
+  if(guard.state!=='ko'&&!segHit(x,z,guard.x,guard.z)){if(dg<R_KO)guardKO();else if(dg<R_FLEE)guardFlee(x,z);}
+  if(df<2.4&&Math.abs(fox.y-y)<2.5&&!segHit(x,z,fox.x,fox.z)){toast('Too close');hurtFox(x,z,'blast');}
 }
+const booms=[];
+function updBooms(dt){for(let i=booms.length-1;i>=0;i--){const q=booms[i];if((q.t-=dt)>0)continue;booms.splice(i,1);const b=q.b,k=solids.indexOf(b.s);if(k>=0)solids.splice(k,1);for(const m of b.m)m.visible=false;stats.barrels=(stats.barrels||0)+1;explode({p:{x:b.x,y:.4,z:b.z},big:1.25});}}
 function updFx(dt){
-  for(let i=fx.length-1;i>=0;i--){const e=fx[i];e.t+=dt;const k=e.t/.45;
-    e.f.scale.setScalar(.5+k*R_KO*.8);e.f.material.opacity=Math.max(0,1-k*1.6);
-    e.r.scale.setScalar(R_FLEE*Math.min(1,k*3));e.r.material.opacity=Math.max(0,.8-k*1.3);
-    if(k>=1){scene.remove(e.f,e.r);e.f.geometry.dispose();e.f.material.dispose();e.r.geometry.dispose();e.r.material.dispose();fx.splice(i,1);}}
-  boomL.intensity=Math.max(0,boomL.intensity-dt*700);
+  BOOM.update(dt);shock.t+=dt;kick*=Math.exp(-7*dt);
+  boomL.intensity=boomL.intensity<2?0:boomL.intensity*Math.exp(-6*dt);
 }
+
+/* ---------- live water: a cut cable electrifies the puddle at the breaker while the power is on ---------- */
+const WET={x:-11,z:-10,r:2.6,on:1.5,off:1.6,warn:.45};
+const wetM=new THREE.MeshBasicMaterial({color:0x2a9dff,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending});
+const wetD=new THREE.Mesh(new THREE.RingGeometry(0,WET.r,28),wetM);wetD.rotation.x=-Math.PI/2;wetD.position.set(WET.x,.045,WET.z);scene.add(wetD);
+let wetT=0,wetLive=false,buzzT=0;
+function updWet(dt){wetT=(wetT+dt)%(WET.on+WET.off);wetLive=power&&wetT<WET.on;const warn=power&&wetT>WET.on+WET.off-WET.warn;
+  wetM.opacity=wetLive?.5+.25*Math.sin(wetT*47):warn?(Math.sin(wetT*60)>0?.35:.08):power?.1:.03;
+  const d=Math.hypot(fox.x-WET.x,fox.z-WET.z);
+  if(wetLive&&Math.random()<dt*26){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*WET.r;emit('elec',WET.x+Math.cos(a)*r,.1,Math.max(-11.6,WET.z+Math.sin(a)*r),(Math.random()-.5)*3,1.5+Math.random()*2.5,(Math.random()-.5)*3,.3,.1,8);}
+  if(wetLive&&d<11&&(buzzT-=dt)<0){buzzT=.16;sfx('buzz');}
+  if(wetLive&&d<WET.r-.1&&fox.y<.12&&fox.inv<=0){toast('Cross when the sparks stop');hurtFox(WET.x,WET.z-.6,'shock');}}
+
+/* ---------- glowing fuses to collect: some easy, some cheeky ---------- */
+const FUSES=[[-8,0,1],[-14,-5.6,1.7],[.2,6.6,1.7],[-6.4,7.6,1.7],[-13.6,9.8,2.7],[5.5,-8,.7],[9,6,1.9],[17.8,-2,.7],[3.4,10.4,3.9],[8.6,10.4,4.6]].map(([x,z,y])=>{
+  const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);const c=new THREE.MeshBasicMaterial({color:0x5ff0ff}),k=mat(0xd8dde2);
+  cyl(.13,.36,.13,c,0,0,0,g);cyl(.16,.12,.16,k,0,.22,0,g);cyl(.16,.12,.16,k,0,-.22,0,g);return {g,x,y,z,got:false};});
+let fuseN=0;
+function drawFuses(){$('fuses').textContent='FUSES  '+fuseN+' / '+FUSES.length;}
+function updFuses(dt){for(const f of FUSES){if(f.got)continue;f.g.rotation.y+=dt*3;f.g.rotation.z=.35;f.g.position.y=f.y+Math.sin(gameT*3+f.x)*.1;
+  if(Math.hypot(fox.x-f.x,fox.z-f.z)<.95&&Math.abs(fox.y+.7-f.y)<1.15){f.got=true;f.g.visible=false;fuseN++;drawFuses();sfx('fuse');for(let i=0;i<10;i++)emit('elec',f.x,f.y,f.z,(Math.random()-.5)*5,Math.random()*4,(Math.random()-.5)*5,.4,.1,9);if(fuseN===FUSES.length)toast('All fuses found');}}}
+
+/* ---------- the bear's glitchy voice box ---------- */
+// polite and quiet on purpose: they mean every word
+const LINES={patrol:["All quiet.", "Nobody should be awake.", "It is very late.", "I can hear breathing.", "We hold you close."],alert:["You are up late.", "Hello, little one.", "I see you."],sleep:["Good night."],flee:["No. No, no."],return:["Much better."],search:["It is past your bedtime.", "I know you are here.", "You can come out now."],card:["That is mine.", "Give it back, please."],home:["He will get tired.", "Good night, then."],caught:["There you are.", "Shhh. Go to sleep."],check:["Something is broken."],wake:["It got dark."]};
+const sayC=document.createElement('canvas');sayC.width=640;sayC.height=112;const sayT=new THREE.CanvasTexture(sayC);sayT.colorSpace=THREE.SRGBColorSpace;
+const sayS=new THREE.Sprite(new THREE.SpriteMaterial({map:sayT,transparent:true,depthTest:false,toneMapped:false}));sayS.visible=false;sayS.renderOrder=10;scene.add(sayS);
+let sayFor=0,sayNext=4,sayLast='';
+function say(k,len=2.4){const L=LINES[k];if(!L)return;let t=L[Math.random()*L.length|0];if(t===sayLast&&L.length>1)t=L[(L.indexOf(t)+1)%L.length];sayLast=t;
+  const x=sayC.getContext('2d');x.clearRect(0,0,640,112);let f=34;do{x.font='bold '+f+'px ui-monospace,Menlo,monospace';f-=2;}while(x.measureText(t).width>590);
+  const w=x.measureText(t).width+44,l=320-w/2;x.fillStyle='rgba(8,9,20,.88)';x.strokeStyle='#ff5a4a';x.lineWidth=4;x.fillRect(l,14,w,66);x.strokeRect(l,14,w,66);x.beginPath();x.moveTo(306,80);x.lineTo(320,104);x.lineTo(334,80);x.fillStyle='#ff5a4a';x.fill();
+  x.fillStyle='#ffe9df';x.textAlign='center';x.textBaseline='middle';x.fillText(t,320,49);sayT.needsUpdate=true;sayFor=len;sfx('talk');}
+let sayState='patrol';
+function updSay(dt){const st=guard.state;if(st!==sayState){sayState=st;if(st==='hug')say('caught');else if(guard.thief&&(st==='wake'||st==='alert')){guard.thief=false;say('card');}else if(guard.hug&&st==='alert')guard.hug=false;else if(st!=='patrol'&&LINES[st])say(st);sayNext=5+Math.random()*4;}
+  if(st==='patrol'&&(sayNext-=dt)<0){sayNext=7+Math.random()*6;if(Math.hypot(fox.x-guard.x,fox.z-guard.z)<24)say('patrol',3);}
+  sayFor-=dt;sayS.visible=sayFor>0&&camera.position.distanceTo(guard)>4.5;const k=clamp(camera.position.distanceTo(sayS.position)*.34,3.2,7.5)*(innerWidth<innerHeight?.9:1.15);sayS.scale.set(k,k*.175,1);sayS.position.set(guard.x,(st==='ko'?1.9:st==='sleep'?2.7:3.3)+k*.05,guard.z);}
 
 /* ---------- state ---------- */
 const fox={x:-14,y:0,z:3,vx:0,vy:0,vz:0,ry:Math.PI/2,grounded:true,coyote:0,anim:0,squash:0,inv:0,cd:0,arm:0,hp:3};
-const guard={x:LANE.x0,z:0,h:Math.PI/2,vx:0,vz:0,dir:1,pause:0,state:'patrol',prev:'patrol',timer:0,meter:0,t:0,phase:'',tx:0,anim:0,rd:0,pitch:0,base:0};
-let ammo=3,state='play',power=true,powerT=0,shake=0,doorOpen=0,doorOpening=false,pickupGot=false,jumpBuf=0,gameT=0,pathUsed='',stats={},objKey='',paused=false;
+const guard={x:LANE.x0,y:1,z:0,h:Math.PI/2,vx:0,vz:0,wp:0,pause:0,state:'patrol',prev:'patrol',timer:0,meter:0,t:0,phase:'',tx:0,anim:0,downT:0,scan:0,look:null,hv:0,sp:0,koT:9,calm:0,lost:0,hug:false,doorWoke:false,thief:false};
+let ammo=3,state='play',power=true,powerT=0,shake=0,doorOpen=0,doorOpening=false,doorSnd=0,pickupGot=false,jumpBuf=0,gameT=0,pathUsed='',stats={},objKey='',paused=false;
 let hasKey=false,cardDropped=false,cardX=0,cardZ=0,pendingReset=false,losses=0,camYaw=Math.PI/2,inX=0,inY=0,throwReq=false,interactReq=false;
-// Soft camera auto-recenter (there is no manual look control; the camera only ever moved by auto-follow).
-// After RC.delay s with no change in stick input (or with the stick released) the camera eases back behind the fox's facing
-// along the shortest arc: damped lerp (rate k) with an angular-speed cap. Released: fast. Stick held pointing away from the
-// camera (>~20deg off): slower, and the stick->world mapping (ctrlYaw) is frozen while the camera swings, so steering does not
-// chase the camera (no spiral). The freeze ends on release or a clear stick change; the mapping then eases back to the camera.
-const RC={delay:.6,kRel:5,capRel:4,kHeld:2.5,capHeld:2.0,freezeAng:.35};
-let ctrlYaw=Math.PI/2,camIdle=0,rcFrozen=false,rcEase=false,rcRef=[0,0];
+// ---- camera: drag anywhere on the picture to look around. On its own it only turns gently with you when you run sideways ----
+// The stick is always relative to what is on screen. Arm length eases (quick in, slow out) and jumps do not bob the view.
+const CAM={dist:7.6,pitch:.5,pMin:.16,pMax:1.05,turn:1.0,hold:1.4};
+let camPitch=CAM.pitch,camArm=1,camHold=0,camGY=0,lookId=null,lookX=0,lookY=0;const camLead=[0,0];
 const camAnchor=new THREE.Vector3(),camLook=new THREE.Vector3(),dbg={camMin:[1e9,1e9,1e9],camMax:[-1e9,-1e9,-1e9]};
 const pick=new THREE.Group();scene.add(pick);
 {const m=mesh(nadeGeo,nadeM,0,0,0,pick);m.scale.set(1.6,2,1.6);mesh(new THREE.ConeGeometry(.12,.3,4),leafM,0,.45,0,pick);pick.position.set(-11.5,3.8,9.8);
  mesh(new THREE.TorusGeometry(.45,.03,6,20),new THREE.MeshBasicMaterial({color:0xffe45e}),0,0,0,pick).rotation.x=Math.PI/2;}
 
 function doorUnlocked(){return hasKey||!power;}
-function guardKO(){guard.state='ko';guard.vx=guard.vz=0;guard.rd=0;cardDropped=true;cardX=clamp(guard.x,9,18);cardZ=guard.z+1.0;card.visible=true;toast('Bear knocked out! He dropped a keycard');}
-function guardFlee(x,z){guard.state='flee';guard.phase='run';guard.tx=x<guard.x?18.2:9.6;guard.timer=0;guard.rd=0;toast('The bear bolts!');}
-function hurtFox(ax,az){
+function guardKO(){BOOM.fluff(guard.x,1.2,guard.z);guard.koT=0;guard.state='ko';guard.vx=guard.vz=0;guard.downT=KO_TIME;guard.doorWoke=guard.thief=false;slowT=.55;sfx('ko');
+  if(cardDropped){toast('Down again. Not for long');return;}cardDropped=true;
+  {const at=[[0,1],[0,-1],[1,0],[-1,0],[0,0]].map(([a,b])=>[clamp(guard.x+a,-19,18.5),clamp(guard.z+b,-10.6,10.6)]).find(([a,b])=>!blocked(a,b,0))||[guard.x,guard.z];cardX=at[0];cardZ=at[1];}
+  card.visible=true;toast('He dropped a keycard. Be quick, he\u2019ll reboot');}
+function guardFlee(x,z){const g=guard,dx=g.x-x,dz=g.z-z,d=Math.hypot(dx,dz)||1;g.state='flee';g.phase='run';g.timer=1.1;g.vx=g.vz=0;way=null;g.tx=clamp(g.x+dx/d*6,-18.5,18);g.tz=clamp(g.z+dz/d*6,-10.4,10.4);toast('That hurt him');}
+// a noise or a theft he can't ignore: whatever he was doing, he comes for you
+function rouse(t){const g=guard,s=g.state;if(s==='ko'||s==='sleep'){g.state='wake';g.timer=t;g.downT=0;g.doorWoke=true;}else if(s==='wake')g.doorWoke=true;else if(s!=='hug'&&s!=='alert'&&s!=='chase'){g.state='alert';g.timer=.6;g.prev='chase';g.vx=g.vz=0;}}
+let lastHit='';
+function hurtFox(ax,az,why='bear'){
   if(fox.inv>0||state!=='play')return;
-  fox.hp--;fox.inv=1.8;stats.hits=(stats.hits||0)+1;
+  fox.hp--;fox.inv=1.8;sfx(why==='blast'?'hurt':'zap');lastHit=why;if(why==='bear')stats.hits=(stats.hits||0)+1;
   const dx=fox.x-ax,dz=fox.z-az,d=Math.hypot(dx,dz)||1;fox.vx=dx/d*11;fox.vz=dz/d*11;fox.vy=5;fox.grounded=false;
   $('dmg').style.opacity=1;setTimeout(()=>$('dmg').style.opacity=0,120);shake=.5;drawHP();
   if(fox.hp<=0){pendingReset=true;losses++;}
 }
-function drawHP(){$('hp').innerHTML=[0,1,2].map(i=>'<div class="pip'+(i<fox.hp?'':' off')+'"></div>').join('');}
-function drawAmmo(){$('ammo').textContent='\uD83C\uDF4D \u00D7 '+ammo;}
+function drawHP(){document.body.classList.toggle('low',fox.hp===1);$('hp').innerHTML=[0,1,2].map(i=>'<div class="pip'+(i<fox.hp?'':' off')+'"></div>').join('');}
+function drawAmmo(){$('ammo').innerHTML='<i class="ic pine"></i>'+ammo;}
 let toastT=0;
 function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1900);}
 function setObj(k,a,b){if(k===objKey)return;objKey=k;$('obj').innerHTML=a+(b?'<small>'+b+'</small>':'');}
 function updObjective(){
   const s=guard.state;
-  if(doorOpen>=.5||doorOpening)setObj('open','Door unlocked \u2014 go!','Run through the door');
+  if(doorOpening&&doorOpen<.5)setObj('slow','The door is slow \u2014 keep moving',s==='ko'?'Almost there':hasKey?'He wants his card back':'The noise is waking the bear');
+  else if(s==='hug')setObj('hug','He\u2019s got you','');
+  else if(hasKey&&(s==='wake'||s==='alert'||s==='chase')&&!doorOpening)setObj('run','Get to the door','He wants his card back');
+  else if(s==='chase')setObj('chase','Run','Get out of sight, climb up high, or throw a grenade');
+  else if(doorOpen>=.5||doorOpening)setObj('open','Door unlocked \u2014 go','Run through the door');
   else if(!power&&s==='sleep')setObj('s'+Math.ceil(guard.timer),'Power\u2019s out \u2014 door unlocked, go!','The bear sleeps for '+Math.ceil(guard.timer)+'s, then checks the breaker');
-  else if(!power)setObj('awake','The bear is awake \u2014 he\u2019s heading to the breaker!','Stay out of his short light, hurry to the door');
+  else if(!power&&s==='ko')setObj('free','Door unlocked \u2014 go','He\u2019s out cold');
+  else if(!power)setObj('awake','The bear is awake \u2014 he\u2019s heading to the breaker','Stay out of his short light, hurry to the door');
   else if(hasKey)setObj('key','Got the keycard \u2014 open the door','Go to the door and tap USE');
-  else if(cardDropped)setObj('drop','Grab the keycard he dropped','Walk over the glowing card');
-  else setObj('start','Get through the security door','Knock out the bear \uD83C\uDF4D for his keycard, or find the breaker \u26A1');
+  else if(cardDropped&&s==='ko')setObj('d'+Math.ceil(guard.downT),'Grab the keycard he dropped','He reboots in '+Math.ceil(guard.downT)+'s');
+  else if(cardDropped)setObj('drop','Grab the keycard he dropped','He\u2019s up, and he\u2019s looking for you');
+  else setObj('start','Get through the security door','Knock out the bear for his keycard, or find the breaker');
 }
 function reset(){
   fox.x=-14;fox.y=0;fox.z=3;fox.vx=fox.vy=fox.vz=0;fox.ry=Math.PI/2;fox.inv=0;fox.cd=0;fox.hp=3;fox.grounded=true;
-  Object.assign(guard,{x:LANE.x0,z:0,h:Math.PI/2,vx:0,vz:0,dir:1,pause:.5,state:'patrol',prev:'patrol',timer:0,meter:0,rd:0,pitch:0});
+  Object.assign(guard,{x:LANE.x0,z:0,h:Math.PI/2,vx:0,vz:0,wp:0,pause:.9,state:'patrol',prev:'patrol',timer:0,meter:0,downT:0,scan:0,look:null,hv:0,sp:0,koT:9,calm:0,lost:0,hug:false,doorWoke:false,thief:false});MO.reset();ROOF.reset();
   for(const n of nades){scene.remove(n.g,n.s);}nades.length=0;
-  for(const e of fx){scene.remove(e.f,e.r);}fx.length=0;for(const p of parts){p.life=0;p.m.visible=false;}
-  ammo=3;power=true;powerT=0;doorOpen=0;doorOpening=false;pickupGot=false;gameT=0;pathUsed='';objKey='';stats={thrown:0,hits:0};
+  BOOM.clear();shock.t=9;stopT=kick=0;boomL.intensity=0;for(const p of parts){p.life=0;p.m.visible=false;}
+  booms.length=0;for(const b of barrels){b.live=true;for(const m of b.m)m.visible=true;if(!solids.includes(b.s))solids.push(b.s);}
+  for(const f of FUSES){f.got=false;f.g.visible=true;}fuseN=0;drawFuses();wetT=0;slowT=0;sayFor=0;sayNext=2.5;sayState='patrol';sayS.visible=false;
+  endCall();ammo=3;power=true;powerT=0;doorOpen=0;doorOpening=false;pickupGot=false;gameT=0;pathUsed='';objKey='';stats={thrown:0,hits:0};
   hasKey=false;cardDropped=false;card.visible=false;pendingReset=false;
   pick.visible=true;state='play';$('ov').style.display='none';shake=0;
-  camYaw=Math.PI/2;ctrlYaw=camYaw;camIdle=0;rcFrozen=false;rcEase=false;rcRef=[0,0];camAnchor.set(fox.x,fox.y,fox.z);camLook.set(fox.x+2,1,fox.z);
+  camYaw=Math.PI/2;camPitch=CAM.pitch;camArm=1;camHold=0;camGY=0;camLead[0]=camLead[1]=0;camAnchor.set(fox.x,fox.y,fox.z);camLook.set(fox.x+2,1,fox.z);
   drawHP();drawAmmo();updObjective();
 }
 function win(){
-  state='win';$('ov').style.display='flex';$('ovBtn').textContent='RESTART';
+  state='win';clearInput();winMenu(1);call([pathUsed==='power'?'power':'boom','a','b','xb','c','xc','d'],()=>{$('ov').style.display='flex';sfx('win');}); // Volt calls first, then the score
   $('ovT').textContent='LEVEL COMPLETE';$('ovT').style.color='#8ff3ff';
-  $('ovA').textContent=pathUsed==='power'?'\u26A1 Stealth route \u2014 you cut the power':'\uD83C\uDF4D Loud route \u2014 keycard from the bear';
-  $('ovB').textContent='Time '+gameT.toFixed(1)+'s \u00B7 grenades thrown '+stats.thrown+' \u00B7 spotted '+stats.hits+'x \u00B7 '+(pathUsed==='power'?'try the grenade route!':'try the breaker route!');
+  const stars=1+(fuseN===FUSES.length?1:0)+(fox.hp===3?1:0),route=pathUsed==='power'?'power':'boom';let best=0;
+  try{localStorage.setItem('foxPath',route);best=+localStorage.getItem('foxBest_'+route)||0;if(!best||gameT<best)localStorage.setItem('foxBest_'+route,gameT.toFixed(2));}catch(_){}
+  $('ovS').innerHTML=[0,1,2].map(i=>'<span class="'+(i<stars?'':'no')+'" style="animation-delay:'+(.15+i*.22)+'s">'+(i<stars?'\u2605':'\u2606')+'</span>').join('');
+  $('ovA').textContent=(route==='power'?'Stealth route':'Loud route')+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 NEW BEST':' \u00B7 best '+best.toFixed(1)+'s');
+  $('ovB').innerHTML=[[1,'Got out','done'],[fuseN===FUSES.length,'Every fuse',fuseN+' / '+FUSES.length],[fox.hp===3,'No damage',fox.hp===3?'done':(3-fox.hp)+' hit'+(fox.hp===2?'':'s')]].map(([y,a,b])=>'<span class="r'+(y?' y':'')+'"><span><b>\u2605</b>'+a+'</span><span>'+b+'</span></span>').join('');
 }
-$('ovBtn').addEventListener('click',()=>{if(paused){resume();return;}reset();});
+$('ovBtn').addEventListener('click',()=>{if(paused&&$('ov').classList.contains('title')){$('ov').style.display='none';call(['n1','n2','n3'],resume);return;}if(paused){resume();return;}reset();});
+function drawMute(){$('ovMute').textContent=isMuted()?'SOUND: OFF':'SOUND: ON';$('ovMus').textContent=musicOff()?'MUSIC: OFF':'MUSIC: ON';$('ovMus').style.display=isMuted()?'none':'';}drawMute();
+$('ovMus').addEventListener('click',()=>{setMusicOff(!musicOff());drawMute();});
+$('ovMute').addEventListener('click',()=>{setMuted(!isMuted());drawMute();});
+$('ovBtn2').addEventListener('click',()=>{resume();reset();});
 
 /* ---------- physics helpers ---------- */
 function blocked(x,z,y){for(const s of solids)if(x+FR>s.x0&&x-FR<s.x1&&z+FR>s.z0&&z-FR<s.z1&&y<s.top-.12)return true;return false;}
-function floorAt(x,z,y){let b=0;for(const s of solids)if(x+FR*.8>s.x0&&x-FR*.8<s.x1&&z+FR*.8>s.z0&&z-FR*.8<s.z1&&s.top<=y+.1&&s.top>b)b=s.top;return b;}
+function floorAt(x,z,y){let b=0;for(const s of solids)if(x+FR>s.x0&&x-FR<s.x1&&z+FR>s.z0&&z-FR<s.z1&&s.top<=y+.13&&s.top>b)b=s.top;return b;}
+// safety net: if the fox ever overlaps a solid (shoved by the bear, odd landings), slide him out the nearest side
+function unstick(){for(const s of solids){if(fox.y>=s.top-.12)continue;const a=fox.x+FR-s.x0,b=s.x1-fox.x+FR,c=fox.z+FR-s.z0,d=s.z1-fox.z+FR,m=Math.min(a,b,c,d);if(m<=0)continue;
+  if(m===a)fox.x=s.x0-FR-.001;else if(m===b)fox.x=s.x1+FR+.001;else if(m===c)fox.z=s.z0-FR-.001;else fox.z=s.z1+FR+.001;}}
 function segHit(ax,az,bx_,bz){for(const s of solids){if(s.top<1.3)continue;let t0=0,t1=1;const dx=bx_-ax,dz=bz-az;
   for(const [p,q,lo,hi] of [[ax,dx,s.x0,s.x1],[az,dz,s.z0,s.z1]]){if(Math.abs(q)<1e-9){if(p<lo||p>hi){t0=2;break;}}else{let a=(lo-p)/q,b=(hi-p)/q;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);}}
   if(t0<=t1&&t0<=1)return true;}return false;}
+function rayDist(x,z,a,L){const dx=Math.sin(a)*L,dz=Math.cos(a)*L;let best=1;for(const s of solids){if(s.top<1.3)continue;let t0=0,t1=1;
+  for(const [p,q,lo,hi] of [[x,dx,s.x0,s.x1],[z,dz,s.z0,s.z1]]){if(Math.abs(q)<1e-9){if(p<lo||p>hi)t0=2;}else{let a_=(lo-p)/q,b_=(hi-p)/q;if(a_>b_)[a_,b_]=[b_,a_];t0=Math.max(t0,a_);t1=Math.min(t1,b_);}}
+  if(t0<=t1&&t0<best)best=t0;}return best*L;}
+function shapeCone(){const C=curCone(),p=cone.geometry.attributes.position,N=p.count-2;for(let i=0;i<=N;i++){const a=-C.half+2*C.half*i/N,d=rayDist(guard.x,guard.z,guard.h+a,C.L);p.setXYZ(i+1,Math.sin(a)*d,0,Math.cos(a)*d);}p.needsUpdate=true;}
 function curCone(){return power?CONE_FULL:CONE_SHORT;}
 function sees(){const C=curCone(),dx=fox.x-guard.x,dz=fox.z-guard.z,d=Math.hypot(dx,dz);if(d>C.L)return false;if(d<.5)return true;
   const dot=(dx*Math.sin(guard.h)+dz*Math.cos(guard.h))/d;if(dot<Math.cos(C.half))return false;if(fox.y>2.5)return false;
@@ -348,7 +404,7 @@ function sees(){const C=curCone(),dx=fox.x-guard.x,dz=fox.z-guard.z,d=Math.hypot
 function camClip(o,d){let t=1;
   for(const ax of ['x','y','z']){const lo=ax==='x'?ROOM.x0:ax==='y'?ROOM.y0:ROOM.z0,hi=ax==='x'?ROOM.x1:ax==='y'?ROOM.y1:ROOM.z1;
     if(d[ax]>1e-6)t=Math.min(t,(hi-o[ax])/d[ax]);else if(d[ax]<-1e-6)t=Math.min(t,(lo-o[ax])/d[ax]);}
-  for(const s of solids){const m=.35;let t0=0,t1=1;
+  for(const s of solids){if(s.top<1.5)continue;const m=o.x>s.x0-.35&&o.x<s.x1+.35&&o.z>s.z0-.35&&o.z<s.z1+.35?.04:.35;let t0=0,t1=1;
     const bb=[[o.x,d.x,s.x0-m,s.x1+m],[o.y,d.y,-1,s.top+m],[o.z,d.z,s.z0-m,s.z1+m]];let miss=false;
     for(const [p,q,lo,hi] of bb){if(Math.abs(q)<1e-9){if(p<lo||p>hi){miss=true;break;}}else{let a=(lo-p)/q,b=(hi-p)/q;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);}}
     if(!miss&&t0<=t1&&t0>0&&t0<t)t=t0;}
@@ -361,131 +417,153 @@ function stickSet(e){const r=stickEl.getBoundingClientRect(),cx=r.left+r.width/2
   let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d;}
   sv=[dx/R,dy/R];knob.style.transform='translate('+dx+'px,'+dy+'px)';}
 function stickEnd(e){if(e.pointerId!==stickId)return;stickId=null;sv=[0,0];knob.style.transform='';}
-stickEl.addEventListener('pointerdown',e=>{e.preventDefault();if(stickId!==null)return;stickId=e.pointerId;try{stickEl.setPointerCapture(e.pointerId);}catch(_){}stickSet(e);hideHint();});
+stickEl.addEventListener('pointerdown',e=>{e.preventDefault();if(stickId!==null)return;stickId=e.pointerId;try{stickEl.setPointerCapture(e.pointerId);}catch(_){}stickSet(e);});
 stickEl.addEventListener('pointermove',e=>{if(e.pointerId===stickId)stickSet(e);});
 stickEl.addEventListener('pointerup',stickEnd);stickEl.addEventListener('pointercancel',stickEnd);
 function btn(id,fn){const el=$(id);const ids=new Set();
-  el.addEventListener('pointerdown',e=>{e.preventDefault();ids.add(e.pointerId);try{el.setPointerCapture(e.pointerId);}catch(_){}el.classList.add('down');hideHint();fn();});
+  el.addEventListener('pointerdown',e=>{e.preventDefault();ids.add(e.pointerId);try{el.setPointerCapture(e.pointerId);}catch(_){}el.classList.add('down');fn();});
   const up=e=>{ids.delete(e.pointerId);if(!ids.size)el.classList.remove('down');};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);}
-btn('bJump',()=>{jumpBuf=.14;});btn('bThrow',()=>{throwReq=true;});btn('bUse',()=>{interactReq=true;});
+btn('bPause',()=>pause());btn('bJump',()=>{jumpBuf=.14;});btn('bThrow',()=>{throwReq=true;});btn('bUse',()=>{interactReq=true;});
 ['gesturestart','gesturechange','dblclick','contextmenu'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();keys[k]=true;
+addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(calling()){if(k===' '||k==='enter'||k==='escape'){e.preventDefault();endCall();}return;}keys[k]=true;
   if(k===' '||k.startsWith('arrow'))e.preventDefault();
-  if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='r')reset();if(k==='p'||k==='escape')paused?resume():pause();hideHint();});
+  if(k===' '||k==='enter'){if($('ov').classList.contains('title')){resume();return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='r'){if(paused)resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
-function hideHint(){$('hint').style.opacity=0;}
-function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='Tap to resume';$('ovB').textContent='';$('ovBtn').textContent='RESUME';$('ov').style.display='flex';sv=[0,0];stickId=null;}
-function resume(){paused=false;$('ovBtn').textContent='RESTART';$('ov').style.display='none';last=performance.now();}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-addEventListener('pagehide',pause);
+const TIPS=[['Push the left stick to move',()=>Math.hypot(fox.x+14,fox.z-3)>2.5],['Drag the picture to look around',()=>camHold>0],['Tap JUMP to hop on crates',()=>fox.vy>3],['Face the bear and THROW when the ring shows',()=>stats.thrown>0]];
+let tip=0,tipT=0;try{if(localStorage.getItem('foxTips'))tip=TIPS.length;}catch(_){}
+function updTips(dt){const h=$('hint');if(tip>=TIPS.length){h.style.opacity=0;return;}tipT+=dt;
+  if(tipT<.7){h.style.opacity=0;return;}
+  if(h.textContent!==TIPS[tip][0])h.textContent=TIPS[tip][0];h.style.opacity=1;
+  if(TIPS[tip][1]()||tipT>14){tip++;tipT=0;if(tip>=TIPS.length)try{localStorage.setItem('foxTips','1');}catch(_){}}}
+function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';pauseMenu();$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();}
+function clearInput(){sv=[0,0];stickId=null;knob.style.transform='';throwReq=interactReq=false;jumpBuf=0;for(const k in keys)keys[k]=false;}
+function resume(){paused=false;$('ov').classList.remove('title');setPlaying(true);clearInput();$('ovBtn2').style.display='none';againMenu();$('ov').style.display='none';last=performance.now();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();endCall();}});
+addEventListener('pagehide',pause);addEventListener('blur',()=>clearInput());
 
 function camBasis(){return [Math.sin(camYaw),Math.cos(camYaw)];}
-function syncCtrl(dt){if(rcFrozen)return;if(rcEase){ctrlYaw+=angDiff(ctrlYaw,camYaw)*Math.min(1,9*dt);if(Math.abs(angDiff(ctrlYaw,camYaw))<.02)rcEase=false;}else ctrlYaw=camYaw;}
-function updateRecenter(dt){
-  const mag=Math.hypot(inX,inY),held=mag>=.15,chg=Math.hypot(inX-rcRef[0],inY-rcRef[1]);
-  if(rcFrozen){
-    if(!held){rcFrozen=false;rcEase=false;rcRef=[inX,inY];}
-    else if(chg>.35){rcFrozen=false;rcEase=true;camIdle=0;rcRef=[inX,inY];}
-  }else if(chg>.25){rcRef=[inX,inY];camIdle=0;}
-  else camIdle+=dt;
-  if(camIdle<RC.delay||(held&&rcEase))return;
-  const d=angDiff(camYaw,fox.ry);if(Math.abs(d)<.01)return;
-  if(held&&!rcFrozen){if(Math.abs(d)<=RC.freezeAng)return;rcFrozen=true;rcRef=[inX,inY];}
-  const k=held?RC.kHeld:RC.kRel,cap=(held?RC.capHeld:RC.capRel)*dt;
-  camYaw+=clamp(d*k*dt,-cap,cap);
-}
+canvas.addEventListener('pointerdown',e=>{if(lookId!==null)return;e.preventDefault();lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY;try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const k=2.6/Math.min(innerWidth,innerHeight);camYaw-=(e.clientX-lookX)*k;camPitch=clamp(camPitch+(e.clientY-lookY)*k*.6,CAM.pMin,CAM.pMax);lookX=e.clientX;lookY=e.clientY;camHold=CAM.hold;});
+{const up=e=>{if(e.pointerId===lookId)lookId=null;};for(const n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,up);}
+function updCam(dt){
+  camHold=lookId!==null?CAM.hold:Math.max(0,camHold-dt);const sp=Math.hypot(fox.vx,fox.vz);
+  if(camHold<=0)camYaw-=inX*Math.abs(inX)*CAM.turn*Math.min(1,sp/RUN)*dt;
+  if(fox.grounded||fox.y<camGY)camGY=fox.y; // follow the ground, not the jump
+  const a=1-Math.exp(-3*dt);camLead[0]+=(fox.vx*.2-camLead[0])*a;camLead[1]+=(fox.vz*.2-camLead[1])*a;}
 function wishVec(){let ix=sv[0],iy=sv[1];const d=Math.hypot(ix,iy);
   if(d<.14){ix=iy=0;}else{const m=Math.min(1,(d-.14)/.76);ix=ix/d*m;iy=iy/d*m;}
   if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iy-=1;if(keys.s||keys.arrowdown)iy+=1;
   const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m;}
   inX=ix;inY=iy;
-  const [fx_,fz_]=[Math.sin(ctrlYaw),Math.cos(ctrlYaw)];// control basis: forward=(fx,fz) right=(-fz,fx)
+  const [fx_,fz_]=camBasis();// control basis: forward=(fx,fz) right=(-fz,fx)
   return [fx_*(-iy)+(-fz_)*ix,fz_*(-iy)+fx_*ix];}
 
 /* ---------- actions ---------- */
+// does a throw that lands after T seconds pass over every solid on the way?
+function arcClears(sx,sy,sz,tx,tz,T){const vy=(.15-sy+.5*G*T*T)/T;for(let i=1;i<30;i++){const k=i/30,t=k*T,x=sx+(tx-sx)*k,z=sz+(tz-sz)*k,y=sy+vy*t-.5*G*t*t;
+  for(const s of solids)if(s.top>1.3&&x>s.x0-.35&&x<s.x1+.35&&z>s.z0-.35&&z<s.z1+.35&&y<s.top+.3)return false;}return true;}
+function aimAt(fx_,fz_){const rx=ROOF.HX-.9-fox.x,rz=ROOF.HZ-fox.z,rl=Math.hypot(rx,rz),dx=guard.x-fox.x,dz=guard.z-fox.z,gd=Math.hypot(dx,dz);
+  if(ROOF.up&&rl<11&&rl>2.6&&rl<gd&&(rx*fx_+rz*fz_)/rl>.86)return 'sign';
+  return guard.state!=='ko'&&guard.state!=='hug'&&gd<16&&(dx*fx_+dz*fz_)/(gd||1)>.2?'bear':'';}
+const aimM=new THREE.MeshBasicMaterial({color:0xffb040,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}),aimG=new THREE.Group();scene.add(aimG);
+for(let i=0;i<4;i++){const q=new THREE.Mesh(new THREE.RingGeometry(.78,.9,10,1,i*Math.PI/2+.3,Math.PI/2-.6),aimM);q.rotation.x=-Math.PI/2;q.layers.set(1);aimG.add(q);}
+function updAim(t){const k=state==='play'&&!paused&&ammo>0?aimAt(Math.sin(fox.ry),Math.cos(fox.ry)):'';aimG.visible=!!k;if(!k)return;
+  if(k==='sign')aimG.position.set(ROOF.HX-.9,1.07,ROOF.HZ);else aimG.position.set(guard.x,.09,guard.z);aimG.rotation.y=t*1.4;aimG.scale.setScalar(1.05+Math.sin(t*5)*.06);aimM.opacity=fox.cd>0?.25:.8;}
 function throwGrenade(){
-  if(state!=='play'||paused)return;
-  if(ammo<=0){toast('Out of grenades! Try the breaker.');return;}
+  if(state!=='play'||paused||guard.state==='hug')return;
+  if(ammo<=0){toast('Out of grenades. Try the breaker.');return;}
   if(fox.cd>0)return;
-  ammo--;stats.thrown++;fox.cd=.5;fox.arm=.3;drawAmmo();
+  ammo--;stats.thrown++;sfx('throw');fox.cd=.5;fox.arm=.3;drawAmmo();
   let fx_=Math.sin(fox.ry),fz_=Math.cos(fox.ry);
   const sx=fox.x+fx_*.5,sy=fox.y+1.2,sz=fox.z+fz_*.5;
   const gdx=guard.x-fox.x,gdz=guard.z-fox.z,gd=Math.hypot(gdx,gdz);
   let tx,tz,T;
-  if(guard.state!=='ko'&&gd<16&&(gdx*fx_+gdz*fz_)/(gd||1)>.2){
-    T=clamp(gd/9,.55,1.25);const lead=T+.2;
-    tx=guard.x+guard.vx*lead;tz=guard.z+guard.vz*lead;if(guard.rd===0&&guard.state==='patrol')tx=clamp(tx,LANE.x0-.5,LANE.x1+.5);
+  const rx=ROOF.HX-.9-fox.x,rz=ROOF.HZ-fox.z,rl=Math.hypot(rx,rz);
+  const aim=aimAt(fx_,fz_);
+  if(aim==='sign'){tx=fox.x+rx;tz=fox.z+rz;T=clamp(rl/9,.5,1.1);} // helps you hit the loose sign
+  else if(aim==='bear'){
+    T=clamp(gd/9,.55,1.25);while(T<1.7&&!arcClears(sx,sy,sz,guard.x,guard.z,T))T+=.05;if(!arcClears(sx,sy,sz,guard.x,guard.z,T)){if(segHit(fox.x,fox.z,guard.x,guard.z)){toast('No room to throw. Step back from the wall');ammo++;stats.thrown--;fox.cd=.2;fox.arm=0;drawAmmo();return;}T=clamp(gd/9,.55,1.25);}const lead=T+.2;
+    tx=guard.x+guard.vx*lead;tz=guard.z+guard.vz*lead;
   }else{tx=fox.x+fx_*7;tz=fox.z+fz_*7;T=.8;}
   fox.ry=Math.atan2(tx-fox.x,tz-fox.z);
-  const g=new THREE.Group();const m=mesh(nadeGeo,nadeM,0,0,0,g);m.scale.set(1,1.25,1);mesh(new THREE.ConeGeometry(.08,.2,4),leafM,0,.27,0,g);
-  const fz=mesh(new THREE.SphereGeometry(.05,6,4),fuseM,0,.34,0,g);scene.add(g);
+  const g=new THREE.Group();const m=mesh(nadeGeo,nadeM,0,0,0,g);m.scale.set(1,1.25,1);mesh(nadeLeafG,leafM,0,.27,0,g);
+  const fz=mesh(nadeFuseG,fuseM,0,.34,0,g);scene.add(g);
   const s=new THREE.Mesh(BOXG,streakM);scene.add(s);
   nades.push({g,s,fz,p:{x:sx,y:sy,z:sz},vx:(tx-sx)/T,vz:(tz-sz)/T,vy:(.15-sy+.5*G*T*T)/T,fuse:T+FUSE_AFTER,t:0});
 }
 function nearBreaker(){return Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)<2.5&&fox.y<2.5;}
 function nearDoor(){return Math.abs(fox.x-DOORX)<3.6&&Math.abs(fox.z)<2.8;}
 function cutPower(){
-  power=false;powerT=0;toast('POWER CUT \u2014 door unlocked');shake=.3;
+  power=false;powerT=0;sfx('down');toast('POWER CUT \u2014 door unlocked');shake=.3;
   for(let i=0;i<20;i++)emit('elec',PANEL.x+(Math.random()-.5),PANEL.y,PANEL.z+.4,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);
   const s=guard.state;
-  if(s!=='ko'){guard.state='sleep';guard.timer=SLEEP;guard.meter=0;if(guard.rd===0&&guard.x<LANE.x0)guard.rd=LANE.x0-guard.x;}
+  if(s!=='ko'){guard.state='sleep';guard.timer=SLEEP;guard.meter=0;guard.doorWoke=false;}
 }
 function restorePower(){
-  power=true;toast('POWER RESTORED \u2014 door relocked');shake=.3;
+  power=true;sfx('up');toast('POWER RESTORED \u2014 door relocked');shake=.3;
   for(let i=0;i<14;i++)emit('elec',PANEL.x+(Math.random()-.5),PANEL.y,PANEL.z+.4,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);
 }
 function interact(){
-  if(state!=='play'||paused)return;
+  if(state!=='play'||paused||guard.state==='hug')return;
   if(power&&nearBreaker()){cutPower();return;}
   if(nearDoor()&&doorOpen<=0&&!doorOpening){
-    if(doorUnlocked()){doorOpening=true;pathUsed=hasKey?'boom':'power';toast('DOOR OPEN');}
-    else toast('Locked. Cut the power, or take the bear\u2019s keycard.');
+    if(doorUnlocked()){doorOpening=true;pathUsed=hasKey?'boom':'power';toast('DOOR OPENING');sfx('door');doorSnd=.8;
+      if(!hasKey)rouse(1.1);} // the racket wakes him, every time
+    else{toast('Locked');sfx('deny');}
   }
 }
 
-/* ---------- bear route to the breaker ---------- */
-const RT=[[11,0],[8,0],[-10,-1],[-10.8,-10.2]];const RL=[0];for(let i=1;i<RT.length;i++)RL.push(RL[i-1]+Math.hypot(RT[i][0]-RT[i-1][0],RT[i][1]-RT[i-1][1]));const RTOT=RL[RL.length-1];
-function routeAt(d){d=clamp(d,0,RTOT);let i=1;while(i<RT.length-1&&d>RL[i])i++;const f=(d-RL[i-1])/(RL[i]-RL[i-1]);
-  return [RT[i-1][0]+(RT[i][0]-RT[i-1][0])*f,RT[i-1][1]+(RT[i][1]-RT[i-1][1])*f,Math.atan2(RT[i][0]-RT[i-1][0],RT[i][1]-RT[i-1][1])];}
+/* ---------- the bear finds his own way round crates and walls, wherever he is going ---------- */
+const GX=78,GZ=44,gX=i=>-19.25+i*.5,gZ=j=>-10.75+j*.5,walk=new Uint8Array(GX*GZ),dist=new Int16Array(GX*GZ),queue=new Int32Array(GX*GZ);let walkN=-1,pathT=0,pathTo='',way=null;
+function buildWalk(){const n=solids.length+(ROOF.down?1000:0);if(walkN===n)return;walkN=n;for(let j=0;j<GZ;j++)for(let i=0;i<GX;i++){const x=gX(i),z=gZ(j);let ok=x<18.7?1:0;for(const s of solids)if(x>s.x0-.5&&x<s.x1+.5&&z>s.z0-.5&&z<s.z1+.5){ok=0;break;}walk[j*GX+i]=ok;}}
+function cellNear(x,z){const ci=clamp(Math.round((x+19.25)*2),0,GX-1),cj=clamp(Math.round((z+10.75)*2),0,GZ-1);let b=-1,bd=1e9;for(let j=Math.max(0,cj-6);j<=Math.min(GZ-1,cj+6);j++)for(let i=Math.max(0,ci-6);i<=Math.min(GX-1,ci+6);i++)if(walk[j*GX+i]){const d=(gX(i)-x)**2+(gZ(j)-z)**2;if(d<bd){bd=d;b=j*GX+i;}}return b;}
+function clearWalk(ax,az,bx_,bz){const n=Math.ceil(Math.hypot(bx_-ax,bz-az)/.2);for(let k=1;k<=n;k++){const x=ax+(bx_-ax)*k/n,z=az+(bz-az)*k/n;for(const s of solids)if(x>s.x0-.45&&x<s.x1+.45&&z>s.z0-.45&&z<s.z1+.45)return false;}return true;}
+function flood(goal){dist.fill(-1);let h=0,t=0;dist[goal]=0;queue[t++]=goal;while(h<t){const c=queue[h++],i=c%GX,j=c/GX|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,z=j+b;if(x<0||z<0||x>=GX||z>=GZ)continue;const q=z*GX+x;if(walk[q]&&dist[q]<0){dist[q]=dist[c]+1;queue[t++]=q;}}}}
+function guardGo(tx,tz,top,dt,face,key){const g=guard;buildWalk();pathT-=dt;
+  if(pathT<=0||pathTo!==key||!way||Math.hypot(way[0]-g.x,way[1]-g.z)<.2){pathT=.2;pathTo=key;
+    const goal=cellNear(tx,tz);if(goal<0)return 0;const ex=gX(goal%GX),ez=gZ(goal/GX|0),free=clearWalk(g.x,g.z,tx,tz);
+    if(free)way=[tx,tz];else{flood(goal);let c=cellNear(g.x,g.z);way=c<0?[ex,ez]:[gX(c%GX),gZ(c/GX|0)];
+      for(let n=0;n<16&&c>=0&&dist[c]>0;n++){let b=-1;for(const q of[c+1,c-1,c+GX,c-GX])if(q>=0&&q<GX*GZ&&dist[q]===dist[c]-1){b=q;break;}if(b<0)break;c=b;if(clearWalk(g.x,g.z,gX(c%GX),gZ(c/GX|0)))way=[gX(c%GX),gZ(c/GX|0)];}}}
+  const dx=way[0]-g.x,dz=way[1]-g.z,d=Math.hypot(dx,dz);g.sp+=(top-g.sp)*Math.min(1,3.2*dt);const v=Math.min(g.sp,d/dt);if(d>.02){g.vx=dx/d*v;g.vz=dz/d*v;g.x+=g.vx*dt;g.z+=g.vz*dt;face(Math.atan2(dx,dz),11);}return v;}
 
 /* ---------- update ---------- */
 function update(dt){
-  if(pendingReset){reset();toast('Spotted! Back to the start');return;}
+  if(pendingReset){reset();toast(lastHit==='blast'?'That was your own grenade. Back to the start':lastHit==='shock'?'Electrocuted. Back to the start':'He got you. Back to the start');return;}
   gameT+=dt;fox.cd=Math.max(0,fox.cd-dt);fox.inv=Math.max(0,fox.inv-dt);fox.arm=Math.max(0,fox.arm-dt);jumpBuf=Math.max(0,jumpBuf-dt);
   if(throwReq){throwReq=false;throwGrenade();}
   if(interactReq){interactReq=false;interact();}
-  if(doorOpening&&doorOpen<1)doorOpen=Math.min(1,doorOpen+dt/.9);
+  if(doorOpening&&doorOpen<1){doorOpen=Math.min(1,doorOpen+dt/3.4);if((doorSnd-=dt)<0){doorSnd=.8;sfx('door');}}
   // relock when power is back and nobody holds a keycard (never closes on the fox)
   if((doorOpening||doorOpen>0)&&!doorUnlocked()&&fox.x<19.3){doorOpening=false;doorOpen=Math.max(0,doorOpen-dt/.9);if(doorOpen===0)toast('Door relocked');}
   // fox movement
-  syncCtrl(dt);
-  const [wx,wz]=wishVec();const wm=Math.hypot(wx,wz);
+  let [wx,wz]=wishVec();if(guard.state==='hug'){wx=wz=0;jumpBuf=0;}const wm=Math.hypot(wx,wz);
   const tvx=wx*RUN,tvz=wz*RUN;let dvx=tvx-fox.vx,dvz=tvz-fox.vz;const dl=Math.hypot(dvx,dvz);
   const rate=(fox.grounded?(wm>.05?ACC:FRIC):AIRACC*(wm>.05?1:.25))*dt;
   if(dl<=rate){fox.vx=tvx;fox.vz=tvz;}else{fox.vx+=dvx/dl*rate;fox.vz+=dvz/dl*rate;}
   fox.coyote=fox.grounded?.1:Math.max(0,fox.coyote-dt);
-  if(jumpBuf>0&&fox.coyote>0){fox.vy=JUMP;fox.grounded=false;fox.coyote=0;jumpBuf=0;fox.squash=-.25;}
+  if(jumpBuf>0&&fox.coyote>0){fox.vy=JUMP;fox.grounded=false;fox.coyote=0;jumpBuf=0;fox.squash=-.25;sfx('jump');}
   fox.vy-=G*dt;
-  const xmax=doorOpen>=.5?22:19.2;
+  const xmax=doorOpen>=.5&&Math.abs(fox.z)<1.15?22:19.2;
   let nx=fox.x+fox.vx*dt;if(blocked(nx,fox.z,fox.y)){fox.vx=0;nx=fox.x;}fox.x=clamp(nx,-19.5,xmax);
-  let nz=fox.z+fox.vz*dt;if(blocked(fox.x,nz,fox.y)){fox.vz=0;nz=fox.z;}fox.z=clamp(nz,-10.9,10.9);
+  let nz=fox.z+fox.vz*dt;if(blocked(fox.x,nz,fox.y)){fox.vz=0;nz=fox.z;}fox.z=fox.x>19.25?clamp(nz,-1.1,1.1):clamp(nz,-10.9,10.9);
   const ny=fox.y+fox.vy*dt;let f=-1e9;
   if(fox.vy<=0){f=Math.max(0,floorAt(fox.x,fox.z,fox.y));}
-  if(fox.vy<=0&&ny<=f){if(fox.vy<-8)fox.squash=.3;fox.y=f;fox.vy=0;fox.grounded=true;}
+  if(fox.vy<=0&&ny<=f){if(fox.vy<-8){fox.squash=.3;sfx('land');splash(fox.x,f,fox.z,12,2.3);}fox.y=f;fox.vy=0;fox.grounded=true;}
   else{fox.y=ny;fox.grounded=false;}
   if(fox.y<-5){fox.x=-14;fox.z=3;fox.y=0;}
   const sp=Math.hypot(fox.vx,fox.vz);
   if(sp>.6&&fox.arm<=0)fox.ry+=angDiff(fox.ry,Math.atan2(fox.vx,fox.vz))*Math.min(1,13*dt);
-  fox.anim+=sp*dt*2.2;fox.squash*=Math.exp(-9*dt);
-  // camera swings behind the fox when running forward (not while strafing, to avoid steering feedback)
-  if(!rcFrozen&&sp>2&&-inY>.35&&Math.abs(inX)<.75)camYaw+=angDiff(camYaw,fox.ry)*Math.min(1,1.8*dt*(-inY));
-  updateRecenter(dt);
+  {const a=Math.floor(fox.anim/Math.PI);fox.anim+=strideRate(sp)*dt;if(fox.grounded&&sp>1.5&&Math.floor(fox.anim/Math.PI)!==a){sfx('step');splash(fox.x,fox.y,fox.z,4,1.3);}}
+  fox.squash*=Math.exp(-9*dt);
+  updCam(dt);
   // pickups
-  if(!pickupGot&&Math.hypot(fox.x+11.5,fox.z-9.8)<1.3&&fox.y>1.2){pickupGot=true;pick.visible=false;ammo+=2;drawAmmo();toast('+2 grenades');}
-  if(cardDropped&&!hasKey&&Math.hypot(fox.x-cardX,fox.z-cardZ)<1.1&&fox.y<1.5){hasKey=true;card.visible=false;toast('Keycard! Door unlocked');}
-  {const dx=fox.x-guard.x,dz=fox.z-guard.z,d=Math.hypot(dx,dz);if(d<.95&&guard.state!=='ko'&&d>.001&&fox.y<1){fox.x+=dx/d*(.95-d);fox.z+=dz/d*(.95-d);}}
-  updateGuard(dt);
+  if(!pickupGot&&Math.hypot(fox.x+11.5,fox.z-9.8)<1.3&&fox.y>1.2){pickupGot=true;pick.visible=false;ammo+=2;drawAmmo();sfx('pick');toast('+2 grenades');}
+  if(cardDropped&&!hasKey&&Math.hypot(fox.x-cardX,fox.z-cardZ)<1.1&&fox.y<1.5){hasKey=true;card.visible=false;sfx('pick');sfx('alert');guard.thief=true;rouse(1.9);toast('Got the keycard. Get to the door');}
+  {const dx=fox.x-guard.x,dz=fox.z-guard.z,d=Math.hypot(dx,dz);if(d<.95&&guard.state!=='ko'&&guard.state!=='hug'&&d>.001&&fox.y<1){fox.x=clamp(fox.x+dx/d*(.95-d),-19.5,Math.max(xmax,19.2));fox.z=clamp(fox.z+dz/d*(.95-d),-10.9,10.9);}}
+  unstick();
+  updateGuard(dt);updWet(dt);updFuses(dt);updSay(dt);updBooms(dt);ROOF.update(dt,gameT);updTips(dt);
+  mood(power,guard.state==='alert'||guard.state==='chase'||guard.state==='hug'?1:clamp(1-(Math.hypot(fox.x-guard.x,fox.z-guard.z)-3)/11,0,.7)*(guard.state==='ko'||guard.state==='sleep'?0:1));
   if(!power)powerT+=dt;
   if(doorOpen>=.5&&fox.x>20.1&&state==='play')win();
   updObjective();
@@ -509,56 +587,65 @@ function update(dt){
 }
 
 function updateGuard(dt){
-  const g=guard,S=g.state;g.t+=dt;let spd=0;
-  if(S==='patrol'){
-    if(g.pause>0){g.pause-=dt;g.vx=0;}
-    else{const tx=g.dir>0?LANE.x1:LANE.x0;const dx=tx-g.x;if(Math.abs(dx)<.1){g.dir*=-1;g.pause=.9;g.vx=0;}else{g.vx=Math.sign(dx)*LANE.speed;g.x+=g.vx*dt;spd=LANE.speed;}}
-    g.h+=angDiff(g.h,g.dir>0?Math.PI/2:-Math.PI/2)*Math.min(1,5*dt);
+  const g=guard,S=g.state;g.t+=dt;const hunt=()=>{g.state='search';g.timer=HUNT_TIME;g.scan=0;way=null;};let spd=0;const face=(to,w)=>{g.hv+=(w*w*angDiff(g.h,to)-2*w*g.hv)*dt;g.h+=g.hv*dt;}; // turns ease in and out
+  if(S==='ko'&&g.koT<.8&&(g.koT+=dt)>=.8){sfx('thud');shake=Math.max(shake,.45);} // lands after being blown over
+  if(S==='ko'){if(g.downT>0&&(g.downT-=dt)<=0){g.state='wake';g.timer=WAKE;toast('He\u2019s rebooting. Get out of sight');}} // he never stays down for long
+  else if(S==='patrol'){
+    if(g.pause>0){g.pause-=dt;g.vx=g.vz=0;g.sp=0;if(g.look!==null)face(g.look,5);else{g.hv*=Math.exp(-6*dt);g.h+=g.hv*dt;}}
+    else{const w=PATROL[g.wp%PATROL.length],d=Math.hypot(w[0]-g.x,w[1]-g.z);if(d<.12){g.wp=(g.wp+1)%PATROL.length;g.look=w[2]??null;g.pause=w[3]||.8;g.vx=g.vz=0;}else spd=guardGo(w[0],w[1],PATROL_SPEED*clamp(d/.7,.25,1),dt,face,'p'+g.wp);}
   }else if(S==='alert'){
-    g.vx=0;g.timer-=dt;g.h+=angDiff(g.h,Math.atan2(fox.x-g.x,fox.z-g.z))*Math.min(1,8*dt);if(g.timer<=0){g.state=g.prev;g.pause=.3;}
+    g.vx=0;g.timer-=dt;face(Math.atan2(fox.x-g.x,fox.z-g.z),10);if(g.timer<=0){g.state=g.prev;g.pause=.3;if(g.state==='search')hunt();if(g.state==='chase'){stats.chased=(stats.chased||0)+1;g.timer=9;g.lost=0;g.sp=1.5;way=null;}}
+  }else if(S==='chase'){ // a bit slower than a running fox; he loses you out of sight or up high
+    spd=guardGo(fox.x,fox.z,g.timer>8.3?3.4:5.5,dt,face,'fox');g.timer-=dt;const d=Math.hypot(fox.x-g.x,fox.z-g.z);
+    if(wetLive&&Math.hypot(g.x-WET.x,g.z-WET.z)<WET.r-.2){guardFlee(WET.x,WET.z);toast('Zapped');sfx('zap');for(let i=0;i<18;i++)emit('elec',g.x+(Math.random()-.5),Math.random()*1.8,g.z+(Math.random()-.5),(Math.random()-.5)*3,Math.random()*3,(Math.random()-.5)*3,.5,.13,7);}
+    else if(fox.y>1.5||segHit(g.x,g.z,fox.x,fox.z)||d>13)g.lost+=dt;else g.lost=Math.max(0,g.lost-dt*2);
+    if(g.state==='flee'){}else if(g.timer<8.6&&fox.inv<=0&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;g.hug=true;g.vx=g.vz=g.sp=0;g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('squeak');shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
+    else if(g.timer<=0||g.lost>2.4){g.state=power?'home':'check';g.calm=2.5;if(power)toast('You lost him');}
+  }else if(S==='hug'){ // he has you: a squeeze, then he drops you and it costs a pip
+    const a=g.h,k=.72;g.timer-=dt;fox.x=clamp(g.x+Math.sin(a)*k,-19.5,19.2);fox.z=clamp(g.z+Math.cos(a)*k,-10.9,10.9);unstick();fox.y=.28+Math.sin(g.t*22)*.03;fox.vx=fox.vy=fox.vz=0;fox.grounded=false;fox.ry=a+Math.PI;fox.anim+=dt*16;
+    if(g.timer<=0){fox.y=0;hurtFox(g.x,g.z);g.state='alert';g.timer=1.1;g.prev=power?'home':'check';g.calm=3.5;}
+  }else if(S==='home'||S==='return'){
+    spd=guardGo(LANE.x0,0,CHECK_SPEED,dt,face,'home');if(Math.hypot(g.x-LANE.x0,g.z)<.12){g.vx=g.vz=0;g.state='patrol';g.wp=0;g.look=null;g.pause=.6;}
+  }else if(S==='search'){ // up again and cross: he keeps heading for where he last heard you
+    if((g.scan-=dt)<=0){g.scan=2.2;g.tx=fox.x;g.tz=fox.z;}
+    if(Math.hypot(g.tx-g.x,g.tz-g.z)>1.2)spd=guardGo(g.tx,g.tz,3.4,dt,face,'hunt'+g.tx);else{g.vx=g.vz=g.sp=0;face(g.h+.9,5);}
+    if((g.timer-=dt)<=0)g.state=power?'home':'check';
   }else if(S==='flee'){
-    if(g.phase==='run'){const dx=g.tx-g.x;if(Math.abs(dx)<.2){g.phase='cower';g.timer=3.5;g.vx=0;}else{g.vx=Math.sign(dx)*5.5;g.x+=g.vx*dt;spd=5.5;g.h+=angDiff(g.h,Math.sign(dx)*Math.PI/2)*Math.min(1,10*dt);}}
-    else{g.vx=0;g.timer-=dt;if(g.timer<=0){g.state='alert';g.prev='patrol';g.timer=.8;if(g.x<LANE.x0)g.dir=1;}}
+    g.timer-=dt;if(g.phase==='run'){spd=guardGo(g.tx,g.tz,5.5,dt,face,'flee');if(g.timer<=0||Math.hypot(g.tx-g.x,g.tz-g.z)<.3){g.phase='cower';g.timer=2.4;}}
+    else{g.vx=g.vz=g.sp=0;if(g.timer<=0){g.state='alert';g.timer=.8;g.prev=power?'search':'check';}}
   }else if(S==='sleep'){
-    g.vx=0;g.timer-=dt;if(g.timer<=0){g.state='wake';g.timer=WAKE;toast('The bear wakes up \u2014 grumpy! He\u2019s going to check the breaker');}
+    g.vx=0;g.timer-=dt;if(g.timer<=0){g.state='wake';g.timer=WAKE;toast('He\u2019s awake. He\u2019ll check the breaker');}
   }else if(S==='wake'){
-    g.vx=0;g.timer-=dt;if(g.timer<=0)g.state='check';
+    g.vx=0;g.timer-=dt;if(g.timer<=0){if(g.doorWoke){g.state='alert';g.timer=.45;g.prev='chase';}else if(power)hunt();else g.state='check';g.doorWoke=false;}
   }else if(S==='check'){
-    spd=CHECK_SPEED;
-    if(g.rd<=0&&g.x>RT[0][0]+.02){g.x=Math.max(RT[0][0],g.x-spd*dt);g.z=0;g.h+=angDiff(g.h,-Math.PI/2)*Math.min(1,8*dt);}
-    else{g.rd+=spd*dt;const p=routeAt(g.rd);g.x=p[0];g.z=p[1];g.h+=angDiff(g.h,p[2])*Math.min(1,8*dt);if(g.rd>=RTOT){g.state='reset';g.timer=1.3;}}
+    spd=guardGo(BREAK[0],BREAK[1],CHECK_SPEED,dt,face,'breaker');if(Math.hypot(g.x-BREAK[0],g.z-BREAK[1])<.15){g.vx=g.vz=0;g.state='reset';g.timer=1.3;}
   }else if(S==='reset'){
-    g.timer-=dt;g.h+=angDiff(g.h,0)*Math.min(1,4*dt);
+    g.timer-=dt;face(0,6);
     if(g.timer<=0){restorePower();g.state='return';}
-  }else if(S==='return'){
-    spd=CHECK_SPEED;g.rd-=spd*dt;
-    if(g.rd<=0){g.rd=0;g.x=LANE.x0;g.z=0;g.state='patrol';g.dir=1;g.pause=.6;}
-    else{const p=routeAt(g.rd);g.x=p[0];g.z=p[1];g.h+=angDiff(g.h,p[2]+Math.PI)*Math.min(1,8*dt);}
   }
   // sight
-  const watching=g.state==='patrol'||g.state==='alert'||g.state==='check'||g.state==='return';
-  if(watching&&sees()){g.meter+=dt/.4;}else g.meter=Math.max(0,g.meter-dt*1.5);
-  if(g.meter>=1){g.meter=.4;if(g.state!=='alert')g.prev=g.state;g.state='alert';g.timer=1.1;hurtFox(g.x,g.z);}
-  g.anim+=spd*dt*2.4;
+  g.calm=Math.max(0,g.calm-dt);
+  const watching=g.calm<=0&&(g.state==='patrol'||g.state==='check'||g.state==='return'||g.state==='home'||g.state==='search');
+  if(watching&&sees())g.meter+=dt/.4;else if(g.state==='alert'&&g.prev==='chase')g.meter=1;else g.meter=Math.max(0,g.meter-dt*1.5);
+  if(g.meter>=1&&watching){sfx('alert');g.state='alert';g.timer=.75;g.prev='chase';g.vx=g.vz=0;stats.seen=(stats.seen||0)+1;} // spotted: a beat to react, then he comes for you
+  {const b=Math.floor(g.anim/Math.PI);g.anim+=strideRate(spd,true)*dt;if(g.state==='chase'&&Math.floor(g.anim/Math.PI)!==b){const q=clamp(1.2-Math.hypot(fox.x-g.x,fox.z-g.z)/12,.2,1);sfx('stomp',q);splash(g.x,0,g.z,7,2);shake=Math.max(shake,.24*q);}}
   // visuals
-  const st=g.state,ko=st==='ko',asleep=st==='sleep',tgt=ko?-Math.PI/2:asleep?.85:(st==='wake'?.85*Math.max(0,g.timer/WAKE):0);
-  g.pitch+=(tgt-g.pitch)*Math.min(1,6*dt);
-  gg.position.set(g.x,ko?.55:0,g.z);gg.rotation.y=g.h;gg.rotation.x=g.pitch;
-  bLegL.rotation.x=Math.sin(g.anim)*.7;bLegR.rotation.x=-Math.sin(g.anim)*.7;bArmL.rotation.x=-Math.sin(g.anim)*.6;bArmR.rotation.x=Math.sin(g.anim)*.6-(st==='alert'?1.2:0);
-  const cs=(st==='patrol'||st==='alert'||st==='check'||st==='return');
-  cone.visible=cs;cone.geometry=power?coneGeoFull:coneGeoShort;coneM.opacity=st==='alert'?.4:.2+.05*Math.sin(g.t*4);coneM.color.setHex(g.meter>.05?0xff8a20:0xff2040);
+  const st=g.state,ko=st==='ko',asleep=st==='sleep';MO.bearPose(dt,g,{wakeLeft:g.timer/WAKE});
+  const cs=(st==='patrol'||st==='alert'||st==='check'||st==='return'||st==='home'||st==='search');
+  cone.visible=cs;cone.geometry=power?coneGeoFull:coneGeoShort;edge.geometry=power?edgeFull:edgeShort;edgeM.color.setHex(g.meter>.05?0xffb060:0xff5a70);if(cs)shapeCone();cone.frustumCulled=false;edgeM.opacity=g.calm>0?.2:.75;coneM.opacity=g.calm>0?.07:st==='alert'?.42:.27+.05*Math.sin(g.t*4);coneM.color.setHex(g.meter>.05?0xff8a20:0xff2040);
   eyeM.color.setHex((asleep||ko)?0x2a0a08:power?0xff3020:st==='wake'?0x772010:0xffa020);
-  spEx.visible=g.meter>.05||st==='alert'||st==='wake';spEx.scale.setScalar(.5+Math.min(1,g.meter)*.7);
+  spEx.visible=g.meter>.05||st==='alert'||st==='wake'||st==='chase';spEx.scale.setScalar(.5+Math.min(1,g.meter)*.7);
   spQ.visible=(st==='flee'&&g.phase==='cower');spZ.visible=asleep;
   stars.visible=ko;stars.rotation.y+=dt*4;
   if(ko){spEx.visible=false;}
-  const sy=ko?1.3:(asleep?1.9:2.8);
+  const sy=ko?1.3:(asleep?2.15:2.8);
   spEx.position.set(g.x,sy,g.z);spQ.position.set(g.x,sy,g.z);spZ.position.set(g.x,sy+Math.sin(g.t*2)*.15,g.z);stars.position.set(g.x,1.1,g.z);
   gShadow.position.set(g.x,.025,g.z);gShadow.visible=!ko;
   if(card.visible){card.position.set(cardX,.5+Math.sin(g.t*3)*.1,cardZ);card.rotation.y+=dt*2;}
 }
 
 /* ---------- render-side animation ---------- */
+const heroP=new THREE.Vector3();
 function animate(dt,t){
   const f=power?1:(powerT<.7?(Math.sin(powerT*70)>0?1:0):0);
   for(const n of neon){n.m.emissiveIntensity=n.i*(power?(n.blink?.65+.35*Math.sin(t*n.blink+n.o):1):f*.9)+(power?0:.02);}
@@ -567,57 +654,66 @@ function animate(dt,t){
   pL1.intensity=60*f;pL2.intensity=60*f;hemi.intensity=.3+.7*f;sun.intensity=.3+.5*f;
   const bgc=power?BG:0x030308;scene.background.setHex(bgc);scene.fog.color.setHex(bgc);
   cams.forEach((c,i)=>{if(power)c.rotation.y=Math.sin(t*.8+i*2)*.7;});
-  pLed.color.setHex(power?0x30ff60:0xff2020);beacon.visible=power&&state==='play'&&Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)>4.5;beacon.material.opacity=.12+.08*Math.sin(t*4);
+  pLed.color.setHex(power?0x30ff60:0xff2020);beacon.visible=power&&state==='play'&&Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)>4.5;beacon.material.opacity=.11+.04*Math.sin(t*4);
   door.position.y=doorOpen*3.7;
   lockM.color.setHex(doorOpen>0||doorUnlocked()?0x30ff80:0xff2040);
   beyond.visible=doorOpen>0;
   pick.rotation.y=t*2;pick.position.y=3.8+Math.sin(t*3)*.12;
+  updAim(t);
   // fox
-  const sp=Math.hypot(fox.vx,fox.vz),k=Math.min(1,sp/RUN);
-  foxG.position.set(fox.x,fox.y,fox.z);foxG.rotation.y=fox.ry;
-  const sw=Math.sin(fox.anim)*.8*k;legL.rotation.x=fox.grounded?sw:-.5;legR.rotation.x=fox.grounded?-sw:.5;
-  armL.rotation.x=fox.grounded?-sw*.8:-1.0;armR.rotation.x=fox.arm>0?-2.6+(.3-fox.arm)*6:(fox.grounded?sw*.8:-1.0);
-  body.position.y=fox.grounded?Math.abs(Math.sin(fox.anim))*.06*k:0;body.rotation.x=k*.22+(fox.vy>1?-.15:0);
-  body.scale.set(1+fox.squash*.35,1-fox.squash*.45,1+fox.squash*.35);
-  tail.rotation.y=Math.sin(t*5+fox.anim*.5)*.25*(.4+k);tail.rotation.x=-k*.35;
+  MO.foxPose(dt,fox,RUN);
   foxG.visible=fox.inv<=0||Math.sin(t*40)>0;
   const gy=Math.max(0,floorAt(fox.x,fox.z,fox.y+.1));foxSh.position.set(fox.x,gy+.03,fox.z);foxSh.scale.setScalar(Math.max(.4,1-(fox.y-gy)*.15));
-  // chase camera: smoothed anchor, behind the fox along camYaw, arm clipped against room + solids
-  const asp=innerWidth/innerHeight,sc=asp<1?1.25:1,fw=camBasis();
-  const a=1-Math.exp(-7*Math.max(dt,.001));camAnchor.lerp(new THREE.Vector3(fox.x,fox.y,fox.z),dt>0?a:1);
-  const o=new THREE.Vector3(camAnchor.x,camAnchor.y+1.1,camAnchor.z);
-  const want=new THREE.Vector3(camAnchor.x-fw[0]*6.4*sc,camAnchor.y+5.2*sc,camAnchor.z-fw[1]*6.4*sc);
-  const d=want.clone().sub(o);const tt=camClip(o,d);
-  const cp=o.clone().addScaledVector(d,tt);cp.y=Math.min(ROOM.y1,cp.y+(1-tt)*2.5);
-  cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
-  shake=Math.max(0,shake-dt*1.6);
-  camera.position.copy(cp);camera.position.x+=(Math.random()-.5)*shake*.4;camera.position.y+=(Math.random()-.5)*shake*.4;
-  camLook.lerp(new THREE.Vector3(camAnchor.x+fw[0]*2.2,camAnchor.y*.6+1,camAnchor.z+fw[1]*2.2),dt>0?a:1);
-  camera.lookAt(camLook);
+  // chase camera: everything hangs off one smoothed point, so position and aim can't fight each other
+  const asp=innerWidth/innerHeight,sc=asp<1?1.22:1,fw=camBasis(),dtc=dt>0?dt:0;
+  const a=dtc?1-Math.exp(-10*dtc):0,ay=dtc?1-Math.exp(-5*dtc):0;
+  camAnchor.x+=(fox.x-camAnchor.x)*a;camAnchor.z+=(fox.z-camAnchor.z)*a;camAnchor.y+=(camGY-camAnchor.y)*ay;
+  const D=CAM.dist*sc,cy=Math.sin(camPitch)*D,ch=Math.cos(camPitch)*D,o=new THREE.Vector3(camAnchor.x,camAnchor.y+1.2,camAnchor.z);
+  const d=new THREE.Vector3(-fw[0]*ch,cy,-fw[1]*ch),tt=camClip(o,d);
+  camArm=dtc?(tt<camArm?Math.max(tt,camArm+(tt-camArm)*(1-Math.exp(-16*dtc))):camArm+(tt-camArm)*(1-Math.exp(-2.6*dtc))):Math.min(camArm,tt);camArm=Math.min(camArm,tt+.05); // it may ease in, but never through a wall
+  const cp=o.clone().addScaledVector(d,camArm);cp.y+=(1-camArm)*2.6;
+  cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,ROOM.y1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
+  st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
+  camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
+  camLook.set(camAnchor.x+fw[0]*2+camLead[0],camAnchor.y+1.15,camAnchor.z+fw[1]*2+camLead[1]);
+  camera.lookAt(camLook);if(sh>.001)camera.rotateZ(sn(27,2)*sh*.16);
+  const fv=(asp<1?66:55)+kick*7;if(Math.abs(fv-camera.fov)>.02){camera.fov=fv;camera.updateProjectionMatrix();}
   for(let i=0;i<3;i++){const v=[camera.position.x,camera.position.y,camera.position.z][i];dbg.camMin[i]=Math.min(dbg.camMin[i],v);dbg.camMax[i]=Math.max(dbg.camMax[i],v);}
   // prompt + context-sensitive USE button
   let pr='',act=false;
   if(power&&nearBreaker()){pr='USE: cut the power';act=true;}
+  else if(power&&Math.hypot(fox.x-WET.x,fox.z-WET.z)<4.6)pr=wetLive?'Live water \u2014 wait...':'Now! Go!';
   else if(nearDoor()&&doorOpen<=0&&!doorOpening){if(doorUnlocked()){pr='USE: open the door';act=true;}else pr='Locked \u2014 need the keycard, or cut the power';}
   const pe=$('prompt');pe.style.display=pr&&state==='play'?'block':'none';pe.textContent=pr;
   const showUse=state==='play'&&((power&&nearBreaker())||(nearDoor()&&doorOpen<=0&&!doorOpening));
   $('bUse').style.display=showUse?'flex':'none';$('bUse').classList.toggle('hot',act);
 }
 
+/* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
+let vis=null,st_=0;
+try{vis=initVisuals({bend:MO.bend,motion:MO,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
+  fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bear:{root:gg,head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,eyeM,baton,motion:MO,model:'guard'}});MO.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
+
 /* ---------- loop ---------- */
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?66:55;camera.updateProjectionMatrix();
-  $('hint').textContent='Left stick moves \u00B7 JUMP \u00B7 THROW \uD83C\uDF4D \u00B7 USE appears at the breaker and the door';}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?66:55;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);addEventListener('orientationchange',resize);
 let last=performance.now(),clock=0;
-function frame(){const n=performance.now();let dt=Math.min(.05,(n-last)/1000);last=n;
-  if(state==='play'&&!paused){update(dt);clock+=dt;}
-  animate(state==='play'&&!paused?dt:0,clock);
-  renderer.render(scene,camera);}
+let fpsN=0;
+function frame(){const n=performance.now(),el=n-last;let dt=Math.min(.05,el/1000);last=n;
+  if(el>0&&el<250&&!paused)fpsN+=(1000/el-fpsN)*(fpsN?.03:1);
+  if(stopT>0&&!paused){stopT-=dt;dt*=.06;}else if(slowT>0&&!paused){slowT-=dt;dt*=.28;}
+  if(state==='play'&&!paused){update(dt);clock+=dt;}else updCall(Math.min(.1,el/1000));
+  const idle=paused&&$('ov').classList.contains('title');if(idle)clock+=dt;
+  animate((state==='play'&&!paused)||idle?dt:0,clock);
+  if(vis)vis.render(dt,clock);else renderer.render(scene,camera);}
 resize();reset();
-setTimeout(hideHint,14000);
+// title card: the PLAY tap also unlocks sound on phones
+paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent='NEON ALLEY';$('ovB').textContent='2099. The city sleeps. The bears don\u2019t.';$('ovBtn').disabled=false;titleMenu(1);$('ov').style.display='flex';arrive(()=>vis?vis.ready:0);
+window.__foxOK=true;$('err').style.display='none';
+if(vis)setTimeout(()=>ROOF.load(renderer),400);
 renderer.setAnimationLoop(frame);
-window.__fox={fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
-  nades,solids,basis:()=>[Math.sin(ctrlYaw),Math.cos(ctrlYaw)],get ctrlYaw(){return ctrlYaw},get rcFrozen(){return rcFrozen},get camIdle(){return camIdle},reset};
+window.__fox={win,scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
+  nades,solids,barrels,ROOF,WET,FUSES,get wetLive(){return wetLive},get wetT(){return wetT},get fuseN(){return fuseN},get said(){return sayLast},say,basis:camBasis,get camPitch(){return camPitch},get camArm(){return camArm},reset};
 </script>
 </body>
 </html>

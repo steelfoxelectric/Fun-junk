@@ -1,0 +1,49 @@
+// CYBERFOX Chapter 2: the war room. The room, the bears' rounds and the posters. How it plays is in squad.js.
+// [x, z, which way he looks when he stops, for how long]
+const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
+export const ID=2,TITLE='THE WAR ROOM',BLURB='Chapter 2. Find out what they\u2019re planning.',GOAL='Got the plans',CALL=['e1','e2','xe','e3'];
+export const START={x:-15.2,z:0},CASE={x:-15.4,z:5.2},SPARE=[-.2,2.7,10.3],TABLE={x:4,z:0,w:4.4,d:2.6},PANEL={x:15.4,z:-11.7,y:1.6};
+export const BARRELS=[[-.6,-4.6],[8.4,7.6],[15.9,-3],[-13.4,8.2]];
+export const SQUAD=[
+  {boss:true,round:[[4,-2.6,S_,3.2],[7.7,-.2,W,3.6],[9.3,-5,N,2.2],[7.7,.4,W,3],[4,2.6,N,3.2]]},
+  {round:[[-7.6,.2,S_,1.6],[-7.6,-10.3],[-2.2,-10.4,E,1.6],[-1.9,-1.4]]},
+  {round:[[-7.6,7.4,W,2],[-1.4,7.4],[-1.4,1.2,E,1.4],[-7.6,1.4]]},
+  {round:[[14.6,-.4,E,1.2],[14.6,9.8,W,2],[8.6,9.9],[8.9,2.2,W,1.2]]}];
+export const POOLS=[[4,0,9,'40,190,255',.75],[-15.4,5.2,4,'40,190,255',.5],[-16,-6,8,'90,130,230',.3],[-7,1,8,'120,150,230',.26],[4,-9,8,'60,190,255',.4],[4,7,7,'255,170,90',.32],[15.4,-10,5,'255,190,70',.55],[15,2,8,'255,70,80',.3],[19,0,5,'60,255,140',.4],[-7,9,8,'255,170,60',.25]];
+export const HOLOS=[['corp',0x0090ff,6.4,2.4,-8.4,3.9,-11.75,0,.9],['corp',0x0090ff,7.2,2.7,5,4,11.75,Math.PI,.8],['bear',0xffa030,3.6,2.7,14.4,3.6,11.75,Math.PI,.7],['corp',0x0090ff,5,1.9,19.6,3.4,6.6,-Math.PI/2,.8]];
+export const CLEAR=[[-1,-18.4,-12.8],[-1,-11.8,-5],[-1,-3,-.1],[-1,-.6,8.6],[1,1.2,8.8],[1,12.4,16.4]]; // no wall posts in front of these pictures
+export const LIGHTS=[[0x3fa8ff,4,4.2,-1],[0xff6a50,15,3.8,3]];
+export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,solid,board,T,face,sign,wireBear,BOXG,metal,crateM,crateTop,cyanN}){
+  const rackM=mat(0x22252d),tableM=mat(0x2b2f38);
+  const pinkN=neonMat(0xff2fa8,1.6),amberN=neonMat(0xffb020,1.6),redN=neonMat(0xff3040,1.8,2);
+  bx(40,.1,.1,cyanN,0,5.4,-11.93);bx(40,.1,.1,cyanN,0,5.4,11.93);bx(.1,.1,24,amberN,-20.15,5.4,0);bx(.12,.12,24,redN,19.7,5.2,0);
+  // server racks: tall, so they block his view. Little status lights blink on both long sides
+  const leds=[[],[],[]];let lk=5;const lr=()=>{lk=(lk*16807)%2147483647;return lk/2147483647;};
+  function rack(cx,cz,w,d){solid(cx,cz,w,d,3,rackM);bx(w+.08,.1,d+.08,metal,cx,3.05,cz);
+    const n=Math.max(1,Math.round(d/.9));for(const s of[-1,1])for(let i=0;i<n;i++)for(let j=0;j<5;j++)if(lr()<.8)leds[lr()*3|0].push([cx+s*(w/2+.02),.55+j*.5,cz-d/2+(i+.5)*d/n+(lr()-.5)*.2,.05,.07,.18+lr()*.4]);}
+  [[-11,-5.5,1.4,7],[-11,5,1.4,4.4],[-4.6,-6.4,1.4,6],[-4.6,4.3,1.4,2.8],[11.6,-5.6,1.4,6],[11.6,5.6,1.4,6]].forEach(a=>rack(...a));
+  leds.forEach((L,k)=>{const q=new THREE.InstancedMesh(BOXG,neonMat([0x30ff80,0x19e0ff,0xffb020][k],2,3+k*2),L.length),M=new THREE.Matrix4();L.forEach(([x,y,z,w,h,d],i)=>{M.makeScale(w,h,d).setPosition(x,y,z);q.setMatrixAt(i,M);});q.frustumCulled=false;scene.add(q);});
+  function crate(cx,cz,w,d,h){solid(cx,cz,w,d,h,crateM);bx(w+.06,.06,d+.06,crateTop,cx,h,cz);}
+  crate(0,-8.2,2,2,1);crate(16.6,8,1.8,1.8,1);crate(-15.6,-9.6,1.8,1.8,1);crate(-15.2,9.7,1.8,1.8,1);
+  // gallery along the south wall: climb the crate, look over the whole room
+  solid(-6.6,10.3,15,1.6,2,mat(0x2b2f38));bx(15,.08,.1,amberN,-6.6,2.04,9.46);bx(15,.05,.05,metal,-6.6,2.9,9.5);for(let i=0;i<6;i++)bx(.05,.9,.05,metal,-14+i*2.96,2.45,9.5);
+  // the map table (the plans are in here) and the long briefing table
+
+  solid(TABLE.x,TABLE.z,TABLE.w,TABLE.d,.95,tableM);bx(4.6,.1,2.8,metal,4,.96,0);bx(4.1,.03,2.3,neonMat(0x0a4258,.6),4,1.02,0);
+  for(const s of[-1,1]){bx(4.5,.05,.05,cyanN,4,1,s*1.4);bx(.05,.05,2.8,cyanN,4+s*2.28,1,0);}
+  solid(4,6.4,6,1.5,.9,tableM);bx(6.2,.08,1.7,metal,4,.92,6.4);
+  {const paper=mat(0xd6d2c4),st=mat(0x39404c);for(let i=0;i<5;i++){bx(.42,.02,.56,paper,1.8+i*1.1,.97,6.2+(i%2)*.4).rotation.y=(i-2)*.2;for(const s of[-1,1]){cyl(.26,.1,.26,st,1.8+i*1.1,.5,6.4+s*1.35);cyl(.05,.5,.05,st,1.8+i*1.1,.25,6.4+s*1.35);}}}
+  // the city, in light, with a pin in every home
+  const holo=new THREE.Group();holo.position.set(4,1.05,0);scene.add(holo);
+  const holoM=new THREE.MeshBasicMaterial({color:0x1fb4e8,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false}),pinM=new THREE.MeshBasicMaterial({color:0xff3a58,toneMapped:false});
+  {const n=11*6,q=new THREE.InstancedMesh(BOXG,holoM,n),p=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.045),pinM,n),M=new THREE.Matrix4();let k=0;for(let i=0;i<11;i++)for(let j=0;j<6;j++){const h=.12+lr()*lr()*1.1*(1.2-Math.hypot(i-5,(j-2.5)*1.6)/7),x=(i-5)*.36,z=(j-2.5)*.36;M.makeScale(.26,h,.26).setPosition(x,h/2,z);q.setMatrixAt(k,M);M.makeScale(1,1.4,1).setPosition(x,h+.09,z);p.setMatrixAt(k++,M);}holo.add(q,p);q.frustumCulled=p.frustumCulled=false;}
+  board(9,3.2,4,3.9,-11.9,0,(x,w,h)=>{x.fillStyle='#061019';x.fillRect(0,0,w,h);x.strokeStyle='#12506b';for(let i=0;i<w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();}for(let i=0;i<h;i+=32){x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke();}
+    let k=9;const r=()=>(k=(k*16807)%2147483647)/2147483647;for(let i=0;i<150;i++){x.fillStyle=r()<.5?'#ff3a58':'#7a2030';x.beginPath();x.arc(20+r()*(w-40),120+r()*(h-150),4,0,7);x.fill();}
+    x.fillStyle='rgba(6,16,25,.85)';x.fillRect(0,0,w,96);T(x,'OPERATION BEDTIME',w/2,58,'bold 54px sans-serif','#8fe6ff');T(x,'ONE BEAR. EVERY HOME. 3 DAYS.',w/2,88,'bold 22px sans-serif','#ffb0bd');},1024);
+  board(5.4,2.5,-15.6,3.6,-11.9,0,(x,w,h)=>{x.fillStyle='#e9e2d2';x.fillRect(0,0,w,h);T(x,'FUZZ TECH INDUSTRIES',w/2,40,'bold 30px sans-serif','#1f5f9c');T(x,'EMPLOYEES OF THE YEAR',w/2,64,'bold 17px sans-serif','#3a3f4a');
+    for(let i=0;i<4;i++){const X=68+i*125;x.fillStyle='#b9c4cc';x.fillRect(X-46,78,92,104);x.fillStyle=i===2?'#8c98a5':'#7a5238';face(x,X,138,28,i===2?'fox':'bear');x.fillStyle='#3a3f4a';x.fillRect(X-40,166,80,16);if(i===2){x.fillStyle='#14151a';x.fillRect(X-50,118,100,24);T(x,'REMOVED',X,136,'bold 18px sans-serif','#ff5a6a');}T(x,['2096','2097','2098','2099'][i],X,206,'bold 17px sans-serif','#3a3f4a');}});
+  board(2.7,3.4,-20.1,3.2,6,E,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle=x.strokeStyle='#5cc0ff';wireBear(x,w/2,236,165,2.6);x.globalCompositeOperation='destination-over';x.fillStyle='#04101f';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';T(x,'WE HOLD YOU CLOSE',w/2,478,'bold 42px sans-serif','#cfeaff');T(x,'FUZZ TECH',w/2,562,'bold 70px sans-serif','#5cc0ff');T(x,'INDUSTRIES',w/2,622,'bold 56px sans-serif','#5cc0ff');});
+  board(2.6,1.7,-1.5,2.9,-11.9,0,(x,w,h)=>{x.fillStyle='#d9b233';x.fillRect(0,0,w,h);x.fillStyle='#14151a';x.fillRect(14,14,w-28,74);T(x,'NOTICE',w/2,72,'bold 58px sans-serif','#d9b233');T(x,'UNATTENDED BEARS',w/2,160,'bold 44px sans-serif','#14151a');T(x,'WILL HUG',w/2,215,'bold 44px sans-serif','#14151a');T(x,'EACH OTHER',w/2,270,'bold 44px sans-serif','#14151a');});
+  sign('BREAKER','#ffe45e',3,.8,15.4,4.3,-11.9,0);sign('EXIT \u25B6','#30ff80',2.6,.65,19.7,4.5,0,-Math.PI/2);
+  return {animate(t,o){holo.visible=o.lit>.5&&!o.plans;holo.rotation.y=Math.sin(t*.25)*.06;holoM.opacity=.17+.04*Math.sin(t*3);pinM.color.setHex(Math.sin(t*4)>0?0xff3a58:0x8a2034);}};
+}

@@ -1,0 +1,96 @@
+// Sound effects are recordings, mixed together in fx.mp3 by tools/build_fx.py (all CC0); until it has loaded, or if it can't, the simple ones made in code play instead. The chapters call sfx(name, strength) and mood(power, danger).
+// Music is a slow, sparse late-night backdrop: soft chords, a few plucked bass notes, now and then a lone key. Nothing loops tightly.
+let vbad=false,vb=null,vs=null,quiet=false,echo=null,drive=null,ac=null,out=null,musicG=null,filt=null,muted=false,step=0,next=0,pw=1,dangerLevel=0,playing=true,nb=null;
+try{muted=localStorage.getItem('foxMute')==='1';}catch(_){}
+try{quiet=localStorage.getItem('foxMusic')==='0';}catch(_){}
+const MV=.5;
+export const isMuted=()=>muted,musicOff=()=>quiet;
+export function setMusicOff(q){quiet=q;try{localStorage.setItem('foxMusic',q?'0':'1');}catch(_){}if(musicG)musicG.gain.setTargetAtTime(q?0:MV,ac.currentTime,.15);}
+export function setMuted(m){muted=m;try{localStorage.setItem('foxMute',m?'1':'0');}catch(_){}if(out)out.gain.setTargetAtTime(m?0:.8,ac.currentTime,.03);}
+// Volt's lines start downloading with the page, so they are ready when PLAY is tapped
+const getVoice=()=>fetch('./'+(document.documentElement.dataset.voice||'volt.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()),early=getVoice().catch(()=>null);
+const getFx=()=>fetch('./fx.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()),earlyFx=getFx().catch(()=>null);let fxB=null;
+// where each effect starts in fx.mp3 and how long it is (seconds); more than one = picked at random
+const FXT={jump:[[0.1,0.248]],land:[[0.438,0.175]],step:[[0.702,0.159],[0.952,0.147],[1.188,0.15],[1.428,0.153],[1.671,0.164]],stomp:[[1.925,0.815],[2.83,0.758],[3.678,0.901]],throw:[[4.669,0.25]],fuse:[[5.009,0.429]],pick:[[5.528,0.475]],boom:[[6.092,2.182],[8.364,2.441]],ring:[[10.895,1.435]],radio:[[12.421,0.507]],radioOff:[[13.017,0.229]],thud:[[13.337,1.104]],squeak:[[14.53,1.036]],creak:[[15.657,1.557]],clang:[[17.303,1.497]],hurt:[[18.89,0.314]],zap:[[19.295,0.587]],buzz:[[19.971,0.156],[20.218,0.154],[20.461,0.156]],down:[[20.707,1.3]],up:[[22.097,1.706]],door:[[23.894,1.827]],deny:[[25.811,0.423]],alert:[[26.323,0.974]],talk:[[27.388,0.812],[28.29,0.886],[29.266,0.818],[30.174,0.886],[31.151,0.796]],beep:[[32.037,0.098]],shot:[[32.225,1.244]],smack:[[33.559,0.548],[34.197,0.523]],chime:[[34.809,2.0]],ding:[[36.899,1.644]],unlock:[[38.633,0.813]],pop:[[39.535,0.674]],alarm:[[40.3,2.6]],ko:[[42.99,1.592]],win:[[44.671,2.313]],ui:[[47.075,0.063]],go:[[47.228,1.5]]};
+const SAME=new Set(['ring','radio','up','down','deny','chime','ding','unlock','alarm','ko','win','ui']);let lastV={};
+function clip(n,v){const L=FXT[n];let i=L.length>1?Math.random()*L.length|0:0;if(L.length>1&&i===lastV[n])i=(i+1)%L.length;lastV[n]=i;const s=ac.createBufferSource(),g=ac.createGain(),r=SAME.has(n)?1:.94+Math.random()*.12;s.buffer=fxB;s.playbackRate.value=r;g.gain.value=v;s.connect(g);g.connect(out);s.start(0,L[i][0],L[i][1]);
+  if(n==='boom'&&!quiet){const t=ac.currentTime;musicG.gain.cancelScheduledValues(t);musicG.gain.setValueAtTime(MV*.15,t);musicG.gain.linearRampToValueAtTime(MV,t+2.4);}}
+// can this page make sound before anyone taps it? (yes on most Android and desktop browsers when they just tapped the page before)
+export async function canPlay(){if(muted)return true;if(navigator.userActivation&&!navigator.userActivation.hasBeenActive&&/iP(hone|ad|od)|Version\/.*Safari/.test(navigator.userAgent))return false;playing=true;start();if(!ac)return true;ac.resume().catch(()=>{});for(let i=0;i<8&&ac.state!=='running';i++)await new Promise(r=>setTimeout(r,50));return ac.state==='running';}
+function start(){ // browsers only allow sound after a tap or key
+  if(ac){if(ac.state!=='running'&&playing)ac.resume().catch(()=>{});return;}
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  try{ac=new A();}catch(_){return;}
+  const c=ac.createDynamicsCompressor();c.connect(ac.destination);out=ac.createGain();out.gain.value=muted?0:.8;out.connect(c);
+  filt=ac.createBiquadFilter();filt.type='lowpass';filt.frequency.value=900;filt.Q.value=.4;musicG=ac.createGain();musicG.gain.value=quiet?0:MV;filt.connect(musicG);musicG.connect(out);
+  const dl=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter();dl.delayTime.value=.46;fb.gain.value=.38;lp.type='lowpass';lp.frequency.value=1500;echo=ac.createGain();echo.gain.value=.5;echo.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(musicG);
+  drive=ac.createWaveShaper();{const k=new Float32Array(257);for(let i=0;i<257;i++)k[i]=Math.tanh((i/128-1)*2.6);drive.curve=k;}drive.connect(out);
+  nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  early.then(b=>b||getVoice()).then(b=>ac.decodeAudioData(b)).then(b=>{vb=b;}).catch(()=>{vbad=true;});
+  earlyFx.then(b=>b||getFx()).then(b=>ac.decodeAudioData(b)).then(b=>{fxB=b;}).catch(()=>{});
+  next=ac.currentTime+.1;setInterval(tick,60);ac.resume().catch(()=>{});}
+for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,start,{passive:true});
+export function setPlaying(p){playing=p;if(!ac)return;if(p)ac.resume().catch(()=>{});else ac.suspend().catch(()=>{});}
+export function mood(power,danger){pw=power?1:0;dangerLevel=danger;}
+function tone(type,f0,f1,t,len,vol,to=out){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+len);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g);g.connect(to);o.start(t);o.stop(t+len+.02);}
+function noise(t,len,vol,f0,f1,type='lowpass',to=out){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+len);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(b);b.connect(g);g.connect(to);s.start(t,Math.random()*.5);s.stop(t+len+.02);}
+const hz=m=>440*Math.pow(2,(m-69)/12),pick=a=>a[Math.random()*a.length|0];
+// Chapter 3's lullaby: a music box over the speakers. m: 0 off, 1 playing, 2 running down. It stops by itself if the game stops asking for it (pause)
+let lbV=1,lbS=0,lbM=0,lbTill=0,lbI=0,lbNext=0;
+export function lullaby(m,v=1){lbV=v;if(!m){lbM=0;lbI=0;return;}if(!ac)return;if(!lbM)lbNext=ac.currentTime+.05;lbM=m;lbTill=ac.currentTime+.4;}
+const LB=[76,0,79,81,79,0, 74,0,76,72,0,0, 69,0,72,74,76,0, 71,0,67,0,0,0, 76,0,79,84,83,0, 81,0,79,76,0,0, 77,0,76,74,71,0, 72,0,0,0,0,0],LBB=[48,45,41,43,48,45,43,48];
+function boxNote(m,t,v){tone('sine',hz(m),hz(m),t,1.3,v,out);tone('sine',hz(m)*3,hz(m)*3,t,.35,v*.22,out);tone('triangle',hz(m)*2,hz(m)*2,t,.6,v*.16,echo);}
+const lbOn=()=>lbM&&ac.currentTime<lbTill;
+const CH=[[33,57,60,64,71],[29,57,60,64,67],[26,53,57,60,64],[28,56,59,62,69]]; // bass note, then the chord
+function swell(m,t,len,vol){for(const d of[-4,5]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hz(m);o.detune.value=d;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+len*.4);g.gain.linearRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(filt);o.start(t);o.stop(t+len+.05);}}
+function pluck(m,t,vol){tone('triangle',hz(m),hz(m),t,.9,vol,filt);tone('sine',hz(m),hz(m),t,1.1,vol*.8,filt);}
+function key(m,t,vol){for(const to of[musicG,echo]){tone('sine',hz(m),hz(m),t,1.5,vol,to);tone('sine',hz(m)*2,hz(m)*2,t,.5,vol*.22,to);}}
+function tick(){if(!ac||ac.state!=='running')return;if(next<ac.currentTime-.3)next=ac.currentTime+.05;
+  filt.frequency.setTargetAtTime(pw?700+dangerLevel*500:320,ac.currentTime,.6);
+  if(lbOn()){if(lbNext<ac.currentTime-.3)lbNext=ac.currentTime+.05;while(lbNext<ac.currentTime+.15){const i=lbI++%LB.length;if(LB[i])boxNote(LB[i],lbNext,.1*lbV);if(i%6===0)boxNote(LBB[i/6],lbNext,.07*lbV);if(lbM===2)lbNext+=.24+Math.min(.4,(lbS+=.045));else{lbS=0;lbNext+=.24;}}}
+  while(next<ac.currentTime+.2){const t=next,i=step%16,c=CH[(step>>4)%4];step++;next+=.42;if(quiet||lbOn())continue; // one chord every 6.7 s
+    if(i===0)for(const m of c.slice(1))swell(m-(pw?0:12),t,8,.035);
+    if(pw){if(i===0)pluck(c[0]+12,t,.17);else if((i===6||i===11)&&Math.random()<.6)pluck(c[0]+pick([12,19,24]),t,.1);
+      if(i%4===2&&Math.random()<.4)key(pick(c.slice(1))+12,t+Math.random()*.05,.045);
+      if(dangerLevel>.45&&i%2===0){tone('sine',58,44,t,.2,.2*dangerLevel,musicG);}}
+    else if(i%8===0)pluck(c[0]+12,t,.09);}}
+const FX={
+  jump:t=>tone('square',240,560,t,.13,.10),land:t=>noise(t,.09,.22,500,120),step:t=>noise(t,.035,.06,1400,500),
+  throw:t=>noise(t,.18,.2,900,3400,'bandpass'),fuse:t=>{tone('square',880,880,t,.06,.09);tone('square',1320,1320,t+.06,.13,.09);},
+  pick:t=>{tone('triangle',660,660,t,.08,.2);tone('triangle',990,990,t+.07,.16,.2);},
+  boom:(t,v)=>{noise(t,.05,.9*v,9000,2500,'highpass');tone('sine',165,34,t,.5,1.1*v,drive);tone('sine',62,24,t+.03,1.3,.8*v,drive);noise(t,.55,1.0*v,3800,160,'lowpass',drive);noise(t+.05,2.4,.42*v,420,45);
+    for(let i=0;i<7;i++)noise(t+.35+Math.random()*1.1,.05,.05*v,2500+Math.random()*3500,1500,'bandpass');
+    if(!quiet){musicG.gain.cancelScheduledValues(t);musicG.gain.setValueAtTime(MV*.15,t);musicG.gain.linearRampToValueAtTime(MV,t+2.2);}},
+  ring:t=>{for(const d of[0,.14,.28,.9,1.04,1.18])tone('sine',d%.28?1320:1100,d%.28?1320:1100,t+d,.11,.07);},
+  radio:t=>{noise(t,.32,.16,2600,1500,'bandpass');tone('square',1180,1180,t+.3,.06,.05);tone('square',1570,1570,t+.38,.09,.05);},radioOff:t=>{noise(t,.14,.14,2200,1200,'bandpass');},
+  thud:t=>{tone('sine',95,38,t,.25,.55,drive);noise(t,.16,.3,700,120);},
+  stomp:(t,v)=>{tone('sine',88,40,t,.13,.42*v);noise(t,.05,.12*v,500,140);},
+  squeak:t=>{for(let i=0;i<3;i++){tone('triangle',620+i*90,1240+i*120,t+i*.25,.11,.2);tone('triangle',1180+i*100,700,t+.11+i*.25,.1,.14);}},
+  creak:t=>{tone('sawtooth',210,70,t,.75,.12);tone('sawtooth',317,96,t+.08,.65,.07);noise(t,.6,.1,1800,300,'bandpass');},
+  clang:t=>{[311,467,733,1130].forEach((f,i)=>tone('triangle',f,f*.985,t,.5-i*.08,.13));noise(t,.12,.4,5000,900);},
+  hurt:t=>{tone('sawtooth',420,110,t,.22,.2);noise(t,.1,.2,3000,800);},
+  zap:t=>{for(let i=0;i<4;i++)tone('sawtooth',1700-i*260,240,t+i*.04,.05,.10);noise(t,.18,.16,6500,2200,'highpass');},
+  buzz:t=>{tone('sawtooth',118,112,t,.14,.05);noise(t,.07,.05,5200,3200,'highpass');},
+  down:t=>{tone('sawtooth',330,32,t,1.1,.24);noise(t,.25,.3,3000,200);},up:t=>{tone('sawtooth',45,360,t,.7,.18);tone('square',720,720,t+.65,.1,.08);},
+  door:t=>{noise(t,.8,.2,300,900);tone('square',70,95,t,.8,.10);},deny:t=>{tone('square',170,170,t,.1,.13);tone('square',120,120,t+.13,.18,.13);},
+  alert:t=>{tone('square',620,620,t,.08,.14);tone('square',930,930,t+.09,.18,.14);},
+  talk:t=>{for(let i=0;i<7;i++){const f=230+Math.random()*320;tone(i%3?'square':'sawtooth',f,f*(Math.random()<.3?2:.9),t+i*.075,.06,.055);}},
+  beep:(t,v)=>tone('square',1480,1480,t,.05,.07*v),
+  // the rifle: a crack, a deep thump, an electric whip and a tail that rolls round the room
+  shot:t=>{noise(t,.045,.85,11000,3000,'highpass');tone('sine',190,36,t,.34,1,drive);tone('sine',74,28,t+.02,.6,.55,drive);noise(t,.22,.7,5200,260,'lowpass',drive);tone('sawtooth',2600,180,t+.01,.2,.16);noise(t+.06,.9,.2,1500,120);tone('square',1240,1240,t+.42,.03,.05);tone('square',820,820,t+.5,.04,.06);},
+  smack:(t,v)=>{noise(t+.03,.09,.6*v,1800,220);tone('sine',240,62,t+.03,.16,.65*v,drive);for(let i=0;i<4;i++)tone('sawtooth',1500-i*240,260,t+.05+i*.045,.05,.08*v);tone('triangle',980,420,t+.12,.2,.2*v);},
+  chime:t=>{tone('sine',392,360,t,.7,.16);tone('sine',277,240,t+.18,1,.18);tone('square',620,620,t+.05,.07,.08);},
+  ding:t=>{tone('sine',1047,1047,t,1.1,.26);tone('sine',1319,1319,t+.22,1.3,.24);},
+  unlock:t=>{noise(t,.05,.3,3000,900);tone('triangle',523,523,t,.1,.2);tone('triangle',784,784,t+.09,.1,.2);tone('triangle',1047,1047,t+.18,.26,.2);},
+  pop:(t,v)=>{noise(t,.12,.6*v,2600,300);tone('sine',420,90,t,.2,.5*v);for(let i=0;i<5;i++)tone('triangle',900+Math.random()*1400,500,t+.05+i*.06,.09,.1*v);},
+  alarm:t=>{for(let i=0;i<4;i++){tone('square',520,760,t+i*.42,.2,.12);tone('square',760,520,t+.2+i*.42,.2,.12);}},
+  ko:t=>{[784,659,523,392,262].forEach((f,i)=>tone('square',f,f*.94,t+i*.09,.1,.11));},
+  win:t=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>{tone('square',f,f,t+i*.11,.18,.11);tone('triangle',f/2,f/2,t+i*.11,.2,.16);});}
+};
+export const voiceLoading=()=>!!ac&&!vb&&!vbad&&!muted;
+export function voiceStop(){if(vs){try{vs.stop();}catch(_){}vs=null;}if(musicG&&!quiet)musicG.gain.setTargetAtTime(MV,ac.currentTime,.5);}
+export function voice(at,len){voiceStop();if(!ac||!vb||muted||ac.state!=='running')return false;const g=ac.createGain();vs=ac.createBufferSource();vs.buffer=vb;g.gain.value=.95;vs.connect(g);g.connect(out);vs.start(0,at,len);
+  if(!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(MV*.3,ac.currentTime,.1);}return true;}
+export function sfx(n,v=1){if(!ac||muted||ac.state!=='running'||!FX[n]&&!(fxB&&FXT[n]))return;try{if(fxB&&FXT[n])clip(n,v);else FX[n](ac.currentTime+.002,v);}catch(_){}}

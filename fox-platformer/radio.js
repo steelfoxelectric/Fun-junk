@@ -1,0 +1,87 @@
+// The radio calls that open and close chapters, and Volt's short messages while you play. Everyone has a voice: one mp3 per chapter (volt.mp3, volt2.mp3 to volt5.mp3) holds every line of that chapter, and the numbers below say where each one starts. Pictures: fox.jpg and volt.jpg (cropped from the owner's concept art).
+// With sound off, or if the voice can't load, the words still play out on screen at the same pace.
+import {sfx,voice,voiceStop,voiceLoading} from './sound.js';
+const LINES={ // words, start and length in the voice file (seconds), how long the next line waits, who (Volt if left out), a sound to play first
+  power:["You killed power to the whole block. Just to open one door.",0.20,3.56,1.1],
+  boom:["So much for the quiet way in.",3.96,1.81,1.1],
+  a:["Easy, Fox. If I wanted you caught, you'd be caught. Name's Volt.",5.97,4.86,0.7],
+  b:["I used to work for Fuzz Tech. Wrote the code inside those bears.",11.03,3.70,0.7],
+  c:["It's bigger than a paycheck. They're why your whole street won't wake up.",14.93,3.67,0.7],
+  d:["Not from out here. Their war room's right through that door. Start there.",18.80,4.51,0.7],
+  i0:["Try not to scratch it.",26.91,1.21,0.7],
+  i1:["One chip and he turns on whoever's closest. Not my proudest patch.",0.20,4.28,0.7],
+  i2:["Plans are on the map table. Grab 'em.",4.68,2.14,0.7],
+  pop:["Huh. That still works.",7.02,1.88,0.7],
+  got:["Got 'em. Now get out of there.",9.10,1.87,0.7],
+  e1:["I'm reading the plans now. Eleven hundred homes, and that was just the beta test.",11.17,4.85,0.7],
+  e2:["Three days from now, every house in the city gets a bear. They're calling it Operation Bedtime.",16.22,5.38,0.7],
+  e3:["Yeah, they do that. Get to Fuzz Tech Tower, Fox. I'll fill you in on the way up.",21.80,4.91,0.7],
+  s1:["Welcome to the showroom. Control room's at the top. Grab that elevator.",0.20,4.39,0.7],
+  s2:["Lullaby plays, they sleep. Music stops, don't be standing in the open.",4.79,5.46,0.7],
+  k1:["One lock down. Two left.",10.45,2.21,0.7],
+  k3:["That's all three. Call the elevator, and heads up, it's loud.",12.86,3.86,0.7],
+  lift:["Almost there. Try not to get hugged.",16.92,2.53,0.7],
+  f1:["The bears are just speakers. It's the song that puts people under.",19.65,3.69,0.7],
+  f2:["Once you're under, you stay under. You do whatever it tells you until somebody kills the signal.",23.54,5.29,0.5],
+  f3:["Because I wrote it.",29.03,1.14,1.4],
+  f4:["I can shut it off. After that, you can hate me all you want.",30.37,3.44,0.7],
+  o1:["That's the transmitter. Three days from now, it hits every house in the city.",0.20,4.62,0.7],
+  o2:["Up here it's full strength, so it'll knock you out too. When it winds up, duck in a booth. The bears can't follow you in.",5.02,7.56,0.7],
+  p1:["One down. Don't get comfortable.",12.78,2.46,0.7],
+  p2:["One left. Stay awake, Fox.",15.44,2.71,0.7],
+  p3:["All three switches off. It can't touch you now, but it's still broadcasting to the bears. Break the machine.",18.35,6.48,0.7],
+  b1:["Okay, problem. That's Number One, their first prototype. My chips won't even scratch him.",25.03,6.29,0.7],
+  b2:["Once he gets moving, he can't steer. Keep that machine between you.",31.52,4.47,0.7],
+  h1:["It's cracking. Bait him into it again.",36.19,2.45,0.7],
+  h2:["One more hit. Finish it.",38.83,2.19,0.7],
+  g1:["Listen. It's off. It's finally off.",41.22,3.10,0.7],
+  g2:["Go home, Fox. Get some sleep.",44.52,2.14,0.7],
+  g3:["Wait, stop. Somebody copied the song last night, from inside the building.",46.86,4.63,1.2],
+  g4:["And they signed it with my name.",51.69,1.45,1.2],
+  w1:["Keep those earmuffs on. The song's back, and it's coming from the street.",0.20,4.14,0.7],
+  w2:["Everyone out here's asleep. Bear looks at you, blend in and act like them.",4.54,4.70,0.7],
+  w3:["That gate only opens for sleepwalkers. Or the guy who wired it.",9.44,3.95,0.7],
+  w4:["Gate's dead. Always nice watching a pro work.",13.59,3.16,0.7],
+  w5:["He's got your wiring maps in that truck, Fox. Every fuse box in the city.",16.95,4.17,0.9],
+  w6:["He isn't running away. He's making deliveries.",21.32,2.65,0.7],
+  ya:["That was my truck.",24.17,1.17,.7,'fox'],
+  yb:["That was my bear.",25.54,1.10,1.2,'fox'],
+  yc:["He used his turn signal.",26.84,1.47,.9,'fox'],
+  // Fox and his customer
+  n1:["I'm an electrician. I wired that tower. Six months of nights.",23.51,4.07,.9,'fox'],
+  n2:["They sent me a bear instead of a check. I left it in the truck.",27.78,3.47,1,'fox'],
+  n3:["Now my whole street won't wake up, and I still haven't been paid.",31.45,3.46,.9,'fox'],
+  xb:["Do they owe you money too?",35.11,1.40,.6,'fox'],
+  xc:["Can you shut it off?",36.71,1.04,.6,'fox'],
+  xe:["Mine started humming, so I threw it in the river. It walked back to the truck.",28.32,4.27,.9,'fox'],
+  xf:["All right. Explain.",34.01,1.50,.7,'fox'],
+  xg:["And how would you know that?",35.71,1.16,1.3,'fox'],
+  xp:["Hold on. My phone.",53.35,1.52,.6,'fox','ring'],
+  cp:["Is this the electrician? The whole block's been out since midnight.",55.07,3.48,1,'cust'],
+  cb:["Is this the electrician? Something exploded on my street.",58.75,3.21,1,'cust'],
+  xh:["Could be anything. I'll come take a look.",62.16,2.08,1,'fox'],
+  xi:["I ran the power for that thing. Asked what needed that much juice. They said a night light.",37.07,4.87,.9,'fox'],
+  xw:["My name's on all the wiring.",64.44,1.59,1.2,'fox'],
+  xv:["Volt. Was it you?",66.23,1.67,1.6,'fox']
+};
+const $=i=>document.getElementById(i);let q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0,rung=false,held=0;
+const WHO={volt:['VOLT//9','volt.jpg'],fox:['FOX','fox.jpg'],cust:['CUSTOMER','']};
+function face(l){const w=l&&l[4]||'volt',r=$('radio'),i=r.querySelector('img');r.classList.toggle('fox',w==='fox');r.classList.toggle('cust',w==='cust');r.querySelector('b').textContent=WHO[w][0];if(WHO[w][1])i.src='./'+WHO[w][1];i.alt=WHO[w][0];}
+new Image().src='./fox.jpg';
+export const calling=()=>!!done;
+export function call(keys,then){q=keys.map(k=>LINES[k]);cur=null;wait=.9;age=0;rung=false;held=0;done=then;$('rdW').textContent='';face(q[0]);$('radio').style.display='flex';document.body.classList.add('call');$('radio').classList.remove('talk');sfx('radio');}
+export function endCall(){if(!done)return;const f=done;done=null;q=[];cur=null;voiceStop();sfx('radioOff');$('radio').style.display='none';document.body.classList.remove('call');f();}
+export function updCall(dt){if(!done)return;age+=dt;
+  if(!cur){if((wait-=dt)>0)return;if(!q.length){endCall();return;}
+    if(q[0][5]&&!rung){rung=true;sfx(q[0][5]);wait=1.5;return;} // let the phone ring first
+    if(voiceLoading()&&(held+=dt)<2.5)return; // the very first call can beat the download
+    rung=false;cur=q.shift();t=0;shown=-1;face(cur);voice(cur[1],cur[2]);$('radio').classList.add('talk');}
+  t+=dt;const w=cur[0].split(' '),n=Math.min(w.length,Math.ceil(t/(cur[2]*.92)*w.length));if(n!==shown){shown=n;$('rdW').textContent=w.slice(0,n).join(' ');}
+  if(t>=cur[2]){wait=q.length?cur[3]||.7:1.3;cur=null;$('radio').classList.remove('talk');}}
+// a short message in a small box; the game keeps running
+let cq=[],cc=null,ct=0,cw=0;
+export function chat(...keys){cq=keys.map(k=>LINES[k]);cc=null;cw=.25;voiceStop();}
+export function endChat(){cq=[];if(cc)voiceStop();cc=null;const m=$('mini');if(m)m.style.display='none';}
+export function updChat(dt){const m=$('mini');if(!cc){if(!cq.length||(cw-=dt)>0)return;cc=cq.shift();ct=0;$('miniT').textContent=cc[0];m.style.display='flex';sfx('beep');voice(cc[1],cc[2]);}
+  ct+=dt;if(ct>cc[2]+.7){cc=null;cw=.1;if(!cq.length)m.style.display='none';}}
+$('radio').addEventListener('click',()=>{if(age>.8)endCall();});
