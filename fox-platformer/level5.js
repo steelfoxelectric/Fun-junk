@@ -1,6 +1,7 @@
 // CYBERFOX Chapter 5: the first street outside. A long road full of sleepwalkers, a gate, and Fox's truck at the far end. The shared game is in squad.js.
 import {parkedCars,van} from './props.js';
 import {makeCrowd} from './crowd.js';
+import {loadModel,neonEnv,dress} from './cast.js';
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -87,6 +88,13 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   const headL=new THREE.MeshBasicMaterial({color:0x30343c,toneMapped:false}),tailL=new THREE.MeshBasicMaterial({color:0x5a1018,toneMapped:false}),turnL=new THREE.MeshBasicMaterial({color:0x3a2408,toneMapped:false});for(const s of[-1,1]){bx(.05,.13,.34,headL,2.53,1,s*.64,tk);bx(.05,.05,.34,headL,2.535,.84,s*.64,tk);bx(.05,.5,.12,tailL,-2.52,1.25,s*.86,tk);}for(const x of[-2.52,2.53])bx(.05,.1,.16,turnL,x,.68,.86,tk);
   const drv=new THREE.Group();drv.position.set(1.18,1.5,0);tk.add(drv);{const f=mat(0x8a5a3a),d=mat(0x1a1210);sph(.3,.34,.3,f,0,-.2,0,drv);sph(.3,.28,.28,f,0,.28,0,drv);for(const s of[-1,1])sph(.1,.1,.08,f,0,.52,s*.2,drv);sph(.12,.1,.12,mat(0xd0a878),.25,.22,0,drv);for(const s of[-1,1])sph(.045,.045,.045,d,.26,.34,s*.12,drv);const c=new THREE.Mesh(new THREE.CylinderGeometry(.24,.26,.12,14),mat(0xd2691e));c.position.y=.56;drv.add(c);bx(.24,.03,.36,mat(0xd2691e),.24,.52,0,drv);} // he found the cap too
   drv.scale.setScalar(1.05);
+  // the sculpted one: the bear Fox burned. The shapes above drive if it can't load
+  const dressDriver=(renderer,shadow)=>loadModel('burnt').then(g=>{const o=g.scene,k=new THREE.Group();o.traverse(m=>{if(m.isMesh){const t=m.material;t.side=THREE.DoubleSide;t.envMap=neonEnv(renderer);dress(t,{value:.5});t.envMapIntensity=.9;m.castShadow=m.receiveShadow=!!shadow;}});
+    const hat=new THREE.Group();hat.position.set(0,1.70,-.05);hat.rotation.x=-.17;k.add(hat);const cm=new THREE.MeshStandardMaterial({color:0xd2591e,roughness:.85,envMap:neonEnv(renderer),envMapIntensity:.5});const add=(g,x,y,z,sx,sy,sz,rx=0)=>{const q=new THREE.Mesh(g,cm);q.position.set(x,y,z);q.scale.set(sx,sy,sz);q.rotation.x=rx;q.castShadow=!!shadow;hat.add(q);};
+    add(new THREE.SphereGeometry(1,22,8,0,N*2,0,E),0,-.03,-.01,.31,.27,.35);add(new THREE.CylinderGeometry(1,1,1,22,1,false,-E,N),0,-.015,.27,.25,.022,.23,.1);add(new THREE.SphereGeometry(1,8,6),0,.24,-.01,.03,.02,.03);
+    const skull=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),new THREE.MeshStandardMaterial({color:0x3a261a,roughness:1,envMap:neonEnv(renderer),envMapIntensity:.4}));skull.position.set(0,1.56,-.03);skull.scale.set(.315,.27,.325);k.add(skull);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:0xff2a1c,toneMapped:false}));eye.position.set(.205,1.595,.335);eye.scale.set(.05,.05,.03);k.add(eye);
+    k.add(o);k.rotation.y=E;k.scale.setScalar(.7);k.position.set(0,-.80,0);while(drv.children.length)drv.remove(drv.children[0]);drv.add(k);}).catch(e=>console.warn('driver:',e));
   /* ---- the sleepwalkers: every part drawn in one go ---- */
   const G={body:new THREE.CapsuleGeometry(.27,.42,4,12),head:new THREE.SphereGeometry(.25,14,10),nose:new THREE.SphereGeometry(.11,8,6),ear:new THREE.ConeGeometry(.1,.3,6),arm:new THREE.CapsuleGeometry(.075,.42,3,8),leg:new THREE.CapsuleGeometry(.1,.3,3,8),slip:new THREE.SphereGeometry(.13,8,6),cap:new THREE.ConeGeometry(.23,.52,10),pom:new THREE.SphereGeometry(.075,8,6),lid:new THREE.BoxGeometry(.1,.025,.03),pack:new THREE.BoxGeometry(.62,.5,.42),bow:new THREE.BoxGeometry(.64,.09,.44)};
   const stripe=(()=>{const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,64,64);x.fillStyle='#9aa6bd';for(let i=0;i<4;i++)x.fillRect(i*16,0,6,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);return t;})();
@@ -107,12 +115,12 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
     for(const j of[0,1]){const s=j?1:-1,E2=[[.1,.34,.8,1],[.15,.52,.9,1.7],[.23,.2,.9,.7]][w.ears];put(P.ear,i*2+j,s*E2[0],1.42+E2[1]*.5+bob,0,0,0,-s*(w.ears===2?.8:.2),E2[2],E2[3],E2[2]*.6);put(P.lid,i*2+j,s*.1,1.38+bob,.275,0,0,s*.15);
       put(P.arm,i*2+j,s*.24,1.02+bob+(j?.03:-.02)*sw,.32,1.5-.05*sw,0,0);const l=(j?1:-1)*sw*.32;put(P.leg,i*2+j,s*.13,.34,Math.sin(l)*.14,-l,0,0);put(P.slip,i*2+j,s*.13,.09+Math.max(0,l)*.12,Math.sin(l)*.3+.05,0,0,0,.9,.6,1.3);}}
     if(crowd)crowd.done();for(const n in P)if(P[n].visible)P[n].instanceMatrix.needsUpdate=true;}
-  return {who,dressCrowd,animate(t,o){const V=o.v||{},f=o.fox;walkers(t);
+  return {who,dressCrowd:(r,s)=>{dressCrowd(r,s);dressDriver(r,s);},animate(t,o){const V=o.v||{},f=o.fox;walkers(t);
     // two real lights follow him from lamp to lamp
     const L=LAMPS.map((l,i)=>[Math.abs(l[0]-f.x),i]).sort((a,b)=>a[0]-b[0]);for(let j=0;j<2;j++){const l=LAMPS[L[j][1]],q=lamps[l[1]<0?0:1];q.position.x+=(l[0]-q.position.x)*.06;q.position.z=l[1]-Math.sign(l[1])*1.3;q.position.y=4.6;}
     beamM.color.setHex(V.open?0x20252c:0xff3048);gate.visible=!V.open;laneM.color.setHex(V.open?0x20303a:V.hid?0x40ff9a:0xffb040);lane.visible=!V.open;laneM.opacity=.16+.06*Math.sin(t*3);
     boxes.forEach((b,i)=>{const d=V.box&&V.box[i];b.m.color.setHex(d?0x20252c:0xff3048);b.col.visible=!d&&!V.open;});
-    const g=V.go||0,on=g>0;tk.position.set(TRUCK.x+(g>1.4?(g-1.4)*(g-1.4)*2.9:0),on?Math.sin(t*50)*.012:0,TRUCK.z);tk.visible=g<8;headL.color.setHex(on?0xfff2d0:0x30343c);tailL.color.setHex(on?0xff3040:0x5a1018);turnL.color.setHex(on&&Math.sin(t*11)>0?0xffb020:0x3a2408);drv.visible=true;{const q=on?clamp(Math.min(g*3,(2.5-g)*2.5),0,1):0,sd=f.z>TRUCK.z?1:-1;drv.position.z=sd*1.12*q;drv.position.x=1.18-.05*q;drv.rotation.y=sd*-2.5*q;} // he leans out for a look back at Fox
+    const g=V.go||0,on=g>0;tk.position.set(TRUCK.x+(g>2.7?(g-2.7)*(g-2.7)*2.9:0),on?Math.sin(t*50)*.012:0,TRUCK.z);tk.visible=g<8.5;headL.color.setHex(on?0xfff2d0:0x30343c);tailL.color.setHex(on?0xff3040:0x5a1018);turnL.color.setHex(on&&Math.sin(t*11)>0?0xffb020:0x3a2408);drv.visible=true;{let q=on?clamp(Math.min((g-.4)*2.4,(3.4-g)*2.2),0,1):0;q=q*q*(3-2*q);const sd=f.z>TRUCK.z?1:-1;drv.position.z=sd*.83*q;drv.position.x=1.18-.05*q;drv.rotation.set(sd*.46*q,(sd*-2.45-.15)*q,0);} // he leans out for a look back at Fox
     }};
 }
 export function play(a){
@@ -136,7 +144,7 @@ export function play(a){
     reset(keep){const b=[...V.box],o=V.open;Object.assign(V,{box:[false,false],open:false,step:0,hid:false,act:false,go:0});pull=-1;passed=0;if(!keep){t=0;gateSaid=false;}else{V.box=b;V.open=o;V.step=b.filter(Boolean).length;if(near>GX+1&&near<90){fox.x=GX+3.5;fox.z=2;}}
       near=99;has(park,true);for(const s of bars)has(s,!V.open);has(lane,!V.open);hud='';place(1);},
     update(dt){t+=dt;place(dt);near=fox.x;lullaby(1,.1);
-      if(V.go>0){V.go+=dt;fox.inv=9;if(V.go>1.4)has(park,false);if(V.go>4.6){V.go=9;lullaby(0);win();}return;}
+      if(V.go>0){V.go+=dt;fox.inv=9;if(V.go>2.7)has(park,false);if(V.go>5.9){V.go=9;lullaby(0);win();}return;}
       if(!fox.grounded||a.aiming())wake();
       let d=9;for(const w of who)if(!w.hide)d=Math.min(d,Math.hypot(w.x-fox.x,w.z-fox.z));V.d=d;
       const hunted=bears.some(g=>['chase','alert','hug'].includes(g.state)&&Math.hypot(g.x-fox.x,g.z-fox.z)<4.5);V.hid=V.act&&(d<3||V.hid&&d<3.6)&&(V.hid||!hunted);
@@ -149,6 +157,8 @@ export function play(a){
       if(fox.x>TRUCK.x-7.5&&fox.x>GX+3){V.go=.01;wake();a.dropAim();fox.vx=fox.vz=0;for(const g of bears)a.release(g);sfx('door');a.camTo&&a.camTo(E);}
       const h=V.open?'GATE OPEN':'FUSES '+V.step+' OF 2';if(h!==hud)a.hud(hud=h);},
     use(){const i=at();if(i>=0&&!V.act){if(pull<0){pull=i;k=0;sfx('fuse');}return;}if(V.act){wake();return;}if(V.d<3.2&&fox.grounded){V.act=true;sfx('squeak');}},
+    // the end: the camera goes in close while he leans out, and back again as he drives off
+    shot(p,l){const g=V.go;if(!(g>0&&g<5.9))return 0;let k=clamp(Math.min((g-.1)*1.5,(3.7-g)*1.2),0,1);const s=fox.z>TRUCK.z?1:-1;p.set(TRUCK.x-1.9,1.6,TRUCK.z+s*3.2);l.set(TRUCK.x+1.02,1.72,TRUCK.z+s*.95);return k*k*(3-2*k);},
     prompt(){if(V.go>0)return['',false];if(V.act)return['USE: stop pretending',true];if(at()>=0&&pull<0)return['USE: pull the fuse',true];if(V.d<3.2)return['USE: act asleep',true];return['',false];},
     objective(common){if(V.go>0){setObj('go','That\u2019s my truck','');return;}
       if(V.act){setObj('act'+V.hid,V.hid?'They think you\u2019re asleep':'Nobody\u2019s fooled',V.hid?'Walk with the others':'Get closer to a sleepwalker');return;}

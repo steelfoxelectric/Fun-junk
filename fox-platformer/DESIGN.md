@@ -57,6 +57,13 @@ The fox (russet fur, bushy tail, tactical vest, goggles) has to get through a lo
 - **Each chapter looks like its own place:** wet alley, metal bunker, warm showroom (wallpaper with bears, carpet, wood, brass), glass penthouse (black stone, the city outside, a big dark machine). `LOOK` in each level file picks walls, floor and light colours.
 - **Bright colour is for goals and danger.** Buttons and text are thin, off-white field gear; amber means "do this".
 
+**New opening words (agreed Dec 24, waiting for the voice recordings; change words and voice together):**
+1. "I wired that tower. Six months of late nights."
+2. "Instead of a check, they sent me a teddy bear."
+3. "Turns out the whole street got one, free. They took theirs to bed. I burned mine."
+4. "Now I can't wake any of them up. And I still haven't been paid."
+And at the end of Chapter 2, in place of the river line: "I burned mine. Next morning it was sitting in my truck."
+
 ## Room layout
 
 Top-down, +x is east (toward the door), the fox starts at the west end.
@@ -244,7 +251,7 @@ The first outdoor level, about four times as long as a room. The song is back, c
 
 **Sleepwalkers can't be hurt.** They walk round people, mumble when bumped, and sleep through explosions.
 
-**End:** his bear is in the truck with his cap on. It leans out, looks back, signals, and drives off with the wiring maps for every fuse box in the city. "He isn't running away. He's making deliveries."
+**End:** his bear is in the truck with his cap on: the one he burned (`assets/burnt.glb`, black down one side, half an ear gone; made by `tools/build_burnt.py`). The camera goes in close while it leans out, looks back, signals, and drives off with the wiring maps for every fuse box in the city. "He isn't running away. He's making deliveries."
 
 **Engine:** a level with `AREA` and `FLOOR` is outdoors: own size, sky, rain that follows the camera, no walls or door from squad.js.
 

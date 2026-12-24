@@ -455,6 +455,7 @@ function boxRay(o,d,s,L){let t0=0,t1=L;for(const[p,q,lo,hi]of[[o.x,d.x,s.x0,s.x1
 function segDist(a,b){ // closest the aim line gets to the line from a to b; returns [distance, how far along the aim line]
   let best=9,at=0;for(let i=0;i<=6;i++){tmp_.lerpVectors(a,b,i/6).sub(rayO);const t=tmp_.dot(rayD),q=Math.sqrt(Math.max(0,tmp_.lengthSq()-t*t));if(q<best){best=q;at=t;}}return[best,at];}
 const hipV=new THREE.Vector3();
+const shotP=new THREE.Vector3(),shotL=new THREE.Vector3();
 function trace(){rayO.copy(camera.position);rayD.set(Math.sin(camYaw)*Math.cos(aimP),-Math.sin(aimP),Math.cos(camYaw)*Math.cos(aimP));
   const skip=(fox.x-rayO.x)*rayD.x+(fox.z-rayO.z)*rayD.z+.3;rayO.addScaledVector(rayD,Math.max(0,skip)); // start level with Fox, so nothing behind him counts
   let L=40;for(const s of solids)L=boxRay(rayO,rayD,s,L);
@@ -705,8 +706,9 @@ function animate(dt,t){
   camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
   camLook.set(camAnchor.x+fw[0]*2+camLead[0],camAnchor.y+1.15,camAnchor.z+fw[1]*2+camLead[1]);
   if(aimK>.001)camLook.lerp(aimC.set(cp.x+fw[0]*Math.cos(aimP)*12,cp.y-Math.sin(aimP)*12,cp.z+fw[1]*Math.cos(aimP)*12),aimK);
+  const shot=RU&&RU.shot?RU.shot(shotP,shotL):0;if(shot){camera.position.lerp(shotP,shot);camLook.lerp(shotL,shot);}
   camera.lookAt(camLook);if(sh>.001)camera.rotateZ(sn(27,2)*sh*.16);
-  const fv=(asp<1?66:55)*(1-.3*aimK)+kick*7;if(Math.abs(fv-camera.fov)>.02){camera.fov=fv;camera.updateProjectionMatrix();}
+  const fv=(asp<1?66:55)*(1-.3*aimK)*(1-.4*shot)+kick*7;if(Math.abs(fv-camera.fov)>.02){camera.fov=fv;camera.updateProjectionMatrix();}
   for(let i=0;i<3;i++){const v=[camera.position.x,camera.position.y,camera.position.z][i];dbg.camMin[i]=Math.min(dbg.camMin[i],v);dbg.camMax[i]=Math.max(dbg.camMax[i],v);}
   // prompt + context-sensitive USE button
   let pr='',act=false;
