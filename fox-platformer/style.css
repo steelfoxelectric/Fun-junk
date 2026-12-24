@@ -104,7 +104,7 @@ body{transition:opacity .34s}body.leave{opacity:0}
 /* a scene is playing: no buttons, black bars, the words where subtitles go */
 body.cine :is(.btn,#stick,.hud,#obj,#bar,#fuses){visibility:hidden}
 body.cine::before,body.cine::after{content:'';position:fixed;left:0;right:0;height:9vh;background:#000;z-index:1;pointer-events:none}body.cine::before{top:0}body.cine::after{bottom:0}
-body.cine #mini{top:auto!important;bottom:calc(9vh + 14px + env(safe-area-inset-bottom));left:50%!important;transform:translateX(-50%)!important;width:min(420px,calc(100vw - 32px))!important;z-index:2}body.cine #mini p{font-size:16px}
+body.cine #mini{top:auto!important;bottom:calc(9vh + 14px + env(safe-area-inset-bottom));left:50%!important;transform:translateX(-50%)!important;width:min(420px,calc(100vw - 32px))!important;z-index:2}body.cine #mini p{font-size:16px}body.cine #miniT::before{content:attr(data-who);display:block;color:#ff6b3d;font-size:12px;letter-spacing:.18em;margin-bottom:3px}body.cine #mini img{width:56px;height:56px}
 
 /* the pause and results screens: ice white on black glass, one ember accent */
 #ov :is(#ovBtn,#ovBtn2,#ovNext).main:enabled{border-left:0;box-shadow:none}
