@@ -1,6 +1,6 @@
 // The title and end-of-chapter buttons, the row of chapters, and going straight from one chapter into the next. Used by every chapter.
 import {sfx,canPlay} from './sound.js';
-const $=i=>document.getElementById(i),NAMES=['Neon Alley','The War Room','The Showroom','The Control Room','The Street'],page=n=>n===1?'./index.html':`./chapter${n}.html`;
+const $=i=>document.getElementById(i),NAMES=['Neon Alley','The Back Office','The Showroom','The Control Room','The Street'],page=n=>n===1?'./index.html':`./chapter${n}.html`;
 export const beaten=n=>{try{return n===1?Object.keys(localStorage).some(k=>k.startsWith('foxBest_')&&!k.startsWith('foxBest_ch')):!!localStorage.getItem('foxBest_ch'+n);}catch(_){return false;}};
 const open=n=>n===1||beaten(n-1)||beaten(n),sub=n=>`Chapter ${n} \u00B7 ${NAMES[n-1]}`,name=(b,t,s,main)=>{b.textContent=t;b.dataset.sub=s||'';b.classList.toggle('main',!!main);b.style.display='';};
 let left=false,target=0;

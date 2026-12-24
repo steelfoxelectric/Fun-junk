@@ -14,7 +14,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | File | What it holds |
 |---|---|
 | `index.html` | Chapter 1. All its gameplay: level layout, movement, bear, grenades, HUD, controls |
-| `chapter2.html`, `level2.js` | Chapter 2, the war room: the room, posters and the bears' rounds |
+| `chapter2.html`, `level2.js` | Chapter 2, the back office: the room, posters and the bears' rounds |
 | `chapter3.html`, `level3.js` | Chapter 3, the showroom: same |
 | `chapter4.html`, `level4.js` | Chapter 4, the control room: the room and its own rules (sleepiness, switches, the boss) |
 | `chapter5.html`, `level5.js` | Chapter 5, the first street outside: sleepwalkers, the gate, the truck |
@@ -158,9 +158,9 @@ Finishing the door shows **Level Complete** (route used, time, grenades thrown, 
 - Needs a web server to load the vendored module (not `file://`).
 - `window.__fox` is a small debug hook used by the test harness to read state.
 
-## Chapter 2: The War Room (built Dec 23)
+## Chapter 2: The Back Office (built Dec 23)
 
-Fuzz Tech Industries' command room. Four bears, one of them the captain (red cap). Fox borrows Volt's chip rifle, called **the Chipper**.
+Where Fuzz Tech Industries does its planning. Four bears, one of them the captain (red cap). Fox borrows Volt's chip rifle, called **the Chipper**.
 
 **Goal:** pick up the Chipper, copy the plans off the map table (4 s, power on, stay close), get out the far door. Taking the plans wakes the whole squad and sends everyone who is left after you.
 
