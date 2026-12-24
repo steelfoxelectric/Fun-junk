@@ -11,7 +11,7 @@ let env;
 export function neonEnv(renderer){if(env)return env;const s=new THREE.Scene(),p=new THREE.PMREMGenerator(renderer),box=new THREE.BoxGeometry();s.background=new THREE.Color(0x0a0e1c);
   for(const[c,k,x,y,z,a,b,d]of[[0x2f9dff,5,-6,1.5,1,.2,4,5],[0xff3aa8,3.2,6,1,1.5,.2,3,4],[0xbfd4ff,2.6,0,7,2,6,.2,4],[0xffa860,1.6,1,.6,7,5,1.2,.2],[0x3a5cff,1.6,-1,2,-7,7,3,.2]]){const m=new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.scale.set(a,b,d);s.add(m);}
   env=p.fromScene(s,.03).texture;p.dispose();return env;}
-function dress(m,rim){m.envMapIntensity=1;m.onBeforeCompile=s=>{s.uniforms.uRim=rim;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRim;').replace('#include <opaque_fragment>',`float rm=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6);
+export function dress(m,rim){m.envMapIntensity=1;m.onBeforeCompile=s=>{s.uniforms.uRim=rim;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRim;').replace('#include <opaque_fragment>',`float rm=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6);
     outgoingLight+=diffuseColor.rgb*(.16+.16*max(normal.y,0.))+rm*uRim*(normal.x>0.?vec3(.42,.12,.36):vec3(.07,.36,.75))*(.35+diffuseColor.rgb);
     #include <opaque_fragment>`);};m.customProgramCacheKey=()=>'cast';}
 /* parts: the game's moving groups (body, head, armL...). M: what initMotion returned. */

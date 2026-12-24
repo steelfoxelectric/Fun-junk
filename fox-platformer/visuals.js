@@ -3,7 +3,8 @@
 // Add ?plain to the address to see the game without it.
 import * as THREE from 'three';
 import {SCALE,PARTS} from './models.js';
-import {makeActor} from './cast.js';
+import {makeActor,neonEnv,dress} from './cast.js';
+import {PROPS} from './props.js';
 
 const BLUE=0x0090ff,PINK=0xff2fa8,CYAN=0x19e0ff,AMBER=0xffa030;
 const ROOM={cx:-2.8,w:47,d:25};               // floor area, same as the floor slab in index.html
@@ -345,6 +346,7 @@ export function initVisuals(o){
   const sun=lights.sun,SR=15,sunD=new THREE.Vector3(-5,13,8.5).normalize(),sR=new THREE.Vector3(0,1,0).cross(sunD).normalize(),sU=sunD.clone().cross(sR);let shOn=false;
   if(street){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;const c=sun.shadow.camera;c.left=c.bottom=-SR;c.right=c.top=SR;c.near=1;c.far=70;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun.target);
     scene.traverse(m=>{if(!m.isMesh||!m.material.isMeshLambertMaterial||floorOld.includes(m)||furs.includes(m))return;m.receiveShadow=true;const t=m.material;m.castShadow=!t.transparent&&!t.userData.far&&!(t.emissive&&t.emissive.getHex()||t.emissiveMap&&t.map);});}
+  for(const m of PROPS){if(!m.envMap){m.envMap=neonEnv(renderer);if(!m.transparent)dress(m,{value:.55});m.needsUpdate=true;}}scene.traverse(m=>{if(m.isMesh&&m.userData.prop&&street){m.receiveShadow=true;m.castShadow=PROPS.includes(m.material)&&!m.material.transparent;}});
   function shadows(on){shOn=sun.castShadow=on;floor.material.uniforms.uShK.value=on?1:0;if(o.shadowM)o.shadowM.opacity=on?.17:.45;} // a faint spot stays under everyone, so a jump is still easy to judge
   function aimSun(){const f=o.follow||fox;camera.getWorldDirection(dir);dir.y=0;dir.normalize();tgt.set(f.x+dir.x*7,0,f.z+dir.z*7);
     const px=SR*2/1024,a=tgt.dot(sR),b=tgt.dot(sU);tgt.addScaledVector(sR,Math.round(a/px)*px-a).addScaledVector(sU,Math.round(b/px)*px-b); // whole steps, so edges don't crawl

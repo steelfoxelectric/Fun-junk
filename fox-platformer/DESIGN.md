@@ -28,6 +28,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `rooftop.js` | The loose sign, the two roofs, and Volt on her ledge |
 | `radio.js`, `volt.jpg`, `volt.mp3`, `volt2.mp3`, `volt3.mp3`, `volt4.mp3` | Volt's calls at the end of each chapter and her short messages in Chapters 2 to 4: words, portrait and voice |
 | `sound.js`, `fx.mp3` | Sound effects: CC0 recordings mixed into one file by `tools/build_fx.py` (sources: the npm packages `game-sound-effects` and `@fastmotion/sfx`, both CC0; the bear mumble and the hug squeaks are generated). Simple coded versions play until it loads. Music is still made in code |
+| `props.js` | The Chipper, the parked cars and Fox's van: bevelled shapes glued into one piece per material |
 | `menu.js` | Title and score buttons, chapter row, going straight into the next chapter |
 
 To avoid collisions, one person or bot works in this folder at a time. If two must, split by file.
