@@ -52,6 +52,7 @@ const FX={
   boom:(t,v)=>{noise(t,.05,.9*v,9000,2500,'highpass');tone('sine',165,34,t,.5,1.1*v,drive);tone('sine',62,24,t+.03,1.3,.8*v,drive);noise(t,.55,1.0*v,3800,160,'lowpass',drive);noise(t+.05,2.4,.42*v,420,45);
     for(let i=0;i<7;i++)noise(t+.35+Math.random()*1.1,.05,.05*v,2500+Math.random()*3500,1500,'bandpass');
     if(!quiet){musicG.gain.cancelScheduledValues(t);musicG.gain.setValueAtTime(MV*.15,t);musicG.gain.linearRampToValueAtTime(MV,t+2.2);}},
+  ring:t=>{for(const d of[0,.14,.28,.9,1.04,1.18])tone('sine',d%.28?1320:1100,d%.28?1320:1100,t+d,.11,.07);},
   radio:t=>{noise(t,.32,.16,2600,1500,'bandpass');tone('square',1180,1180,t+.3,.06,.05);tone('square',1570,1570,t+.38,.09,.05);},radioOff:t=>{noise(t,.14,.14,2200,1200,'bandpass');},
   thud:t=>{tone('sine',95,38,t,.25,.55,drive);noise(t,.16,.3,700,120);},
   stomp:(t,v)=>{tone('sine',88,40,t,.13,.42*v);noise(t,.05,.12*v,500,140);},

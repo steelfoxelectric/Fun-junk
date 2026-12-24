@@ -1,8 +1,8 @@
 // CYBERFOX Chapter 4: the control room, top of Fuzz Tech Tower. The room, the drowsy song, the three switches and Number One, the first bear.
 // Movement, camera, rifle and the ordinary bears are in squad.js; everything special to this chapter is here.
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export const ID=4,TITLE='THE CONTROL ROOM',BLURB='Chapter 4. Whatever you do, stay awake.',CALL=['g1','g2','g3','g4'],GOAL='Stopped the lullaby',INTRO=['o1','o2'],CHIPS=3;
-export const START={x:-17.4,z:0},CASE=null,SPARE=[-17.6,2.7,10.2];
+export const ID=4,TITLE='THE CONTROL ROOM',BLURB='Chapter 4. Whatever you do, stay awake.',CALL=['g1','xp','kit','xh','g2','g3','g4','xv'],GOAL='Stopped the lullaby',INTRO=['o1','o2'],CHIPS=3;
+export const START={x:-14.4,z:0},CASE=null,SPARE=[-17.6,2.7,10.2];
 export const BARRELS=[[18.9,-10.6],[5.6,9]];
 export const LOCKS=[{x:0,z:-10.9},{x:17.9,z:5.4},{x:0,z:10.9}]; // the switches, in order
 const BOOTHS=[[-9.5,-1],[9.5,-1],[-9.5,1],[9.5,1]];
@@ -10,31 +10,37 @@ export const SQUAD=[ // all in earmuffs: the song does nothing to them
   {boss:true,round:[[5,0,E,1.6],[5,-5],[-5,-5,W,1.4],[-5,5],[5,5,S_,1.2]]},
   {round:[[14.8,-5,N,1.6],[14.8,4.6,S_,1.8]]},
   {round:[[-5.4,7.4,W,1.6],[5,7.4,E,1.6]]}];
-export const POOLS=[[0,0,9,'255,60,170',.6],[-15,0,8,'60,150,255',.35],[0,-9,6,'60,220,255',.4],[0,9,6,'60,220,255',.4],[16,4,7,'60,220,255',.4],[-9.5,-8,5,'90,255,190',.4],[9.5,-8,5,'90,255,190',.4],[-9.5,8,5,'90,255,190',.4],[9.5,8,5,'90,255,190',.4]];
-export const HOLOS=[['corp',0x0090ff,4.6,1.75,-20.05,6.6,0,E,.8]];
-export const LIGHTS=[[0xff4fb0,0,5,0],[0x3fb4ff,12,4.2,3]];
+export const POOLS=[[-6,0,11,'90,120,210',.35],[9,0,11,'90,120,210',.35],[0,0,9,'255,110,50',.65],[-15,0,8,'70,120,255',.5],[0,-9,5,'60,220,255',.3],[0,9,5,'60,220,255',.3],[16,4,6,'60,220,255',.3],[-9.5,-8,4,'90,255,190',.3],[9.5,-8,4,'90,255,190',.3],[-9.5,8,4,'90,255,190',.3],[9.5,8,4,'90,255,190',.3]];
+export const HOLOS=[];
+export const LIGHTS=[[0xff7a3a,0,5.4,0],[0x4f8cff,12,4.6,3]];
+export const LOOK={glass:true,floor:2,hemi:0x6f86c0,sun:0x9fb6ff};
 // how the song and the boss are tuned
 export const SONG=10,QUIET=8,SLEEPY=5.5,FLIP=2.4,NOD=2.4,HITS=3;
 const M=2.2,R=1.35; // half the music box, and how wide Number One is
 
 export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,face,sign,metal,crateM,crateTop,cyanN,BOXG}){
-  const pinkN=neonMat(0xff3fae,1.7),cue=neonMat(0xff3fae,2.2),dark=mat(0x1a1f2b),steel=mat(0x39424f),brass=mat(0xb5862c),brassD=mat(0x7a5718),wood=mat(0x5a2c22);
-  for(const s of[-1,1])bx(40,.1,.1,cyanN,0,6.9,s*11.93);bx(.1,.1,24,pinkN,-20.15,5.6,0);bx(.12,.12,24,pinkN,19.7,5.6,0);
-  // the city through tall windows
+  const pinkN=neonMat(0xff3fae,1.7),cue=neonMat(0xff3fae,2.2),dark=mat(0x1a1f2b),steel=mat(0x39424f),brass=mat(0x9a6e2c),brassD=mat(0x5f431a);
+  // the city, far outside the glass, so it slides past as you move
   let k=11;const r=()=>(k=(k*16807)%2147483647)/2147483647;
-  const city=(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0b1840');g.addColorStop(.55,'#2a58a8');g.addColorStop(1,'#a04fb0');x.fillStyle=g;x.fillRect(0,0,w,h);
-    for(let L=0;L<3;L++)for(let i=0;i<w;){const bw=26+r()*52,bh=h*(.22+r()*.4)*(1-L*.16);x.fillStyle=['#1a3468','#11224a','#0a142e'][L];x.fillRect(i,h-bh,bw,bh);for(let a=i+5;a<i+bw-6;a+=8)for(let b=h-bh+8;b<h;b+=11)if(r()<.33){x.fillStyle=['#ffcf7a','#7fe0ff','#ff8fd0'][r()*3|0];x.globalAlpha=.35+r()*.6;x.fillRect(a,b,4,6);}x.globalAlpha=1;i+=bw+2;}
-    x.strokeStyle='rgba(190,220,255,.16)';for(let i=0;i<130;i++){const a=r()*w,b=r()*h;x.beginPath();x.moveTo(a,b);x.lineTo(a-5,b+22+r()*30);x.stroke();}
-    x.fillStyle='#10151f';for(let i=0;i<=4;i++)x.fillRect(i*(w-10)/4,0,10,h);x.fillRect(0,0,w,10);x.fillRect(0,h-10,w,10);x.fillRect(0,h*.68,w,6);};
-  for(const s of[-1,1])for(const x of[-14.6,14.6])board(8.6,4.3,x,3.9,s*11.85,s<0?0:N,city,1024);
-  for(const s of[-1,1])board(7,4.3,-20,3.4,s*7,E,city,1024);
+  const city=(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a1330');g.addColorStop(.36,'#2c4a8a');g.addColorStop(.52,'#b06a8a');g.addColorStop(1,'#20264a');x.fillStyle=g;x.fillRect(0,0,w,h);
+    for(let L=0;L<4;L++)for(let i=-20;i<w;){const bw=22+r()*(26+L*16),bh=h*(.66-L*.13+(r()-.5)*(.34-L*.05));x.fillStyle=['#33447a','#1f2d58','#131c3a','#0a0f22'][L];x.fillRect(i,h-bh,bw,bh);if(r()<.2)x.fillRect(i+bw/2-1,h-bh-24,2,24);const c=['#ffcf8a','#ffe2b0','#9fd0ff'][r()*3|0];x.fillStyle=c;for(let a=i+5;a<i+bw-6;a+=9)for(let b=h-bh+8;b<h;b+=12)if(r()<.17+L*.05){x.globalAlpha=.4+r()*.6;x.fillRect(a,b,5,6);}x.globalAlpha=1;i+=bw+1+r()*5;}
+    for(let i=0;i<9;i++){const X=r()*w,Y=h*(.5+r()*.4);x.fillStyle=['#ff5a8a','#4fc8ff','#ffb050'][i%3];x.globalAlpha=.75;x.fillRect(X,Y,8+r()*10,26+r()*30);}x.globalAlpha=1;};
+  const far=(w,x,z,ry)=>{const c=document.createElement('canvas');c.width=2048;c.height=768;city(c.getContext('2d'),2048,768);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=mesh(new THREE.PlaneGeometry(w,w*.375),new THREE.MeshBasicMaterial({map:t,fog:false,transparent:true,depthWrite:false}),x,-1.5,z);o.rotation.y=ry;o.renderOrder=-3;};
+  far(92,0,-30,0);far(92,0,30,N);far(74,-42,0,E);
+  // rain running past the windows
+  const rc=document.createElement('canvas');rc.width=rc.height=256;{const x=rc.getContext('2d');x.lineCap='round';for(let i=0;i<46;i++){x.strokeStyle='rgba(190,215,255,'+(.08+r()*.3)+')';x.lineWidth=1+r();const a=r()*256,b=r()*256;x.beginPath();x.moveTo(a,b);x.lineTo(a-2,b+14+r()*36);x.stroke();}}
+  const rt=new THREE.CanvasTexture(rc);rt.wrapS=rt.wrapT=THREE.RepeatWrapping;rt.repeat.set(9,2);const rm=new THREE.MeshBasicMaterial({map:rt,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.7,fog:false});
+  for(const[w,x,z,ry]of[[41,0,-12.5,0],[41,0,12.5,N],[25,-20.7,0,E]]){const o=mesh(new THREE.PlaneGeometry(w,8),rm,x,4,z);o.rotation.y=ry;}
+  // window frames
+  const frame=mat(0x0d0f15);for(const s of[-1,1]){bx(41,.45,.5,frame,0,.22,s*12.1);bx(41,.12,.2,frame,0,4.6,s*12.1);bx(41,.6,.5,frame,0,7.7,s*12.1);bx(41,.05,.52,brass,0,.47,s*12.1);for(let i=0;i<9;i++)bx(.16,8,.3,frame,-20+i*5,4,s*12.1);}
+  bx(.5,.45,25,frame,-20.3,.22,0);bx(.2,.12,25,frame,-20.3,4.6,0);bx(.5,.6,25,frame,-20.3,7.7,0);bx(.52,.05,25,brass,-20.3,.47,0);for(let i=0;i<6;i++)bx(.3,8,.16,frame,-20.3,4,-12+i*4.8);
   // wall of sleeping customers: what the song is for
-  for(const s of[-1,1])board(5.8,2.35,0,4.5,s*11.2,s<0?0:N,(x,w,h)=>{x.fillStyle='#04101f';x.fillRect(0,0,w,h);T(x,'CITY SLEEP STATUS',w/2,42,'bold 34px sans-serif','#8fe6ff');for(let i=0;i<8;i++)for(let j=0;j<3;j++){const X=70+i*(w-140)/7,Y=88+j*62;x.fillStyle='#0d2a4c';x.fillRect(X-36,Y-26,72,50);x.fillStyle=(i*3+j)%7?'#5cc0ff':'#ffd070';x.beginPath();x.arc(X-10,Y+2,12,0,7);x.fill();T(x,'z',X+14,Y-2,'bold 20px sans-serif','#cfeaff');}T(x,'99.2% OBEDIENT',w/2,h-14,'bold 28px sans-serif','#ff8fd0');},700);
+  for(const s of[-1,1])board(5,2,0,4.6,s*11.78,s<0?0:N,(x,w,h)=>{x.fillStyle='#04101f';x.fillRect(0,0,w,h);T(x,'TRIAL HOMES: 1,100',w/2,42,'bold 34px sans-serif','#8fe6ff');for(let i=0;i<8;i++)for(let j=0;j<3;j++){const X=70+i*(w-140)/7,Y=88+j*62;x.fillStyle='#0d2a4c';x.fillRect(X-36,Y-26,72,50);x.fillStyle=(i*3+j)%7?'#5cc0ff':'#ffd070';x.beginPath();x.arc(X-10,Y+2,12,0,7);x.fill();T(x,'z',X+14,Y-2,'bold 20px sans-serif','#cfeaff');}T(x,'99.2% OBEDIENT',w/2,h-14,'bold 28px sans-serif','#ff8fd0');},700);
   // control desks along the walls
   const desk=(x,z,w,ry)=>{const s=Math.abs(ry)===E;solid(x,z,s?1:w,s?w:1,.9,dark);for(let i=0;i<w/1.1-1;i++){const o=(i+.5)*1.1-w/2+.3;bx(s?.06:.7,.4,s?.7:.06,neonMat([0x35d6ff,0xff3fae,0x40ff90][i%3],1.1),s?x:x+o,1.15,s?z+o:z);}};
   desk(-4.6,-11.2,4,0);desk(4.6,-11.2,4,0);desk(-4.6,11.2,3.4,0);desk(18.9,-5.4,5,E);
   // quiet booths: open toward the middle of the room
-  const glass=new THREE.MeshBasicMaterial({color:0x6fffd0,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide}),mint=neonMat(0x40ffb0,1.8),foam=mat(0x2b4a48);
+  const glass=new THREE.MeshBasicMaterial({color:0x9fe8d8,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide}),mint=neonMat(0x40ffb0,1.8),foam=mat(0x2b4a48);
   for(const[x,s]of BOOTHS){for(const m of[-1,1]){solid(x+m*1.4,s*9.8,.16,3.4,2.6,foam,false);bx(.06,2.3,3.3,glass,x+m*1.4,1.35,s*9.8);bx(.16,.24,3.4,foam,x+m*1.4,.12,s*9.8);bx(.2,2.7,.2,foam,x+m*1.4,1.35,s*8.1);bx(.05,2.6,.05,mint,x+m*1.4,1.35,s*7.98);}
     bx(2.7,2.6,.12,foam,x,1.3,s*11.5);for(let i=0;i<4;i++)for(let j=0;j<4;j++)bx(.5,.5,.1,i+j&1?dark:foam,x-.95+i*.63,.45+j*.62,s*11.42);bx(3.1,.16,3.7,dark,x,2.7,s*9.75);bx(2.5,.04,3,mat(0x1d5a4c),x,.03,s*9.8);
     sign('QUIET BOOTH','#7dffd0',2.6,.5,x,3.1,s*7.95,s<0?0:N);}
@@ -43,21 +49,30 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   // the switches: big levers, each under a column of light when it is next
   const sw=LOCKS.map((L,i)=>{solid(L.x,L.z,1,.8,1,steel);const g=new THREE.Group();g.position.set(L.x,1,L.z);g.rotation.y=[0,W,N][i];scene.add(g);const m=new THREE.MeshBasicMaterial({color:0xff4058,toneMapped:false});bx(.7,.08,.5,dark,0,.04,0,g);const a=new THREE.Group();a.position.y=.08;g.add(a);bx(.09,.75,.09,brass,0,.36,0,a);const b=mesh(new THREE.SphereGeometry(.15,12,9),m,0,.78,0,a);
     const col=mesh(new THREE.CylinderGeometry(.75,.75,7,20,1,true),new THREE.MeshBasicMaterial({color:0x35d6ff,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),L.x,3.5,L.z);return{m,a,col};});
-  // the giant music box
-  solid(0,0,M*2,M*2,3.3,wood,false);
-  const box=new THREE.Group();scene.add(box);bx(M*2,1.1,M*2,wood,0,.55,0,box);bx(M*2+.24,.14,M*2+.24,brass,0,1.12,0,box);bx(M*2+.3,.2,M*2+.3,brassD,0,.1,0,box);for(const a of[-1,1])for(const b of[-1,1]){sph(.26,.26,.26,brass,a*M,.2,b*M,box);bx(.16,2.3,.16,brass,a*(M-.1),2.2,b*(M-.1),box);}
-  for(const s of[-1,1]){bx(M*1.7,.07,.07,cue,0,.6,s*(M+.05),box);bx(.07,.07,M*1.7,cue,s*(M+.05),.6,0,box);}
-  const works=new THREE.Group();works.rotation.y=E;box.add(works);const drum=new THREE.Group();drum.position.set(0,2.15,0);works.add(drum);const d=mesh(new THREE.CylinderGeometry(.92,.92,3.5,28),brass,0,0,0,drum);d.rotation.z=E;for(const s of[-1,1]){const q=mesh(new THREE.CylinderGeometry(1.12,1.12,.16,28),brassD,s*1.75,0,0,drum);q.rotation.z=E;}
-  {const n=150,q=new THREE.InstancedMesh(BOXG,mat(0xffe0a0),n),X=new THREE.Matrix4(),e=new THREE.Euler(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),Z=new THREE.Vector3(.07,.13,.05);for(let i=0;i<n;i++){const a=r()*6.283;e.set(a,0,0);P.set(-1.55+Math.floor(r()*18)*.182,Math.cos(a)*.97,Math.sin(a)*.97);X.compose(P,Q.setFromEuler(e),Z);q.setMatrixAt(i,X);}q.frustumCulled=false;drum.add(q);}
-  const comb=new THREE.Group();comb.position.set(0,2.15,1.25);works.add(comb);for(let i=0;i<14;i++)bx(.16,.05,.9-.03*i,steel,-1.5+i*.23,0,.1,comb);
-  const lid=new THREE.Group();lid.position.set(0,3.35,0);box.add(lid);bx(M*2+.1,.18,M*2+.1,wood,0,0,0,lid);bx(M*2+.24,.08,M*2+.24,brass,0,-.1,0,lid);const horns=[];
-  for(let i=0;i<4;i++){const h=new THREE.Group();h.rotation.y=i*E;lid.add(h);const c=mesh(new THREE.CylinderGeometry(.95,.16,1.5,18,1,true),new THREE.MeshLambertMaterial({color:0xb5862c,side:THREE.DoubleSide}),0,.75,1.15,h);c.rotation.x=1.05;mesh(new THREE.TorusGeometry(.95,.05,6,22),cue,0,1.12,1.8,h).rotation.x=1.05-E;horns.push(h);}
-  const dancer=new THREE.Group();dancer.position.y=.1;lid.add(dancer);sph(.3,.32,.27,brass,0,.75,0,dancer);sph(.23,.21,.2,brass,0,1.2,0,dancer);for(const s of[-1,1])sph(.09,.09,.06,brass,s*.17,1.38,0,dancer);cyl(.5,.05,.5,cue,0,.6,0,dancer);cyl(.05,.5,.05,brass,0,.25,0,dancer);
-  const crackM=new THREE.MeshBasicMaterial({color:0xffd27a,toneMapped:false}),cracks=[0,1,2].map(i=>{const g=new THREE.Group();box.add(g);for(let j=0;j<4;j++)for(let q=0;q<5;q++){const s=j%2?1:-1,ax=j<2,t=(q-2)*.4+(i-1)*1.1,y=.3+q*.17,z=s*(M+.03),b=bx(ax?.3:.03,.035,ax?.03:.3,crackM,ax?t:z,y,ax?z:t,g);b.rotation[ax?'z':'x']=(q%2?.9:-.5)*(ax?1:-1);}return g;});
+  // the machine: a music box the size of a house
+  solid(0,0,M*2,M*2,7,dark,false);
+  const lac=mat(0x120d12),glow=neonMat(0xff5a20,1.3),box=new THREE.Group();scene.add(box);
+  bx(M*2+.3,.3,M*2+.3,lac,0,.15,0,box);bx(M*2+.36,.06,M*2+.36,brass,0,.32,0,box);bx(M*2-.1,1.7,M*2-.1,lac,0,1.15,0,box);bx(M*2+.2,.16,M*2+.2,brass,0,2.05,0,box);
+  for(const s of[-1,1]){bx(M*1.9,.06,.06,cue,0,.42,s*(M+.12),box);bx(.06,.06,M*1.9,cue,s*(M+.12),.42,0,box);}
+  // meshing gears on every side
+  const gears=[],gear=(R_,n,m)=>{const g=new THREE.Group();const c=mesh(new THREE.CylinderGeometry(R_,R_,.1,26),m,0,0,0,g);c.rotation.x=E;const h=mesh(new THREE.TorusGeometry(R_*.62,R_*.07,6,24),lac,0,0,.05,g);h.scale.z=.5;for(let i=0;i<5;i++){const a=i*1.2566;const o=mesh(new THREE.CylinderGeometry(R_*.15,R_*.15,.12,10),lac,Math.cos(a)*R_*.62,Math.sin(a)*R_*.62,.01,g);o.rotation.x=E;}for(let i=0;i<n;i++){const a=i/n*N*2,t=bx(.1,.13,.1,m,Math.cos(a)*(R_+.04),Math.sin(a)*(R_+.04),0,g);t.rotation.z=a+E;}const p=mesh(new THREE.CylinderGeometry(.09,.09,.2,10),steel,0,0,.02,g);p.rotation.x=E;return g;};
+  for(let f=0;f<4;f++){const side=new THREE.Group();side.rotation.y=f*E;box.add(side);for(const[x,y,R_,n,m,sp]of[[-.95,1.18,.72,20,brass,1],[.3,1.42,.5,14,brassD,-1.44],[1.25,1.02,.55,15,brass,1.31]]){const g=gear(R_,n,m);g.position.set(x,y,M+.02);side.add(g);gears.push([g,sp]);}}
+  // the open middle: posts, the pinned drum, the comb, and fire-coloured light from inside
+  for(const a of[-1,1])for(const b of[-1,1]){cyl(.17,2.1,.17,brass,a*(M-.25),3.15,b*(M-.25),box);cyl(.26,.14,.26,brassD,a*(M-.25),2.2,b*(M-.25),box);cyl(.26,.14,.26,brassD,a*(M-.25),4.1,b*(M-.25),box);}
+  bx(2.6,.1,2.6,glow,0,2.16,0,box);
+  const works=new THREE.Group();works.rotation.y=E;box.add(works);const drum=new THREE.Group();drum.position.set(0,3.15,0);works.add(drum);const d=mesh(new THREE.CylinderGeometry(.86,.86,3.3,30),brassD,0,0,0,drum);d.rotation.z=E;for(const s of[-1,1]){const q=mesh(new THREE.CylinderGeometry(.98,.98,.12,30),brass,s*1.68,0,0,drum);q.rotation.z=E;}
+  {const n=190,q=new THREE.InstancedMesh(BOXG,mat(0xffd890),n),X=new THREE.Matrix4(),e=new THREE.Euler(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),Z=new THREE.Vector3(.05,.13,.05);for(let i=0;i<n;i++){const a=r()*6.283;e.set(a,0,0);P.set(-1.5+Math.floor(r()*18)*.176,Math.cos(a)*.91,Math.sin(a)*.91);X.compose(P,Q.setFromEuler(e),Z);q.setMatrixAt(i,X);}q.frustumCulled=false;drum.add(q);}
+  for(const s of[-1,1])for(let i=0;i<18;i++)bx(.11,.04,.75-.024*i,steel,-1.5+i*.176,2.75,s*(1.28-.012*i),works);
+  // the top: four great horns aimed at the city, and a wind-up key that never stops
+  const lid=new THREE.Group();lid.position.set(0,4.35,0);box.add(lid);bx(M*2+.1,.34,M*2+.1,lac,0,0,0,lid);bx(M*2+.24,.08,M*2+.24,brass,0,.19,0,lid);bx(M*2+.24,.08,M*2+.24,brass,0,-.17,0,lid);cyl(1.1,.5,1.1,lac,0,.4,0,lid);cyl(1.16,.08,1.16,brass,0,.66,0,lid);
+  const prof=[[.14,0],[.17,.5],[.26,1],[.46,1.45],[.82,1.8],[1.2,1.98],[1.26,2]].map(p=>new THREE.Vector2(...p)),hornM=new THREE.MeshLambertMaterial({color:0x94692c,side:THREE.DoubleSide}),horns=[];
+  for(let i=0;i<4;i++){const h=new THREE.Group();h.rotation.y=i*E+E/2;lid.add(h);const c=mesh(new THREE.LatheGeometry(prof,22),hornM,0,.75,.35,h);c.rotation.x=1.02;const g=new THREE.Group();c.add(g);const t=mesh(new THREE.TorusGeometry(1.25,.035,6,30),cue,0,2,0,g);t.rotation.x=E;horns.push(h);}
+  const dancer=new THREE.Group();dancer.position.y=.7;lid.add(dancer);cyl(.11,1.5,.11,brassD,0,.75,0,dancer);for(const s of[-1,1]){const q=mesh(new THREE.TorusGeometry(.5,.12,10,26),brass,s*.52,1.75,0,dancer);q.scale.y=.86;}bx(.5,.22,.2,brass,0,1.55,0,dancer);
+  const crackM=new THREE.MeshBasicMaterial({color:0xffd27a,toneMapped:false}),cracks=[0,1,2].map(i=>{const g=new THREE.Group();box.add(g);for(let j=0;j<4;j++)for(let q=0;q<7;q++){const s=j%2?1:-1,ax=j<2,t=(q-3)*.3+(i-1)*1.2,y=.5+q*.21,z=s*(M+.15),b=bx(ax?.36:.03,.045,ax?.03:.36,crackM,ax?t:z,y,ax?z:t,g);b.rotation[ax?'z':'x']=(q%2?1.1:-.3)*(ax?1:-1);}return g;});
   sign('NO EXIT','#ff6a7a',2.4,.6,19.7,4.4,0,W);
   return {box,animate(t,o){const v=o.v||{};const on=v.song,b=v.broken;
-    drum.rotation.x=on?t*1.1:drum.rotation.x;dancer.rotation.y=on?t*1.6:dancer.rotation.y;cue.emissive.setHex(b?0x201018:on?(v.left<2.4&&Math.sin(t*14)>0?0x35d6ff:0xff3fae):0x35d6ff);
-    const w=(v.boss?.03:0)+(v.hit||0)*.12;box.rotation.z=b?.09:Math.sin(t*31)*w;box.rotation.x=b?-.06:Math.sin(t*27+1)*w;box.position.y=b?-.25:0;lid.rotation.z=b?.5:(v.cracks||0)*.07;lid.position.y=b?2.2:3.35;lid.position.x=b?.9:0;drum.position.y=b?1.5:2.15;
+    rt.offset.y=(t*1.7)%1;if(on){drum.rotation.x=t*1.1;dancer.rotation.y=t*.8;for(const[g,s]of gears)g.rotation.z=t*s*.7;}glow.emissiveIntensity=b?.1:on?1.3+.3*Math.sin(t*5):.45;cue.emissive.setHex(b?0x201018:on?(v.left<2.4&&Math.sin(t*14)>0?0x35d6ff:0xff3fae):0x35d6ff);
+    const w=(v.boss?.03:0)+(v.hit||0)*.12;box.rotation.z=b?.09:Math.sin(t*31)*w;box.rotation.x=b?-.06:Math.sin(t*27+1)*w;box.position.y=b?-.25:0;lid.rotation.z=b?.5:(v.cracks||0)*.07;lid.position.y=b?3.2:4.35;lid.position.x=b?.9:0;drum.position.y=b?2.75:3.15;
     horns.forEach((h,i)=>{h.visible=i>=(v.cracks||0);h.scale.setScalar(on?1+.035*Math.sin(t*8+i):1);});dancer.visible=!b;cracks.forEach((c,i)=>c.visible=i<(v.cracks||0));crackM.color.setHex(Math.sin(t*9)>0?0xffd27a:0xff7a3a);
     sw.forEach((s,i)=>{const done=i<v.step,cur=i===v.step&&!v.boss;s.m.color.setHex(done?0x40ff90:cur?0xffe45e:0x5a2030);s.a.rotation.x=done?.9:cur?-.7+1.6*(v.flip||0):-.7;s.col.visible=cur&&!v.flip;s.col.material.opacity=.13+.05*Math.sin(t*4);});}};
 }
@@ -85,7 +100,7 @@ export function play(a){
   const turn=(to,w,dt)=>{let d=(to-big.h)%(2*N);if(d>N)d-=2*N;if(d<-N)d+=2*N;big.h+=d*Math.min(1,w*dt);};
   function hug(){B.st='gloat';B.tm=1.9;B.cd=1.4;hurtFox(big.x,big.z,'big');sfx('squeak');say(big,'bighug',2);}
   function crack(){V.cracks++;V.hit=1;B.st='hugbox';B.tm=2.3;fx({shake:1,stop:.09,kick:1,x:0,y:1.6,z:0});sfx('clang');sfx('boom',.55);for(let i=0;i<4;i++)fluff(big.x*.6,1+i*.5,big.z*.6);a.sparks(big.x*.55,1.8,big.z*.55,26);lullaby(0);
-    if(V.cracks>=HITS){finish();return;}t=SONG+3.5;toast(V.cracks===1?'CRACK! Two more':'CRACK! One more');chat(V.cracks===1?'h1':'h2');say(big,'bigbox',2.2);}
+    if(V.cracks>=HITS){finish();return;}t=SONG+3.5;toast(V.cracks===1?'Cracked. Two more':'Cracked. One more');chat(V.cracks===1?'h1':'h2');say(big,'bigbox',2.2);}
   function finish(){V.broken=true;a.endChat();a.hud(hud='');endT=3.6;B.st='gone';fox.inv=99;boom(0,1.4,0,1.5);boom(big.x*.7,1.2,big.z*.7,1.1);sfx('boom');sfx('pop');sfx('down');fx({shake:1.15,stop:.12,slow:1.3,kick:1.2,x:0,y:1.6,z:0});for(let i=0;i<9;i++)fluff(big.x+(Math.random()-.5)*2,.8+Math.random()*2.4,big.z+(Math.random()-.5)*2);show(false);toast('THE SONG HAS STOPPED');
     for(const g of bears)if(!gone(g)){release(g);g.state='sleep';g.timer=1e9;g.chip=0;g.hunt=false;g.vx=g.vz=0;}}
   function updBig(dt){B.cd-=dt;B.tm-=dt;const dx=fox.x-big.x,dz=fox.z-big.z,d=Math.hypot(dx,dz)||.01,to=Math.atan2(dx,dz);big.t+=dt;let pose='alert',sp=0;
@@ -100,7 +115,7 @@ export function play(a){
       if(B.cd<=0&&(!hid||md>(V.cracks?5.4:6.6)||B.cd<-1.6)&&(d<17||B.cd<-2.5))wind();}
     else if(B.st==='wind'){pose='wind';if(B.tm>.32)turn(to,9,dt);if(B.tm<=0){B.st='charge';B.tm=2;B.run=0;big.cx=Math.sin(big.h);big.cz=Math.cos(big.h);sfx('alert');say(big,'bigrun',1.2);}}
     else if(B.st==='charge'){pose='chase';const v=Math.min(12.5,5+B.run*3);sp=v;const n=Math.ceil(v*dt/.12);let hit='';for(let i=0;i<n&&!hit;i++){const s=v*dt/n,x=big.x+big.cx*s,z=big.z+big.cz*s;hit=bump(x,z);if(!hit){big.x=x;big.z=z;B.run+=s;}}
-      for(const g of bears)if(!gone(g)&&Math.hypot(g.x-big.x,g.z-big.z)<1.9){release(g);const m=g.mate;if(m&&m.mate===g&&!gone(m))pop(m);pop(g);toast('Number One hugged his own guard');}
+      for(const g of bears)if(!gone(g)&&Math.hypot(g.x-big.x,g.z-big.z)<1.9){release(g);const m=g.mate;if(m&&m.mate===g&&!gone(m))pop(m);pop(g);toast('Number One crushed his own guard');}
       if(hit==='box'){if(B.run>2.5)crack();else{B.st='daze';B.tm=1;sfx('thud');toast('Too close. He needs a run-up');}}
       else if(hit||B.tm<=0){B.st='daze';B.tm=1.5;if(hit){fx({shake:.7,x:big.x,y:1,z:big.z});sfx('thud');fluff(big.x+big.cx,1.6,big.z+big.cz);say(big,'bigwall',1.8);}}}
     else if(B.st==='hugbox'){pose='hug';if(B.tm<=0){B.st='daze';B.tm=1.2;}}
@@ -120,8 +135,8 @@ export function play(a){
       if(V.broken){lullaby(0);V.song=false;V.flip=0;doze=Math.max(0,doze-dt);fox.inv=9;if(endT>0&&(endT-=dt)<=0)win();return;}
       const L=SONG+QUIET;t+=dt;if(t>=L)t-=L;const on=t<SONG&&t>=0,was=V.song;V.song=on;V.left=on?SONG-t:t<0?-t:L-t;V.hit=Math.max(0,V.hit-dt*1.4);if(was&&!on)sfx('chime');
       const booth=inBooth();lullaby(on?(t>SONG-2.6?2:1):0,booth?.22:1);
-      if(nod>0){nod-=dt;if(nod<=0){doze=.4;sfx('squeak');toast('Wake up!');}}
-      else{doze=clamp(doze+(booth?-dt/.8:on?dt/SLEEPY:-dt/2.2),0,1);if(doze>=1){nod=NOD;flipping=false;a.dropAim();sfx('down');toast('Flint nodded off');}}
+      if(nod>0){nod-=dt;if(nod<=0){doze=.4;sfx('squeak');toast('You\u2019re awake');}}
+      else{doze=clamp(doze+(booth?-dt/.8:on?dt/SLEEPY:-dt/2.2),0,1);if(doze>=1){nod=NOD;flipping=false;a.dropAim();sfx('down');toast('You passed out');}}
       if(flipping){if(nearSwitch()&&nod<=0){V.flip+=dt/FLIP;if(V.flip>=1){flipping=false;V.flip=0;V.step++;sfx('unlock');sfx('clang');fx({shake:.35});toast('SWITCH '+V.step+' OF 3');if(V.step<3)chat('p'+V.step);else{chat('p3');begin(false);}}}else if(!nearSwitch()){flipping=false;V.flip=0;}}
       updBig(dt);
       const n=Math.max(1,Math.ceil(V.left)),h=on?'<span style="color:#ff8fd0">\u266A SONG '+n+'</span>':'<span style="color:#8ff3ff">QUIET '+n+'</span>';if(h!==hud)a.hud(hud=h);},
@@ -129,16 +144,16 @@ export function play(a){
     prompt:()=>nearSwitch()&&!flipping&&nod<=0?['USE: pull the switch',true]:['',false],
     bar:()=>flipping?V.flip:-1,
     targets:()=>V.boss&&big.root.visible&&B.st!=='drop'&&B.st!=='gone'?[big]:[],
-    blast(x,z){if(!V.boss||!['walk','wind','roar','gloat','charge'].includes(B.st)||Math.hypot(x-big.x,z-big.z)>4.4)return;B.st='daze';B.tm=2.2;say(big,'bigwall',1.8);toast('That only made him dizzy');},
-    bounce(){sfx('clang');toast('It bounced off! Chips don\u2019t work on him');},
+    blast(x,z){if(!V.boss||!['walk','wind','roar','gloat','charge'].includes(B.st)||Math.hypot(x-big.x,z-big.z)>4.4)return;B.st='daze';B.tm=2.2;say(big,'bigwall',1.8);toast('That only slowed him down');},
+    bounce(){sfx('clang');toast('It bounced off. Chips don\u2019t work on him');},
     objective(common){if(V.broken){setObj('end','The song has stopped','');return;}if(nod>0){setObj('nod','Zzz...','');return;}
       if(doze>.45&&V.song&&!inBooth()){setObj('doze','You\u2019re getting sleepy','Get in a quiet booth');return;}if(common())return;
       if(flipping){setObj('f'+(V.flip*10|0),'Pulling the switch \u2014 '+(V.flip*100|0)+'%','Stay close');return;}
       if(!V.boss)setObj('s'+V.step+(inBooth()&&V.song?'b':''),inBooth()&&V.song?'Safe from the song in here':'Pull the lit switch \u2014 '+V.step+' of 3 done',inBooth()&&V.song?'Go when it stops':'Look for the column of light');
       else if(B.st==='wait'||B.st==='drop')setObj('bw','What was that?','');
-      else if(B.st==='wind')setObj('bwind','HE\u2019S WINDING UP!','Get behind the music box');
-      else if(B.st==='charge')setObj('bch','MOVE!','');
-      else setObj('b'+V.cracks,'Make him charge into the music box',(V.cracks?'He\u2019s coming around it! Stay on the far side. ':'Keep it between you and him. ')+(HITS-V.cracks)+' to go');},
+      else if(B.st==='wind')setObj('bwind','He\u2019s about to charge','Get behind the music box');
+      else if(B.st==='charge')setObj('bch','Move','');
+      else setObj('b'+V.cracks,'Make him charge into the music box',(V.cracks?'He\u2019s coming around it. Stay on the far side. ':'Keep it between you and him. ')+(HITS-V.cracks)+' to go');},
     animate(dt,time){pose(dt);const k=nod>0?1:doze;el.style.setProperty('--d',(a.playing()?k:0).toFixed(3));el.style.setProperty('--l',(a.playing()?(nod>0?.42:Math.max(0,k-.35)*.26*(1+.35*Math.sin(time*2.2))):0).toFixed(3));
       if(nod>0){fox.body.rotation.x+=.35;fox.head.rotation.x+=.6+.1*Math.sin(time*3);}zz.visible=nod>0;if(nod>0)zz.position.set(fox.x,fox.y+2.1+Math.sin(time*2)*.12,fox.z);}
   };

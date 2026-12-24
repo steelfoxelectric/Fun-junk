@@ -34,7 +34,8 @@ scene.background=new THREE.Color(BG);
 scene.fog=new THREE.Fog(BG,22,55);
 const camera=new THREE.PerspectiveCamera(55,1,.1,120);
 const hemi=new THREE.HemisphereLight(0x7b8ccf,0x1b1226,1.0);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xaab6ff,.8);sun.position.set(-6,14,8);scene.add(sun);
+if(LV.LOOK&&LV.LOOK.hemi)hemi.color.setHex(LV.LOOK.hemi);
+const sun=new THREE.DirectionalLight(LV.LOOK&&LV.LOOK.sun||0xaab6ff,.8);sun.position.set(-6,14,8);scene.add(sun);
 const pL1=new THREE.PointLight(0xff2fa8,60,24,2);pL1.position.set(-5,3.6,-8);scene.add(pL1);
 const pL2=new THREE.PointLight(0x19e0ff,60,24,2);pL2.position.set(12,3.6,6);scene.add(pL2);
 const boomL=new THREE.PointLight(0xffa040,0,16,2);scene.add(boomL);
@@ -64,12 +65,12 @@ function sign(txt,col,w,h,x,y,z,ry){
   const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry;scene.add(o);
 }
 // wall screens and company posters
-function board(w,h,x,y,z,ry,draw,cw=512){const c=document.createElement('canvas');c.width=cw;c.height=Math.round(cw*h/w);draw(c.getContext('2d'),c.width,c.height);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const m=new THREE.MeshBasicMaterial({map:t});signs.push(m);const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry;scene.add(o);bx(ry?.06:w+.16,h+.16,ry?w+.16:.06,metal,x-(ry?Math.sin(ry)*.05:0),y,z-(ry?0:Math.sign(-z)*.05));}
+function board(w,h,x,y,z,ry,draw,cw=512){const c=document.createElement('canvas');c.width=cw;c.height=Math.round(cw*h/w);draw(c.getContext('2d'),c.width,c.height);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const m=new THREE.MeshBasicMaterial({map:t});signs.push(m);const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry;scene.add(o);const sd=Math.abs(Math.sin(ry))>.5;bx(sd?.06:w+.16,h+.16,sd?w+.16:.06,metal,x-Math.sin(ry)*.05,y,z-Math.cos(ry)*.05);}
 const T=(x,t,X,Y,f,c,a='center')=>{x.font=f;x.fillStyle=c;x.textAlign=a;x.fillText(t,X,Y);};
 const face=(x,X,Y,s,ear)=>{x.beginPath();x.arc(X,Y,s,0,7);x.fill();for(const m of[-1,1]){x.beginPath();if(ear==='bear')x.arc(X+m*s*.75,Y-s*.75,s*.36,0,7);else{x.moveTo(X+m*s*.2,Y-s*.85);x.lineTo(X+m*s*.95,Y-s*1.75);x.lineTo(X+m*s*.98,Y-s*.2);}x.fill();}};
 const wallM=mat(0x1d1b27),metal=mat(0x2c3038),crateM=mat(0x5b4630),crateTop=mat(0x7a6548),cyanN=neonMat(0x19e0ff,1.8);
 bx(47,.5,25,mat(0x14111b),-2.8,-.25,0);
-bx(41.6,8,.5,wallM,-.2,4,-12.25);bx(.5,8,25,wallM,-20.45,4,0);bx(41.6,8,.5,wallM,-.2,4,12.25);
+if(!(LV.LOOK||{}).glass){bx(41.6,8,.5,wallM,-.2,4,-12.25);bx(.5,8,25,wallM,-20.45,4,0);bx(41.6,8,.5,wallM,-.2,4,12.25);}
 bx(.6,8,10.5,wallM,20.1,4,-6.75);bx(.6,8,10.5,wallM,20.1,4,6.75);bx(.6,4.4,3,wallM,20.1,5.8,0);
 const room=LV.build({THREE,scene,mat,neonMat,mesh,bx,sph,cyl,solid,board,T,face,sign,wireBear,BOXG,SPH,CYL,wallM,metal,crateM,crateTop,cyanN});
 // fuel barrels
@@ -205,7 +206,7 @@ function explode(n){
   for(const b of barrels)if(b.live&&Math.hypot(b.x-x,b.z-z)<3.4&&!segHit(x,z,b.x,b.z)){b.live=false;booms.push({b,t:.08+Math.random()*.08});}
   for(const g of bears){if(busy(g)||g.state==='ko'||segHit(x,z,g.x,g.z))continue;const d=Math.hypot(g.x-x,g.z-z);if(d<R_KO)knock(g);else if(d<R_FLEE)scare(g,x,z);}
   noise(x,z,14,true);if(RU)RU.blast(x,z);
-  if(Math.hypot(fox.x-x,fox.z-z)<2.4&&Math.abs(fox.y-y)<2.5&&!segHit(x,z,fox.x,fox.z)){toast('Ouch! Too close!');hurtFox(x,z,'blast');}
+  if(Math.hypot(fox.x-x,fox.z-z)<2.4&&Math.abs(fox.y-y)<2.5&&!segHit(x,z,fox.x,fox.z)){toast('Too close');hurtFox(x,z,'blast');}
 }
 const booms=[];
 function updBooms(dt){for(let i=booms.length-1;i>=0;i--){const q=booms[i];if((q.t-=dt)>0)continue;booms.splice(i,1);const b=q.b,k=solids.indexOf(b.s);if(k>=0)solids.splice(k,1);for(const m of b.m)m.visible=false;stats.barrels=(stats.barrels||0)+1;explode({p:{x:b.x,y:.4,z:b.z},big:1.25});}}
@@ -214,9 +215,8 @@ function updFx(dt){
   boomL.intensity=boomL.intensity<2?0:boomL.intensity*Math.exp(-6*dt);
 }
 /* ---------- the bear's glitchy voice box ---------- */
-const LINES={patrol:['I LOVE YOU! ...SCANNING.','HUGS ARE MANDATORY.','WHO WANTS A STORY?','BATTERIES INCLUDED. MERCY SOLD SEPARATELY.','SQUEEZE MY PAW. I DARE YOU.'],
-  alert:['HUG DETECTED!','NEW BEST FRIEND!','COME HERE, BUDDY!','CUDDLE PROTOCOL!'],sleep:['nap... ti... me...'],wake:C3?['IS IT MORNING?','WHO STOPPED THE MUSIC?']:['WHO UNPLUGGED ME?!'],check:["NOT MAD. JUST REWIRED."],
-  flee:['NOT THE STUFFING!'],ko:['hug... error... 404...'],return:['LET THERE BE LIGHT!'],search:['WHO THREW THAT?!','READY OR NOT, HERE I COME.','SOMEBODY NEEDS A HUG.'],card:['THAT IS MY CARD, BUDDY.','CARD THIEF! HUG THIEF!'],home:['AWW. HE LEFT.','COME BACK, BUDDY...','HUG... POSTPONED.'],turn:['BUDDY! COME HERE!','I LOVE YOU, SOLDIER!','GROUP HUG. NOW.'],lonely:['SOMEBODY? ANYBODY?','I WILL HUG MYSELF.'],alarm:['WHO TOOK THE BEDTIME PLANS?!'],lift:['WHO CALLED THE ELEVATOR?!'],boss:C3?['EARMUFFS ON. EYES OPEN.','NOBODY NAPS ON MY SHIFT.','TWO DAYS TO BEDTIME.']:C4?['WHAT? I CAN NOT HEAR YOU.','ONE DAY TO BEDTIME.','I LOVE THIS SONG. I ASSUME.']:['EVERY HOME. EVERY BED.','THREE DAYS TO BEDTIME.','THE MAP DOES NOT LIE. IT HUGS.'],hit:['OW! WHO DID THAT?!','OOF! RIGHT IN THE STUFFING!','HEY! THAT IS NOT A HUG!'],hith:['MY FACE! MY BUTTON EYE!','OW! NOT THE HEAD!'],hitz:['...ow... zzz...'],big:['HUGS... FOR... EVERYONE.'],bigrun:['BIG HUG!','COMING IN!'],bigwall:['OW. WALL.','WHO PUT THAT THERE.'],bigbox:['YOU ARE NOT FOX.','SO... SHINY...'],bighug:['MINE.','SO SMALL.'],caught:['GOTCHA! BEST HUG EVER!','HUG DELIVERED.']};
+// polite and quiet on purpose: they mean every word
+const LINES={patrol:["All quiet.", "Nobody should be awake.", "It is very late.", "I can hear breathing.", "We hold you close."],alert:["You are up late.", "Hello, little one.", "I see you."],sleep:["Good night."],flee:["No. No, no."],return:["Much better."],search:["It is past your bedtime.", "I know you are here.", "You can come out now."],card:["That is mine.", "Give it back, please."],home:["He will get tired.", "Good night, then."],caught:["There you are.", "Shhh. Go to sleep."],check:["Something is broken."],turn:["Come here, brother.", "Hold still."],lonely:["Is anybody there?", "I do not feel well."],alarm:["Somebody took the plans."],lift:["Nobody called the elevator."],hit:["That was not nice.", "What was that?"],hith:["My eye.", "I can not see."],hitz:["...mm..."],big:["I was the first."],bigrun:["Come here.", "Hold still."],bigwall:["That was a wall.", "Where did you go?"],bigbox:["That is not you.", "It broke."],bighug:["There, there.", "Shhh."],wake:C3?['It stopped.','Who turned it off?']:['It got dark.'],boss:C3?['Do not wake the stock.','Two days.','Something moved.']:C4?['They sleep so well.','One more day.','Let it play.']:['Every home. Every bed.','Three days.','They will thank us.']};
 const sayC=document.createElement('canvas');sayC.width=640;sayC.height=112;const sayT=new THREE.CanvasTexture(sayC);sayT.colorSpace=THREE.SRGBColorSpace;
 const sayS=new THREE.Sprite(new THREE.SpriteMaterial({map:sayT,transparent:true,depthTest:false,toneMapped:false}));sayS.visible=false;sayS.renderOrder=10;scene.add(sayS);
 let sayFor=0,sayNext=4,sayLast='';
@@ -251,7 +251,7 @@ function hurtFox(ax,az,why='bear'){
   if(fox.hp<=0){pendingReset=true;losses++;}
 }
 function drawHP(){document.body.classList.toggle('low',fox.hp===1);$('hp').innerHTML=[0,1,2].map(i=>'<div class="pip'+(i<fox.hp?'':' off')+'"></div>').join('');}
-function drawAmmo(){$('ammo').innerHTML='\uD83C\uDF4D \u00D7 '+ammo+(hasRifle?'<span style="color:#7fdcff;margin-left:14px">\u25C8 \u00D7 '+chips+'</span>':'');$('bChip').style.display=hasRifle?'flex':'none';$('bChip').style.opacity=chips?1:.45;}
+function drawAmmo(){$('ammo').innerHTML='<i class="ic pine"></i>'+ammo+(hasRifle?'<i class="ic chip"></i>'+chips:'');$('bChip').style.display=hasRifle?'flex':'none';$('bChip').style.opacity=chips?1:.45;}
 let toastT=0;
 function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1900);}
 function setObj(k,a,b){if(k===objKey)return;objKey=k;$('obj').innerHTML=a+(b?'<small>'+b+'</small>':'');}
@@ -260,7 +260,7 @@ function updSong(dt){if(!C3)return;
   if(lift<0){const was=songOn();songT+=dt;if(songT>=SONG+AWAKE)songT=0;const on=songOn();if(was&&!on){sfx('chime');for(const g of bears)if(g.state==='sleep'){g.state='wake';g.timer=.9+g.i*.15;}}
     if(on)for(const g of bears)if(!g.boss&&['patrol','home','search','alert','chase','flee','wake'].includes(g.state)){g.state='sleep';g.timer=1e9;g.meter=0;g.hunt=g.woke=false;g.vx=g.vz=g.sp=0;}
     lullaby(on?(songT>SONG-2.6?2:1):0);
-  }else{lullaby(0);if(lift>0){const a=Math.ceil(lift);lift=Math.max(0,lift-dt);if(Math.ceil(lift)!==a&&a<=6)sfx('beep',.8);if(!lift){doorOpening=true;sfx('ding');toast('GET IN!');}}}
+  }else{lullaby(0);if(lift>0){const a=Math.ceil(lift);lift=Math.max(0,lift-dt);if(Math.ceil(lift)!==a&&a<=6)sfx('beep',.8);if(!lift){doorOpening=true;sfx('ding');toast('Get in');}}}
   const n=lift>0?Math.ceil(lift):Math.ceil(songOn()?SONG-songT:SONG+AWAKE-songT),h=lift>=0?'<span style="color:#ffe45e">\u25B2 '+(lift>0?'ELEVATOR '+n:'ELEVATOR HERE')+'</span>':songOn()?'\u263E ASLEEP '+n:'<span style="color:#ff7a8a">\u25C9 AWAKE '+n+'</span>';if(h!==songHud){songHud=h;$('fuses').innerHTML=h;}}
 function nearLock(){if(!C3)return -1;for(let i=0;i<3;i++){const L=LV.LOCKS[i];if(!locks[i]&&Math.hypot(fox.x-L.x,fox.z-L.z)<1.9)return i;}return -1;}
 function unlock(){locks[ci]=true;copying=false;copy=0;sfx('unlock');shake=Math.max(shake,.2);const n=open_();toast(n===3?'ALL LOCKS OPEN':'LOCK '+n+' OF 3');if(n===1)chat('k1');if(n===3)chat('k3');}
@@ -268,20 +268,20 @@ function callLift(){lift=LIFT;copying=false;chat('lift');wakeAll();}
 const left=()=>bears.filter(g=>!gone(g)).length;
 function common(){ // the lines every chapter shares
   const c=bears.find(g=>g.chip>0&&!gone(g));
-  if(held())setObj('hug','HUGGED!','');
-  else if(aiming)setObj(lock?(lockHead?'lockh':'lock'):'aim',lock?(lockHead?'HEAD SHOT: let go!':'Let go to fire'):'Put the beam on a bear',lock?'':'Miss, and you have to go get the chip');
-  else if(!RU.V.boss&&bears.some(g=>g.state==='chase'))setObj('chase','RUN! He wants a hug','Get out of his sight');
+  if(held())setObj('hug','He\u2019s got you','');
+  else if(aiming)setObj(lock?(lockHead?'lockh':'lock'):'aim',lock?(lockHead?'Head shot: let go':'Let go to fire'):'Put the beam on a bear',lock?'':'Miss, and you have to go get the chip');
+  else if(!RU.V.boss&&bears.some(g=>g.state==='chase'))setObj('chase','Run','Get out of his sight');
   else if(c&&!RU.V.boss)setObj('chip'+Math.ceil(c.chip),'Chip goes off in '+Math.ceil(c.chip)+'s','He hugs whoever is nearest');
   else return false;return true;}
 function updObjective(){
   if(RU){RU.objective(common);return;}
   if(C3){updObjective3();return;}
   const hug=bears.some(g=>g.state==='hug'),ch=bears.some(g=>g.state==='chase'),c=bears.find(g=>g.chip>0&&!gone(g));
-  if(hug)setObj('hug','HUGGED!','');
-  else if(plans&&doorOpening&&doorOpen<.5)setObj('slow','The door is slow \u2014 keep moving!',left()?'They\u2019re coming':'');
+  if(hug)setObj('hug','He\u2019s got you','');
+  else if(plans&&doorOpening&&doorOpen<.5)setObj('slow','The door is slow \u2014 keep moving',left()?'They\u2019re coming':'');
   else if(plans)setObj('run'+(left()?1:0),left()?'RUN! Get to the exit':'Room clear. Walk out the exit',left()?'The whole squad is awake. The breaker still puts them down':'');
-  else if(ch)setObj('chase','RUN! He wants a hug','Get out of sight, or climb up high');
-  else if(aiming)setObj(lock?(lockHead?'lockh':'lock'):'aim',lock?(lockHead?'HEAD SHOT: let go!':'Let go to fire'):'Put the beam on a bear',lock?(lockHead?'':'Aim for the head and it goes off sooner'):'Miss, and you have to go get the chip');
+  else if(ch)setObj('chase','Run','Get out of sight, or climb up high');
+  else if(aiming)setObj(lock?(lockHead?'lockh':'lock'):'aim',lock?(lockHead?'Head shot: let go':'Let go to fire'):'Put the beam on a bear',lock?(lockHead?'':'Aim for the head and it goes off sooner'):'Miss, and you have to go get the chip');
   else if(copying)setObj('c'+(copy*20|0),'Copying the plans \u2014 '+(copy*100|0)+'%',power?(nearTable()?'Stay by the table':'Go back to the table'):'The table is dead. Turn the power back on');
   else if(c)setObj('chip'+Math.ceil(c.chip),'Chip goes off in '+Math.ceil(c.chip)+'s','He hugs whoever is nearest');
   else if(!hasRifle)setObj('rifle','Pick up Volt\u2019s rifle','In the open case by the wall');
@@ -290,11 +290,11 @@ function updObjective(){
 }
 function updObjective3(){
   const c=bears.find(g=>g.chip>0&&!gone(g));
-  if(held())setObj('hug','HUGGED!','');
-  else if(lift===0)setObj('in','GET IN THE ELEVATOR','');
+  if(held())setObj('hug','He\u2019s got you','');
+  else if(lift===0)setObj('in','Get in the elevator','');
   else if(lift>0)setObj('lift',left()?'Stay alive until it gets here':'Wait for the elevator',left()?'No more lullaby. Keep moving':'');
-  else if(bears.some(g=>g.state==='chase'))setObj('chase','RUN! He wants a hug',bears.some(g=>g.state==='chase'&&!g.boss)?'Hold out until the lullaby':'Get out of his sight');
-  else if(aiming)setObj(lock?(lockHead?'lockh':'lock'):'aim',lock?(lockHead?'HEAD SHOT: let go!':'Let go to fire'):'Put the beam on a bear',lock?(lockHead?'':'Aim for the head and it goes off sooner'):'Miss, and you have to go get the chip');
+  else if(bears.some(g=>g.state==='chase'))setObj('chase','Run',bears.some(g=>g.state==='chase'&&!g.boss)?'Hold out until the lullaby':'Get out of his sight');
+  else if(aiming)setObj(lock?(lockHead?'lockh':'lock'):'aim',lock?(lockHead?'Head shot: let go':'Let go to fire'):'Put the beam on a bear',lock?(lockHead?'':'Aim for the head and it goes off sooner'):'Miss, and you have to go get the chip');
   else if(copying)setObj('c'+(copy*20|0),'Opening the lock \u2014 '+(copy*100|0)+'%',nearLock()===ci?'Stay close':'Go back to it');
   else if(c)setObj('chip'+Math.ceil(c.chip),'Chip goes off in '+Math.ceil(c.chip)+'s','He hugs whoever is nearest');
   else if(open_()===3)setObj('call','Call the elevator','Far end of the hall. It will wake everyone');
@@ -324,7 +324,7 @@ function win(){
   try{best=+localStorage.getItem('foxBest_ch'+LV.ID)||0;if(!best||gameT<best)localStorage.setItem('foxBest_ch'+LV.ID,gameT.toFixed(2));}catch(_){}
   $('ovS').innerHTML=[0,1,2].map(i=>'<span class="'+(i<n?'':'no')+'" style="animation-delay:'+(.15+i*.22)+'s">'+(i<n?'\u2605':'\u2606')+'</span>').join('');
   $('ovA').textContent=LV.TITLE+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 NEW BEST':' \u00B7 best '+best.toFixed(1)+'s');
-  $('ovB').innerHTML=[[1,LV.GOAL,'done'],[all,'Popped the whole squad',popped+' / '+bears.length],[ok,'No damage',ok?'done':(stats.hits+hitsBefore)+' hit'+(stats.hits+hitsBefore===1?'':'s')]].map(([y,a,b])=>'<span class="r'+(y?' y':'')+'"><span><b>\u2605</b>'+a+'</span><span>'+b+'</span></span>').join('');
+  $('ovB').innerHTML=[[1,LV.GOAL,'done'],[all,'Took out the whole squad',popped+' / '+bears.length],[ok,'No damage',ok?'done':(stats.hits+hitsBefore)+' hit'+(stats.hits+hitsBefore===1?'':'s')]].map(([y,a,b])=>'<span class="r'+(y?' y':'')+'"><span><b>\u2605</b>'+a+'</span><span>'+b+'</span></span>').join('');
 }
 $('ovBtn').addEventListener('click',()=>{if(paused){resume();return;}reset();});
 $('ovNext').addEventListener('click',()=>{location.href='./chapter'+(LV.ID+1)+'.html'+location.search;});
@@ -354,7 +354,7 @@ function sees(g){const C=coneOf(),dx=fox.x-g.x,dz=fox.z-g.z,d=Math.hypot(dx,dz);
 function camClip(o,d){let t=1;
   for(const ax of ['x','y','z']){const lo=ax==='x'?ROOM.x0:ax==='y'?ROOM.y0:ROOM.z0,hi=ax==='x'?ROOM.x1:ax==='y'?ROOM.y1:ROOM.z1;
     if(d[ax]>1e-6)t=Math.min(t,(hi-o[ax])/d[ax]);else if(d[ax]<-1e-6)t=Math.min(t,(lo-o[ax])/d[ax]);}
-  for(const s of solids){if(s.top<1.5)continue;const m=.35;let t0=0,t1=1;
+  for(const s of solids){if(s.top<1.5)continue;const m=o.x>s.x0-.35&&o.x<s.x1+.35&&o.z>s.z0-.35&&o.z<s.z1+.35?.04:.35;let t0=0,t1=1;
     const bb=[[o.x,d.x,s.x0-m,s.x1+m],[o.y,d.y,-1,s.top+m],[o.z,d.z,s.z0-m,s.z1+m]];let miss=false;
     for(const [p,q,lo,hi] of bb){if(Math.abs(q)<1e-9){if(p<lo||p>hi){miss=true;break;}}else{let a=(lo-p)/q,b=(hi-p)/q;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);}}
     if(!miss&&t0<=t1&&t0>0&&t0<t)t=t0;}
@@ -419,7 +419,7 @@ function updAim(t){const k=state==='play'&&!paused&&!aiming&&ammo>0?aimAt(Math.s
 const held=()=>bears.some(g=>g.state==='hug');
 function throwGrenade(){
   if(state!=='play'||paused||aiming||held())return;
-  if(ammo<=0){toast('Out of grenades!');return;}
+  if(ammo<=0){toast('Out of grenades');return;}
   if(fox.cd>0)return;
   ammo--;stats.thrown++;sfx('throw');fox.cd=.5;fox.arm=.3;drawAmmo();
   let fx_=Math.sin(fox.ry),fz_=Math.cos(fox.ry);
@@ -452,7 +452,7 @@ function segDist(a,b){ // closest the aim line gets to the line from a to b; ret
   let best=9,at=0;for(let i=0;i<=6;i++){tmp_.lerpVectors(a,b,i/6).sub(rayO);const t=tmp_.dot(rayD),q=Math.sqrt(Math.max(0,tmp_.lengthSq()-t*t));if(q<best){best=q;at=t;}}return[best,at];}
 const hipV=new THREE.Vector3();
 function trace(){rayO.copy(camera.position);rayD.set(Math.sin(camYaw)*Math.cos(aimP),-Math.sin(aimP),Math.cos(camYaw)*Math.cos(aimP));
-  const skip=(fox.x-rayO.x)*rayD.x+(fox.z-rayO.z)*rayD.z+.3;rayO.addScaledVector(rayD,Math.max(0,skip)); // start level with Flint, so nothing behind him counts
+  const skip=(fox.x-rayO.x)*rayD.x+(fox.z-rayO.z)*rayD.z+.3;rayO.addScaledVector(rayD,Math.max(0,skip)); // start level with Fox, so nothing behind him counts
   let L=40;for(const s of solids)L=boxRay(rayO,rayD,s,L);
   for(const[p,q,lo,hi]of[[rayO.x,rayD.x,-20.2,19.8],[rayO.y,rayD.y,.02,8],[rayO.z,rayD.z,-12,12]])if(q>1e-6)L=Math.min(L,Math.max(0,(hi-p)/q));else if(q<-1e-6)L=Math.min(L,Math.max(0,(lo-p)/q));
   let hit=null;lockHead=false;
@@ -461,19 +461,19 @@ function trace(){rayO.copy(camera.position);rayD.set(Math.sin(camYaw)*Math.cos(a
   aimTo.copy(rayO).addScaledVector(rayD,L);
   if(segHit(fox.x,fox.z,aimTo.x-rayD.x*.7,aimTo.z-rayD.z*.7)&&fox.y<1.2){const a=Math.atan2(aimTo.x-fox.x,aimTo.z-fox.z),d=rayDist(fox.x,fox.z,a,40),D=Math.hypot(aimTo.x-fox.x,aimTo.z-fox.z);if(d<D-.7){hit=null;aimTo.set(fox.x+Math.sin(a)*d,1.2+(aimTo.y-1.2)*d/D,fox.z+Math.cos(a)*d);}} // a corner is in the way of the barrel
   return hit;}
-const loose=[]; // missed chips: they lie where they landed until Flint picks them up
+const loose=[]; // missed chips: they lie where they landed until Fox picks them up
 function dropChip(){const c=cellNear(clamp(aimTo.x,-19,18.5),clamp(aimTo.z,-10.5,10.5)),m=new THREE.Group();bx(.26,.26,.07,mat(0x1d2a38),0,0,0,m);bx(.17,.17,.09,neonMat(0x35d6ff,2.4,5),0,0,0,m);m.position.set(gX(c%GX),.55,gZ(c/GX|0));scene.add(m);loose.push(m);}
 function shoot(g){const head=g&&lockHead,dx=Math.sin(camYaw),dz=Math.cos(camYaw);
   chips--;stats.shots++;rifleCd=.7;recoil=1;kick=Math.max(kick,1.1);shake=Math.max(shake,.72);stopT=g?.06:.03;drawAmmo();sfx('shot');if(navigator.vibrate)try{navigator.vibrate([70,30,40]);}catch(_){}
   fox.vx-=dx*4.2;fox.vz-=dz*4.2;flashT=.09;holdT=.6;boomL.color.setHex(0x6fdcff);boomL.position.copy(muzzle);boomL.intensity=190;
   line(tracer,muzzle,aimTo,1);traceT=TRACE;for(let i=0;i<6;i++)emit('smoke',muzzle.x,muzzle.y,muzzle.z,dx*(1+Math.random()*2),.6+Math.random(),dz*(1+Math.random()*2),.5,.1,0);
   for(let i=0;i<(g?26:12);i++)emit(i%3?'elec':'spark',aimTo.x,aimTo.y,aimTo.z,(Math.random()-.5)*8+(g?dx*4:-dx*3),Math.random()*5,(Math.random()-.5)*8+(g?dz*4:-dz*3),.45,.07+Math.random()*.07,9);
-  if(!g){buildWalk();dropChip();toast('Missed! Go pick the chip up');return;}
+  if(!g){buildWalk();dropChip();toast('Missed. Go pick the chip up');return;}
   if(g===big){RU.bounce();dropChip();return;}
   if(head)stats.heads=(stats.heads||0)+1;g.chip=head?HEAD_TIME:CHIP_TIME;g.beep=.5;g.shown=-1;sfx('smack',clamp(1.3-Math.hypot(g.x-fox.x,g.z-fox.z)/26,.4,1));BOOM.fluff(aimTo.x,aimTo.y,aimTo.z);Object.assign(shock,{x:g.x,y:1.4,z:g.z,t:0,flash:.02});
   g.jolt=JOLT;g.jhead=head;g.jx=dx;g.jz=dz;g.meter=0;
   if(g.state!=='ko'){if(['patrol','home','search','alert','chase','flee'].includes(g.state)&&!g.hunt){g.state='search';g.timer=3.4;g.scan=99;g.tx=g.x;g.tz=g.z;g.way=null;g.vx=g.vz=0;}say(g,g.state==='sleep'?'hitz':head?'hith':'hit',1.8);g.said=g.state;}
-  toast(head?'HEAD SHOT! '+HEAD_TIME+' seconds':'Hit! '+CHIP_TIME+' seconds');}
+  toast(head?'Head shot. '+HEAD_TIME+' seconds':'Hit. '+CHIP_TIME+' seconds');}
 function line(m,a,b,w){m.visible=true;m.position.lerpVectors(a,b,.5);m.lookAt(b);m.scale.set(w,w,a.distanceTo(b));}
 function updRifle(dt){rifleCd=Math.max(0,rifleCd-dt);recoil*=Math.exp(-9*dt);
   for(let i=loose.length-1;i>=0;i--){const m=loose[i];m.rotation.y+=dt*3;if(Math.hypot(fox.x-m.position.x,fox.z-m.position.z)<1.1&&fox.y<2){scene.remove(m);loose.splice(i,1);chips++;drawAmmo();sfx('pick');toast('Got the chip back');}}
@@ -506,13 +506,13 @@ function wakeAll(){sfx('alarm');shake=.3;let k=0;const near=[...bears].sort((a,b
   const b=near.find(g=>g.boss&&!gone(g))||near.find(g=>!gone(g));if(b){b.said=b.state;say(b,C3?'lift':'alarm',3);}}
 
 /* ---------- the squad's jobs ---------- */
-function knock(g){BOOM.fluff(g.x,1.2,g.z);g.koT=0;g.state='ko';g.vx=g.vz=0;g.downT=KO_TIME;g.woke=false;slowT=.45;sfx('ko');toast('Down! He\u2019ll reboot');}
+function knock(g){BOOM.fluff(g.x,1.2,g.z);g.koT=0;g.state='ko';g.vx=g.vz=0;g.downT=KO_TIME;g.woke=false;slowT=.45;sfx('ko');toast('He\u2019s down. He\u2019ll reboot');}
 function scare(g,x,z){const dx=g.x-x,dz=g.z-z,d=Math.hypot(dx,dz)||1;g.state='flee';g.phase='run';g.timer=1.1;g.vx=g.vz=0;g.way=null;g.tx=clamp(g.x+dx/d*6,-18.5,18);g.tz=clamp(g.z+dz/d*6,-10.4,10.4);}
 // a noise: anyone close enough walks over to look. A blast also wakes sleepers nearby
 function noise(x,z,r,loud){for(const g of bears){const d=Math.hypot(g.x-x,g.z-z);if(d>r)continue;
   if(loud&&g.state==='sleep'&&d<8&&!C3){g.state='wake';g.timer=WAKE;continue;}
   if(g.state==='patrol'||g.state==='home'||g.state==='search'&&!g.hunt){g.state='search';g.timer=7;g.tx=x;g.tz=z;g.scan=99;g.way=null;}}}
-function release(g){ // he lets go of Flint without hurting him
+function release(g){ // he lets go of Fox without hurting him
   if(g.state==='hug'){fox.y=0;fox.inv=Math.max(fox.inv,1.2);}}
 function turnOn(g){release(g);g.chip=0;let m=null,md=CHIP_REACH;for(const o of bears){if(o===g||busy(o))continue;const d=Math.hypot(o.x-g.x,o.z-g.z);if(d<md){md=d;m=o;}}
   g.mate=m;g.way=null;g.woke=false;if(m){g.state='turn';g.timer=7;g.sp=2;}else{g.state='clinch';g.timer=1.5;g.vx=g.vz=0;say(g,'lonely');g.said='clinch';}}
@@ -533,7 +533,7 @@ function goTo(g,tx,tz,top,dt,face,key){buildWalk();g.pathT-=dt;if(g.jolt>0){g.sp
   const dx=g.way[0]-g.x,dz=g.way[1]-g.z,d=Math.hypot(dx,dz);if(g.jolt>0)g.sp=0;g.sp+=(top-g.sp)*Math.min(1,3.2*dt);const v=Math.min(g.sp,d/dt);if(d>.02){g.vx=dx/d*v;g.vz=dz/d*v;g.x+=g.vx*dt;g.z+=g.vz*dt;face(Math.atan2(dx,dz),11);}return v;}
 /* ---------- update ---------- */
 function update(dt){
-  if(pendingReset){reset(true);toast(lastHit==='blast'?'Blew yourself up! Back to the start':C4&&RU.V.step?'Hugged to bits! The switches stay off':C3&&open_()?'Hugged to bits! Your locks stay open':'Hugged to bits! Back to the start');return;}
+  if(pendingReset){reset(true);toast(lastHit==='blast'?'That was your own grenade. Back to the start':C4&&RU.V.step?'They got you. The switches stay off':C3&&open_()?'They got you. Your locks stay open':'He got you. Back to the start');return;}
   gameT+=dt;fox.cd=Math.max(0,fox.cd-dt);fox.inv=Math.max(0,fox.inv-dt);fox.arm=Math.max(0,fox.arm-dt);jumpBuf=Math.max(0,jumpBuf-dt);
   if(throwReq){throwReq=false;if(!RU||!RU.frozen())throwGrenade();}
   if(interactReq){interactReq=false;interact();}
@@ -607,7 +607,7 @@ function updateBear(g,dt){
     spd=goTo(g,fox.x,fox.z,g.timer>8.3?3.4:5.3-g.i*.15,dt,face,'fox');g.timer-=dt;const d=Math.hypot(fox.x-g.x,fox.z-g.z);
     if(fox.y>1.5||segHit(g.x,g.z,fox.x,fox.z)||d>13)g.lost+=dt;else g.lost=Math.max(0,g.lost-dt*2);
     if(g.timer<8.6&&fox.inv<=0&&!held()&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;still();g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('squeak');shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
-    else if(g.timer<=0||g.lost>2.4){g.calm=2;if(g.hunt)seek(8);else{g.state=power?'home':'check';toast('You lost him!');}}
+    else if(g.timer<=0||g.lost>2.4){g.calm=2;if(g.hunt)seek(8);else{g.state=power?'home':'check';toast('You lost him');}}
   }else if(S==='hug'){
     const a=g.h,k=.72;g.timer-=dt;fox.x=clamp(g.x+Math.sin(a)*k,-19.5,19.2);fox.z=clamp(g.z+Math.cos(a)*k,-10.9,10.9);fox.y=.28+Math.sin(g.t*22)*.03;unstick();fox.vx=fox.vy=fox.vz=0;fox.grounded=false;fox.ry=a+Math.PI;fox.anim+=dt*16;
     if(g.timer<=0){fox.y=0;hurtFox(g.x,g.z);for(const o of bears)o.calm=Math.max(o.calm,1.6);g.state='alert';g.timer=1.1;g.prev=g.hunt?'search':'home';g.calm=3.5;}
@@ -632,7 +632,7 @@ function updateBear(g,dt){
     const m=g.mate;g.timer-=dt;if(!m||busy(m)||g.timer<=0){g.mate=null;turnOn(g);}else{
       spd=goTo(g,m.x,m.z,6.2,dt,face,'mate');if(Math.hypot(m.x-g.x,m.z-g.z)<1.15){release(m);const a=Math.atan2(m.x-g.x,m.z-g.z);g.state=m.state='clinch';g.timer=1.15;m.timer=9;m.mate=g;m.chip=0;g.h=a;m.h=a+Math.PI;g.vx=g.vz=m.vx=m.vz=0;m.x=g.x+Math.sin(a)*.98;m.z=g.z+Math.cos(a)*.98;sfx('squeak');sfx('alarm');}}
   }else if(S==='clinch'){
-    still();g.timer-=dt;if(g.timer<=0){const m=g.mate,first=!popped,n=m&&!gone(m)?2:1,x=g.x,z=g.z;stopT=.06;Object.assign(shock,{x,y:1.2,z,t:0,flash:.1});pop(g);if(n===2)pop(m);noise(x,z,11);toast(n===2?'POP! Two for one':'POP! He hugged himself');if(first&&!C3&&!C4)chat('pop');return;}
+    still();g.timer-=dt;if(g.timer<=0){const m=g.mate,first=!popped,n=m&&!gone(m)?2:1,x=g.x,z=g.z;stopT=.06;Object.assign(shock,{x,y:1.2,z,t:0,flash:.1});pop(g);if(n===2)pop(m);noise(x,z,11);toast(n===2?'Two down':'One down');if(first&&!C3&&!C4)chat('pop');return;}
   }
   // the chip: blinks and beeps faster as its time runs out, whatever he is doing
   if(g.chip>0&&!busy(g)){g.chip-=dt;if((g.beep-=dt)<=0){g.beep=clamp(g.chip*.13,.09,.9);g.blink=.07;sfx('beep',clamp(1.4-Math.hypot(fox.x-g.x,fox.z-g.z)/22,.35,1));}if(g.chip<=0)turnOn(g);}
@@ -690,7 +690,7 @@ function animate(dt,t){
   camAnchor.x+=(fox.x-camAnchor.x)*a;camAnchor.z+=(fox.z-camAnchor.z)*a;camAnchor.y+=(camGY-camAnchor.y)*ay;
   const mx=(a,b)=>a+(b-a)*aimK,pt=mx(camPitch,aimP),D=mx(CAM.dist*sc,asp<1?3.5:3),cy=Math.sin(pt)*D,ch=Math.cos(pt)*D,o=new THREE.Vector3(camAnchor.x,camAnchor.y+1.2+.5*aimK,camAnchor.z);
   const sd=(asp<1?1:1.15)*aimK,d=new THREE.Vector3(-fw[0]*ch-fw[1]*sd,cy,-fw[1]*ch+fw[0]*sd),tt=camClip(o,d);
-  camArm=dtc?(tt<camArm?Math.max(tt,camArm+(tt-camArm)*(1-Math.exp(-16*dtc))):camArm+(tt-camArm)*(1-Math.exp(-2.6*dtc))):Math.min(camArm,tt);
+  camArm=dtc?(tt<camArm?Math.max(tt,camArm+(tt-camArm)*(1-Math.exp(-16*dtc))):camArm+(tt-camArm)*(1-Math.exp(-2.6*dtc))):Math.min(camArm,tt);camArm=Math.min(camArm,tt+.05); // it may ease in, but never through a wall
   const cp=o.clone().addScaledVector(d,camArm);cp.y+=(1-camArm)*2.6*(1-aimK);
   cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,ROOM.y1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
   st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
@@ -721,7 +721,7 @@ function holdRifle(dt){foxRifle.visible=hasRifle&&foxG.visible;beam.visible=dot.
   line(beam,muzzle,aimTo,lock?.034:.018);beamM_.color.setHex(lock?0xffe45e:0x35d6ff);beamM_.opacity=lock?.75:.45;dot.visible=true;dot.position.copy(aimTo);dot.material.color.setHex(lock?0xffe45e:0x9ff0ff);dot.scale.setScalar(lock?1.7:1);}
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
 let vis=null,st_=0;
-try{vis=initVisuals({place:'inside',tilt:()=>1-aimK,bend:MO.bend,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
+try{vis=initVisuals({place:'inside',look:LV.LOOK,clear:LV.CLEAR,tilt:()=>1-aimK,bend:MO.bend,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
   pools:LV.POOLS,holos:LV.HOLOS,
   fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bears:(big?[...bears,big]:bears).map(g=>g.parts)});MO.soft=!!vis;for(const g of big?[...bears,big]:bears)g.motion.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
 for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;g.parts.head.add(g.chipG);g.chipG.visible=false;

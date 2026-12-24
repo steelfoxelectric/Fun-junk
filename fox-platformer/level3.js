@@ -1,8 +1,8 @@
 // CYBERFOX Chapter 3: the showroom floor of Fuzz Tech Tower. The room, the bears' rounds and the posters. How it plays is in squad.js.
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
-export const ID=3,TITLE='THE SHOWROOM',BLURB='Chapter 3. Keep quiet. They just went down.',GOAL='Caught the elevator',INTRO=['s1','s2'],CALL=['f1','f2','f3','f4'];
-export const START={x:-17.4,z:0},CASE=null,SPARE=[-6.4,2.7,10.4];
+export const ID=3,TITLE='THE SHOWROOM',BLURB='Chapter 3. Keep quiet. They just went down.',GOAL='Caught the elevator',INTRO=['s1','s2'],CALL=['xf','f1','f2','xg','f3','f4'];
+export const START={x:-14.6,z:0},CASE=null,SPARE=[-6.4,2.7,10.4];
 export const BARRELS=[[17.8,-9.9],[17,8.6],[-17.6,-9.4]];
 export const LOCKS=[{x:-2.1,z:-10.95},{x:13.9,z:-10.95},{x:4.9,z:10.95}]; // one night-light in each bedroom
 export const SQUAD=[
@@ -10,19 +10,22 @@ export const SQUAD=[
   {round:[[-4.4,-7.2,S_,1],[-4.4,-4.3,W,1.4],[1.6,-4.4,E,1.4]]},
   {round:[[11.5,-7.2,S_,1],[11.5,-4.6,E,1.4],[16.8,-4.4,S_,1.4]]},
   {round:[[2.4,7.2,N,1],[2.4,4.5,E,1.4],[-5.6,5,W,1.4]]}];
-export const POOLS=[[0,0,9,'40,130,255',.7],[-5,-9,6,'255,170,90',.5],[11,-9,6,'255,170,90',.5],[2,9,6,'255,170,90',.5],[-15,0,8,'60,130,255',.3],[18.5,0,5,'60,190,255',.6],[-8,9,7,'255,120,200',.25],[13,7,8,'60,130,255',.35]];
-export const HOLOS=[['corp',0x0090ff,6.8,2.55,-14.4,4.1,-11.75,0,.9],['corp',0x0090ff,7.2,2.7,12.6,4.1,11.75,N,.85],['bear',0x0090ff,3.4,2.55,3.1,4.6,-11.75,0,.7],['corp',0x0090ff,5,1.9,19.6,3.6,-7,W,.8]];
-export const LIGHTS=[[0x3f8cff,0,4.4,0],[0x3f8cff,13,4,4]];
+export const POOLS=[[0,0,8,'60,150,255',.35],[-5,-9,7,'255,170,90',.7],[11,-9,7,'255,170,90',.7],[2,9,7,'255,170,90',.7],[-13,0,9,'255,165,95',.42],[4,0,11,'255,165,95',.36],[14,1,8,'255,165,95',.42],[18.5,0,4,'60,190,255',.5],[-8,9,7,'255,150,110',.35],[13,7,8,'255,165,95',.35]];
+export const HOLOS=[['corp',0x0090ff,6.4,2.4,-14.8,4.4,-11.75,0,.75]];
+export const LIGHTS=[[0xffb070,-4,4.6,0],[0xffa060,6.5,4.6,0]];
+export const LOOK={paper:true,floor:1,hemi:0xcfa58c,sun:0xffd2a8}; // cozy, a little too cozy
 export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,face,sign,wireBear,SPH,metal,cyanN}){
-  const blueN=neonMat(0x2f7bff,1.9),cue=neonMat(0x2f7bff,2.2),lampN=neonMat(0xffb060,2),pale=mat(0x34405a),wood=mat(0x6b4a34),white=mat(0xb9c4d8),pillow=mat(0xdfe6f4),wallP=[mat(0x3a4a78),mat(0x5a3f6e),mat(0x2f5a64)];
-  for(const s of[-1,1])bx(40,.1,.1,blueN,0,5.4,s*11.93);bx(.1,.1,24,blueN,-20.15,5.4,0);bx(.12,.12,24,cyanN,19.7,5.2,0);
+  const blueN=neonMat(0x2f7bff,1.9),cue=neonMat(0x2f7bff,2.2),lampN=neonMat(0xffb060,2),pale=mat(0x8a7466),wood=mat(0x4a2c1e),white=mat(0xb8a590),pillow=mat(0xd8cbb8),wallP=[mat(0x3d4a66),mat(0x6a4450),mat(0x4a5c48)],brass=mat(0xa87a34);
+  // dark wood panelling, a brass picture rail and a ceiling edge
+  for(const s of[-1,1]){bx(40,1.15,.14,wood,0,.58,s*11.9);bx(40,.08,.2,brass,0,1.19,s*11.88);bx(40,.3,.3,wood,0,6.9,s*11.85);for(let i=0;i<14;i++)bx(.1,1,.1,brass,-18.8+i*2.9,.58,s*11.82);}
+  bx(.14,1.15,24,wood,-20.12,.58,0);bx(.2,.08,24,brass,-20.1,1.19,0);bx(.3,.3,24,wood,-20.05,6.9,0);for(const s of[-1,1]){bx(.14,1.15,9.8,wood,19.76,.58,s*6.7);bx(.2,.08,9.8,brass,19.72,1.19,s*6.7);}
   // front desk, with the product turning above it
-  solid(0,0,5.2,2.2,1.05,mat(0x202a40));bx(5.5,.1,2.5,metal,0,1.07,0);for(const s of[-1,1]){bx(5.3,.06,.06,blueN,0,.3,s*1.13);bx(.06,.06,2.3,blueN,s*2.63,.3,0);}
+  solid(0,0,5.2,2.2,1.05,wood);bx(5.5,.1,2.5,brass,0,1.07,0);for(const s of[-1,1]){bx(5.3,.06,.06,blueN,0,.3,s*1.13);bx(.06,.06,2.3,blueN,s*2.63,.3,0);}
   cyl(1,.12,1,cyanN,0,1.16,0);
   const wire=new THREE.MeshBasicMaterial({color:0x2f9bff,wireframe:true,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),holo=new THREE.Group(),ball=new THREE.SphereGeometry(1,16,11);
   holo.position.set(0,1.3,0);scene.add(holo);for(const[x,y,z,a,b,c]of[[0,.85,0,.72,.8,.62],[0,2.05,.05,.66,.6,.58],[-.52,2.58,0,.24,.24,.14],[.52,2.58,0,.24,.24,.14],[0,1.92,.58,.27,.21,.2],[-.78,1.05,.2,.24,.52,.24],[.78,1.05,.2,.24,.52,.24],[-.42,.2,.42,.28,.26,.46],[.42,.2,.42,.28,.26,.46]]){const m=mesh(ball,wire,x,y,z,holo);m.scale.set(a,b,c);}
   // pillars break up the long view
-  for(const[x,z]of[[-9.5,3.8],[-9.5,-3.8],[11.5,3.8],[11.5,-2]]){solid(x,z,1.3,1.3,3.2,pale);bx(1.36,.08,1.36,blueN,x,2.7,z);bx(.9,5,.9,pale,x,5.6,z);bx(1.5,.2,1.5,metal,x,.12,z);}
+  for(const[x,z]of[[-9.5,3.8],[-9.5,-3.8],[11.5,3.8],[11.5,-2]]){solid(x,z,1.3,1.3,8,wood,false);bx(1.3,3.2,1.3,wood,x,1.6,z);bx(1.38,.07,1.38,brass,x,1.2,z);bx(1.38,.07,1.38,brass,x,3.1,z);bx(.9,5,.9,pale,x,5.6,z);bx(1.5,.24,1.5,wood,x,.12,z);for(const k of[0,1,2,3]){const a=k*E,sx=Math.round(Math.sin(a)),sz=Math.round(Math.cos(a));bx(sx?.12:.2,.34,sz?.12:.2,lampN,x+sx*.72,2.35,z+sz*.72);}}
   // three pretend bedrooms. cx: middle, s: which wall they back onto
   const moons=[];
   const bedroom=(cx,s,k,name,spread)=>{const z=d=>s*(12-d),wp=wallP[k];
@@ -41,7 +44,7 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   // giant toy blocks: a stairway to the top of the gift display
   const block=(x,z,y,s,c,t)=>{solid(x,z,s,s,y+s,mat(c),true,y);const m=[['#ffffff',t]];for(const[a,b,r]of[[0,s/2+.02,0],[s/2+.02,0,E],[-s/2-.02,0,W],[0,-s/2-.02,N]]){const cv=document.createElement('canvas');cv.width=cv.height=128;const x2=cv.getContext('2d');x2.lineWidth=12;x2.strokeStyle='#fff';x2.strokeRect(10,10,108,108);T(x2,t,64,94,'bold 88px sans-serif','#fff');const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Mesh(new THREE.PlaneGeometry(s*.9,s*.9),new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:.7,depthWrite:false}));o.position.set(x+a,y+s/2,z+b);o.rotation.y=r;scene.add(o);}};
   block(-13.4,9.7,0,1.15,0xb2445a,'Z');block(-15.6,8.4,0,.9,0x3d73c4,'A');
-  solid(-8.2,10.4,7.6,1.9,2,pale);bx(7.7,.08,.1,blueN,-8.2,2.04,9.42);
+  solid(-8.2,10.4,7.6,1.9,2,pale);bx(7.7,.08,.1,brass,-8.2,2.04,9.42);
   for(let i=0;i<5;i++){const c=[0x3d73c4,0xb2445a,0x3d8a5e,0xb98a2e,0x7a4aa0][i];bx(1.2,.9,.12,mat(c),-11.2+i*1.5,.75,9.4);bx(.14,.92,.14,white,-11.2+i*1.5,.75,9.39);bx(1.22,.14,.14,white,-11.2+i*1.5,.8,9.39);}
   block(12.6,8.8,0,1.5,0x3d73c4,'B');block(10.6,9.6,0,1.5,0xb98a2e,'E');block(14.7,9.4,0,1.5,0x3d8a5e,'D');block(11.7,9.3,1.5,1.3,0xb2445a,'!');
   // posters

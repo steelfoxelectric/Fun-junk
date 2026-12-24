@@ -1,50 +1,66 @@
-// Volt's radio call at the end of each chapter, and her short messages while you play Chapters 2 to 4. Picture: volt.jpg (cropped from the owner's concept art). Voice: volt.mp3 (Chapter 1) and volt2.mp3, volt3.mp3 and volt4.mp3 (one per chapter), all lines in one file each (computer-made with the Supertonic 3 model, OpenRAIL-M license, voice F1, pitched up a little).
+// Volt's radio call at the end of each chapter, and her short messages while you play Chapters 2 to 4. Fox answers in text only. Pictures: fox.jpg and volt.jpg (cropped from the owner's concept art). Voice: volt.mp3 (Chapter 1) and volt2.mp3, volt3.mp3 and volt4.mp3 (one per chapter), all lines in one file each (computer-made with the Supertonic 3 model, OpenRAIL-M license, voice F1, pitched up a little).
 // With sound off, or if the voice can't load, the words still play out on screen at the same pace.
 import {sfx,voice,voiceStop} from './sound.js';
-const LINES={ // words, start and length in volt.mp3 (seconds), and how long she waits before the next line if it isn't the usual .7
-  power:["Really? You shut down the whole block, just to open a door?",0.25,3.084,1.3],
-  boom:["So that was your quiet entrance? The whole city heard you.",3.584,2.877,1.3],
-  a:["Relax, Flint. I'm on your side. My name is Volt.",6.711,3.087],
-  b:["I used to work for Fuzz Tech Industries. I wrote the code inside those bears.",10.048,4.743],
-  c:["Then I found out what they were really building. I spoke up, so they got rid of me.",15.04,4.465],
-  d:["Now I'm going to take them down. And you just kicked in their back door.",19.755,3.608],
-  e:["Their war room is right through there. I left you my rifle. Don't scratch it.",23.613,4.03],
-  i1:["That's my chip rifle. One chip, and he'll hug the nearest bear to pieces.",0.25,3.888],
-  i2:["The plans are on that big map table. Get them, and get out.",4.388,3.064],
-  pop:["See? Best code I ever wrote.",7.702,1.726],
-  got:["Got the plans! Now run, the whole squad knows you're here.",9.678,3.37],
-  e1:["I'm reading the plans now. Flint, this isn't a recall.",13.298,3.024],
-  e2:["They want one of these bears in every home in the city. They call it Operation Bedtime.",16.572,4.967],
-  e3:["We have three days to stop it. Get some sleep. And maybe check under the bed.",21.79,4.868],
-  s1:["This is Fuzz Tech Tower. The control room is at the top. Find a way upstairs.",0.25,5.434],
-  s2:["Hear that lullaby? It puts the bears to sleep. When it stops, hide.",5.934,4.457],
-  k1:["That's one lock. Two more, and the elevator is yours.",10.642,2.764],
-  k3:["All three! Now call the elevator. Fair warning, it isn't quiet.",13.656,4.832],
-  lift:["It's coming! Keep moving, Flint!",18.738,2.1],
-  f1:["You're in. Next stop, the top floor.",21.089,2.058,1.1],
-  f2:["Flint, there's something I didn't tell you. The bears aren't the weapon. The lullaby is.",23.397,5.171,1.1],
-  f3:["It works on people, too. One song, and the whole city does what it's told.",28.818,4.101],
-  f4:["I know, because I wrote it. So I'm the only one who can shut it off.",33.169,3.821],
-  o1:["This is it, Flint, the control room. That giant music box is playing my lullaby.",0.25,5.497],
-  o2:["It works on you too. If you get sleepy, get inside a quiet booth.",5.997,3.83],
-  p1:["Nice. That's one switch off. I'll light up the next one.",10.078,3.274],
-  p2:["One more. You're doing great. Don't yawn.",13.601,2.168],
-  p3:["That's all three! It should be shutting down. Why isn't it shutting down?",16.02,4.787],
-  b1:["Oh no. That's Number One, the first bear they ever made. My chips won't work on him.",21.056,4.863],
-  b2:["He hugs whatever he runs into. So get behind the music box!",26.169,3.786],
-  h1:["It's cracking! Make him do that again!",30.205,2.447],
-  h2:["One more hit, Flint!",32.902,1.071],
-  g1:["Listen. It's quiet. The whole city is waking up.",34.223,2.824],
-  g2:["I've had that song stuck in my head for three years. Thank you, Flint.",37.297,4.07,1.2],
-  g3:["Wait. Somebody made a copy of it last night, from inside this building.",41.617,4.324,1.2],
-  g4:["And Flint? They signed it with my name.",46.192,2.263]
+const LINES={ // words, start and length in the voice file (seconds), how long the next line waits, who (Volt if left out), a sound to play first
+  power:["You shut down the whole block. To open one door.",0.25,2.92,1.1],
+  boom:["So much for the quiet way in.",3.42,1.59,1.1],
+  a:["Easy, Fox. If I wanted you caught, you'd be caught. My name is Volt.",5.26,4.53,0.7],
+  b:["I used to work for Fuzz Tech. I wrote the code inside those bears.",10.04,4.21,0.7],
+  c:["I know what's wrong with him. And he's not the only one. They're testing it on your whole neighborhood.",14.5,5.79,0.7],
+  d:["Not from out here. But the answer is in their war room, right through that door.",20.54,4.89,0.7],
+  e:["I left you a rifle in there. Bring it back in one piece.",25.68,3.19,0.7],
+  i1:["One chip, and he turns on whoever is closest. I'm not proud of it.",0.25,4.0,0.7],
+  i2:["The plans are on the map table. That's what you came for.",4.5,2.76,0.7],
+  pop:["Huh. That still works.",7.51,1.48,0.7],
+  got:["That's it. Now get the hell out of there.",9.24,2.23,0.7],
+  e1:["I'm looking at the plans. Eleven hundred homes so far. And that was just the test.",11.72,5.13,0.7],
+  e2:["In three days, every home in the city gets a bear. They call it Operation Bedtime.",17.1,5.42,0.7],
+  e3:["No. He wouldn't. Get to their tower, Fox. I'll explain on the way up.",22.77,4.36,0.7],
+  s1:["This is their showroom. The control room is at the top, so you need that elevator.",0.25,4.91,0.7],
+  s2:["When the lullaby plays, they sleep. When it stops, don't be standing there.",5.41,4.6,0.7],
+  k1:["That's one lock. Two to go.",10.26,1.45,0.7],
+  k3:["That's all of them. Call the elevator. It's loud, so be ready.",11.96,3.71,0.7],
+  lift:["Almost there. Stay alive, Fox.",15.92,2.05,0.7],
+  f1:["It was never the bears. It's the song.",18.22,2.13,0.7],
+  f2:["It gets inside your head. After a while you do whatever it tells you. Awake or not.",20.6,5.31,0.5],
+  f3:["Because I wrote it.",26.16,0.91,1.4],
+  f4:["I can shut it off. After that, you can hate me all you want.",27.32,3.72,0.7],
+  o1:["There it is. That machine is what's keeping your brother asleep.",0.25,3.42,0.7],
+  o2:["It'll work on you too. When your eyes get heavy, get inside a booth.",3.92,4.1,0.7],
+  p1:["That's one. Keep going.",8.27,1.38,0.7],
+  p2:["One left. Stay with me, Fox.",9.9,1.87,0.7],
+  p3:["That's all three. It should be dying. Why the hell isn't it dying?",12.02,3.92,0.7],
+  b1:["Oh no. That's Number One, the first bear they ever built. My chips won't touch him.",16.19,4.93,0.7],
+  b2:["Once he starts running, he can't stop. Keep that machine between you.",21.37,4.3,0.7],
+  h1:["It's cracking. Make him do that again.",25.92,2.3,0.7],
+  h2:["One more. Finish it.",28.47,1.55,0.7],
+  g1:["Listen. It's off. It's finally off.",30.27,2.23,0.7],
+  g2:["Go home, Fox. Go see him.",32.75,1.73,0.7],
+  g3:["Wait. Somebody copied the song last night, from inside the building.",34.73,3.98,1.2],
+  g4:["They signed it with my name.",38.96,1.27,1.2],
+  // Fox and his brother speak in text only: no voice, so no start time
+  n1:["My little brother Kit has been asleep for eleven days.",-1,3.4,.9,'fox'],
+  n2:["Last night he sat up and said, \"We hold you close.\" His eyes were shut.",-1,4.6,1,'fox'],
+  n3:["That's printed on the bear he got in the mail. So I'm going to go talk to the people who made it.",-1,5.4,.9,'fox'],
+  xb:["Then you know what's wrong with my brother.",-1,2.4,.6,'fox'],
+  xc:["Can you wake him up?",-1,1.5,.6,'fox'],
+  xe:["I burned his bear. He still won't wake up.",-1,2.6,.8,'fox'],
+  xf:["All right. Explain.",-1,1.3,.7,'fox'],
+  xg:["And how would you know that?",-1,1.7,1.3,'fox'],
+  xp:["Hold on. My phone.",-1,1.6,.6,'fox','ring'],
+  kit:["Fox? Why am I on the floor? I'm starving.",-1,3,.9,'kit'],
+  xh:["Stay right there. I'm coming home.",-1,2.4,.9,'fox'],
+  xv:["Volt. Was it you?",-1,1.8,1.6,'fox']
 };
 const $=i=>document.getElementById(i);let q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0;
+const WHO={volt:['VOLT//9','volt.jpg'],fox:['FOX','fox.jpg'],kit:['KIT','']};
+function face(l){const w=l&&l[4]||'volt',r=$('radio'),i=r.querySelector('img');r.classList.toggle('fox',w==='fox');r.classList.toggle('kit',w==='kit');r.querySelector('b').textContent=WHO[w][0];if(WHO[w][1])i.src='./'+WHO[w][1];i.alt=WHO[w][0];}
+new Image().src='./fox.jpg';
 export const calling=()=>!!done;
-export function call(keys,then){q=keys.map(k=>LINES[k]);cur=null;wait=.9;age=0;done=then;$('rdW').textContent='';$('radio').style.display='flex';document.body.classList.add('call');$('radio').classList.remove('talk');sfx('radio');}
+export function call(keys,then){q=keys.map(k=>LINES[k]);cur=null;wait=.9;age=0;done=then;$('rdW').textContent='';face(q[0]);$('radio').style.display='flex';document.body.classList.add('call');$('radio').classList.remove('talk');sfx('radio');}
 export function endCall(){if(!done)return;const f=done;done=null;q=[];cur=null;voiceStop();sfx('radioOff');$('radio').style.display='none';document.body.classList.remove('call');f();}
 export function updCall(dt){if(!done)return;age+=dt;
-  if(!cur){if((wait-=dt)>0)return;if(!q.length){endCall();return;}cur=q.shift();t=0;shown=-1;voice(cur[1],cur[2]);$('radio').classList.add('talk');}
+  if(!cur){if((wait-=dt)>0)return;if(!q.length){endCall();return;}cur=q.shift();t=0;shown=-1;face(cur);if(cur[5])sfx(cur[5]);if(cur[1]>=0)voice(cur[1],cur[2]);$('radio').classList.add('talk');}
   t+=dt;const w=cur[0].split(' '),n=Math.min(w.length,Math.ceil(t/(cur[2]*.92)*w.length));if(n!==shown){shown=n;$('rdW').textContent=w.slice(0,n).join(' ');}
   if(t>=cur[2]){wait=q.length?cur[3]||.7:1.3;cur=null;$('radio').classList.remove('talk');}}
 // a short message in a small box; the game keeps running

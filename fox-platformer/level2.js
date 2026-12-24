@@ -1,7 +1,7 @@
 // CYBERFOX Chapter 2: the war room. The room, the bears' rounds and the posters. How it plays is in squad.js.
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
-export const ID=2,TITLE='THE WAR ROOM',BLURB='Chapter 2. Four bears. Two chips. One map.',GOAL='Got the plans',CALL=['e1','e2','e3'];
+export const ID=2,TITLE='THE WAR ROOM',BLURB='Chapter 2. Find out what they\u2019re planning.',GOAL='Got the plans',CALL=['e1','e2','xe','e3'];
 export const START={x:-15.2,z:0},CASE={x:-15.4,z:5.2},SPARE=[-.2,2.7,10.3],TABLE={x:4,z:0,w:4.4,d:2.6},PANEL={x:15.4,z:-11.7,y:1.6};
 export const BARRELS=[[-.6,-4.6],[8.4,7.6],[15.9,-3],[-13.4,8.2]];
 export const SQUAD=[
@@ -11,6 +11,7 @@ export const SQUAD=[
   {round:[[14.6,-.4,E,1.2],[14.6,9.8,W,2],[8.6,9.9],[8.9,2.2,W,1.2]]}];
 export const POOLS=[[4,0,9,'40,190,255',.75],[-15.4,5.2,4,'40,190,255',.5],[-16,-6,8,'90,130,230',.3],[-7,1,8,'120,150,230',.26],[4,-9,8,'60,190,255',.4],[4,7,7,'255,170,90',.32],[15.4,-10,5,'255,190,70',.55],[15,2,8,'255,70,80',.3],[19,0,5,'60,255,140',.4],[-7,9,8,'255,170,60',.25]];
 export const HOLOS=[['corp',0x0090ff,6.4,2.4,-8.4,3.9,-11.75,0,.9],['corp',0x0090ff,7.2,2.7,5,4,11.75,Math.PI,.8],['bear',0xffa030,3.6,2.7,14.4,3.6,11.75,Math.PI,.7],['corp',0x0090ff,5,1.9,19.6,3.4,6.6,-Math.PI/2,.8]];
+export const CLEAR=[[-1,-18.4,-12.8],[-1,-11.8,-5],[-1,-3,-.1],[-1,-.6,8.6],[1,1.2,8.8],[1,12.4,16.4]]; // no wall posts in front of these pictures
 export const LIGHTS=[[0x3fa8ff,4,4.2,-1],[0xff6a50,15,3.8,3]];
 export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,solid,board,T,face,sign,wireBear,BOXG,metal,crateM,crateTop,cyanN}){
   const rackM=mat(0x22252d),tableM=mat(0x2b2f38);
