@@ -17,6 +17,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `chapter2.html`, `level2.js` | Chapter 2, the war room: the room, posters and the bears' rounds |
 | `chapter3.html`, `level3.js` | Chapter 3, the showroom: same |
 | `chapter4.html`, `level4.js` | Chapter 4, the control room: the room and its own rules (sleepiness, switches, the boss) |
+| `chapter5.html`, `level5.js` | Chapter 5, the first street outside: sleepwalkers, the gate, the truck |
 | `squad.js` | How Chapters 2 to 4 play: rifle, squads, path-finding, power, plans, lullaby, locks, elevator. Movement and camera started as a copy of Chapter 1, so a change to the feel has to be made in both |
 | `title.jpg`, `title-wide.jpg` | Title and loading picture (the owner's concept art of Volt and Fox, its on-screen gauges cropped or painted out), for upright and sideways screens |
 | `style.css` | Buttons, text and menus for all chapters |
@@ -228,6 +229,20 @@ Top floor of the tower. A giant music box in the middle plays the lullaby to the
 **When it happens:** all four chapters are the same night, three days before launch.
 
 **Story:** the street wakes up. Fox's phone rings: a customer. Quiet way through Chapter 1: the block has been out since midnight. Loud way: something exploded on their street. Either way it was him. Then Volt finds that somebody copied the song last night from inside the building, and signed it with her name; Fox's name is on all the wiring. He asks if it was her. She doesn't answer. (It was Number One, the first bear, who heard the song first and is lonely. They don't know that yet.)
+
+## Chapter 5: The Street (first version, Dec 24)
+
+The first outdoor level, about four times as long as a room. The song is back, coming from the street, and people in pajamas shuffle to the all-night Fuzz Tech shop and out again with another bear. Fox wears a guard's earmuffs.
+
+**Act asleep (USE near a sleepwalker):** eyes shut, arms out, sleepwalker speed. Guards ignore him while he stays within about 3 steps of a sleepwalker. It doesn't work with a guard right on his heels, and jumping, aiming or USE ends it.
+
+**The gate:** the lane only opens for sleepers. Walk through asleep, or pull the two fuse boxes Fox wired himself (one on the north pavement, one up the scaffold). Pulled fuses stay pulled after a knockout. Past the gate he restarts at the gate.
+
+**Sleepwalkers can't be hurt.** They walk round people, mumble when bumped, and sleep through explosions.
+
+**End:** his bear is in the truck with his cap on. It leans out, looks back, signals, and drives off with the wiring maps for every fuse box in the city. "He isn't running away. He's making deliveries."
+
+**Engine:** a level with `AREA` and `FLOOR` is outdoors: own size, sky, rain that follows the camera, no walls or door from squad.js.
 
 ## Weapons (chip rifle built Dec 23, EMP grenade not yet)
 
