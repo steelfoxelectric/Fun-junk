@@ -13,6 +13,9 @@ C={
   'tail1':('hips',(.02,.07,.50)),'tail2':('tail1',(.10,.15,.40)),'tail3':('tail2',(.20,.22,.30))},ends={'head':(0,-.02,1.05),'hand':(.33,-.06,.46),'foot':(.12,-.11,.02),'tail3':(.33,.3,.2)}),
 'bear':dict(tris=10000,tex=1024,h=1.98,c=(0,.045),J={'hips':(None,(0,0,.30)),'spine':('hips',(0,0,.38)),'chest':('spine',(0,0,.56)),'head':('chest',(0,0,.745)),
   'arm':('chest',(.25,.0,.665)),'fore':('arm',(.355,-.015,.52)),'hand':('fore',(.40,-.05,.42)),'leg':('hips',(.12,.0,.27)),'shin':('leg',(.125,.0,.15)),'foot':('shin',(.125,.01,.06))},ends={'head':(0,0,1.05),'hand':(.41,-.09,.35),'foot':(.125,-.12,.03)}),
+'ryker':dict(tris=9000,tex=768,h=1.84,c=(-.0155,-.01),J={'hips':(None,(0,.02,.47)),'spine':('hips',(0,.02,.54)),'chest':('spine',(0,.015,.66)),'head':('chest',(0,.015,.825)),
+  'arm':('chest',(.118,.015,.765)),'fore':('arm',(.225,.01,.62)),'hand':('fore',(.30,-.015,.50)),'leg':('hips',(.065,.02,.47)),'shin':('leg',(.08,.02,.26)),'foot':('shin',(.09,.035,.075)),
+  'tail1':('hips',(.0,.09,.56)),'tail2':('tail1',(.04,.19,.40)),'tail3':('tail2',(.10,.24,.27))},ends={'head':(0,0,1.03),'hand':(.335,-.03,.44),'foot':(.095,-.08,.02),'tail3':(.2,.26,.15)}),
 }
 C['one']=C['guard']=C['bear'];K=C[who]
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=src)
@@ -64,7 +67,7 @@ def dist(p,a,b):d=b-a;t=np.clip(((p-a)@d)/(d@d),0,1);return np.linalg.norm(p-a-t
 D=np.stack([dist(P,*seg[k]) for k in names],1)
 if bare.any():W[bare]=np.eye(len(names))[D[bare].argmin(1)]
 # the head and the tail stay whole; arms and legs never pull each other
-G=dict(np.load(out+'.fix.npz')) if False else {}
+if who=='ryker':W[P[:,2]>.85]=np.eye(len(names))[names.index('head')] # the cap's bobble hangs by his shoulder: it goes with the head
 ed=np.array([e.vertices[:] for e in me.edges])
 for _ in range(3): # soften the joints a little
     T=W.copy();c=np.ones(N);np.add.at(T,ed[:,0],W[ed[:,1]]);np.add.at(T,ed[:,1],W[ed[:,0]]);np.add.at(c,ed.ravel(),1);W=T/c[:,None]

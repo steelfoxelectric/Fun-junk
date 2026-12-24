@@ -37,11 +37,13 @@ function tone(type,f0,f1,t,len,vol,to=out){const o=ac.createOscillator(),g=ac.cr
 function noise(t,len,vol,f0,f1,type='lowpass',to=out){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+len);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(b);b.connect(g);g.connect(to);s.start(t,Math.random()*.5);s.stop(t+len+.02);}
 const hz=m=>440*Math.pow(2,(m-69)/12),pick=a=>a[Math.random()*a.length|0];
-// Chapter 3's lullaby: a music box over the speakers. m: 0 off, 1 playing, 2 running down. It stops by itself if the game stops asking for it (pause)
+// The lullaby over the speakers (Chapters 3 to 5). m: 0 off, 1 playing, 2 running down. It stops by itself if the game stops asking for it (pause)
 let lbV=1,lbS=0,lbM=0,lbTill=0,lbI=0,lbNext=0;
 export function lullaby(m,v=1){lbV=v;if(!m){lbM=0;lbI=0;return;}if(!ac)return;if(!lbM)lbNext=ac.currentTime+.05;lbM=m;lbTill=ac.currentTime+.4;}
 const LB=[76,0,79,81,79,0, 74,0,76,72,0,0, 69,0,72,74,76,0, 71,0,67,0,0,0, 76,0,79,84,83,0, 81,0,79,76,0,0, 77,0,76,74,71,0, 72,0,0,0,0,0],LBB=[48,45,41,43,48,45,43,48];
-function boxNote(m,t,v){tone('sine',hz(m),hz(m),t,1.3,v,out);tone('sine',hz(m)*3,hz(m)*3,t,.35,v*.22,out);tone('triangle',hz(m)*2,hz(m)*2,t,.6,v*.16,echo);}
+let lbF=null; // an octave down, soft at the front and dull on top, so it can go round all night without grating
+function boxNote(m,t,v){if(!lbF){lbF=ac.createBiquadFilter();lbF.type='lowpass';lbF.frequency.value=720;lbF.Q.value=.3;lbF.connect(out);lbF.connect(echo);}
+  const f=hz(m>60?m-12:m);for(const[k,w,len]of[[1,1,1.9],[1.004,.55,1.7],[2,.1,.7]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*k;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*w,t+.07);g.gain.exponentialRampToValueAtTime(.0006,t+len);o.connect(g);g.connect(lbF);o.start(t);o.stop(t+len+.05);}}
 const lbOn=()=>lbM&&ac.currentTime<lbTill;
 const CH=[[33,57,60,64,71],[29,57,60,64,67],[26,53,57,60,64],[28,56,59,62,69]]; // bass note, then the chord
 function swell(m,t,len,vol){for(const d of[-4,5]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hz(m);o.detune.value=d;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+len*.4);g.gain.linearRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(filt);o.start(t);o.stop(t+len+.05);}}
@@ -49,7 +51,7 @@ function pluck(m,t,vol){tone('triangle',hz(m),hz(m),t,.9,vol,filt);tone('sine',h
 function key(m,t,vol){for(const to of[musicG,echo]){tone('sine',hz(m),hz(m),t,1.5,vol,to);tone('sine',hz(m)*2,hz(m)*2,t,.5,vol*.22,to);}}
 function tick(){if(!ac||ac.state!=='running')return;if(next<ac.currentTime-.3)next=ac.currentTime+.05;
   filt.frequency.setTargetAtTime(pw?700+dangerLevel*500:320,ac.currentTime,.6);
-  if(lbOn()){if(lbNext<ac.currentTime-.3)lbNext=ac.currentTime+.05;while(lbNext<ac.currentTime+.15){const i=lbI++%LB.length;if(LB[i])boxNote(LB[i],lbNext,.1*lbV);if(i%6===0)boxNote(LBB[i/6],lbNext,.07*lbV);if(lbM===2)lbNext+=.24+Math.min(.4,(lbS+=.045));else{lbS=0;lbNext+=.24;}}}
+  if(lbOn()){if(lbNext<ac.currentTime-.3)lbNext=ac.currentTime+.05;while(lbNext<ac.currentTime+.15){const i=lbI++%LB.length;if(LB[i])boxNote(LB[i],lbNext,.1*lbV);if(i%6===0)boxNote(LBB[i/6],lbNext,.07*lbV);if(lbM===2)lbNext+=.36+Math.min(.5,(lbS+=.06));else{lbS=0;lbNext+=.36;if(lbV<.15&&lbI%LB.length===0)lbNext+=9;}}}
   while(next<ac.currentTime+.2){const t=next,i=step%16,c=CH[(step>>4)%4];step++;next+=.42;if(quiet||lbOn())continue; // one chord every 6.7 s
     if(i===0)for(const m of c.slice(1))swell(m-(pw?0:12),t,8,.035);
     if(pw){if(i===0)pluck(c[0]+12,t,.17);else if((i===6||i===11)&&Math.random()<.6)pluck(c[0]+pick([12,19,24]),t,.1);
@@ -84,7 +86,7 @@ const FX={
   chime:t=>{tone('sine',392,360,t,.7,.16);tone('sine',277,240,t+.18,1,.18);tone('square',620,620,t+.05,.07,.08);},
   ding:t=>{tone('sine',1047,1047,t,1.1,.26);tone('sine',1319,1319,t+.22,1.3,.24);},
   unlock:t=>{noise(t,.05,.3,3000,900);tone('triangle',523,523,t,.1,.2);tone('triangle',784,784,t+.09,.1,.2);tone('triangle',1047,1047,t+.18,.26,.2);},
-  pop:(t,v)=>{noise(t,.12,.6*v,2600,300);tone('sine',420,90,t,.2,.5*v);for(let i=0;i<5;i++)tone('triangle',900+Math.random()*1400,500,t+.05+i*.06,.09,.1*v);},
+  pop:(t,v)=>{noise(t,.12,.6*v,2600,300);tone('sine',220,60,t,.24,.6*v);},
   alarm:t=>{for(let i=0;i<4;i++){tone('square',520,760,t+i*.42,.2,.12);tone('square',760,520,t+.2+i*.42,.2,.12);}},
   ko:t=>{[784,659,523,392,262].forEach((f,i)=>tone('square',f,f*.94,t+i*.09,.1,.11));},
   win:t=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>{tone('square',f,f,t+i*.11,.18,.11);tone('triangle',f/2,f/2,t+i*.11,.2,.16);});}
