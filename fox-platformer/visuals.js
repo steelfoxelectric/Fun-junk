@@ -324,6 +324,7 @@ export function initVisuals(o){
   for(const m of[-1,1]){const g=new THREE.SphereGeometry(1,20,14),P=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<P.count;i++)uv.setXY(i,P.getX(i)*.62+.5-m*-.06,P.getY(i)*.55+.5);
     const e=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:eyeT,emissive:0xffffff,emissiveMap:eyeT,emissiveIntensity:.32}));e.position.set(m*.115,.115,.227);e.scale.set(.073,.063,.046);fox.head.add(e);eyes.push(e);was.push(e);}
   // the real 3D Fox takes over as soon as he has loaded; if he can't, the simpler one stays
+  if(o.crowd)o.crowd(renderer,street);
   let hero=null,ready=null;if(o.motion)ready=makeActor('fox',{renderer,rim:U.rim,parts:fox,M:o.motion,head:1.14}).then(a=>{for(const m of was)m.removeFromParent();for(const m of was){const i=furs.indexOf(m);if(i>=0)furs.splice(i,1);}
     const top=new THREE.Group();top.position.set(0,.11,-.03);top.scale.setScalar(.62);a.bones.head.add(top);for(const c of[...fox.head.children])if(c.visible)top.add(c); // earmuffs, if this chapter gave him some
     fox.body.parent.add(a.root);hero=a;if(street)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('fox model:',e));

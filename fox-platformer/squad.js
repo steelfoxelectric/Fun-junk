@@ -731,7 +731,7 @@ const gripR=new THREE.Vector3(),gripL=new THREE.Vector3();
 function holdHands(a){if(!hasRifle)return;foxRifle.updateMatrix();if(aimK>.02){a.reach('R',gripR.set(.03,-.13,-.12).applyMatrix4(foxRifle.matrix),aimK);a.reach('L',gripL.set(-.03,-.1,.24).applyMatrix4(foxRifle.matrix),aimK);}}
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
 let vis=null,st_=0;
-try{vis=initVisuals({shadowM,place:OUT?'street':'inside',room:LV.FLOOR,follow:fox,look:LV.LOOK,clear:LV.CLEAR,tilt:()=>1-aimK,bend:MO.bend,motion:MO,hands:holdHands,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
+try{vis=initVisuals({crowd:room.dressCrowd,shadowM,place:OUT?'street':'inside',room:LV.FLOOR,follow:fox,look:LV.LOOK,clear:LV.CLEAR,tilt:()=>1-aimK,bend:MO.bend,motion:MO,hands:holdHands,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
   pools:LV.POOLS,holos:LV.HOLOS,haze:LV.HAZE,
   fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bears:(big?[...bears,big]:bears).map(g=>g.parts)});MO.soft=!!vis;for(const g of big?[...bears,big]:bears)g.motion.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
 for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;g.parts.head.add(g.chipG);g.chipG.visible=false;

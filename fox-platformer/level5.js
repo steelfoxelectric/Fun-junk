@@ -1,5 +1,6 @@
 // CYBERFOX Chapter 5: the first street outside. A long road full of sleepwalkers, a gate, and Fox's truck at the far end. The shared game is in squad.js.
 import {parkedCars,van} from './props.js';
+import {makeCrowd} from './crowd.js';
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -96,13 +97,17 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   const A=new THREE.Matrix4(),B=new THREE.Matrix4(),Q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s1=new THREE.Vector3();
   const put=(q,i,x,y,z,rx,ry,rz,sx=1,sy=sx,sz=sx)=>{B.compose(v.set(x,y,z),Q.setFromEuler(e.set(rx,ry,rz)),s1.set(sx,sy,sz));q.setMatrixAt(i,B.premultiply(A));};
   const R=new THREE.Matrix4(),lampAt=[0,1];
+  // the sculpted ones, once they have loaded: a rabbit and a beagle by turns, and one Ryker. Until then (or if they can't load) the simple shapes walk
+  const RYKER=4,PJ2=[0xcfd4de,0xb9cdf2,0xf2c4cf,0xbfe3cb,0xf1e2b4,0xd2c4ee];let crowd=null;{const c=[0,0,0];who.forEach((w,i)=>{w.kind=i===RYKER?2:i%2;w.n=c[w.kind]++;if(i===RYKER)w.k=1.06;});}
+  const dressCrowd=(renderer,shadow)=>makeCrowd(renderer,scene,['rabbit','beagle','ryker'].map((name,k)=>{const L=who.map((w,i)=>[w,i]).filter(q=>q[0].kind===k);return{name,n:L.length,tint:L.map(([,i])=>k===2?0xdfe3ea:PJ2[i*5%6])};}),shadow).then(c=>{crowd=c;for(const n in P)if(n!=='pack'&&n!=='bow')P[n].visible=false;}).catch(e=>console.warn('sleepwalkers:',e));
   function walkers(t){for(let i=0;i<WN;i++){const w=who[i],a=t*3.4+w.ph,sw=Math.sin(a),k=w.hide?0.0001:w.k,bob=Math.abs(Math.cos(a))*.03;A.compose(v.set(w.x,0,w.z),Q.setFromEuler(e.set(0,w.h+Math.sin(a*.5)*.07,Math.sin(a*.5)*.05)),s1.set(k,k,k));
+    if(crowd){crowd.set(w.kind,w.n,A,sw);const box=w.out&&w.kind<2?.8:.0001;put(P.pack,i,0,.99,.50,0,0,0,box);put(P.bow,i,0,.99,.50,0,0,0,box);continue;}
     put(P.body,i,0,.78+bob,0,.05,0,0);put(P.head,i,0,1.36+bob,.04,.2+Math.sin(a*.5)*.06,0,.16*Math.sin(w.ph));put(P.nose,i,0,1.28+bob,.27,.2,0,0,1,.85,1.15);put(P.cap,i,.05,1.68+bob,-.05,-.35,0,-.3);put(P.pom,i,.16,1.9+bob,-.16,0,0,0);
     const box=w.out?1:.0001;put(P.pack,i,0,.98+bob,.52,0,0,0,box);put(P.bow,i,0,.98+bob,.52,0,0,0,box);
     for(const j of[0,1]){const s=j?1:-1,E2=[[.1,.34,.8,1],[.15,.52,.9,1.7],[.23,.2,.9,.7]][w.ears];put(P.ear,i*2+j,s*E2[0],1.42+E2[1]*.5+bob,0,0,0,-s*(w.ears===2?.8:.2),E2[2],E2[3],E2[2]*.6);put(P.lid,i*2+j,s*.1,1.38+bob,.275,0,0,s*.15);
       put(P.arm,i*2+j,s*.24,1.02+bob+(j?.03:-.02)*sw,.32,1.5-.05*sw,0,0);const l=(j?1:-1)*sw*.32;put(P.leg,i*2+j,s*.13,.34,Math.sin(l)*.14,-l,0,0);put(P.slip,i*2+j,s*.13,.09+Math.max(0,l)*.12,Math.sin(l)*.3+.05,0,0,0,.9,.6,1.3);}}
-    for(const n in P)P[n].instanceMatrix.needsUpdate=true;}
-  return {who,animate(t,o){const V=o.v||{},f=o.fox;walkers(t);
+    if(crowd)crowd.done();for(const n in P)if(P[n].visible)P[n].instanceMatrix.needsUpdate=true;}
+  return {who,dressCrowd,animate(t,o){const V=o.v||{},f=o.fox;walkers(t);
     // two real lights follow him from lamp to lamp
     const L=LAMPS.map((l,i)=>[Math.abs(l[0]-f.x),i]).sort((a,b)=>a[0]-b[0]);for(let j=0;j<2;j++){const l=LAMPS[L[j][1]],q=lamps[l[1]<0?0:1];q.position.x+=(l[0]-q.position.x)*.06;q.position.z=l[1]-Math.sign(l[1])*1.3;q.position.y=4.6;}
     beamM.color.setHex(V.open?0x20252c:0xff3048);gate.visible=!V.open;laneM.color.setHex(V.open?0x20303a:V.hid?0x40ff9a:0xffb040);lane.visible=!V.open;laneM.opacity=.16+.06*Math.sin(t*3);

@@ -6,6 +6,7 @@ import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js';
 const Z=new THREE.Vector3(0,0,1),DOWN=new THREE.Vector3(0,-1,0),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),ID=new THREE.Quaternion(),e1=new THREE.Euler(),v1=new THREE.Vector3(),v2=new THREE.Vector3(),v3=new THREE.Vector3(),v4=new THREE.Vector3(),m1=new THREE.Matrix4();
 let loader;const files={};
 const load=n=>files[n]||=(loader||=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)).loadAsync(new URL(`./assets/${n}.glb`,import.meta.url).href);
+export const loadModel=load;
 /* What leather and metal reflect: a dark alley with neon on both sides and a cold sky. */
 let env;
 export function neonEnv(renderer){if(env)return env;const s=new THREE.Scene(),p=new THREE.PMREMGenerator(renderer),box=new THREE.BoxGeometry();s.background=new THREE.Color(0x0a0e1c);
