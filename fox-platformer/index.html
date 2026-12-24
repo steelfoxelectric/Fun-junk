@@ -599,7 +599,7 @@ function updateGuard(dt){
     spd=guardGo(fox.x,fox.z,g.timer>8.3?3.4:5.5,dt,face,'fox');g.timer-=dt;const d=Math.hypot(fox.x-g.x,fox.z-g.z);
     if(wetLive&&Math.hypot(g.x-WET.x,g.z-WET.z)<WET.r-.2){guardFlee(WET.x,WET.z);toast('Zapped');sfx('zap');for(let i=0;i<18;i++)emit('elec',g.x+(Math.random()-.5),Math.random()*1.8,g.z+(Math.random()-.5),(Math.random()-.5)*3,Math.random()*3,(Math.random()-.5)*3,.5,.13,7);}
     else if(fox.y>1.5||segHit(g.x,g.z,fox.x,fox.z)||d>13)g.lost+=dt;else g.lost=Math.max(0,g.lost-dt*2);
-    if(g.state==='flee'){}else if(g.timer<8.6&&fox.inv<=0&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;g.hug=true;g.vx=g.vz=g.sp=0;g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('squeak');shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
+    if(g.state==='flee'){}else if(g.timer<8.6&&fox.inv<=0&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;g.hug=true;g.vx=g.vz=g.sp=0;g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('thud',.6);shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
     else if(g.timer<=0||g.lost>2.4){g.state=power?'home':'check';g.calm=2.5;if(power)toast('You lost him');}
   }else if(S==='hug'){ // he has you: a squeeze, then he drops you and it costs a pip
     const a=g.h,k=.72;g.timer-=dt;fox.x=clamp(g.x+Math.sin(a)*k,-19.5,19.2);fox.z=clamp(g.z+Math.cos(a)*k,-10.9,10.9);unstick();fox.y=.28+Math.sin(g.t*22)*.03;fox.vx=fox.vy=fox.vz=0;fox.grounded=false;fox.ry=a+Math.PI;fox.anim+=dt*16;
