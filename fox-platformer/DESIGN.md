@@ -137,7 +137,7 @@ Built from spheres and cylinders: round body and head, round ears, **one glowing
 - **Fried fluff:** lure a chasing bear through the live water and it shocks him to a stop.
 - **The loose sign:** a grenade near the tall NOODLES sign drops it into a bridge from the catwalk to the noodle bar roof. A jump over the gap leads to a second roof above the bear's lane, where he can't see you. There is no other way up.
 - **Volt on the ledge:** she watches from a lit doorway in the south-east corner. Come close and she vanishes, leaving 3 grenades. Her model loads during the title screen; if it fails, the level still works.
-- **The slow door:** the door takes about 1.7 s to open wide enough. On the stealth route the noise wakes the bear wherever he is.
+- **The door:** opens in about half a second once you press USE, and from that press nothing can touch Fox. (It used to be slow, and the noise woke the bear. The owner dropped that.)
 - **The bear talks:** a glitchy voice box with a line for each mood.
 - **Stars:** one for finishing, one for all ten fuses, one for no damage. Best time is saved per route on that device.
 - **Feel:** a split-second freeze, shock ring and camera punch on every blast (one flash per chain, never a strobe), slow motion and a backflip on a knockout, a zap line when the bear spots you, slow, sparse background music with its own on/off switch.
