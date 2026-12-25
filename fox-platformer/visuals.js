@@ -184,7 +184,7 @@ function partGeo([n,ix,p,c,mt]){const I=new Uint16Array(bytes(ix).buffer),q0=new
 export function initVisuals(o){
   if(/[?&]plain\b/.test(location.search))return null;
   const {renderer,scene,camera,fox,mats,lights,solids,getPower}=o,bears=o.bears||[{...o.bear,bend:o.bend}],inside=o.place==='inside',street=o.place==='street',alley=o.place==='alley',sunny=street||alley,look=o.look||{};
-  if(alley)Object.assign(ROOM,{cx:-33,w:112});if(o.room)Object.assign(ROOM,o.room);STREET=street;
+  if(alley)Object.assign(ROOM,{cx:-67.5,w:181});if(o.room)Object.assign(ROOM,o.room);STREET=street;
   const U={t:{value:0},f:{value:1},rim:{value:1},mir:{value:1},fogC:{value:col(0x0b1024)},boom:{value:0},boomP:{value:new THREE.Vector3()}};
   const own=new THREE.Group();scene.add(own);
   const noRefl=m=>{m.layers.set(1);return m;};camera.layers.enable(1);
@@ -213,10 +213,10 @@ export function initVisuals(o){
   for(const b of bears)b.root.traverse(m=>{if(m.isMesh&&m.material.transparent)noRefl(m);});
 
   /* ---- wet ground: baked light map + mirrored scene + ripples ---- */
-  const CW=sunny?2048:1024,X=v=>(v-ROOM.cx+ROOM.w/2)/ROOM.w*CW,Z=v=>(v+ROOM.d/2)/ROOM.d*544;
+  const CW=alley?3072:sunny?2048:1024,X=v=>(v-ROOM.cx+ROOM.w/2)/ROOM.w*CW,Z=v=>(v+ROOM.d/2)/ROOM.d*544;
   const glowMap=canvas(CW,544,(x,w,h)=>{x.fillStyle='#1d2230';x.fillRect(0,0,w,h);x.globalCompositeOperation='lighter';
     const pool=(px,pz,r,c,a)=>{const g=x.createRadialGradient(X(px),Z(pz),0,X(px),Z(pz),r*CW/ROOM.w);g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(.5,'rgba('+c+','+a*.3+')');g.addColorStop(1,'rgba('+c+',0)');x.fillStyle=g;x.fillRect(0,0,w,h);};
-    if(o.pools)for(const p of o.pools)pool(...p);else{pool(-5,-8,10,'255,47,168',.5);pool(12,7,9,'25,224,255',.42);pool(-11,-10,5,'255,190,70',.6);pool(19,0,6,'60,190,255',.55);pool(-18,3,9,'80,120,220',.28);pool(3,-10,6,'60,255,170',.25);pool(-11,8,6,'255,160,50',.3);pool(0,3,8,'90,100,200',.16);if(alley){for(const[x,k]of[[-24.5,.95],[-37,.8],[-57,.8],[-73.5,.5]])pool(x,2.6,6,'255,170,90',k);for(const x of[-30,-47,-65])pool(x,3,7,'70,90,200',.3);}}
+    if(o.pools)for(const p of o.pools)pool(...p);else{pool(-5,-8,10,'255,47,168',.5);pool(12,7,9,'25,224,255',.42);pool(-11,-10,5,'255,190,70',.6);pool(19,0,6,'60,190,255',.55);pool(-18,3,9,'80,120,220',.28);pool(3,-10,6,'60,255,170',.25);pool(-11,8,6,'255,160,50',.3);pool(0,3,8,'90,100,200',.16);if(alley){for(const[x,k]of[[-24.5,.95],[-37,.8],[-57,.8],[-73.5,.5],[-139.5,.8],[-124,.7],[-109,.7],[-89.5,.8]])pool(x,2.6,6,'255,170,90',k);for(const x of[-30,-47,-65,-98,-131])pool(x,3,7,'70,90,200',.3);}}
     x.globalCompositeOperation='source-over';x.shadowColor='rgba(0,0,8,.95)';x.shadowBlur=16;x.fillStyle='rgba(0,0,6,.8)';for(const s of solids)x.fillRect(X(s.x0),Z(s.z0),X(s.x1)-X(s.x0),Z(s.z1)-Z(s.z0));
     x.shadowBlur=26;if(!street){x.fillRect(0,-20,w,24+Z(-12));x.fillRect(0,Z(12),w,40);if(!alley)x.fillRect(X(-20.2)-60,0,60,h);}});
   const refl=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}),vcam=new THREE.PerspectiveCamera(),texM=new THREE.Matrix4();
@@ -304,7 +304,7 @@ export function initVisuals(o){
     if(!look.paper&&!look.glass)for(let i=0;i<7;i++)cable([-19+i*6,7.5,-11.8],[-16+i*6,7.5,11.8],rr(.1,.4),i%2?copper:darkS,rr(.03,.07));}
   const AL=alley?dressAlley({scene,own,renderer,U,bulbs,wireBear,noRefl,camera,soft}):null;
   // drifting haze
-  const haze=[];for(const[x,z,c,s]of street?o.haze||[]:[[-16,-7,0x3b56ff,9],[-3,-9,PINK,10],[5,2,0x2a66c8,11],[13,9,CYAN,8],[17,-7,0x5a4cff,9],[-10,9,0x3060ff,9],...(alley?[[-31,3,0x3048c0,2.4],[-43,3,0x5a3ca0,2.4],[-63,3,0x3048c0,2.4]]:[])]){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:c,transparent:true,opacity:.085,depthWrite:false,blending:THREE.AdditiveBlending}));m.scale.set(s*1.6,s*.6,1);m.position.set(x,s<3?.8:1.6,z);m.userData.x=x;own.add(noRefl(m));haze.push(m);}
+  const haze=[];for(const[x,z,c,s]of street?o.haze||[]:[[-16,-7,0x3b56ff,9],[-3,-9,PINK,10],[5,2,0x2a66c8,11],[13,9,CYAN,8],[17,-7,0x5a4cff,9],[-10,9,0x3060ff,9],...(alley?[[-31,3,0x3048c0,2.4],[-43,3,0x5a3ca0,2.4],[-63,3,0x3048c0,2.4],[-88,3,0x5a3ca0,2.4],[-108,3,0x3048c0,2.4],[-134,3,0x3048c0,2.4]]:[])]){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:c,transparent:true,opacity:.085,depthWrite:false,blending:THREE.AdditiveBlending}));m.scale.set(s*1.6,s*.6,1);m.position.set(x,s<3?.8:1.6,z);m.userData.x=x;own.add(noRefl(m));haze.push(m);}
 
   /* ---- rain ---- */
   const RN=700,rp=new Float32Array(RN*6),rk=new Float32Array(RN*4);for(let i=0;i<RN;i++){const x=rr(-24,24),z=rr(-13,13),k=rnd(),s=rr(.8,1.25);for(let j=0;j<2;j++){rp.set([x,j,z],i*6+j*3);rk.set([k,s],i*4+j*2);}}

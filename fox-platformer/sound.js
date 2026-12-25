@@ -76,6 +76,7 @@ const FX={
   peel:t=>{noise(t,2.6,.35,1400,500,'bandpass');tone('sawtooth',55,120,t,2.6,.2);},
   hurt:t=>{tone('sawtooth',420,110,t,.22,.2);noise(t,.1,.2,3000,800);},
   zap:t=>{for(let i=0;i<4;i++)tone('sawtooth',1700-i*260,240,t+i*.04,.05,.10);noise(t,.18,.16,6500,2200,'highpass');},
+  steam:(t,v)=>{noise(t,1.15,.2*v,3200,1500,'bandpass');noise(t,.5,.1*v,7000,4000,'highpass');},
   buzz:t=>{tone('sawtooth',118,112,t,.14,.05);noise(t,.07,.05,5200,3200,'highpass');},
   down:t=>{tone('sawtooth',330,32,t,1.1,.24);noise(t,.25,.3,3000,200);},up:t=>{tone('sawtooth',45,360,t,.7,.18);tone('square',720,720,t+.65,.1,.08);},
   door:t=>{noise(t,.8,.2,300,900);tone('square',70,95,t,.8,.10);},deny:t=>{tone('square',170,170,t,.1,.13);tone('square',120,120,t+.13,.18,.13);},

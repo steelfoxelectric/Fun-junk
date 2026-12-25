@@ -1,6 +1,7 @@
 // CYBERFOX Chapter 5: the first street outside. A long road full of sleepwalkers, a gate, and Fox's truck at the far end. The shared game is in squad.js.
 import {parkedCars,wagon,WAGON,breakerBox} from './props.js';
 import {makeWagon,makeDriver} from './things.js';
+import {posters} from './signs.js';
 import {makeCrowd} from './crowd.js';
 import {makeRyker} from './ryker.js';
 // [x, z, which way he looks when he stops, for how long]
@@ -54,6 +55,8 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   for(const[z,w,h,k]of[[-15,14,17,1],[-3,10,22,2],[8,12,14,0],[19,11,20,1]]){const g=new THREE.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/10,u.getY(i)*h/10);const o=mesh(g,F[k],82,h/2+3,z);o.rotation.y=W;bx(.5,3.2,w,darkB,82,1.6,z);bx(.8,.4,w,trim,81.8,h+3,z);}
   bx(4,.9,46,trim,72,7.4,0);bx(.2,.7,46,mat(0x3a4250),69.9,8.2,0);for(const z of[-8.5,8.5])bx(1.1,7,1.1,darkB,72,3.5,z);bx(.08,.1,46,neonMat(0xff2fa8,1.6),69.85,7,0);for(let i=0;i<5;i++)bx(.1,1.5,2.6,i===2?glassM:neonMat(0xffd9a8,.9),81.7,1.6,-13+i*7);
   sign('DOWNTOWN','#8fe6ff',5,.9,69.7,6.2,0,W);
+  // Fuzz Tech's orders to the street, between the shop fronts
+  scene.add(posters([[1,-49.4,-1],[0,-42.1,-1],[3,-30,-1],[2,-16.5,-1],[5,-7,-1],[6,16.6,-1],[4,24.4,-1],[7,31.4,-1],[0,38.5,-1],[2,-44.6,1],[4,-37.2,1],[7,-27.4,1],[1,-12,1],[3,4.9,1],[5,14.7,1],[0,24.5,1],[6,34.3,1],[1,44,1]].map(([i,x,s])=>[i,x,2,s*12.84,s<0?0:N,2]),.3));
   // shutters, lit shop windows and doors along the pavement
   const shut=mat(0x39414e);for(let i=0;i<22;i++){const s=i%2?1:-1,x=-47+i*4.9;if(s<0&&x>-1.5&&x<13||Math.abs(x+34)<2.4&&s<0||Math.abs(x+4.4)<4&&s>0)continue;if(r()<.62){bx(2.8,2.4,.1,shut,x,1.25,s*12.9);for(let j=0;j<6;j++)bx(2.8,.04,.04,trim,x,.3+j*.38,s*12.83);}else{bx(3,1.7,.1,glassM,x,1.5,s*12.9);bx(3.2,.12,.3,trim,x,.6,s*12.8);bx(3.3,.1,.8,i%3?red:cyanN,x,2.6,s*12.6);}}
   /* ---- the tower door behind him, closed ---- */

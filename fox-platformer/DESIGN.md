@@ -32,6 +32,8 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `ryker.js` | The man at the truck (`assets/ryker.glb`, bones from `tools/rig_model.py`): asleep, waking, climbing in |
 | `crowd.js` | Chapter 5's sleepwalkers (`assets/rabbit.glb`, `beagle.glb`): each kind drawn in one go, legs swung on the graphics chip. The old simple shapes in `level5.js` show if the models don't load |
 | `tools/build_walkers.py` | Makes the three sleepwalker models from one sculpted dog and two pictures |
+| `lane.js` | The first half of the lane in Chapter 1: truck, steam, water, camera and shutter |
+| `signs.js` | Fuzz Tech's posters and the screen that watches you |
 | `things.js` | Loads the sculpted rifle, burnt bear and wagon, and swaps them in for the simple ones |
 | `props.js` | The Micro Chip Rifle, the parked cars and Fox's wagon: bevelled shapes glued into one piece per material |
 | `menu.js` | Title and score buttons, chapter row, going straight into the next chapter |
@@ -358,6 +360,15 @@ Fox, Volt, the guard bears and Number One are the owner's own sculpted models in
 - Chapter 1 opens in a dark lane west of the yard (`LANE_IN` in `alley.js`): over a barrier, up the crates, over the wall. It teaches walking and jumping where nothing can hurt you. The clock starts on the far side, and a retry starts in the yard. `?yard` skips the lane.
 - The breaker must be fair to a first-time player: 1.2 s of sparks, 3.2 s safe with a flicker before they return, and the rubber mat in front of the panel is always safe.
 - Pressing USE on an exit is the finish (owner's rule). From then on nothing can touch Fox, the door opens quickly and he runs through by himself (`away` in `index.html` and `squad.js`). In Chapter 3 it starts when he reaches the open elevator; the wait for it is still dangerous.
+
+### The lane, first half (Chapter 1, `lane.js`)
+Four things in a row, each teaching one move. None costs health.
+- **Truck:** crate, cab, over. **Steam:** three pipes, 1.2 s on, 1.9 s off, with a wisp before each burst. **Water:** always live; hop four pallets. A miss throws you back to the last dry place you stood.
+- **Camera:** its light loops down one side of the lane and back up the other. If it sees you, the shutter ahead drops until 3 s after it loses you. This is the first lesson in staying out of a light, before the bear.
+- The first half only asks you to move and time things. Breaker boxes come second.
+
+### What Fuzz Tech puts on the walls (`signs.js`)
+Eight posters in one picture, after 1984: polite orders from a company that wants the city asleep. Original lines only, straight-faced, no real symbols or parties. `posters()` places any number for one draw; `watcher()` is a screen whose eyes follow the player. They hang in Chapter 1 and on the street in Chapter 5.
 
 ### The lane teaches the breaker box (Chapter 1)
 - **Box 1, the gate:** live and held shut by a magnet. Cut the power, it slides open. The little one on its charger nods off.
