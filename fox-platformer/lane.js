@@ -33,7 +33,7 @@ export function makeLane({scene,IN,fox,solids,emit,sfx,toast,jolt,camera,plainSi
   function update(dt){
     t+=dt;quiet=Math.max(0,quiet-dt);turn=Math.max(0,turn-dt);
     // the sentries
-    const inA=fox.x>IN.water.x1-3&&fox.x<S-1||quiet>0&&fox.x<IN.water.x0+1;if(A.mode==='sleep'&&inA)A.wake();else if(A.alive&&A.mode!=='sleep'&&!inA)A.nap();A.update(dt,place());B.update(dt,{x:fox.x,z:fox.z,range:34,any:true,fast:4});
+    const inA=fox.x>IN.water.x1-3&&fox.x<S+(A.locked?6:-1)||quiet>0&&fox.x<IN.water.x0+1;if(A.mode==='sleep'&&inA)A.wake();else if(A.alive&&A.mode!=='sleep'&&!inA)A.nap();A.update(dt,place());B.update(dt,{x:fox.x,z:fox.z,range:34,any:true,fast:4});
     if(fox.x>-66)return;
     // steam: a hiss and a wisp first, then the burst
     IN.steam.forEach((q,i)=>{const s=steam(q,t);if(near(q.x)<14){if(s===2){if(!hiss[i])sfx('steam',Math.max(.15,1-near(q.x)/12));}}hiss[i]=s===2;

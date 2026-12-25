@@ -1,4 +1,5 @@
 // The Fuzz Tech night sentry: a white bear head on a wall arm. One red eye is the searchlight, and sleep darts come out of its mouth.
+// Once locked on it turns to follow you, even after you run underneath.
 // It sweeps, and if the light finds you it locks on for about a second and then fires. Something solid between you breaks the lock. A grenade puts it out.
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK} from './props.js';
@@ -28,8 +29,8 @@ export function makeTurret({g,at,dir,fox,solids,emit,sfx,hurt,camera}){
   let mode='sleep',see=0,lock=0,lost=0,wait=0,kick=0,off=0,r=1;
   // is there anything solid between two points?
   const clear=(a,b)=>{for(const s of solids){if(s.top<.5)continue;let t0=0,t1=1;for(const[o,d,lo,hi]of[[a.x,b.x-a.x,s.x0,s.x1],[a.y,b.y-a.y,-1,s.top],[a.z,b.z-a.z,s.z0,s.z1]]){if(Math.abs(d)<1e-9){if(o<lo||o>hi){t0=2;break;}}else{let m=(lo-o)/d,n=(hi-o)/d;if(m>n)[m,n]=[n,m];t0=Math.max(t0,m);t1=Math.min(t1,n);}}if(t0<=t1)return false;}return true;};
-  const mouth=()=>e.set(at[0]+dir*.55,at[1]-.12,at[2]),chest=()=>q.set(fox.x,fox.y+.75,fox.z);
-  function fire(){const d=darts.find(d=>!d.on);if(!d)return;mouth();chest();d.on=true;d.p.copy(e);const far=e.distanceTo(q);d.v.subVectors(q,e).normalize().multiplyScalar(16+far*.25);d.m.lookAt(q);d.m.visible=true;kick=1;sfx('pop',.8);sfx('throw',.8);emit('smoke',e.x+dir*.3,e.y,e.z,dir,.4,0,.35,.15);}
+  const side=()=>Math.sign(fox.x-at[0])||dir,mouth=()=>e.set(at[0]+side()*.55,at[1]-.12,at[2]),chest=()=>q.set(fox.x,fox.y+.75,fox.z);
+  function fire(){const d=darts.find(d=>!d.on);if(!d)return;mouth();chest();d.on=true;d.p.copy(e);const far=e.distanceTo(q);d.v.subVectors(q,e).normalize().multiplyScalar(16+far*.25);d.m.lookAt(q);d.m.visible=true;kick=1;sfx('pop',.8);sfx('throw',.8);emit('smoke',e.x+side()*.3,e.y,e.z,side(),.4,0,.35,.15);}
   const a=new THREE.Vector3(),api={
     get mode(){return mode;},get alive(){return mode!=='off';},get locked(){return mode==='lock';},light:p,darts,at,
     sleep(){mode='sleep';see=lock=lost=0;for(const d of darts){d.on=false;d.m.visible=false;}say.visible=false;sayT=0;},
@@ -44,9 +45,9 @@ export function makeTurret({g,at,dir,fox,solids,emit,sfx,hurt,camera}){
         else if(d.p.y<.02||!clear(a,d.p)){d.on=d.m.visible=false;for(let i=0;i<5;i++)emit('elec',a.x,Math.max(.1,a.y),a.z,(Math.random()-.5)*3,Math.random()*2,(Math.random()-.5)*3,.3,.08,9);}}
       if(mode==='sleep')return;if(mode==='off'){off+=dt;if(Math.random()<dt*(off<3?9:1))emit('elec',at[0],at[1]-.1,at[2],(Math.random()-.5)*2,Math.random(),(Math.random()-.5)*2,.4,.09,9);return;}
       if(wait>0){wait-=dt;p.x+=(at[0]+dir*7-p.x)*Math.min(1,dt*3);return;}
-      mouth();chest();const ahead=(fox.x-at[0])*dir>1.5,los=ahead&&e.distanceTo(q)<o.range&&clear(e,q);
-      if(mode==='scan'){const k=1-Math.exp(-(o.fast||7)*dt);p.x+=(o.x-p.x)*k;p.z+=(o.z-p.z)*k;const inside=los&&(o.any||Math.hypot(fox.x-p.x,fox.z-p.z)<R+.12);see=inside?see+dt*D.see:0;if(see>.16){mode='lock';lock=.85/D.see;lost=0;sfx('alert');speak(LINES[line++%LINES.length]);}}
-      else{const k=1-Math.exp(-9*dt);if(los){p.x+=(fox.x-p.x)*k;p.z+=(fox.z-p.z)*k;lost=0;lock-=dt;if(lock<=0){fire();lock=.95/Math.sqrt(D.see);}}else{lock=Math.max(lock,.5/D.see);if((lost+=dt)>1.5){mode='scan';see=0;speak('Sleep well.');}}}},
+      mouth();chest();const dx=(fox.x-at[0])*dir,ahead=dx>1.5||mode==='lock'&&dx<-.8,los=ahead&&e.distanceTo(q)<o.range&&clear(e,q);
+      if(mode==='scan'){const k=1-Math.exp(-(o.fast||7)*dt);p.x+=(o.x-p.x)*k;p.z+=(o.z-p.z)*k;const inside=los&&(o.any||Math.hypot(fox.x-p.x,fox.z-p.z)<R+.12);see=inside?see+dt*D.see:0;if(see>.16){mode='lock';lock=.8/D.see;lost=0;sfx('alert');speak(LINES[line++%LINES.length]);}}
+      else{const k=1-Math.exp(-9*dt);if(los){p.x+=(fox.x-p.x)*k;p.z+=(fox.z-p.z)*k;lost=0;lock-=dt;if(lock<=0){fire();lock=.95/Math.sqrt(D.see);}}else{lock=Math.max(lock,.35/D.see);if((lost+=dt)>1.5){mode='scan';see=0;speak('Sleep well.');}}}},
     draw(show,t){const on=mode==='scan'||mode==='lock',near=Math.abs(camera.position.x-at[0])<1.7;root.visible=show&&!near;lit.visible=rim.visible=beam.visible=show&&on;say.visible=show&&!near&&sayT>0;
       r+=((mode==='lock'?.55:1)-r)*.12;const blink=mode==='lock'&&Math.sin(t*(lock<.4?46:20))>0,c=mode==='lock'?hot:cold;
       eyeM.color.setHex(!on?0x2a0a08:blink?0xffffff:0xff3a28);eye.scale.setScalar(on?1+.12*Math.sin(t*5):.9);jaw.position.z=-.05+(mode==='lock'?.13:0)-kick*.14;

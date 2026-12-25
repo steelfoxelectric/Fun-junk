@@ -509,7 +509,7 @@ function updCam(dt){
   if(glance>0){glance=Math.max(0,glance-dt);camYaw+=angDiff(camYaw,Math.PI/2+(glance<.8?.32:.12))*(1-Math.exp(-6*dt));camHold=0;inX=0;}
   if(!camDrag)camPitch+=(pitchHere()-camPitch)*(1-Math.exp(-1.6*dt));
   camHold=lookId!==null?CAM.hold:Math.max(0,camHold-dt);const sp=Math.hypot(fox.vx,fox.vz);
-  camYaw=eye.steer(dt,{yaw:camYaw,fox,ry:fox.ry,inX,inY,sp,run:RUN,turn:CAM.turn,held:camHold>0||glance>0,bears:crossed&&guard.state!=='ko'&&guard.state!=='sleep'?[{x:guard.x,z:guard.z,hot:guard.state==='chase'||guard.state==='alert'}]:[]});
+  camYaw=eye.steer(dt,{yaw:camYaw,fox,ry:fox.ry,inX,inY,sp,run:RUN,turn:CAM.turn,held:camHold>0||glance>0,axis:!crossed&&fox.x<-22?Math.PI/2:undefined,bears:crossed&&guard.state!=='ko'&&guard.state!=='sleep'?[{x:guard.x,z:guard.z,hot:guard.state==='chase'||guard.state==='alert'}]:[]});
   if(fox.grounded||fox.y<camGY)camGY=fox.y; // follow the ground, not the jump
   const a=1-Math.exp(-3*dt);camLead[0]+=(fox.vx*.2-camLead[0])*a;camLead[1]+=(fox.vz*.2-camLead[1])*a;}
 function wishVec(){let ix=sv[0],iy=sv[1];const d=Math.hypot(ix,iy);
@@ -739,7 +739,7 @@ function animate(dt,t){
   const D=CAM.dist*sc,pt=Math.min(CAM.pMax,camPitch+.14*eye.back),cy=Math.sin(pt)*D,ch=Math.cos(pt)*D,o=new THREE.Vector3(camAnchor.x,camAnchor.y+1.2,camAnchor.z);
   const d=new THREE.Vector3(-fw[0]*ch,cy,-fw[1]*ch),tt=camClip(o,d);
   camArm=dtc?(tt<camArm?Math.max(tt,camArm+(tt-camArm)*(1-Math.exp(-16*dtc))):camArm+(tt-camArm)*(1-Math.exp(-2.6*dtc))):Math.min(camArm,tt);camArm=Math.min(camArm,tt+.05); // it may ease in, but never through a wall
-  const cp=o.clone().addScaledVector(d,camArm);cp.y+=eye.climb(dtc,camClip,cp,camArm,D);
+  const cp=o.clone().addScaledVector(d,camArm);{const k=eye.climb(dtc,camClip,cp,camArm,D);cp.y+=!crossed&&fox.x<-22?Math.min(k,Math.max(0,camAnchor.y+3.5-cp.y)):k;}
   cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,ROOM.y1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
   st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
   camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
