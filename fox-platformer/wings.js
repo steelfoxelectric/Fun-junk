@@ -36,7 +36,8 @@ export function makeWings(o){
   for(const[p,x,w,h]of[[W,DW-.45,HW,5.6],[P,DE+.45,PW,6.4]]){box(p,wall,.12,h-3.7,3.2,x,(h+3.7)/2,0);for(const s of[-1,1])box(p,wall,.12,h,w-1.5,x,h/2,s*(w+1.5)/2);}
   W.add(posters([[0,-70.2,2.4,-HW+.02,0,2],[4,-66.2,2.4,HW-.02,N,2],[1,-46.6,2.4,-HW+.02,0,2],[5,-35.6,2.4,HW-.02,N,2],[6,-27.6,2.4,-HW+.02,0,2],[2,-25.2,2.4,HW-.02,N,2]],.3));
   P.add(posters([[3,23,2.5,-PW+.02,0,2.2],[7,37,2.5,PW-.02,N,2.2],[0,45,2.5,-PW+.02,0,2.2],[4,48,2.5,PW-.02,N,2.2],[2,58,2.5,-PW+.02,0,2.2],[1,61,2.5,PW-.02,N,2.2]],.3));
-  const plate=(p,w,h,x,y,z,ry,a,b,bg='#0c1420',fg='#dfeaf4')=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d'),H=c.height;g.fillStyle=bg;g.fillRect(0,0,512,H);g.fillStyle='#ff3d5e';g.fillRect(0,0,512,H*.05);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=`bold ${H*.3}px sans-serif`;g.fillText(a,256,H*.38,480);g.font=`${H*.17}px sans-serif`;g.fillText(b,256,H*.74,480);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}),p,x,y,z);m.rotation.y=ry;};
+  const over=[]; // signs overhead: out of the way once they are between the camera and Fox
+  const plate=(p,w,h,x,y,z,ry,a,b,bg='#0c1420',fg='#dfeaf4')=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d'),H=c.height;g.fillStyle=bg;g.fillRect(0,0,512,H);g.fillStyle='#ff3d5e';g.fillRect(0,0,512,H*.05);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=`bold ${H*.3}px sans-serif`;g.fillText(a,256,H*.38,480);g.font=`${H*.17}px sans-serif`;g.fillText(b,256,H*.74,480);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}),p,x,y,z);m.rotation.y=ry;if(p===W||y>4.2)over.push([m,x]);};
   plate(W,2.6,.8,-65.6,4.1,0,-E,'STAFF ENTRANCE','Please yawn quietly.');plate(W,2.6,.8,-58.2,4.1,0,-E,'SCAN ZONE','Lift your feet.');plate(W,2.6,.8,DW-.56,4.4,0,-E,'BACK OFFICE','Planning. Do not wake.');
   plate(P,4.2,1.2,GATES[0]-.35,5.3,0,-E,'PACKING','One bear in every box. One box in every home.');plate(P,4.2,1.2,GATES[1]-.35,5.3,-4.2,-E,'SHIPPING','Three days left. Everyone sleeps on time.');
   /* ---- lasers ---- */
@@ -49,7 +50,7 @@ export function makeWings(o){
   for(const[k,a,b,w]of[[lk,-57,-48,HW],[pk,42,50,PW]])for(const s of[-1,1])k.box(METAL,b-a+1.4,.05,.2,0x59636f,(a+b)/2,.03,s*(w-.2));
   const between=(q,t,v)=>{const L=(q[1]-q[0])*2,k=((t*v+(q[2]||0)*L)%L+L)%L;return k<L/2?q[1]-k:q[0]+k-L/2;};
   /* ---- the wind ---- */
-  const fans=[-1.25,1.25].map(z=>{lk.add(METAL,new THREE.CylinderGeometry(1,1,1,22,1,true),0x7d8894,AIR[1]+.4,4.15,z,0,0,E,.95,1.9,.95);lk.box(METAL,.1,.8,.1,0x59636f,AIR[1]+.4,5.3,z);lk.add(METAL,new THREE.TorusGeometry(1,.06,6,24),0xc8921c,AIR[1]-.55,4.15,z,0,E,0,.95,.95,1);const g=new THREE.Group(),k=new Kit();for(let i=0;i<7;i++)k.box(METAL,.05,.8,.26,0xb8c2cc,0,Math.cos(i*N*2/7)*.46,Math.sin(i*N*2/7)*.46,i*N*2/7,.5,0);k.add(DARK,CY,0x14181e,0,0,0,0,0,E,.16,.3,.16);k.build(g);g.position.set(AIR[1]-.3,4.15,z);W.add(g);return g;});
+  const fans=[-1.25,1.25].map(z=>{const hk_=new Kit(),hg=new THREE.Group();W.add(hg);over.push([hg,AIR[1]]);hk_.add(METAL,new THREE.CylinderGeometry(1,1,1,22,1,true),0x7d8894,AIR[1]+.4,4.15,z,0,0,E,.95,1.9,.95);hk_.box(METAL,.1,.8,.1,0x59636f,AIR[1]+.4,5.3,z);hk_.add(METAL,new THREE.TorusGeometry(1,.06,6,24),0xc8921c,AIR[1]-.55,4.15,z,0,E,0,.95,.95,1);hk_.build(hg);const g=new THREE.Group(),k=new Kit();for(let i=0;i<7;i++)k.box(METAL,.05,.8,.26,0xb8c2cc,0,Math.cos(i*N*2/7)*.46,Math.sin(i*N*2/7)*.46,i*N*2/7,.5,0);k.add(DARK,CY,0x14181e,0,0,0,0,0,E,.16,.3,.16);k.build(g);g.position.set(AIR[1]-.3,4.15,z);W.add(g);over.push([g,AIR[1]]);return g;});
   const gustM=haze(0xcfe8ff,.0),gust=new THREE.InstancedMesh(BOX,gustM,46),gp=Array.from({length:46},()=>[Math.random(),Math.random()*3+.2,(Math.random()-.5)*4.6,.8+Math.random()*.6]),M=new THREE.Matrix4();gust.frustumCulled=false;gust.layers.set(1);W.add(gust);
   for(const[x,z]of SHELTER){block(x-.6,x+.6,z-1,z+1,1.7);lk.box(PAINT,1.2,1.66,2,0x55606c,x,.85,z);lk.box(METAL,1.26,.08,2.06,0x8a95a2,x,1.68,z);for(let i=0;i<4;i++)lk.box(DARK,.02,.05,1.5,0x14181e,x-.61,.5+i*.25,z);}
   /* ---- the way into the office, the way out of it ---- */
@@ -114,6 +115,7 @@ export function makeWings(o){
   function curtain(){const per=1.5+1.4*D.gap,k=pt%per;return!o.power()?0:k<1.5?2:k>per-.45?1:0;}
   const v3=new THREE.Vector3();
   function draw(T0,f){const c=camera.position,w=c.x<DW+1||fox.x<DW+3,e=c.x>DE-6;W.visible=w||inK>0&&c.x<-6;P.visible=e||outOpen;O.visible=c.x>-24&&c.x<24;
+    for(const[m,x]of over)m.visible=!(c.x<x+.6&&fox.x>x-.3);
     inD.position.y=inK*3.65;endD.position.y=endK*4.1;const live=o.power();
     if(W.visible){const s=.75+.25*Math.sin(T0*13);for(const b of lows)b.visible=live;lowM.opacity=s;const q=curtain();for(const b of cur)b.visible=q===2||q===1&&Math.sin(T0*60)>.2;curM.opacity=q===2?1:.35;
       rolls.forEach((b,i)=>{b.position.x=between(ROLL[i],pt,3.6);b.children[0].visible=b.children[1].visible=live;});for(const g of fans)g.rotation.x+=(.02+.5*calm);
@@ -143,6 +145,7 @@ export function makeWings(o){
     curtain,roll:i=>between(ROLL[i],pt,3.6),pscan:()=>between(PSCAN,pt,4.4),get bar(){return hold>=0?hk:-1;},
     openIn(){if(inOpen)return;inOpen=true;put(inS,false);sfx('door');cine.play('inD',[{p:[-26.4,3.3,1.4],l:[DW,2,0],s:1,do(){toast('The door is open');}}]);},
     openOut(){if(!outOpen){outOpen=true;put(outS,false);}},blast(x,z){if(sentry.hit(x,z))toast('Sentry down');},
+    WHY:{laser:'The laser got you',press:'The press got you',dart:'You dozed off',blast:'That was your own grenade'},dorm:g=>g.i<4&&!inOpen, // the office is asleep to us until its door opens
     caged:()=>!keys.every(Boolean),axis:()=>fox.x<DW-1||fox.x>DE+1?E:undefined,hall:()=>fox.x<DW-1||fox.x>DE+1,
     // USE: true when it was something of ours
     use(){const k=nearKey();if(k>=0){if(!o.power()){toast('No power');sfx('deny');}else if(hold!==k){hold=k;hk=0;sfx('fuse');}return true;}const l=nearLever();if(l>=0){if(hold!==l+10){hold=l+10;hk=0;sfx('fuse');}return true;}if(o.plans()&&nearEnd()){away=true;sfx('door');toast('DOOR OPENING');o.leave();return true;}return false;},

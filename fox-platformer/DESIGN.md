@@ -36,6 +36,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `tools/build_walkers.py` | Makes the three sleepwalker models from one sculpted dog and two pictures |
 | `lane.js` | The first half of the lane in Chapter 1: truck, steam and its valve, water and the sinking pallet, the two sentries |
 | `wings.js` | Chapter 2 either side of the office: the corridor in, the packing floor out, checkpoints, doors, belts, presses, the map table's switches. `?office` = the office alone |
+| `wings3.js` | Chapter 3 either side of the showroom: the toy hall in, the sleep trial and elevator lobby out. `?room` = the showroom alone |
 | `turret.js` | The Fuzz Tech sentry: a white bear head whose red eye is the searchlight. Sweeps, locks on, fires sleep darts. `makeTurret({at,dir,...})` can go in any chapter |
 | `hard.js` | The three difficulty levels (`D`) and the picker on the title and pause screens |
 | `signs.js` | Fuzz Tech's posters and the screen that watches you |
@@ -209,6 +210,13 @@ Where Fuzz Tech Industries does its planning. Four bears, one of them the captai
 **Story:** the wall map says OPERATION BEDTIME, one bear in every home, three days. A staff photo of a gray fox is marked REMOVED. Volt reads the plans out at the end, which sets up Chapter 3.
 
 ## Chapter 3: The Showroom (built Dec 23)
+
+**Made bigger Dec 25 (`wings3.js`).** Everything new runs on the lullaby, so each stretch has two states: song on, song off. Every stretch is a checkpoint, every hazard costs one health.
+1. Toy hall. Jack-in-the-box rows open only when the song stops (one second's grace, a shake, then the lunge). The rides turn only while it plays (jump the bars). Trains ignore it (wait for the gap; there is room between the tracks). Beds: a jump off one goes twice as high, and the two shelves cannot be passed without one.
+2. Showroom as before, plus three boxes standing in the open. The three locks now open the door at the far end, not the elevator.
+3. Sleep trial: twelve customers in beds. While the song plays three speakers send a wave along the floor (jump it, or stand on a bed; a grenade kills a speaker). When it stops, two night nurses walk. A lever opens the lobby.
+4. Lobby: call the elevator, 18 s. Everyone comes, and a sentry wakes for the last ten. It sees every toy block except the one behind the ! block. A grenade puts it out.
+- Dying keeps the bears already dealt with, the open locks and at least two chips. Bears nobody could meet yet are not drawn and do not move (`dorm`).
 
 The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bedrooms, each with a bear asleep beside the bed. Fox starts with the Micro Chip Rifle.
 

@@ -2,15 +2,18 @@
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
 export const ID=3,TITLE='THE SHOWROOM',BLURB='Chapter 3. Keep quiet. They just went down.',GOAL='Caught the elevator',INTRO=['s1','s2'],CALL=['xf','f1','f2','xg','f3','xi','f4'];
-export const START={x:-14.6,z:0},CASE=null,SPARE=[-6.4,2.7,10.4];
+export const WINGS=!/[?&]room\b/.test(location.search); // the toy hall in, the sleep trial and the lobby out: wings3.js
+export const FLOOR=WINGS?{cx:-8.5,w:158,d:25}:undefined;
+export const START=WINGS?{x:-82,z:0}:{x:-14.6,z:0},CASE=null,SPARE=[-6.4,2.7,10.4];
 export const BARRELS=[[17.8,-9.9],[17,8.6],[-17.6,-9.4]];
 export const LOCKS=[{x:-2.1,z:-10.95},{x:13.9,z:-10.95},{x:4.9,z:10.95}]; // one night-light in each bedroom
 export const SQUAD=[
   {boss:true,round:[[13.4,.2,W,2],[4.8,3],[-6,2.9,W,1.8],[-6,-3],[4.8,-3,N,1.6]]}, // the night watchman: earmuffs, never sleeps
   {round:[[-4.4,-7.2,S_,1],[-4.4,-4.3,W,1.4],[1.6,-4.4,E,1.4]]},
   {round:[[11.5,-7.2,S_,1],[11.5,-4.6,E,1.4],[16.8,-4.4,S_,1.4]]},
-  {round:[[2.4,7.2,N,1],[2.4,4.5,E,1.4],[-5.6,5,W,1.4]]}];
-export const POOLS=[[0,0,8,'60,150,255',.35],[-5,-9,7,'255,170,90',.7],[11,-9,7,'255,170,90',.7],[2,9,7,'255,170,90',.7],[-13,0,9,'255,165,95',.42],[4,0,11,'255,165,95',.36],[14,1,8,'255,165,95',.42],[18.5,0,4,'60,190,255',.5],[-8,9,7,'255,150,110',.35],[13,7,8,'255,165,95',.35]];
+  {round:[[2.4,7.2,N,1],[2.4,4.5,E,1.4],[-5.6,5,W,1.4]]},
+  ...(WINGS?[{round:[[31.8,-2.4,W,1],[25,-2.4,S_,1.2],[25,2.4],[31.8,2.4,E,1]]},{round:[[45.6,2.4,W,1.4],[39.6,2.4],[39.6,-2.4,W,1],[45.6,-2.4]]}]:[])]; // the two night nurses
+export const POOLS=[[0,0,8,'60,150,255',.35],[-5,-9,7,'255,170,90',.7],[11,-9,7,'255,170,90',.7],[2,9,7,'255,170,90',.7],[-13,0,9,'255,165,95',.42],[4,0,11,'255,165,95',.36],[14,1,8,'255,165,95',.42],[18.5,0,4,'60,190,255',.5],[-8,9,7,'255,150,110',.35],[13,7,8,'255,165,95',.35],...(WINGS?[...[-80,-74.6,-68,-63.4,-57,-52.4,-46,-42,-36,-30,-24].map((x,i)=>[x,0,6,i%2?'255,150,90':'255,180,110',.42]),...[24,30,36,42].map(x=>[x,0,6.5,'120,180,255',.4]),[53,0,7,'255,180,110',.4],[61,0,7,'255,170,95',.45]]:[])];
 export const HOLOS=[['corp',0x0090ff,6.4,2.4,-14.8,4.4,-11.75,0,.75]];
 export const LIGHTS=[[0xffb070,-4,4.6,0],[0xffa060,6.5,4.6,0]];
 export const LOOK={paper:true,floor:1,hemi:0xcfa58c,sun:0xffd2a8}; // cozy, a little too cozy
@@ -18,7 +21,7 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   const blueN=neonMat(0x2f7bff,1.9),cue=neonMat(0x2f7bff,2.2),lampN=neonMat(0xffb060,2),pale=mat(0x8a7466),wood=mat(0x4a2c1e),white=mat(0xb8a590),pillow=mat(0xd8cbb8),wallP=[mat(0x3d4a66),mat(0x6a4450),mat(0x4a5c48)],brass=mat(0xa87a34);
   // dark wood panelling, a brass picture rail and a ceiling edge
   for(const s of[-1,1]){bx(40,1.15,.14,wood,0,.58,s*11.9);bx(40,.08,.2,brass,0,1.19,s*11.88);bx(40,.3,.3,wood,0,6.9,s*11.85);for(let i=0;i<14;i++)bx(.1,1,.1,brass,-18.8+i*2.9,.58,s*11.82);}
-  bx(.14,1.15,24,wood,-20.12,.58,0);bx(.2,.08,24,brass,-20.1,1.19,0);bx(.3,.3,24,wood,-20.05,6.9,0);for(const s of[-1,1]){bx(.14,1.15,9.8,wood,19.76,.58,s*6.7);bx(.2,.08,9.8,brass,19.72,1.19,s*6.7);}
+  if(WINGS)for(const s of[-1,1]){bx(.14,1.15,10.3,wood,-19.9,.58,s*6.75);bx(.2,.08,10.3,brass,-19.88,1.19,s*6.75);bx(.3,3.7,.2,brass,-19.95,1.85,s*1.6);}else{bx(.14,1.15,24,wood,-20.12,.58,0);bx(.2,.08,24,brass,-20.1,1.19,0);}bx(.3,.3,24,wood,-20.05,6.9,0);for(const s of[-1,1]){bx(.14,1.15,9.8,wood,19.76,.58,s*6.7);bx(.2,.08,9.8,brass,19.72,1.19,s*6.7);}
   // front desk, with the product turning above it
   solid(0,0,5.2,2.2,1.05,wood);bx(5.5,.1,2.5,brass,0,1.07,0);for(const s of[-1,1]){bx(5.3,.06,.06,blueN,0,.3,s*1.13);bx(.06,.06,2.3,blueN,s*2.63,.3,0);}
   cyl(1,.12,1,cyanN,0,1.16,0);
@@ -53,10 +56,10 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   board(2.7,3.4,-20.1,3.1,-5.6,E,(x,w,h)=>{x.fillStyle='#04101f';x.fillRect(0,0,w,h);x.fillStyle=x.strokeStyle='#5cc0ff';wireBear(x,w/2,250,165,2.6);T(x,'SLEEP TIGHT.',w/2,500,'bold 62px sans-serif','#cfeaff');T(x,'THAT IS AN ORDER.',w/2,560,'bold 40px sans-serif','#5cc0ff');T(x,'FUZZ TECH INDUSTRIES',w/2,618,'bold 28px sans-serif','#5cc0ff');});
   board(3.2,1.9,3.1,1.75,-11.9,0,(x,w,h)=>{x.fillStyle='#d9b233';x.fillRect(0,0,w,h);x.fillStyle='#14151a';x.fillRect(14,14,w-28,66);T(x,'SHOWROOM RULES',w/2,64,'bold 46px sans-serif','#d9b233');['1. NO SHOUTING','2. NO RUNNING','3. DO NOT WAKE THE STOCK'].forEach((t,i)=>T(x,t,w/2,138+i*58,'bold 32px sans-serif','#14151a'));});
   // elevator: call lights that count it down, and a big sleep light over the door
-  sign('ELEVATOR','#8fe6ff',3,.7,19.7,4.35,0,W);const lamps=[];for(let i=0;i<5;i++){const m=new THREE.MeshBasicMaterial({color:0x10202c,toneMapped:false});const o=mesh(new THREE.SphereGeometry(.13,10,8),m,19.65,3.9,-.9+i*.45);lamps.push(m);o.userData.keep=1;}
+  const LX=WINGS?46.1:0;sign('ELEVATOR','#8fe6ff',3,.7,19.7+LX,4.35,0,W);if(WINGS)sign('SLEEP TRIAL','#8fe6ff',3,.7,19.7,4.35,0,W);const lamps=[];for(let i=0;i<5;i++){const m=new THREE.MeshBasicMaterial({color:0x10202c,toneMapped:false});const o=mesh(new THREE.SphereGeometry(.13,10,8),m,19.65+LX,3.9,-.9+i*.45);lamps.push(m);o.userData.keep=1;}
   const eye=new THREE.Group();eye.position.set(19.4,5.9,0);eye.rotation.y=W;scene.add(eye);const eyeM=new THREE.MeshBasicMaterial({color:0x6fb8ff,toneMapped:false});
   const mc=new THREE.Shape();mc.absarc(0,0,.75,.6,Math.PI*2-.6,false);mc.absarc(.44,0,.54,Math.PI*2-.95,.95,true);const moon=mesh(new THREE.ExtrudeGeometry(mc,{depth:.12,bevelEnabled:false}),eyeM,0,0,0,eye),open=new THREE.Group();eye.add(open);mesh(new THREE.TorusGeometry(.72,.09,8,30),eyeM,0,0,0,open).scale.y=.62;mesh(SPH,eyeM,0,0,.05,open).scale.set(.24,.24,.1);
-  return {animate(t,o){holo.rotation.y=t*.45;holo.position.y=1.32+Math.sin(t*1.3)*.05;wire.opacity=.36+.05*Math.sin(t*3);
+  return {animate(t,o){eye.visible=!o.fox||o.fox.x<17.5;holo.rotation.y=t*.45;holo.position.y=1.32+Math.sin(t*1.3)*.05;wire.opacity=.36+.05*Math.sin(t*3);
     const up=!o.song,warn=o.song&&o.songT>8.4&&Math.sin(t*14)>0;cue.emissive.setHex(up||warn?0xff3048:0x2f7bff);eyeM.color.setHex(up||warn?0xff4a5e:0x6fb8ff);moon.visible=!up;open.visible=up;
     moons.forEach((q,i)=>{const on=o.locks[i],at=o.at===i;q.m.color.setHex(on?0x40ff90:at?0xffe45e:0xff4058);q.ring.visible=!on;q.ring.scale.setScalar(at?1.15-.5*o.copy:1+.08*Math.sin(t*4+i));q.g.rotation.y=Math.sin(t*.8+i)*.35;});
     lamps.forEach((m,i)=>m.color.setHex(o.lift<0?(o.locks.filter(Boolean).length*5/3>i+.5?0x2f9bff:0x10202c):o.lift<13*(1-(i+1)/5)+.01?0xffe45e:0x4a3a10));}};
