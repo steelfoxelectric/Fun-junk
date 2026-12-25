@@ -185,9 +185,12 @@ const pup=new THREE.Group(),pupH=new THREE.Group(),pupEye=new THREE.MeshBasicMat
   pupH.position.set(0,.62,.02);pup.add(pupH);sph(.23,.21,.2,f,0,0,0,pupH);sph(.1,.075,.08,l,0,-.05,.18,pupH);sph(.032,.026,.03,d,0,-.02,.25,pupH);sph(.04,.04,.02,pupEye,.09,.05,.19,pupH);sph(.04,.04,.02,d,-.09,.05,.19,pupH);bx(.5,.06,.44,mat(0x20262e),0,.0,0,pup);bx(.12,.03,.02,pupEye,.12,.0,.23,pup);}
 const WEST=makeLane({scene,IN,fox:new Proxy({},{get:(_,k)=>fox[k],set:(_,k,v)=>(fox[k]=v,true)}),solids,emit:(...a)=>emit(...a),sfx,toast:s=>toast(s),jolt,camera});
 let gateK=0,dropY=IN.hang,dropV=0,dropped=false,pupK=0;
-function laneReset(){WEST.reset();for(const b of laneBox)b.cut=false;gateK=0;dropY=IN.hang;dropV=0;dropped=false;for(const s of[gateS,dropS]){const i=solids.indexOf(s);if(i>=0)solids.splice(i,1);}solids.push(gateS);}
+// cutting the power in the lane shows you what it did: the camera turns down the lane, goes to look at it, and comes back
+let glance=0,glLen=0,glX=0;const SHOW=.85;
+const dropBeam=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),DROP[0],4.1,DROP[1]);
+function laneReset(){glance=0;WEST.reset();for(const b of laneBox)b.cut=false;gateK=0;dropY=IN.hang;dropV=0;dropped=false;for(const s of[gateS,dropS]){const i=solids.indexOf(s);if(i>=0)solids.splice(i,1);}solids.push(gateS);}
 const nearLane=()=>fox.x>-21||fox.y>1?-1:laneBox.findIndex(b=>!b.cut&&Math.hypot(fox.x-b.x,fox.z-b.z)<(b===laneBox[0]?2.4:1.8));
-function cutLane(i){const b=laneBox[i];b.cut=true;sfx('down');shake=.3;toast(i?'POWER CUT. The magnet lets go':'POWER CUT. The gate lets go');for(let k=0;k<20;k++)emit('elec',b.x+(Math.random()-.5),1.6,b.z+.6,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);if(!i){const k=solids.indexOf(gateS);if(k>=0)solids.splice(k,1);sfx('door');}}
+function cutLane(i){const b=laneBox[i];b.cut=true;sfx('down');shake=.3;toast(i?'POWER CUT. The magnet lets go':'POWER CUT. The gate lets go');glance=glLen=i?2.7:1.7;glX=i?DROP[0]-6.5:b.x+1.5;for(let k=0;k<20;k++)emit('elec',b.x+(Math.random()-.5),1.6,b.z+.6,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);if(!i){const k=solids.indexOf(gateS);if(k>=0)solids.splice(k,1);sfx('door');}}
 // a shock in here only throws you back: it is a lesson
 function jolt(dx,dz,snd='zap',still){if(fox.inv>0&&!still)return;fox.inv=1.1;sfx(snd);const d=Math.hypot(dx,dz)||1;fox.vx=dx/d*9;fox.vz=dz/d*9;fox.vy=4;fox.grounded=false;shake=.35;$('dmg').style.opacity=1;setTimeout(()=>$('dmg').style.opacity=0,120);}
 function updLane(dt){if(fox.x>-19&&crossed)return;WEST.update(dt);const[A,B]=laneBox,live=!B.cut&&wetT<WET.on,warn=!B.cut&&wetT>WET.on+WET.off-WET.warn,d=Math.hypot(fox.x-W2.x,fox.z-W2.z);
@@ -196,9 +199,9 @@ function updLane(dt){if(fox.x>-19&&crossed)return;WEST.update(dt);const[A,B]=lan
   if(live&&d<11&&(buzzT-=dt)<0){buzzT=.16;sfx('buzz');}
   if(live&&d<W2.r-.1&&fox.y<.12&&fox.inv<=0&&!(Math.abs(fox.x-W2.x)<MAT2.x&&fox.z<MAT2.z)){toast('Wait for the sparks to stop, then run to the rubber mat');jolt(fox.x<W2.x+1?-1:1,0);}
   if(!A.cut){const gx=IN.gate-fox.x;if(Math.random()<dt*16)emit('elec',IN.gate-.1,.2+Math.random()*2.8,IN.z0+.2+Math.random()*4.6,(Math.random()-.5)*3,(Math.random()-.3)*2.5,(Math.random()-.5)*2,.25,.08,8);if(gx>0&&gx<9&&wetT%.9<dt)sfx('buzz');if(gx>0&&gx<.78){toast('The gate is live. Cut the power first');jolt(-1,0);}}
-  else if(gateK<1){gateK=Math.min(1,gateK+dt/1.3);}
-  if(B.cut&&!dropped){dropV+=G*dt;dropY-=dropV*dt;if(dropY<=0){dropY=0;dropped=true;solids.push(dropS);sfx('thud');shake=Math.max(shake,.4);for(let i=0;i<14;i++)emit('smoke',DROP[0]+(Math.random()-.5)*2,.1,DROP[1]+(Math.random()-.5)*2,(Math.random()-.5)*3,.6+Math.random(),(Math.random()-.5)*3,.8,.3);}}}
-function drawLane(dt,t){WEST.draw(crossed);for(const b of laneBox){b.led.color.setHex(b.cut?0xff2020:0x30ff60);b.g.userData.set(!b.cut,dt);b.g.visible=!crossed||fox.x<-10;b.b.visible=!b.cut&&!crossed&&Math.abs(fox.x-b.x)>3;b.b.material.opacity=.1+.04*Math.sin(t*4);}
+  else if(gateK<1&&glLen-glance>.45){gateK=Math.min(1,gateK+dt/1.3);}
+  if(B.cut&&!dropped&&glLen-glance>SHOW){if(!dropV){sfx('zap',.5);for(let i=0;i<16;i++)emit('elec',DROP[0]+(Math.random()-.5)*1.2,IN.hang+1.2,DROP[1]+(Math.random()-.5)*1.2,(Math.random()-.5)*4,Math.random()*2,(Math.random()-.5)*4,.5,.12,9);}dropV+=G*dt;dropY-=dropV*dt;if(dropY<=0){dropY=0;dropped=true;solids.push(dropS);sfx('thud');shake=Math.max(shake,.4);for(let i=0;i<14;i++)emit('smoke',DROP[0]+(Math.random()-.5)*2,.1,DROP[1]+(Math.random()-.5)*2,(Math.random()-.5)*3,.6+Math.random(),(Math.random()-.5)*3,.8,.3);}}}
+function drawLane(dt,t){dropBeam.visible=dropped&&!crossed&&fox.x<DROP[0]-1.6&&fox.y<1;WEST.draw(crossed);for(const b of laneBox){b.led.color.setHex(b.cut?0xff2020:0x30ff60);b.g.userData.set(!b.cut,dt);b.g.visible=!crossed||fox.x<-10;b.b.visible=!b.cut&&!crossed&&Math.abs(fox.x-b.x)>3;b.b.material.opacity=.1+.04*Math.sin(t*4);}
   const e=gateK*gateK*(3-2*gateK);gate.position.z=3+e*5.3;gateM.color.setHex(laneBox[0].cut?0x30ff80:0xff3020);gate.visible=pup.visible=drop.visible=wet2D.visible=!crossed||fox.x<-10;drop.position.set(DROP[0]+(dropped||laneBox[1].cut?0:Math.sin(t*.7)*.04),dropY,DROP[1]);
   const out=laneBox[0].cut;pupK+=((out?1:0)-pupK)*Math.min(1,dt*5);pupEye.color.setHex(out?0x2a0a08:0xff3020);const a=clamp(angDiff(pup.rotation.y,Math.atan2(fox.x-pup.position.x,fox.z-pup.position.z)),-1.2,1.2);pupH.rotation.set(pupK*.75,a*(1-pupK),pupK*.2);}
 
@@ -493,6 +496,7 @@ canvas.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const k
 let camDrag=false; // he has tipped the view himself: leave it alone
 const pitchHere=()=>crossed?CAM.pitch:fox.x<IN.start+7||fox.y>3?.17:.4; // look up at the tower as the game opens, and again from the top of the wall
 function updCam(dt){
+  if(glance>0){glance=Math.max(0,glance-dt);camYaw+=angDiff(camYaw,Math.PI/2+(glance<.8?.32:.12))*(1-Math.exp(-6*dt));camHold=0;inX=0;}
   if(!camDrag)camPitch+=(pitchHere()-camPitch)*(1-Math.exp(-1.6*dt));
   camHold=lookId!==null?CAM.hold:Math.max(0,camHold-dt);const sp=Math.hypot(fox.vx,fox.vz);
   if(camHold<=0)camYaw-=inX*Math.abs(inX)*CAM.turn*Math.min(1,sp/RUN)*dt;
@@ -584,7 +588,7 @@ function update(dt){
   // relock when power is back and nobody holds a keycard (never closes on the fox)
   if((doorOpening||doorOpen>0)&&!away&&!doorUnlocked()&&fox.x<19.3){doorOpening=false;doorOpen=Math.max(0,doorOpen-dt/.9);if(doorOpen===0)toast('Door relocked');}
   // fox movement
-  let [wx,wz]=wishVec();if(guard.state==='hug'){wx=wz=0;jumpBuf=0;}if(away){awayT+=dt;jumpBuf=0;const tx=Math.abs(fox.z)<.7?21.5:18.4,L=Math.hypot(tx-fox.x,fox.z)||1;wx=(tx-fox.x)/L;wz=-fox.z/L;if(doorOpen<.5&&fox.x>18.3&&tx>20)wx=0;} // he runs through by himself
+  let [wx,wz]=wishVec();if(guard.state==='hug'||glance>.45){wx=wz=0;jumpBuf=0;}if(away){awayT+=dt;jumpBuf=0;const tx=Math.abs(fox.z)<.7?21.5:18.4,L=Math.hypot(tx-fox.x,fox.z)||1;wx=(tx-fox.x)/L;wz=-fox.z/L;if(doorOpen<.5&&fox.x>18.3&&tx>20)wx=0;} // he runs through by himself
   const wm=Math.hypot(wx,wz);
   const tvx=wx*RUN,tvz=wz*RUN;let dvx=tvx-fox.vx,dvz=tvz-fox.vz;const dl=Math.hypot(dvx,dvz);
   const rate=(fox.grounded?(wm>.05?ACC:FRIC):AIRACC*(wm>.05?1:.25))*dt;
@@ -717,7 +721,7 @@ function animate(dt,t){
   // chase camera: everything hangs off one smoothed point, so position and aim can't fight each other
   const asp=innerWidth/innerHeight,sc=asp<1?1.22:1,fw=camBasis(),dtc=dt>0?dt:0;
   const a=dtc?1-Math.exp(-10*dtc):0,ay=dtc?1-Math.exp(-5*dtc):0;
-  camAnchor.x+=(fox.x-camAnchor.x)*a;camAnchor.z+=(fox.z-camAnchor.z)*a;camAnchor.y+=(camGY-camAnchor.y)*ay;
+  {const g=glance>.6;camAnchor.x+=((g?Math.max(fox.x,glX):fox.x)-camAnchor.x)*(glance>0?1-Math.exp(-5*dtc):a);}camAnchor.z+=((glance>.6?3:fox.z)-camAnchor.z)*(glance>0?1-Math.exp(-5*dtc):a);camAnchor.y+=(camGY-camAnchor.y)*ay;
   const D=CAM.dist*sc,cy=Math.sin(camPitch)*D,ch=Math.cos(camPitch)*D,o=new THREE.Vector3(camAnchor.x,camAnchor.y+1.2,camAnchor.z);
   const d=new THREE.Vector3(-fw[0]*ch,cy,-fw[1]*ch),tt=camClip(o,d);
   camArm=dtc?(tt<camArm?Math.max(tt,camArm+(tt-camArm)*(1-Math.exp(-16*dtc))):camArm+(tt-camArm)*(1-Math.exp(-2.6*dtc))):Math.min(camArm,tt);camArm=Math.min(camArm,tt+.05); // it may ease in, but never through a wall

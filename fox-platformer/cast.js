@@ -45,7 +45,7 @@ export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.8
     b.spine.quaternion.copy(ID);if(body)b.spine.quaternion.slerp(body.quaternion,.5);b.chest.quaternion.copy(b.spine.quaternion);b.head.quaternion.copy(P.head.quaternion);
     for(const s of['L','R']){b['arm'+s].quaternion.copy(P['arm'+s].quaternion).multiply(rest[s]);
       b['fore'+s].quaternion.copy(rest['i'+s]).multiply(q1.setFromEuler(e1.set(B[pre+'arm'+s].value.x,B[pre+'arm'+s].value.y,0))).multiply(rest[s]);
-      const L=P['leg'+s],k=B[pre+'leg'+s].value.x;b['leg'+s].quaternion.copy(L.quaternion);b['shin'+s].rotation.set(k,0,0);b['foot'+s].rotation.set(-(L.rotation.x+k)*.8,0,-L.rotation.z);}
+      const L=P['leg'+s],k=B[pre+'leg'+s].value.x;b['leg'+s].quaternion.copy(L.quaternion);b['shin'+s].rotation.set(k,0,0);const toe=M.toe?M.toe[s]:0;b['foot'+s].rotation.set(-(L.rotation.x+k)*.8*(1-Math.min(1,toe*1.4))+toe,0,-L.rotation.z);}
     if(tail){const t=P.tail.rotation,v=B.tail.value;b.tail1.quaternion.setFromEuler(e1.set(t.x*.8-v.x*.25+.25,t.y+v.y*.3,0)).multiply(tail.r);for(const k of['tail2','tail3'])b[k].quaternion.copy(q1.copy(tail.r).invert()).multiply(q2.setFromEuler(e1.set(-v.x*.4+.16,v.y*.42,0))).multiply(tail.r);}}
   // put a hand on something (a point in the actor's own space): turn the shoulder, bend the elbow out to the side
   function reach(s,p,k){const A=b['arm'+s],F=b['fore'+s],a=len['a'+s],f=len['f'+s];root.updateMatrixWorld(true);A.getWorldPosition(v1);v2.copy(p);root.localToWorld(v2);b.chest.worldToLocal(v1);b.chest.worldToLocal(v2);v2.sub(v1);

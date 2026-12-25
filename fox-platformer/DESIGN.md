@@ -368,6 +368,12 @@ Four things in a row, each teaching one move. None costs health.
 - The first half only asks you to move and time things. Breaker boxes come second.
 - Anything that spans the lane (the truck, everything over the shutter) must disappear while it is between the camera and Fox. `lane.js` does this. New ones need the same, and a tall solid needs `seeThrough` or the camera jams against it.
 
+- When a switch does something somewhere else, show it. Cutting the power in the lane turns the camera to the gate, or out to the crate as it falls, and then comes back (`glance` in `index.html`). Fox stands still while it does.
+- Pipes and cables have to start and end at something. The owner is an electrician and will notice.
+
+### The jump (`motion.js`)
+`JP` holds the legs at five moments, by how fast he is rising: push off a straight back leg, tuck at the top, reach for the floor. Looks only: height, speed and timing are unchanged.
+
 ### What Fuzz Tech puts on the walls (`signs.js`)
 Eight posters in one picture, after 1984: polite orders from a company that wants the city asleep. Original lines only, straight-faced, no real symbols or parties. `posters()` places any number for one draw; `watcher()` is a screen whose eyes follow the player. They hang in Chapter 1 and on the street in Chapter 5.
 

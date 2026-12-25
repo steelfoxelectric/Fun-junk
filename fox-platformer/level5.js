@@ -87,7 +87,7 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   for(const[a,b]of[[-12.2,GAP[0]-.25],[GAP[1]+.25,12.2]])for(let i=0;i<5;i++)bx(.05,.05,b-a,beamM,GX,.4+i*.6,(a+b)/2,gate);
   const lane=bx(.05,2.7,GAP[1]-GAP[0],laneM,GX,1.45,2);laneM.opacity=.2;bx(.5,.5,3.5,trim,GX,3.3,2);sign('SLEEPERS ONLY','#7dffd0',3,.44,GX-.28,3.32,2,W);
   /* ---- the fuse boxes ---- */
-  const boxes=BOX.map((b,i)=>{const g=new THREE.Group();g.position.set(b.x,b.y+1.35,b.z+(b.face?.35:-.35));g.rotation.y=b.face;scene.add(g);const m=new THREE.MeshBasicMaterial({color:0xff3048,toneMapped:false});const q=breakerBox(m,{pipes:i===2?0:1.5,ground:i!==1});q.scale.setScalar(.82);g.add(q);
+  const boxes=BOX.map((b,i)=>{const g=new THREE.Group();g.position.set(b.x,b.y+1.35,b.z+(b.face?.35:-.35));g.rotation.y=b.face;scene.add(g);const m=new THREE.MeshBasicMaterial({color:0xff3048,toneMapped:false});const q=breakerBox(m,{pipes:i===2?0:1,ground:i!==1});q.scale.setScalar(.82);g.add(q);
     const col=mesh(new THREE.CylinderGeometry(.8,.8,8,20,1,true),new THREE.MeshBasicMaterial({color:0xffc24a,transparent:true,opacity:.045,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),b.x,b.y+4,b.z);
     board(.8,.24,b.x,b.y+.78,b.z+(b.face?.25:-.25),b.face,(x,w,h)=>{x.fillStyle='#e8dcae';x.fillRect(0,0,w,h);T(x,'WIRED BY FOX',w/2,66,'bold 58px sans-serif','#1a1a1a');T(x,'DO NOT TOUCH',w/2,124,'bold 44px sans-serif','#a02020');});return{m,col,q};});
   /* ---- the speaker by the car: a post, two horns, and the song coming out of them ---- */

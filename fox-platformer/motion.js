@@ -15,12 +15,16 @@ const smooth=v=>v*v*(3-2*v);
 function foot(p,d,a,h,out){let u=p/(2*PI);u-=Math.floor(u);if(u<d){out.z=a*(1-2*u/d);out.y=0;}else{const v=(u-d)/(1-d);out.z=a*(2*smooth(v)-1);out.y=h*sin(PI*Math.pow(v,.8));}return out;}
 // thigh and knee angles that put the foot there. hip: height of the hip, L: length of thigh and of shin
 function solve(z,down,L,out){const D=cl(Math.hypot(z,down),.12*L,1.995*L),k=2*Math.acos(D/(2*L));out.K=k;out.F=Math.atan2(z,max(.01,down))+k/2;return out;}
+// A jump, by how fast he is going up (1: just left the ground, 0: the top, -1: about to land). Thigh forward and knee bend, for the leg in front and the one behind.
+// He pushes off a straight back leg, tucks both at the top, then reaches for the floor with nearly straight legs. s: the same, jumping on the spot.
+const JK=[1.05,.45,0,-.5,-1.05],JP={aF:[.75,1.3,1.2,.85,.5],aK:[.95,1.65,1.75,.9,.28],bF:[-.62,-.2,.45,.3,.02],bK:[.18,1.05,1.8,1.15,.34],saF:[.05,.75,1.12,.7,.3],saK:[.1,1.1,1.85,1.05,.38],sbF:[-.06,.4,.82,.5,.18],sbK:[.16,1.0,1.7,1.0,.36]};
+const jk=(n,u)=>{const a=JP[n];if(u>=JK[0])return a[0];for(let i=1;i<5;i++)if(u>=JK[i])return mix(a[i],a[i-1],smooth((u-JK[i])/(JK[i-1]-JK[i])));return a[4];};
 export function initMotion({foxG,fox,gg,bear}){
   const bend={};for(const k of['armL','armR','legL','legR','tail','barmL','barmR','blegL','blegR'])bend[k]={value:new THREE.Vector2()};
   const ease=(r,dt)=>1-exp(-r*dt),HIP=new THREE.Vector3(0,.46,0),tmp=new THREE.Vector3(),wd=new THREE.Euler();
 
   /* ---- fox ---- */
-  const S={lean:new Spring(11,.6),roll:new Spring(9,.65),sq:new Spring(19,.42),tx:new Spring(9,.4),ty:new Spring(8,.38),hx:new Spring(10,.7),hy:new Spring(6,.9),hip:new Spring(26,.8)};
+  const S={lean:new Spring(11,.6),roll:new Spring(9,.65),sq:new Spring(19,.42),tx:new Spring(9,.4),ty:new Spring(8,.38),hx:new Spring(10,.7),hy:new Spring(6,.9),hip:new Spring(26,.8),ld:new Spring(15,.62),lF:new Spring(24,.6),lK:new Spring(26,.55),rF:new Spring(21,.6),rK:new Spring(23,.55)};let lead=1;
   const ft={z:0,y:0},an={F:0,K:0};let mv=0,yaw=0,pyaw=0,run=0,air=0,thr=9,parm=0,pvx=0,pvz=0,pvy=0,pg=true,first=true,T=0;
   function foxPose(dt,f,topSpeed){
     if(first||abs(f.x-foxG.position.x)+abs(f.z-foxG.position.z)>3){first=false;yaw=pyaw=f.ry;for(const k in S)S[k].set(0);run=air=mv=0;thr=9;pvx=f.vx;pvz=f.vz;pg=f.grounded;pvy=0;}
@@ -28,15 +32,17 @@ export function initMotion({foxG,fox,gg,bear}){
     yaw+=wrap(f.ry-yaw)*ease(20,dt);foxG.rotation.y=yaw;const yr=cl(wrap(yaw-pyaw)/dt,-9,9);pyaw=yaw;
     const sp=Math.hypot(f.vx,f.vz),sy=sin(yaw),cy=cos(yaw),ax=cl((f.vx-pvx)/dt,-40,40),az=cl((f.vz-pvz)/dt,-40,40),af=ax*sy+az*cy;pvx=f.vx;pvz=f.vz;
     run+=(min(1,sp/topSpeed)-run)*ease(12,dt);mv+=((sp>.25?1:0)-mv)*ease(sp>.25?16:11,dt);air+=((f.grounded?0:1)-air)*ease(f.grounded?22:14,dt);
-    if(f.grounded&&!pg)S.sq.v+=cl(-pvy,0,14)*.42;if(!f.grounded&&pg&&f.vy>4)S.sq.v-=3.4;pg=f.grounded;pvy=f.vy;
+    if(f.grounded&&!pg){S.sq.v+=cl(-pvy,0,14)*.3;S.ld.v+=cl(-pvy,0,14)*.3;}if(!f.grounded&&pg){lead=cos(f.anim)<0?1:0;if(f.vy>4)S.sq.v-=2.6;}pg=f.grounded;pvy=f.vy;
     if(f.arm>parm+.05)thr=0;parm=f.arm;thr+=dt;
-    const ph=f.anim,g=1-air,r=run*g,m=mv*g,idle=(1-mv)*g,jog=smooth(cl((sp-2.4)/2.6,0,1)),s=sin(ph),c=cos(ph),br=sin(T*2.1),up=cl(f.vy/8,-1,1);
-    const lean=S.lean.to(run*.2+af*.0075-air*up*.12,dt),roll=S.roll.to(cl(-yr*sp*.011,-.32,.32),dt),sq=cl(S.sq.to(air*-.05*abs(up),dt),-.22,.3);
+    const ph=f.anim,g=1-air,r=run*g,m=mv*g,idle=(1-mv)*g,jog=smooth(cl((sp-2.4)/2.6,0,1)),s=sin(ph),c=cos(ph),br=sin(T*2.1),up=cl(f.vy/8,-1,1),ju=f.vy/8.7,top=air*max(0,1-abs(ju)*1.5);
+    const lean=S.lean.to(run*.2+af*.0075-air*up*.1+top*.2+max(0,S.ld.x)*1.1,dt),roll=S.roll.to(cl(-yr*sp*.011,-.32,.32),dt),sq=cl(S.sq.to(air*-.05*abs(up),dt),-.22,.3);
     // legs: feet planted on the floor, body carried over them. A walk always has a foot down; a run has a moment with neither
     const duty=mix(.6,M.leg.L>.25?.29:.36,jog),lk=M.leg.L/.2,reach=min(mix(.28,.31,jog)*lk,sp*duty*PI/max(1,strideRate(sp)))*m,lift=mix(.09,.2,jog)*m*lk,mid=cos(2*(ph-PI*duty));
-    const hip=S.hip.to((-max(0,sq)*.42-.012*idle)*g,dt)+m*mix(-.03+.016*mid,-.022-.04*mid,jog);
+    const ld=S.ld.to(0,dt),hip=S.hip.to((-max(0,sq)*.3-cl(ld,0,.17)-.012*idle)*g,dt)+m*mix(-.03+.016*mid,-.022-.04*mid,jog);
     const leg=(q,o,k)=>{foot(o,duty,reach,lift,ft);solve(ft.z+.02*idle*(k?1:-1),M.leg.H+hip*lk-ft.y,M.leg.L,an);
-      q.rotation.x=-(an.F*g+air*(k?mix(.15,.95,max(0,up)*.6+.4):mix(-.1,-.5,max(0,up))));bend[k?'legL':'legR'].value.x=an.K*g+air*(k?1.25:.75)*mix(.45,1,max(0,up));};
+      const n=k===lead?'a':'b',sf=S[k?'lF':'rF'],sk=S[k?'lK':'rK'],jF=mix(jk('s'+n+'F',ju),jk(n+'F',ju),run),jK=mix(jk('s'+n+'K',ju),jk(n+'K',ju),run);
+      if(f.grounded&&air<.02){sf.set(an.F);sk.set(an.K);}else{sf.to(jF,dt);sk.to(jK,dt);} // the legs start from the step he was in and swing with some give
+      q.rotation.x=-(an.F*g+air*sf.x);bend[k?'legL':'legR'].value.x=an.K*g+air*max(0,sk.x);M.toe[k?'L':'R']=air*mix(.1,.6,cl(ju*.5+.5,0,1));};
     leg(fox.legL,ph,1);leg(fox.legR,ph+PI,0);
     fox.legL.position.y=fox.legR.position.y=.4+hip;fox.legL.rotation.z=-idle*.07-air*.1+m*.03;fox.legR.rotation.z=idle*.07+air*.1-m*.03;
     const over=-sin(ph+PI*(.5-duty))*m*mix(.04,.018,jog);M.sway=over;M.sink=hip*lk; // weight goes over the foot he is standing on
@@ -49,7 +55,7 @@ export function initMotion({foxG,fox,gg,bear}){
     const glance=idle>.9?(sin(T*.55)+sin(T*.83+1)>.9?.55:sin(T*.55)+sin(T*.83+1)<-.9?-.5:0):0;
     fox.head.rotation.set(-lean*.75+mid*.025*m+S.hx.to(sq*.9-up*air*.22,dt)+br*.015*idle,S.hy.to(cl(yr*.09,-.5,.5)+glance,dt)+c*mix(.11,.19,jog)*m,-roll*.6+over*.8);
     // arms: opposite the legs, elbows bent; the throw whips over the top and follows through
-    const A=(q,o,sd,n)=>{const F=sin(o)*mix(.52,.98,jog)*m+run*.12*g+air*mix(.5,1.25,max(0,-up))+idle*(.06+br*.03);q.rotation.set(-F,0,sd*(.1+.1*run*g+air*mix(.35,1.05,max(0,-up))+br*.02*idle));bend[n].value.x=-(m*mix(.42,1.4,jog)+m*.25*sin(o-.5)+air*.7+idle*.28);};
+    const A=(q,o,sd,n)=>{const F=sin(o)*mix(.52,.98,jog)*m+run*.12*g+air*(mix(.45,1.0,max(0,-up))+max(0,up)*1.1*(1-run*.45))+idle*(.06+br*.03);q.rotation.set(-F,0,sd*(.1+.1*run*g+air*mix(.35,1.05,max(0,-up))+br*.02*idle));bend[n].value.x=-(m*mix(.42,1.4,jog)+m*.25*sin(o-.5)+air*mix(.95,.4,max(0,-up))+idle*.28);};
     A(fox.armL,ph-PI/2,-1,'armL');A(fox.armR,ph+PI/2,1,'armR');
     if(thr<.5){const F=w<.4?mix(3.0,.5,(w/.4)**2):mix(.5,-.25,(w-.4)/.6),k=w<.7?1:1-(w-.7)/.3;fox.armR.rotation.x=mix(fox.armR.rotation.x,-F,k);fox.armR.rotation.z=mix(fox.armR.rotation.z,-.25*w,k);bend.armR.value.x=mix(bend.armR.value.x,-(1-min(1,w/.35))*1.2-.12,k);fox.armL.rotation.x=mix(fox.armL.rotation.x,.6-w*.4,k*.7);}
     // tail drags behind everything
@@ -84,5 +90,5 @@ export function initMotion({foxG,fox,gg,bear}){
     bear.head.rotation.set(B.hx.to(ko?-.25:sit?.5+br*.09:cower?.5:alert?.12:-pitch*.6+abs(c)*.05*wk,dt),B.hy.to(cl(hr*.16,-.55,.55)+look,dt)+gro,B.hz.to(ko?.4:sit?.22:-s*.1*wk,dt)-s*.05*wk);
     if(M.soft&&bear.baton){const e=bend.barmR.value.x;bear.baton.position.set(0,-.24+(-.21)*cos(e)-.28*sin(e),(-.21)*sin(e)+.28*cos(e));bear.baton.rotation.x=e;}
   }
-  const M={bend,leg:{H:.4,L:.2},sway:0,sink:0,foxPose,bearPose,soft:false,reset(){first=bf=true;}};return M;
+  const M={bend,leg:{H:.4,L:.2},toe:{L:0,R:0},sway:0,sink:0,foxPose,bearPose,soft:false,reset(){first=bf=true;}};return M;
 }

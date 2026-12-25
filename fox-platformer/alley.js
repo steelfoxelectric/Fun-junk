@@ -151,9 +151,9 @@ export function dressAlley({scene,own,renderer,U,bulbs,wireBear,noRefl,camera,so
   // the gate's posts, and the cable that feeds it and the little one's charger from the first box
   for(const s of[-1,1])K.box(METAL,.2,3.4,.2,0x4a545c,LANE_IN.gate,1.7,3+s*2.42);K.box(METAL,.2,.16,5,0x4a545c,LANE_IN.gate,3.42,3);
   const tube=(pts,r,c)=>{const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),pts.length*7,r,6);K.add(DARK,g,c);};
-  tube([[-57.1,.75,.75],[-57,.05,1],[-56,.05,1.6],[-55.4,.05,3],[-55.2,.05,4.2],[-55.05,.4,4.6],[-54.9,.72,4.75]],.03,0x5a1810);tube([[-57.3,2.9,.7],[-56,3.3,.62],[-54,3.5,.62],[-53,3.45,.8]],.035,0x15181c);
+  tube([[-57.1,.75,.75],[-57,.05,1],[-56,.05,1.6],[-55.4,.05,3],[-55.2,.05,4.2],[-55.05,.4,4.6],[-54.9,.72,4.75]],.03,0x5a1810);K.add(METAL,ST,0x6a737a,-56.88,3.62,.75,0,0,E,.1,.1,.1);tube([[-56.93,3.62,.75],[-56.5,3.6,.72],[-55,3.42,.62],[-53.6,3.5,.65],[-53,3.45,.8]],.035,0x15181c);
   // the fallen cable in the water, and the magnet on its arm over the crate
-  tube([[-34.4,6,.62],[-34.6,3,.8],[-34.9,.1,1.4],[-35.6,.05,2.4],[-36.4,.05,2.9]],.045,0x5a1810);tube([[-36.7,2.9,.7],[-33,5.6,.62],[-28,6.4,.62],[-23.6,6.9,1.2],[-23.45,6.95,2.6]],.04,0x15181c);
+  tube([[-34.4,6,.62],[-34.6,3,.8],[-34.9,.1,1.4],[-35.6,.05,2.4],[-36.4,.05,2.9]],.045,0x5a1810);K.add(METAL,ST,0x6a737a,-36.38,3.62,.75,0,0,E,.1,.1,.1);tube([[-36.43,3.62,.75],[-35.8,3.66,.72],[-33,5.4,.62],[-28,6.4,.62],[-23.6,6.9,1.2],[-23.45,6.95,2.6]],.04,0x15181c);
   {const[x,z]=LANE_IN.drop,y=LANE_IN.hang+1.15;const a=new Kit();a.box(METAL,.3,.34,4.9,0x7a6414,x,8.3,3);for(const s of[-2.3,2.3])a.box(METAL,.5,.5,.12,0x4a525a,x,8.3,3+s);a.box(METAL,.5,.3,.5,0x3a424a,x,8.05,z);a.build(crane);laneG.add(crane);
     const k=new Kit();k.add(METAL,ST,0x15181c,0,2.1,0,0,0,0,.03,3.7,.03);k.add(METAL,ST,0x4a525a,0,.13,0,0,0,0,.62,.26,.62);k.add(DARK,ST,0x8a6414,0,.2,0,0,0,0,.64,.06,.64);k.build(mag);mag.position.set(x,y,z);crane.add(mag);}
   // the first half: the truck, the steam pipes, the cable in the water, the shutter's frame
