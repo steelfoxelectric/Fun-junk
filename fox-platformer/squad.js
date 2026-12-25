@@ -9,6 +9,8 @@ import {chipper,breakerBox} from './props.js';
 import {dressRifle} from './things.js';
 import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
+import {makeCam} from './cam.js';
+import {makeScenes,lookFrom} from './scenes.js';
 import {sfx,bark,spoken,mood,lullaby,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -239,7 +241,8 @@ let locks=[false,false,false],ci=0,songT=0,lift=-1,hitsBefore=0,songHud='',intro
 let camYaw=Math.PI/2,inX=0,inY=0,throwReq=false,interactReq=false,aiming=false,aimK=0,aimP=.12,lock=null,rifleCd=0,recoil=0;
 // ---- camera: drag anywhere on the picture to look around. On its own it only turns gently with you when you run sideways ----
 // The stick is always relative to what is on screen. Arm length eases (quick in, slow out) and jumps do not bob the view.
-const CAM={dist:7.6,pitch:.5,pMin:.16,pMax:1.05,turn:1.0,hold:1.4};
+const eye=makeCam();
+const CAM={dist:7.6,pitch:.5,pMin:.16,pMax:1.05,turn:1.6,hold:1.4};
 let camPitch=CAM.pitch,camArm=1,camHold=0,camGY=0,lookId=null,lookX=0,lookY=0;const camLead=[0,0];
 const camAnchor=new THREE.Vector3(),camLook=new THREE.Vector3(),dbg={camMin:[1e9,1e9,1e9],camMax:[-1e9,-1e9,-1e9]};
 let lastHit='';
@@ -265,8 +268,10 @@ function updSong(dt){if(!C3)return;
   }else{lullaby(0);if(lift>0){const a=Math.ceil(lift);lift=Math.max(0,lift-dt);if(Math.ceil(lift)!==a&&a<=6)sfx('beep',.8);if(!lift){doorOpening=true;sfx('ding');toast('Get in');}}}
   const n=lift>0?Math.ceil(lift):Math.ceil(songOn()?SONG-songT:SONG+AWAKE-songT),h=lift>=0?'<span style="color:#ffe45e">\u25B2 '+(lift>0?'ELEVATOR '+n:'ELEVATOR HERE')+'</span>':songOn()?'\u263E ASLEEP '+n:'<span style="color:#ff7a8a">\u25C9 AWAKE '+n+'</span>';if(h!==songHud){songHud=h;$('fuses').innerHTML=h;}}
 function nearLock(){if(!C3)return -1;for(let i=0;i<3;i++){const L=LV.LOCKS[i];if(!locks[i]&&Math.hypot(fox.x-L.x,fox.z-L.z)<1.9)return i;}return -1;}
-function unlock(){locks[ci]=true;copying=false;copy=0;sfx('unlock');shake=Math.max(shake,.2);const n=open_();toast(n===3?'ALL LOCKS OPEN':'LOCK '+n+' OF 3');if(n===1)chat('k1');if(n===3)chat('k3');}
-function callLift(){lift=LIFT;copying=false;chat('lift');wakeAll();}
+const cine=makeScenes(camera),DOORSHOT=[14.3,3.1,1.5],seeBear=(g,s,f)=>({p:lookFrom(camClip,g.x,g.z,camYaw),l:[g.x,1.1,g.z],s,do:f});let lockShown=true;
+function unlock(){const i=ci;copying=false;copy=0;sfx('unlock');cine.play('lock'+open_(),[{p:DOORSHOT,l:[19.6,3.1,0],s:1.1,do(){locks[i]=true;unlocked();}}]);}
+function unlocked(){shake=Math.max(shake,.2);sfx('ding',.6);const n=open_();toast(n===3?'ALL LOCKS OPEN':'LOCK '+n+' OF 3');if(n===1)chat('k1');if(n===3)chat('k3');}
+function callLift(){copying=false;const g=bears.filter(b=>b.state==='sleep').sort((a,b)=>Math.hypot(a.x-fox.x,a.z-fox.z)-Math.hypot(b.x-fox.x,b.z-fox.z))[0];cine.play('lift',[{p:DOORSHOT,l:[19.6,3.6,0],s:1.1,do(){lift=LIFT;chat('lift');sfx('ding');}},...(g?[seeBear(g,1.2,wakeAll)]:[{p:DOORSHOT,l:[19.6,3.6,0],s:.1,do:wakeAll}])]);}
 const left=()=>bears.filter(g=>!gone(g)).length;
 function common(){ // the lines every chapter shares
   const c=bears.find(g=>g.chip>0&&!gone(g));
@@ -302,7 +307,7 @@ function updObjective3(){
   else if(open_()===3)setObj('call','Call the elevator','Far end of the hall. It will wake everyone');
   else setObj('find'+open_()+(songOn()?1:0),'Find a way upstairs',songOn()?'Elevator locks: '+open_()+' of 3. One in each bedroom':'They are up. Stay out of sight');
 }
-function reset(keep){
+function reset(keep){cine.stop();
   Object.assign(fox,{x:START.x,y:0,z:START.z,vx:0,vy:0,vz:0,ry:Math.PI/2,inv:0,cd:0,hp:3,grounded:true});endAim(false);
   MO.reset();for(const g of bears){resetBear(g);g.said='patrol';}
   for(const n of nades)scene.remove(n.g,n.s);nades.length=0;
@@ -316,7 +321,7 @@ function reset(keep){
   if(RU){hasRifle=true;chips=LV.CHIPS;caseRifle.visible=false;if(!keep)introT=1.2;RU.reset(keep);}
   if(C3){hasRifle=true;chips=CHIPS;caseRifle.visible=false;if(!keep){locks=[false,false,false];introT=1.2;}songT=keep?0:-4;lift=-1;ci=0;for(const g of bears)if(!g.boss){g.state=g.said='sleep';g.timer=1e9;}}hud0();
   pendingReset=false;state='play';$('ov').style.display='none';shake=0;aimK=0;recoil=0;
-  camYaw=Math.PI/2;camPitch=CAM.pitch;camArm=1;camHold=0;camGY=0;camLead[0]=camLead[1]=0;camAnchor.set(fox.x,fox.y,fox.z);camLook.set(fox.x+2,1,fox.z);
+  eye.reset();camYaw=Math.PI/2;camPitch=CAM.pitch;camArm=1;camHold=0;camGY=0;camLead[0]=camLead[1]=0;camAnchor.set(fox.x,fox.y,fox.z);camLook.set(fox.x+2,1,fox.z);
   drawHP();drawAmmo();updObjective();
 }
 // the customer who phones at the end of Chapter 4 complains about whatever he did in Chapter 1
@@ -401,7 +406,7 @@ function look(dx,dy){const k=2.6/Math.min(innerWidth,innerHeight)*(aiming?(lock?
 {const up=e=>{if(e.pointerId===lookId)lookId=null;};for(const n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,up);}
 function updCam(dt){
   camHold=lookId!==null?CAM.hold:Math.max(0,camHold-dt);const sp=Math.hypot(fox.vx,fox.vz);
-  if(camHold<=0&&!aiming)camYaw-=inX*Math.abs(inX)*CAM.turn*Math.min(1,sp/RUN)*dt;
+  camYaw=eye.steer(dt,{yaw:camYaw,fox,ry:fox.ry,inX,inY,sp,run:RUN,turn:CAM.turn,held:camHold>0,lock:aiming||!!RU&&RU.frozen(),bears:bears.filter(g=>!gone(g)&&g.state!=='ko'&&g.state!=='sleep').map(g=>({x:g.x,z:g.z,hot:g.state==='chase'||g.state==='alert'}))});
   if(fox.grounded||fox.y<camGY)camGY=fox.y; // follow the ground, not the jump
   const a=1-Math.exp(-3*dt);camLead[0]+=(fox.vx*.2-camLead[0])*a;camLead[1]+=(fox.vz*.2-camLead[1])*a;}
 function wishVec(){let ix=sv[0],iy=sv[1];const d=Math.hypot(ix,iy);
@@ -496,18 +501,20 @@ function nearDoor(){return Math.abs(fox.x-DOORX)<3.6&&Math.abs(fox.z)<2.8;}
 function nearTable(){return Math.abs(fox.x-TABLE.x)<TABLE.w/2+1.5&&Math.abs(fox.z-TABLE.z)<TABLE.d/2+1.5;}
 function zapPanel(){for(let i=0;i<18;i++)emit('elec',PANEL.x+(Math.random()-.5),PANEL.y,PANEL.z+.4,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);shake=.3;}
 function cutPower(){power=false;powerT=0;sfx('down');toast('POWER CUT');zapPanel();
+  const L=bears.filter(g=>g.state!=='ko'&&!busy(g)).sort((a,b)=>Math.hypot(a.x-PANEL.x,a.z-PANEL.z)-Math.hypot(b.x-PANEL.x,b.z-PANEL.z)).slice(0,2);if(L.length)cine.play('off',L.map((g,i)=>seeBear(g,1.2,i?null:nap)));}
+function nap(){powerT=0;
   let k=0;for(const g of [...bears].sort((a,b)=>Math.hypot(a.x-PANEL.x,a.z-PANEL.z)-Math.hypot(b.x-PANEL.x,b.z-PANEL.z)).reverse()){if(g.state==='ko'||busy(g))continue;g.state='sleep';g.timer=SLEEPS[k++];g.meter=0;g.woke=false;g.vx=g.vz=0;}}
-function restorePower(){power=true;sfx('up');toast('POWER RESTORED');zapPanel();for(const g of bears)if(g.state==='sleep'){g.state='wake';g.timer=WAKE+g.i*.3;}}
+function restorePower(mine){power=true;sfx('up');toast('POWER RESTORED');zapPanel();const up=()=>{for(const g of bears)if(g.state==='sleep'){g.state='wake';g.timer=WAKE+g.i*.3;}},s=bears.find(g=>g.state==='sleep');if(mine&&s)cine.play('on',[seeBear(s,1.2,up)]);else up();}
 function interact(){
   if(state!=='play'||paused||away||held())return;
   if(RU){if(!RU.frozen())RU.use();return;}
   if(C3){const i=nearLock();if(i>=0&&lift<0){if(!copying||ci!==i){copying=true;ci=i;copy=0;sfx('fuse');}return;}
     if(nearDoor()&&lift<0){if(open_()===3)callLift();else{toast(open_()+' of 3 locks open');sfx('deny');}}return;}
-  if(nearBreaker()){power?cutPower():restorePower();return;}
+  if(nearBreaker()){power?cutPower():restorePower(true);return;}
   if(nearTable()&&!plans){if(!power){toast('No power');sfx('deny');}else if(!copying){copying=true;sfx('fuse');}return;}
   if(nearDoor()&&doorOpen<=0&&!doorOpening){if(plans){doorOpening=away=true;sfx('door');doorSnd=.8;toast('DOOR OPENING');}else{toast('Not without the plans');sfx('deny');}}
 }
-function gotPlans(){plans=true;copying=false;chat('got');wakeAll();}
+function gotPlans(){plans=true;copying=false;lockShown=false;const g=bears.filter(b=>!busy(b)).sort((a,b)=>Math.hypot(a.x-fox.x,a.z-fox.z)-Math.hypot(b.x-fox.x,b.z-fox.z))[0];cine.play('plans',[{p:[14.4,3,1.7],l:[19.9,1.9,0],s:1.2,do(){lockShown=true;sfx('unlock');toast('DOOR UNLOCKED');chat('got');}},g?seeBear(g,1.1,wakeAll):{p:[14.4,3,1.7],l:[19.9,1.9,0],s:.1,do:wakeAll}]);}
 function wakeAll(){sfx('alarm');shake=.3;let k=0;const near=[...bears].sort((a,b)=>Math.hypot(a.x-fox.x,a.z-fox.z)-Math.hypot(b.x-fox.x,b.z-fox.z));
   for(const g of near){if(busy(g)||g.state==='hug')continue;g.hunt=true;const t=1.2+k++*(C3?1.1:.7);if(g.state==='ko'||g.state==='sleep'){g.state='wake';g.timer=t+.6;g.downT=0;g.woke=true;}else if(g.state!=='chase'){g.state='alert';g.timer=t;g.prev='chase';g.vx=g.vz=0;}}
   const b=near.find(g=>g.boss&&!gone(g))||near.find(g=>!gone(g));if(b){b.said=b.state;say(b,C3?'lift':'alarm',3);}}
@@ -550,7 +557,7 @@ function update(dt){
   if(doorOpening&&doorOpen<1){doorOpen=Math.min(1,doorOpen+dt/1.1);if((doorSnd-=dt)<0){doorSnd=.8;sfx('door');}}
   if(C3&&doorOpening&&!away&&nearDoor()&&fox.y<1&&!held()){away=true;copying=false;}
   // fox movement
-  let [wx,wz]=wishVec();if(held()){wx=wz=0;jumpBuf=0;}if(aiming||holdT>0){wx*=.35;wz*=.35;}if(RU){const k=RU.frozen()?0:RU.speed();wx*=k;wz*=k;if(!k)jumpBuf=0;}if(away){awayT+=dt;jumpBuf=0;const tx=Math.abs(fox.z)<.7?21.5:18.4,L=Math.hypot(tx-fox.x,fox.z)||1;wx=(tx-fox.x)/L;wz=-fox.z/L;if(doorOpen<.5&&fox.x>18.3&&tx>20)wx=0;} // he runs through by himself
+  let [wx,wz]=wishVec();if(held()){wx=wz=0;jumpBuf=0;}if(aiming||holdT>0){wx*=.35;wz*=.35;}if(cine.on){wx=wz=0;jumpBuf=0;fox.inv=Math.max(fox.inv,.3);}if(RU){const k=RU.frozen()?0:RU.speed();wx*=k;wz*=k;if(!k)jumpBuf=0;}if(away){awayT+=dt;jumpBuf=0;const tx=Math.abs(fox.z)<.7?21.5:18.4,L=Math.hypot(tx-fox.x,fox.z)||1;wx=(tx-fox.x)/L;wz=-fox.z/L;if(doorOpen<.5&&fox.x>18.3&&tx>20)wx=0;} // he runs through by himself
   const wm=Math.hypot(wx,wz);
   const tvx=wx*RUN,tvz=wz*RUN;let dvx=tvx-fox.vx,dvz=tvz-fox.vz;const dl=Math.hypot(dvx,dvz);
   const rate=(fox.grounded?(wm>.05?ACC:FRIC):AIRACC*(wm>.05?1:.25))*dt;
@@ -657,7 +664,9 @@ function updateBear(g,dt){
   if(g.meter>=1&&watching){sfx('alert');g.state='alert';g.timer=.75;g.prev='chase';still();stats.seen=(stats.seen||0)+1;}
   {const b=Math.floor(g.anim/Math.PI);g.anim+=strideRate(spd,true)*dt;if((g.state==='chase'||g.state==='turn')&&Math.floor(g.anim/Math.PI)!==b){const q=clamp(1.2-Math.hypot(fox.x-g.x,fox.z-g.z)/12,.2,1);sfx('stomp',q);shake=Math.max(shake,.2*q);}}
   talk(g);
-  // what you see
+  drawBear(g,dt);
+}
+function drawBear(g,dt){ // what you see of him; runs in cut scenes too
   const st=g.state,ko=st==='ko',asleep=st==='sleep',pose=st==='turn'?'chase':st==='clinch'?'hug':st;
   g.pose=g.pose||Object.create(g);g.pose.state=pose;g.motion.bearPose(dt,g.pose,{wakeLeft:Math.min(1,g.timer/WAKE)});if(g.boss)g.root.scale.multiplyScalar(1.13);
   if(g.jolt>0){ // shot: knocked back a step, arms thrown up, head snapped back, then he settles
@@ -686,7 +695,7 @@ function animate(dt,t){
   const bgc=power?BG:0x030308;scene.background.setHex(bgc);scene.fog.color.setHex(bgc);
   pLed.color.setHex(power?0x30ff60:0xff2020);if(pBox)pBox.userData.set(power,.02);beacon.visible=power&&state==='play'&&Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)>4.5;beacon.material.opacity=.11+.04*Math.sin(t*4);
   door.position.y=doorOpen*3.7;
-  lockM.color.setHex((C3?lift>=0:plans)?0x30ff80:0xff2040);
+  lockM.color.setHex((C3?lift>=0:plans&&lockShown)?0x30ff80:0xff2040);
   beyond.visible=doorOpen>0;
   room.animate(t,{lit:f,plans,song:songOn(),songT,locks,at:copying?ci:-1,copy,lift,doorOpen,v:RU&&RU.V,fox});
   caseB.visible=!!CASE&&caseRifle.visible;if(caseRifle.visible){caseRifle.position.y=.82+Math.sin(t*2)*.05;}spare.rotation.y=t*2;spare.position.y=SPARE[1]+.05+Math.sin(t*3)*.1;
@@ -695,23 +704,24 @@ function animate(dt,t){
   MO.foxPose(dt,fox,RUN);
   if(RU)RU.animate(dt,t);
   holdRifle(dt);
-  document.body.classList.toggle('cine',state==='play'&&!!RU&&RU.frozen());foxG.visible=fox.inv<=0||!!RU&&RU.frozen()||Math.sin(t*40)>0;
+  document.body.classList.toggle('cine',state==='play'&&(cine.on||!!RU&&RU.frozen()));foxG.visible=fox.inv<=0||cine.on||!!RU&&RU.frozen()||Math.sin(t*40)>0;
   const gy=Math.max(0,floorAt(fox.x,fox.z,fox.y+.1));foxSh.position.set(fox.x,gy+.03,fox.z);foxSh.scale.setScalar(Math.max(.4,1-(fox.y-gy)*.15));
   // chase camera: everything hangs off one smoothed point, so position and aim can't fight each other
-  const asp=innerWidth/innerHeight,sc=asp<1?1.22:1,fw=camBasis(),dtc=dt>0?dt:0;
+  const asp=innerWidth/innerHeight,sc=eye.scale(),fw=camBasis(),dtc=dt>0?dt:0;
   const a=dtc?1-Math.exp(-10*dtc):0,ay=dtc?1-Math.exp(-5*dtc):0;
   camAnchor.x+=(fox.x-camAnchor.x)*a;camAnchor.z+=(fox.z-camAnchor.z)*a;camAnchor.y+=(camGY-camAnchor.y)*ay;
-  const mx=(a,b)=>a+(b-a)*aimK,pt=mx(camPitch,aimP),D=mx(CAM.dist*sc,asp<1?3.5:3),cy=Math.sin(pt)*D,ch=Math.cos(pt)*D,o=camO.set(camAnchor.x,camAnchor.y+1.2+.5*aimK,camAnchor.z);
+  const mx=(a,b)=>a+(b-a)*aimK,pt=mx(Math.min(CAM.pMax,camPitch+.14*eye.back),aimP),D=mx(CAM.dist*sc,asp<1?3.5:3),cy=Math.sin(pt)*D,ch=Math.cos(pt)*D,o=camO.set(camAnchor.x,camAnchor.y+1.2+.5*aimK,camAnchor.z);
   const sd=(asp<1?1:1.15)*aimK,d=camD.set(-fw[0]*ch-fw[1]*sd,cy,-fw[1]*ch+fw[0]*sd),tt=camClip(o,d);
   camArm=dtc?(tt<camArm?Math.max(tt,camArm+(tt-camArm)*(1-Math.exp(-16*dtc))):camArm+(tt-camArm)*(1-Math.exp(-2.6*dtc))):Math.min(camArm,tt);camArm=Math.min(camArm,tt+.05); // it may ease in, but never through a wall
-  const cp=camP.copy(o).addScaledVector(d,camArm);cp.y+=(1-camArm)*2.6*(1-aimK);
+  const cp=camP.copy(o).addScaledVector(d,camArm);cp.y+=eye.climb(dtc,camClip,cp,camArm,D)*(1-aimK);
   cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,ROOM.y1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
   st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
   camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
-  camLook.set(camAnchor.x+fw[0]*2+camLead[0],camAnchor.y+1.15,camAnchor.z+fw[1]*2+camLead[1]);
+  const ah=2-.8*(1-camArm);camLook.set(camAnchor.x+fw[0]*ah+camLead[0],camAnchor.y+1.15-.8*(1-camArm),camAnchor.z+fw[1]*ah+camLead[1]);
   if(aimK>.001)camLook.lerp(aimC.set(cp.x+fw[0]*Math.cos(aimP)*12,cp.y-Math.sin(aimP)*12,cp.z+fw[1]*Math.cos(aimP)*12),aimK);
   const shot=RU&&RU.shot?RU.shot(shotP,shotL):0;if(shot){camera.position.lerp(shotP,shot);camLook.lerp(shotL,shot);}
   camera.lookAt(camLook);if(sh>.001)camera.rotateZ(sn(27,2)*sh*.16);
+  cine.apply();
   const fv=(asp<1?66:55)*(1-.3*aimK)*(1-.4*shot)+kick*7;if(Math.abs(fv-camera.fov)>.02){camera.fov=fv;camera.updateProjectionMatrix();}
   for(let i=0;i<3;i++){const v=[camera.position.x,camera.position.y,camera.position.z][i];dbg.camMin[i]=Math.min(dbg.camMin[i],v);dbg.camMax[i]=Math.max(dbg.camMax[i],v);}
   // prompt + context-sensitive USE button
@@ -759,7 +769,7 @@ for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;
 /* ---------- loop ---------- */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?66:55;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);addEventListener('orientationchange',resize);
-if(LV.play){RU=LV.play({THREE,scene,room,aiming:()=>aiming,armL,armR,LINES,shadowM,fox:Object.defineProperties(fox,{body:{value:body},head:{value:head}}),bears,big,solids,sfx,lullaby,toast,chat,endChat,say,setObj,hurtFox,pop,gone,release,win,mesh,bx,sph,cyl,mat,sprite,doze:$('doze'),stride:strideRate,playing:()=>state==='play',dropAim:()=>endAim(false),chatNow,hud:h=>{$('fuses').innerHTML=h;},
+if(LV.play){RU=LV.play({THREE,scene,room,show:(k,shots,o)=>cine.play(k,shots,o),aiming:()=>aiming,armL,armR,LINES,shadowM,fox:Object.defineProperties(fox,{body:{value:body},head:{value:head}}),bears,big,solids,sfx,lullaby,toast,chat,endChat,say,setObj,hurtFox,pop,gone,release,win,mesh,bx,sph,cyl,mat,sprite,doze:$('doze'),stride:strideRate,playing:()=>state==='play',dropAim:()=>endAim(false),chatNow,hud:h=>{$('fuses').innerHTML=h;},
   fluff:(x,y,z)=>BOOM.fluff(x,y,z),boom:(x,y,z,b)=>BOOM.boom(x,y,z,b),dress:f=>f(),
   sparks:(x,y,z,n)=>{for(let i=0;i<n;i++)emit(i%2?'spark':'elec',x,y,z,(Math.random()-.5)*9,1+Math.random()*6,(Math.random()-.5)*9,.7,.09,10);},
   fx:o=>{shake=Math.max(shake,o.shake||0);kick=Math.max(kick,o.kick||0);if(o.stop)stopT=o.stop;if(o.slow)slowT=o.slow;if(o.stop)Object.assign(shock,{x:o.x,y:o.y,z:o.z,t:0,flash:.08});}});
@@ -769,7 +779,7 @@ let fpsN=0;
 function frame(){const n=performance.now(),el=n-last;let dt=Math.min(.05,el/1000);last=n;
   if(el>0&&el<250&&!paused)fpsN+=(1000/el-fpsN)*(fpsN?.03:1);
   if(stopT>0&&!paused){stopT-=dt;dt*=.06;}else if(slowT>0&&!paused){slowT-=dt;dt*=.28;}
-  if(state==='play'&&!paused){update(dt);clock+=dt;}else updCall(Math.min(.1,el/1000));
+  if(state==='play'&&!paused){if(cine.on&&!cine.live){cine.update(dt);endAim(false);fox.vx=fox.vz=0;for(const g of bears)if(!gone(g)){g.t+=dt;drawBear(g,dt);}if(!power)powerT+=dt;updParts(dt);updSay(dt);updChat(dt);if(!cine.on){jumpBuf=0;throwReq=interactReq=false;}}else{if(cine.live){cine.update(dt);throwReq=interactReq=false;}update(dt);}clock+=dt;}else updCall(Math.min(.1,el/1000));
   animate(state==='play'&&!paused?dt:0,clock);
   if(vis)vis.render(dt,clock);else renderer.render(scene,camera);}
 resize();reset();
@@ -777,4 +787,4 @@ resize();reset();
 paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent=LV.TITLE;$('ovB').textContent=LV.BLURB;$('ovBtn').disabled=false;titleMenu(LV.ID);$('ov').style.display='flex';arrive(()=>vis?vis.ready:0);
 window.__foxOK=true;$('err').style.display='none';
 renderer.setAnimationLoop(frame);
-window.__fox={RU,big,scene,fox,bears,PANEL,DOORX,TABLE,CASE,camera,nades,solids,barrels,START,get state(){return state},get power(){return power},get ammo(){return ammo},get chips(){return chips},get hasRifle(){return hasRifle},get aiming(){return aiming},get aimK(){return aimK},get lock(){return lock},get copy(){return copy},get plans(){return plans},get locks(){return locks},set locks(v){locks=v},get lift(){return lift},get songT(){return songT},set songT(v){songT=v},get songOn(){return songOn()},get popped(){return popped},get doorOpen(){return doorOpen},get stats(){return stats},get losses(){return losses},get camYaw(){return camYaw},set camYaw(v){camYaw=v},get aimP(){return aimP},set aimP(v){aimP=v},get lockHead(){return lockHead},get aimTo(){return aimTo},loose,LV,basis:camBasis,reset,startAim,endAim,cutPower,restorePower,win};
+window.__fox={cine,eye,RU,big,scene,fox,bears,PANEL,DOORX,TABLE,CASE,camera,nades,solids,barrels,START,get state(){return state},get power(){return power},get ammo(){return ammo},get chips(){return chips},get hasRifle(){return hasRifle},get aiming(){return aiming},get aimK(){return aimK},get lock(){return lock},get copy(){return copy},get plans(){return plans},get locks(){return locks},set locks(v){locks=v},get lift(){return lift},get songT(){return songT},set songT(v){songT=v},get songOn(){return songOn()},get popped(){return popped},get doorOpen(){return doorOpen},get stats(){return stats},get losses(){return losses},get camYaw(){return camYaw},set camYaw(v){camYaw=v},get aimP(){return aimP},set aimP(v){aimP=v},get lockHead(){return lockHead},get aimTo(){return aimTo},loose,LV,basis:camBasis,reset,startAim,endAim,cutPower,restorePower,win};

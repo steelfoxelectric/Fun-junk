@@ -86,6 +86,8 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   for(const z of[-12.2,-8,-4,GAP[0]-.25,GAP[1]+.25,8,12.2]){bx(.4,3.2,.4,trim,GX,1.6,z);bx(.44,.1,.44,cyanN,GX,3.2,z);}
   for(const[a,b]of[[-12.2,GAP[0]-.25],[GAP[1]+.25,12.2]])for(let i=0;i<5;i++)bx(.05,.05,b-a,beamM,GX,.4+i*.6,(a+b)/2,gate);
   const lane=bx(.05,2.7,GAP[1]-GAP[0],laneM,GX,1.45,2);laneM.opacity=.2;bx(.5,.5,3.5,trim,GX,3.3,2);sign('SLEEPERS ONLY','#7dffd0',3,.44,GX-.28,3.32,2,W);
+  // one lamp on the gate for each fuse that feeds it
+  const feed=[1.4,2.6].map(z=>{const m=new THREE.MeshBasicMaterial({color:0xff3048,toneMapped:false});bx(.3,.34,.5,trim,GX-.05,3.74,z);const o=mesh(new THREE.SphereGeometry(.15,12,8),m,GX-.24,3.74,z);o.userData.keep=1;return m;});
   /* ---- the fuse boxes ---- */
   const boxes=BOX.map((b,i)=>{const g=new THREE.Group();g.position.set(b.x,b.y+1.35,b.z+(b.face?.35:-.35));g.rotation.y=b.face;scene.add(g);const m=new THREE.MeshBasicMaterial({color:0xff3048,toneMapped:false});const q=breakerBox(m,{pipes:i===2?0:1,ground:i!==1});q.scale.setScalar(.82);g.add(q);
     const col=mesh(new THREE.CylinderGeometry(.8,.8,8,20,1,true),new THREE.MeshBasicMaterial({color:0xffc24a,transparent:true,opacity:.045,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),b.x,b.y+4,b.z);
@@ -144,7 +146,7 @@ for(const s of[-1,1]){const q=mesh(new THREE.PlaneGeometry(1.9,.515),new THREE.M
   return {who,dressCrowd:(r,s)=>{dressCrowd(r,s);dressCar(r,s);dressRyker(r,s);},animate(t,o){const V=o.v||{},f=o.fox;walkers(t);
     // two real lights follow him from lamp to lamp
     const L=LAMPS.map((l,i)=>[Math.abs(l[0]-f.x),i]).sort((a,b)=>a[0]-b[0]);for(let j=0;j<2;j++){const l=LAMPS[L[j][1]],q=lamps[l[1]<0?0:1];q.position.x+=(l[0]-q.position.x)*.06;q.position.z=l[1]-Math.sign(l[1])*1.3;q.position.y=4.6;}
-    beamM.color.setHex(V.open?0x20252c:0xff3048);gate.visible=!V.open;laneM.color.setHex(V.open?0x20303a:V.hid?0x40ff9a:0xffb040);lane.visible=!V.open;laneM.opacity=.16+.06*Math.sin(t*3);
+    beamM.color.setHex(V.open?0x20252c:0xff3048);gate.visible=!V.open;feed.forEach((m,i)=>m.color.setHex((V.lamps||0)>i?0x20252c:0xff3048));laneM.color.setHex(V.open?0x20303a:V.hid?0x40ff9a:0xffb040);lane.visible=!V.open;laneM.opacity=.16+.06*Math.sin(t*3);
     boxes.forEach((b,i)=>{const d=V.box&&V.box[i];b.m.color.setHex(d?0x20252c:0xff3048);b.q.userData.set(!d,.02);b.col.visible=!d&&(i===2||!V.open);});
     ryker(t,V,f);
     const g=V.go||0,on=g>0;const bu=g>BURN?Math.min(1,(g-BURN)*4)*clamp(1-(g-LAUNCH-.4)*1.4,0,1):0;tk.position.set(TRUCK.x+gone5(g),on?Math.sin(t*50)*(.012+.018*bu):0,TRUCK.z);tk.rotation.set(bu*.012*Math.sin(t*37),bu*.06*Math.sin((g-BURN)*7.5),g>LAUNCH?.05*Math.exp(-(g-LAUNCH)*1.6):-.018*bu);tk.visible=g<8.5;
@@ -180,7 +182,7 @@ export function play(a){
   return {V,B:{},place,PATH,
     inBooth:()=>V.hid,frozen:busy,speed:()=>V.act?.2:1,targets:()=>[],bounce(){},bar:()=>pull>=0?k:-1,
     blast(x,z){if(who.some(w=>!w.hide&&Math.hypot(w.x-x,w.z-z)<5)&&passed<1){passed=1;toast('They slept right through it');}},
-    reset(keep){const b=[...V.box],o=V.open;Object.assign(V,{box:[false,false,false],open:false,step:0,hid:false,act:false,go:0,sc:0,up:0,in:0,face:0,nod:0,turn:0,ears:false});said='';pull=-1;passed=0;if(!keep){t=0;gateSaid=false;}else{V.box=b;V.box[2]=false;V.open=o;V.step=+b[0]+ +b[1];if(near>GX+1&&near<90){fox.x=GX+3.5;fox.z=2;}}
+    reset(keep){const b=[...V.box],o=V.open;Object.assign(V,{box:[false,false,false],open:false,step:0,lamps:0,hid:false,act:false,go:0,sc:0,up:0,in:0,face:0,nod:0,turn:0,ears:false});said='';pull=-1;passed=0;if(!keep){t=0;gateSaid=false;}else{V.box=b;V.box[2]=false;V.open=o;V.step=V.lamps=+b[0]+ +b[1];if(near>GX+1&&near<90){fox.x=GX+3.5;fox.z=2;}}
       near=99;has(park,true);for(const s of bars)has(s,!V.open);has(lane,!V.open);hud='';place(1);},
     update(dt){t+=dt;place(dt);near=fox.x;lullaby(1,.1);
       if(V.go>0){const g0=V.go;V.go+=dt;fox.inv=9;if(g0<BURN&&V.go>=BURN){sfx('peel',.6);a.fx({shake:.3});}
@@ -196,7 +198,7 @@ export function play(a){
       const sp=Math.hypot(fox.vx,fox.vz);if((bump-=dt)<0&&sp>3.4&&d<1){bump=3;const w=who.find(w=>!w.hide&&Math.hypot(w.x-fox.x,w.z-fox.z)<1.1);if(w)say(Object.assign(w,{state:'walk'}),'bump',1.6);}
       if((murmur-=dt)<0){murmur=5+Math.random()*5;const b=V.hid&&bears.find(g=>g.state==='patrol'&&Math.hypot(g.x-fox.x,g.z-fox.z)<5);if(b)say(b,'pass',2.2);else{const w=who.filter(w=>!w.hide&&Math.hypot(w.x-fox.x,w.z-fox.z)<9);if(w.length)say(Object.assign(w[Math.random()*w.length|0],{state:'walk'}),'walk',2.4);}}
       if(!gateSaid&&fox.x>GX-9&&fox.x<GX&&!V.open){gateSaid=true;chat('w3');}
-      if(pull>=0){if(beside(pull)){k+=dt/1.8;if(k>=1){const p=pull;V.box[p]=true;pull=-1;sfx('unlock');a.sparks(BOX[p].x,2,fox.z,14);a.fx({shake:.25});if(p===2){V.sc=.001;sfx('down');wake();a.dropAim();fox.vx=fox.vz=0;for(const g of bears)a.release(g);a.endChat();}else if(++V.step===2){V.open=true;for(const s of[...bars,lane])has(s,false);sfx('down');toast('THE GATE IS DEAD');chat('w4');}else toast('FUSE 1 OF 2');}}else pull=-1;}
+      if(pull>=0){if(beside(pull)){k+=dt/1.8;if(k>=1){const p=pull;V.box[p]=true;pull=-1;sfx('unlock');a.sparks(BOX[p].x,2,fox.z,14);a.fx({shake:.25});if(p===2){V.sc=.001;sfx('down');wake();a.dropAim();fox.vx=fox.vz=0;for(const g of bears)a.release(g);a.endChat();}else{V.step++;const n=V.step,at={p:[GX-8,3.7,6.2],l:[GX,2,1.4]};a.show('fuse'+n,[{...at,s:n===2?1.5:1.2,do(){V.lamps=n;sfx('down');if(n===2){V.open=true;for(const s of[...bars,lane])has(s,false);toast('THE GATE IS DEAD');chat('w4');}else toast('FUSE 1 OF 2');}}]);}}}else pull=-1;}
       const h=V.open?'GATE OPEN':'FUSES '+V.step+' OF 2';if(h!==hud)a.hud(hud=h);},
     use(){const i=at();if(i>=0&&!V.act){if(pull<0){pull=i;k=0;sfx('fuse');}return;}if(V.act){wake();return;}if(V.d<3.2&&fox.grounded){V.act=true;sfx('land',.7);}},
     // the end: the camera goes in close while he leans out, then cuts to the street behind the truck for the getaway

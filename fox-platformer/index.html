@@ -42,6 +42,8 @@ import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
 import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
 import {initRoof} from './rooftop.js';
+import {makeCam} from './cam.js';
+import {makeScenes,lookFrom} from './scenes.js';
 import {PILES,LANE_IN as IN} from './alley.js';
 import {breakerBox,Kit,METAL,DARK} from './props.js';
 import {makeLane} from './lane.js';
@@ -188,12 +190,18 @@ let gateK=0,dropY=IN.hang,dropV=0,dropped=false,pupK=0;
 // cutting the power in the lane shows you what it did: the camera turns down the lane, goes to look at it, and comes back
 let glance=0,glLen=0,glX=0;const SHOW=.85;
 const dropBeam=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),DROP[0],4.1,DROP[1]);
-function laneReset(){glance=0;WEST.reset();for(const b of laneBox)b.cut=false;gateK=0;dropY=IN.hang;dropV=0;dropped=false;for(const s of[gateS,dropS]){const i=solids.indexOf(s);if(i>=0)solids.splice(i,1);}solids.push(gateS);}
+/* Every obstacle in the lane is a checkpoint: run out of health and you start again after the last one you got past, with full health.
+   What you have already switched off stays off. [x of the line you cross, z you start from] */
+const CPS=[[IN.start,3],[IN.truck+3.2,3],[IN.steam[2].x+2.2,3],[IN.water.x1+1.2,3],[IN.shut+1.6,3],[IN.gate+1.4,3],[-43.8,3]];let cp=0;
+function checkpoint(){let n=cp;while(n<CPS.length-1&&fox.x>=CPS[n+1][0])n++;if(n!==cp&&fox.grounded&&fox.y<.3){cp=n;toast('CHECKPOINT');sfx('ding',.5);}}
+function laneBack(){glance=0;WEST.reset();}
+function laneReset(){cp=0;glance=0;WEST.reset();for(const b of laneBox)b.cut=false;gateK=0;dropY=IN.hang;dropV=0;dropped=false;for(const s of[gateS,dropS]){const i=solids.indexOf(s);if(i>=0)solids.splice(i,1);}solids.push(gateS);}
 const nearLane=()=>fox.x>-21||fox.y>1?-1:laneBox.findIndex(b=>!b.cut&&Math.hypot(fox.x-b.x,fox.z-b.z)<(b===laneBox[0]?2.4:1.8));
 function cutLane(i){const b=laneBox[i];b.cut=true;sfx('down');shake=.3;toast(i?'POWER CUT. The magnet lets go':'POWER CUT. The gate lets go');glance=glLen=i?2.7:1.7;glX=i?DROP[0]-6.5:b.x+1.5;for(let k=0;k<20;k++)emit('elec',b.x+(Math.random()-.5),1.6,b.z+.6,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);if(!i){const k=solids.indexOf(gateS);if(k>=0)solids.splice(k,1);sfx('door');}}
-// a shock in here only throws you back: it is a lesson
-function jolt(dx,dz,snd='zap',still){if(fox.inv>0&&!still)return;fox.inv=1.1;sfx(snd);const d=Math.hypot(dx,dz)||1;fox.vx=dx/d*9;fox.vz=dz/d*9;fox.vy=4;fox.grounded=false;shake=.35;$('dmg').style.opacity=1;setTimeout(()=>$('dmg').style.opacity=0,120);}
-function updLane(dt){if(fox.x>-19&&crossed)return;WEST.update(dt);const[A,B]=laneBox,live=!B.cut&&wetT<WET.on,warn=!B.cut&&wetT>WET.on+WET.off-WET.warn,d=Math.hypot(fox.x-W2.x,fox.z-W2.z);
+// steam and live current throw you back and cost one health
+function jolt(dx,dz,snd='zap',still){if(fox.inv>0&&!still)return;fox.inv=1.1;sfx(snd);if(fox.hp<=0)return;fox.hp--;lastHit=snd==='hurt'?'steam':'live';drawHP();if(fox.hp<=0){pendingReset=true;losses++;}
+  const d=Math.hypot(dx,dz)||1;fox.vx=dx/d*9;fox.vz=dz/d*9;fox.vy=4;fox.grounded=false;shake=.35;$('dmg').style.opacity=1;setTimeout(()=>$('dmg').style.opacity=0,120);}
+function updLane(dt){if(fox.x>-19&&crossed)return;checkpoint();WEST.update(dt);const[A,B]=laneBox,live=!B.cut&&wetT<WET.on,warn=!B.cut&&wetT>WET.on+WET.off-WET.warn,d=Math.hypot(fox.x-W2.x,fox.z-W2.z);
   wet2M.opacity=live?.5+.25*Math.sin(wetT*47):warn?(Math.sin(wetT*60)>0?.35:.08):B.cut?.03:.1;
   if(live&&Math.random()<dt*34){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*W2.r,ex=W2.x+Math.cos(a)*r,ez=W2.z+Math.sin(a)*r;if(ez>IN.z0+.1&&ez<IN.z1-.1&&(ez>MAT2.z||Math.abs(ex-W2.x)>MAT2.x))emit('elec',ex,.1,ez,(Math.random()-.5)*3,1.5+Math.random()*2.5,(Math.random()-.5)*3,.3,.1,8);}
   if(live&&d<11&&(buzzT-=dt)<0){buzzT=.16;sfx('buzz');}
@@ -356,7 +364,8 @@ let ammo=3,state='play',power=true,powerT=0,shake=0,doorOpen=0,doorOpening=false
 let hasKey=false,cardDropped=false,cardX=0,cardZ=0,pendingReset=false,losses=0,camYaw=Math.PI/2,inX=0,inY=0,throwReq=false,interactReq=false;
 // ---- camera: drag anywhere on the picture to look around. On its own it only turns gently with you when you run sideways ----
 // The stick is always relative to what is on screen. Arm length eases (quick in, slow out) and jumps do not bob the view.
-const CAM={dist:7.6,pitch:.5,pMin:.16,pMax:1.05,turn:1.0,hold:1.4};
+const CAM={dist:7.6,pitch:.5,pMin:.16,pMax:1.05,turn:1.6,hold:1.4};
+const eye=makeCam();
 let camPitch=CAM.pitch,camArm=1,camHold=0,camGY=0,lookId=null,lookX=0,lookY=0;const camLead=[0,0];
 const camAnchor=new THREE.Vector3(),camLook=new THREE.Vector3(),dbg={camMin:[1e9,1e9,1e9],camMax:[-1e9,-1e9,-1e9]};
 const pick=new THREE.Group();scene.add(pick);
@@ -371,7 +380,7 @@ function guardKO(){BOOM.fluff(guard.x,1.2,guard.z);guard.koT=0;guard.state='ko';
 function guardFlee(x,z){const g=guard,dx=g.x-x,dz=g.z-z,d=Math.hypot(dx,dz)||1;g.state='flee';g.phase='run';g.timer=1.1;g.vx=g.vz=0;way=null;g.tx=clamp(g.x+dx/d*6,-18.5,18);g.tz=clamp(g.z+dz/d*6,-10.4,10.4);toast('That hurt him');}
 // a noise or a theft he can't ignore: whatever he was doing, he comes for you
 function rouse(t){const g=guard,s=g.state;if(s==='ko'||s==='sleep'){g.state='wake';g.timer=t;g.downT=0;g.doorWoke=true;}else if(s==='wake')g.doorWoke=true;else if(s!=='hug'&&s!=='alert'&&s!=='chase'){g.state='alert';g.timer=.6;g.prev='chase';g.vx=g.vz=0;}}
-let lastHit='';
+let lastHit='',lockShown=true;const cine=makeScenes(camera);
 let away=false,awayT=0; // USE on the exit: from here on nothing can touch him
 function hurtFox(ax,az,why='bear'){
   if(away||fox.inv>0||state!=='play')return;
@@ -402,8 +411,8 @@ function updObjective(){
   else setObj('start','Break into Fuzz Tech Tower','Knock out the bear for his keycard, or cut the power at the breaker');
 }
 let crossed=/[?&]yard\b/.test(location.search); // over the wall yet? Once you are, a retry starts in the yard
-function reset(){
-  if(!crossed)laneReset();camDrag=false;startX=fox.x=crossed?-14:IN.start;fox.y=0;fox.z=3;fox.vx=fox.vy=fox.vz=0;fox.ry=Math.PI/2;fox.inv=0;fox.cd=0;fox.hp=3;fox.grounded=true;
+function reset(died){cine.stop();
+  if(!crossed)died===true?laneBack():laneReset();camDrag=false;startX=fox.x=crossed?-14:CPS[cp][0];fox.y=0;fox.z=crossed?3:CPS[cp][1];fox.vx=fox.vy=fox.vz=0;fox.ry=Math.PI/2;fox.inv=0;fox.cd=0;fox.hp=3;fox.grounded=true;
   Object.assign(guard,{x:LANE.x0,z:0,h:Math.PI/2,vx:0,vz:0,wp:0,pause:.9,state:'patrol',prev:'patrol',timer:0,meter:0,downT:0,scan:0,look:null,hv:0,sp:0,koT:9,calm:0,lost:0,hug:false,doorWoke:false,thief:false});MO.reset();ROOF.reset();
   for(const n of nades){scene.remove(n.g,n.s);}nades.length=0;
   BOOM.clear();shock.t=9;stopT=kick=0;boomL.intensity=0;for(const p of parts){p.life=0;p.m.visible=false;}
@@ -412,7 +421,7 @@ function reset(){
   endCall();ammo=3;power=true;powerT=0;doorOpen=0;doorOpening=away=false;awayT=0;pickupGot=false;gameT=0;pathUsed='';objKey='';stats={thrown:0,hits:0};
   hasKey=false;cardDropped=false;card.visible=false;pendingReset=false;
   pick.visible=true;state='play';$('ov').style.display='none';shake=0;
-  camYaw=Math.PI/2;camPitch=pitchHere();camArm=1;camHold=0;camGY=0;camLead[0]=camLead[1]=0;camAnchor.set(fox.x,fox.y,fox.z);camLook.set(fox.x+2,1,fox.z);
+  eye.reset();camYaw=Math.PI/2;camPitch=pitchHere();camArm=1;camHold=0;camGY=0;camLead[0]=camLead[1]=0;camAnchor.set(fox.x,fox.y,fox.z);camLook.set(fox.x+2,1,fox.z);
   drawHP();drawAmmo();updObjective();
 }
 function win(){
@@ -477,7 +486,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if
   if(k===' '||k.startsWith('arrow'))e.preventDefault();
   if(k===' '||k==='enter'){if($('ov').classList.contains('title')){if(e.target.tagName!=='BUTTON'){e.preventDefault();($('ovNext').style.display==='none'?$('ovBtn'):$('ovNext')).click();}return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='r'){if(paused)resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
-const TIPS=[['Push the left stick to move',()=>Math.hypot(fox.x-startX,fox.z-3)>2.5],['Tap JUMP to get over things',()=>fox.vy>3],['Drag the picture to look around',()=>camHold>0],['Face the bear and THROW when the ring shows',()=>stats.thrown>0]];
+const TIPS=[['Push the left stick to move',()=>Math.hypot(fox.x-startX,fox.z-3)>2.5],['Tap JUMP to get over things',()=>fox.vy>3],['Drag the picture to look around, or tap VIEW to look ahead',()=>camHold>0],['Face the bear and THROW when the ring shows',()=>stats.thrown>0]];
 let startX=-14,tip=0,tipT=0;try{if(localStorage.getItem('foxTips'))tip=TIPS.length;}catch(_){}
 function updTips(dt){const h=$('hint');if(tip>=TIPS.length||tip===3&&!crossed||nearLane()>=0){h.style.opacity=0;return;}tipT+=dt;
   if(tipT<.7){h.style.opacity=0;return;}
@@ -499,7 +508,7 @@ function updCam(dt){
   if(glance>0){glance=Math.max(0,glance-dt);camYaw+=angDiff(camYaw,Math.PI/2+(glance<.8?.32:.12))*(1-Math.exp(-6*dt));camHold=0;inX=0;}
   if(!camDrag)camPitch+=(pitchHere()-camPitch)*(1-Math.exp(-1.6*dt));
   camHold=lookId!==null?CAM.hold:Math.max(0,camHold-dt);const sp=Math.hypot(fox.vx,fox.vz);
-  if(camHold<=0)camYaw-=inX*Math.abs(inX)*CAM.turn*Math.min(1,sp/RUN)*dt;
+  camYaw=eye.steer(dt,{yaw:camYaw,fox,ry:fox.ry,inX,inY,sp,run:RUN,turn:CAM.turn,held:camHold>0||glance>0,bears:crossed&&guard.state!=='ko'&&guard.state!=='sleep'?[{x:guard.x,z:guard.z,hot:guard.state==='chase'||guard.state==='alert'}]:[]});
   if(fox.grounded||fox.y<camGY)camGY=fox.y; // follow the ground, not the jump
   const a=1-Math.exp(-3*dt);camLead[0]+=(fox.vx*.2-camLead[0])*a;camLead[1]+=(fox.vz*.2-camLead[1])*a;}
 function wishVec(){let ix=sv[0],iy=sv[1];const d=Math.hypot(ix,iy);
@@ -546,11 +555,11 @@ function throwGrenade(){
 function nearBreaker(){return Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)<2.5&&fox.y<2.5;}
 function nearDoor(){return Math.abs(fox.x-DOORX)<3.6&&Math.abs(fox.z)<2.8;}
 function cutPower(){
+  const g=guard,awake=g.state!=='ko';lockShown=false;cine.play('yard',[...(awake?[{p:lookFrom(camClip,g.x,g.z,camYaw),l:[g.x,1.1,g.z],s:1.5,do:nap}]:[]),{p:[14.2,3,1.7],l:[DOORX,1.9,0],s:1.1,do(){lockShown=true;sfx('unlock');}}]);
   power=false;powerT=0;sfx('down');toast('POWER CUT \u2014 door unlocked');shake=.3;
   for(let i=0;i<20;i++)emit('elec',PANEL.x+(Math.random()-.5),PANEL.y,PANEL.z+.4,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);
-  const s=guard.state;
-  if(s!=='ko'){guard.state='sleep';guard.timer=SLEEP;guard.meter=0;guard.doorWoke=false;}
 }
+function nap(){if(guard.state==='ko')return;powerT=0;guard.state='sleep';guard.timer=SLEEP;guard.meter=0;guard.doorWoke=false;guard.vx=guard.vz=0;}
 function restorePower(){
   power=true;sfx('up');toast('POWER RESTORED \u2014 door relocked');shake=.3;
   for(let i=0;i<14;i++)emit('elec',PANEL.x+(Math.random()-.5),PANEL.y,PANEL.z+.4,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);
@@ -580,7 +589,7 @@ function guardGo(tx,tz,top,dt,face,key){const g=guard;buildWalk();pathT-=dt;
 
 /* ---------- update ---------- */
 function update(dt){
-  if(pendingReset){reset();toast(lastHit==='blast'?'That was your own grenade. Back to the start':lastHit==='shock'?'Electrocuted. Back to the start':'He got you. Back to the start');return;}
+  if(pendingReset){const lane=!crossed;reset(true);toast(lane?(lastHit==='steam'?'The steam got you':'Electrocuted')+'. Back to the checkpoint':lastHit==='blast'?'That was your own grenade. Back to the start':lastHit==='shock'?'Electrocuted. Back to the start':'He got you. Back to the start');return;}
   gameT+=dt;fox.cd=Math.max(0,fox.cd-dt);fox.inv=Math.max(0,fox.inv-dt);fox.arm=Math.max(0,fox.arm-dt);jumpBuf=Math.max(0,jumpBuf-dt);
   if(throwReq){throwReq=false;throwGrenade();}
   if(interactReq){interactReq=false;interact();}
@@ -598,7 +607,7 @@ function update(dt){
   fox.vy-=G*dt;
   const xmax=doorOpen>=.5&&Math.abs(fox.z)<1.15?22:19.2;
   let nx=fox.x+fox.vx*dt;if(blocked(nx,fox.z,fox.y)){fox.vx=0;nx=fox.x;}fox.x=clamp(nx,IN.x0+.5,xmax);
-  if(!crossed&&fox.x>-19.45&&fox.grounded&&fox.y<1){crossed=true;gameT=0;ammo=Math.max(ammo,3);drawAmmo();} // the clock starts here
+  if(!crossed&&fox.x>-19.45&&fox.grounded&&fox.y<1){crossed=true;gameT=0;fox.hp=3;drawHP();ammo=Math.max(ammo,3);drawAmmo();} // the clock starts here
   let nz=fox.z+fox.vz*dt;if(blocked(fox.x,nz,fox.y)){fox.vz=0;nz=fox.z;}fox.z=fox.x>19.25?clamp(nz,-1.1,1.1):clamp(nz,-10.9,10.9);
   const ny=fox.y+fox.vy*dt;let f=-1e9;
   if(fox.vy<=0){f=Math.max(0,floorAt(fox.x,fox.z,fox.y));}
@@ -683,8 +692,10 @@ function updateGuard(dt){
   if(watching&&sees())g.meter+=dt/.4;else if(g.state==='alert'&&g.prev==='chase')g.meter=1;else g.meter=Math.max(0,g.meter-dt*1.5);
   if(g.meter>=1&&watching){sfx('alert');g.state='alert';g.timer=.75;g.prev='chase';g.vx=g.vz=0;stats.seen=(stats.seen||0)+1;} // spotted: a beat to react, then he comes for you
   {const b=Math.floor(g.anim/Math.PI);g.anim+=strideRate(spd,true)*dt;if(g.state==='chase'&&Math.floor(g.anim/Math.PI)!==b){const q=clamp(1.2-Math.hypot(fox.x-g.x,fox.z-g.z)/12,.2,1);sfx('stomp',q);splash(g.x,0,g.z,7,2);shake=Math.max(shake,.24*q);}}
-  // visuals
-  const st=g.state,ko=st==='ko',asleep=st==='sleep';MO.bearPose(dt,g,{wakeLeft:g.timer/WAKE});
+  drawGuard(dt);
+}
+function drawGuard(dt){ // what you see of him; runs in cut scenes too
+  const g=guard,st=g.state,ko=st==='ko',asleep=st==='sleep';MO.bearPose(dt,g,{wakeLeft:g.timer/WAKE});
   const cs=(st==='patrol'||st==='alert'||st==='check'||st==='return'||st==='home'||st==='search');
   cone.visible=cs;cone.geometry=power?coneGeoFull:coneGeoShort;edge.geometry=power?edgeFull:edgeShort;edgeM.color.setHex(g.meter>.05?0xffb060:0xff5a70);if(cs)shapeCone();cone.frustumCulled=false;edgeM.opacity=g.calm>0?.2:.75;coneM.opacity=g.calm>0?.07:st==='alert'?.42:.27+.05*Math.sin(g.t*4);coneM.color.setHex(g.meter>.05?0xff8a20:0xff2040);
   eyeM.color.setHex((asleep||ko)?0x2a0a08:power?0xff3020:st==='wake'?0x772010:0xffa020);
@@ -710,27 +721,28 @@ function animate(dt,t){
   cams.forEach((c,i)=>{if(power)c.rotation.y=Math.sin(t*.8+i*2)*.7;});
   pLed.color.setHex(power?0x30ff60:0xff2020);pBox.userData.set(power,.02);drawLane(dt>0?dt:0,t);beacon.visible=power&&state==='play'&&Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)>4.5;beacon.material.opacity=.11+.04*Math.sin(t*4);
   door.position.y=doorOpen*3.7;
-  lockM.color.setHex(doorOpen>0||doorUnlocked()?0x30ff80:0xff2040);
+  lockM.color.setHex((doorOpen>0||doorUnlocked())&&lockShown?0x30ff80:0xff2040);
   beyond.visible=doorOpen>0;
   pick.rotation.y=t*2;pick.position.y=3.8+Math.sin(t*3)*.12;
   updAim(t);
   // fox
   MO.foxPose(dt,fox,RUN);
-  foxG.visible=fox.inv<=0||Math.sin(t*40)>0;
+  foxG.visible=fox.inv<=0||cine.on||Math.sin(t*40)>0;
   const gy=Math.max(0,floorAt(fox.x,fox.z,fox.y+.1));foxSh.position.set(fox.x,gy+.03,fox.z);foxSh.scale.setScalar(Math.max(.4,1-(fox.y-gy)*.15));
   // chase camera: everything hangs off one smoothed point, so position and aim can't fight each other
-  const asp=innerWidth/innerHeight,sc=asp<1?1.22:1,fw=camBasis(),dtc=dt>0?dt:0;
+  const asp=innerWidth/innerHeight,sc=eye.scale(),fw=camBasis(),dtc=dt>0?dt:0;
   const a=dtc?1-Math.exp(-10*dtc):0,ay=dtc?1-Math.exp(-5*dtc):0;
   {const g=glance>.6;camAnchor.x+=((g?Math.max(fox.x,glX):fox.x)-camAnchor.x)*(glance>0?1-Math.exp(-5*dtc):a);}camAnchor.z+=((glance>.6?3:fox.z)-camAnchor.z)*(glance>0?1-Math.exp(-5*dtc):a);camAnchor.y+=(camGY-camAnchor.y)*ay;
-  const D=CAM.dist*sc,cy=Math.sin(camPitch)*D,ch=Math.cos(camPitch)*D,o=new THREE.Vector3(camAnchor.x,camAnchor.y+1.2,camAnchor.z);
+  const D=CAM.dist*sc,pt=Math.min(CAM.pMax,camPitch+.14*eye.back),cy=Math.sin(pt)*D,ch=Math.cos(pt)*D,o=new THREE.Vector3(camAnchor.x,camAnchor.y+1.2,camAnchor.z);
   const d=new THREE.Vector3(-fw[0]*ch,cy,-fw[1]*ch),tt=camClip(o,d);
   camArm=dtc?(tt<camArm?Math.max(tt,camArm+(tt-camArm)*(1-Math.exp(-16*dtc))):camArm+(tt-camArm)*(1-Math.exp(-2.6*dtc))):Math.min(camArm,tt);camArm=Math.min(camArm,tt+.05); // it may ease in, but never through a wall
-  const cp=o.clone().addScaledVector(d,camArm);cp.y+=(1-camArm)*2.6;
+  const cp=o.clone().addScaledVector(d,camArm);cp.y+=eye.climb(dtc,camClip,cp,camArm,D);
   cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,ROOM.y1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
   st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
   camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
-  camLook.set(camAnchor.x+fw[0]*2+camLead[0],camAnchor.y+1.15,camAnchor.z+fw[1]*2+camLead[1]);
+  const ah=2-.8*(1-camArm);camLook.set(camAnchor.x+fw[0]*ah+camLead[0],camAnchor.y+1.15-.8*(1-camArm),camAnchor.z+fw[1]*ah+camLead[1]);
   camera.lookAt(camLook);if(sh>.001)camera.rotateZ(sn(27,2)*sh*.16);
+  cine.apply();document.body.classList.toggle('cine',state==='play'&&(cine.on||glance>.45));
   const fv=(asp<1?66:55)+kick*7;if(Math.abs(fv-camera.fov)>.02){camera.fov=fv;camera.updateProjectionMatrix();}
   for(let i=0;i<3;i++){const v=[camera.position.x,camera.position.y,camera.position.z][i];dbg.camMin[i]=Math.min(dbg.camMin[i],v);dbg.camMax[i]=Math.max(dbg.camMax[i],v);}
   // prompt + context-sensitive USE button
@@ -759,7 +771,7 @@ let fpsN=0;
 function frame(){const n=performance.now(),el=n-last;let dt=Math.min(.05,el/1000);last=n;
   if(el>0&&el<250&&!paused)fpsN+=(1000/el-fpsN)*(fpsN?.03:1);
   if(stopT>0&&!paused){stopT-=dt;dt*=.06;}else if(slowT>0&&!paused){slowT-=dt;dt*=.28;}
-  if(state==='play'&&!paused){update(dt);clock+=dt;}else updCall(Math.min(.1,el/1000));
+  if(state==='play'&&!paused){if(cine.on){cine.update(dt);fox.vx=fox.vz=0;guard.t+=dt;drawGuard(dt);if(!power)powerT+=dt;updParts(dt);updSay(dt);if(!cine.on){jumpBuf=0;throwReq=interactReq=false;}}else update(dt);clock+=dt;}else updCall(Math.min(.1,el/1000));
   const idle=paused&&$('ov').classList.contains('title');if(idle)clock+=dt;
   animate((state==='play'&&!paused)||idle?dt:0,clock);
   if(vis)vis.render(dt,clock);else renderer.render(scene,camera);}
@@ -769,7 +781,7 @@ paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ov
 window.__foxOK=true;$('err').style.display='none';
 if(vis)setTimeout(()=>ROOF.load(renderer),400);
 renderer.setAnimationLoop(frame);
-window.__fox={win,scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
+window.__fox={cine,eye,set camYaw(v){camYaw=v},set camHold(v){camHold=v},CPS,get cp(){return cp},get glance(){return glance},win,scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
   nades,solids,barrels,WEST,ROOF,WET,FUSES,get crossed(){return crossed},laneBox,W2,get gateK(){return gateK},get dropped(){return dropped},get wetLive(){return wetLive},get wetT(){return wetT},get fuseN(){return fuseN},get said(){return sayLast},say,basis:camBasis,get camPitch(){return camPitch},get camArm(){return camArm},reset};
 </script>
 </body>

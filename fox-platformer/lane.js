@@ -1,5 +1,5 @@
 // The first half of the lane into Chapter 1: a truck across the way, two steam pipes, a flooded stretch, and a camera that shuts the door ahead of you.
-// Nothing here costs health. It teaches climbing, waiting, jumping and keeping out of a light, in that order, before the breaker boxes and the first bear.
+// Steam and water cost one health each; every obstacle you clear is a checkpoint (index.html). It teaches climbing, waiting, jumping and keeping out of a light, in that order, before the breaker boxes and the first bear.
 import * as THREE from 'three';
 import {Kit,METAL,DARK} from './props.js';
 const N=Math.PI;

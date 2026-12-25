@@ -107,9 +107,9 @@ export function play(a){
   function finish(){V.broken=true;a.endChat();a.hud(hud='');endT=3.6;B.st='gone';fox.inv=99;boom(0,1.4,0,1.5);boom(big.x*.7,1.2,big.z*.7,1.1);sfx('boom');sfx('pop');sfx('down');fx({shake:1.15,stop:.12,slow:1.3,kick:1.2,x:0,y:1.6,z:0});for(let i=0;i<9;i++)fluff(big.x+(Math.random()-.5)*2,.8+Math.random()*2.4,big.z+(Math.random()-.5)*2);show(false);toast('THE SONG HAS STOPPED');
     for(const g of bears)if(!gone(g)){release(g);g.state='sleep';g.timer=1e9;g.chip=0;g.hunt=false;g.vx=g.vz=0;}}
   function updBig(dt){B.cd-=dt;B.tm-=dt;const dx=fox.x-big.x,dz=fox.z-big.z,d=Math.hypot(dx,dz)||.01,to=Math.atan2(dx,dz);big.t+=dt;let pose='alert',sp=0;
-    if(B.st==='wait'){if(B.tm<=0){B.st='drop';B.drop=10;B.v=0;big.x=fox.x>0?-8.5:8.5;big.z=0;big.h=fox.x>0?E:W;big.motion.reset();show(true);sfx('alarm',.22);}return;}
+    if(B.st==='wait'){if(B.tm<=0){B.st='drop';B.hold=0;B.drop=10;B.v=0;big.x=fox.x>0?-8.5:8.5;big.z=0;big.h=fox.x>0?E:W;big.motion.reset();show(true);sfx('alarm',.22);if(a.show('big',[{p:[big.x*.9,2.1,7.1],l:[big.x,2.3,0],s:2.6}],{live:true}))B.hold=.75;}return;}
     if(B.st==='off'||B.st==='gone')return;
-    if(B.st==='drop'){B.v+=26*dt;B.drop=Math.max(0,B.drop-B.v*dt);if(!B.drop){B.st='roar';B.tm=1.9;fx({shake:1.15,kick:.8,stop:.05,x:big.x,y:.4,z:big.z});sfx('thud');sfx('boom',.5);for(let i=0;i<4;i++)fluff(big.x,.4,big.z);say(big,'big',2.6);chat('b1','b2');for(const g of bears)if(!gone(g)&&Math.hypot(g.x-big.x,g.z-big.z)<2){release(g);pop(g);}}}
+    if(B.st==='drop'){if(B.hold>0){B.hold-=dt;return;}B.v+=26*dt;B.drop=Math.max(0,B.drop-B.v*dt);if(!B.drop){B.st='roar';B.tm=1.9;fx({shake:1.15,kick:.8,stop:.05,x:big.x,y:.4,z:big.z});sfx('thud');sfx('boom',.5);for(let i=0;i<4;i++)fluff(big.x,.4,big.z);say(big,'big',2.6);chat('b1','b2');for(const g of bears)if(!gone(g)&&Math.hypot(g.x-big.x,g.z-big.z)<2){release(g);pop(g);}}}
     else if(B.st==='roar'){turn(to,3,dt);if(B.tm<=0){B.st='walk';B.cd=1.2;}}
     else if(B.st==='walk'){pose='patrol';turn(to,4,dt);const v=[2.6,3,3.4][V.cracks]||3.4,hid=through(),md=Math.hypot(big.x,big.z);
       if(hid&&V.cracks){ // he has learned: he comes round the music box after you, so you have to keep it between you
@@ -143,7 +143,7 @@ export function play(a){
       const warn=!on&&V.left<=WARN;if(warn&&!V.warn){sfx('creak',.35);}if(warn&&Math.ceil(V.left)!==tick){tick=Math.ceil(V.left);sfx('beep');}if(!warn)tick=0;V.warn=warn;
       if(nod>0){nod-=dt;if(nod<=0){doze=.25;toast('You\u2019re awake');}}
       else{doze=clamp(doze+(booth?-dt/.8:on?dt/SLEEPY:-dt/2.2),0,1);if(doze>=1){nod=NOD;flipping=false;a.dropAim();sfx('down');toast('You passed out');}}}
-      if(flipping){if(nearSwitch()&&nod<=0){V.flip+=dt/FLIP;if(V.flip>=1){flipping=false;V.flip=0;V.step++;sfx('unlock');sfx('clang');fx({shake:.35});toast('SWITCH '+V.step+' OF 3');if(V.step<3)chat('p'+V.step);else{chat('p3');begin(false);}}}else if(!nearSwitch()){flipping=false;V.flip=0;}}
+      if(flipping){if(nearSwitch()&&nod<=0){V.flip+=dt/FLIP;if(V.flip>=1){flipping=false;V.flip=1;sfx('clang');fx({shake:.35});const n=V.step,q=[[[13.3,3.6,2.6],[17.9,1.7,5.4]],[[-2.8,3.7,5.4],[0,1.7,10.9]],[[8.6,5,6.8],[0,3,0]]][n];a.show('switch'+n,[{p:q[0],l:q[1],s:1.3,do(){V.flip=0;V.step++;sfx('unlock');toast('SWITCH '+V.step+' OF 3');if(V.step<3)chat('p'+V.step);else{chat('p3');begin(false);}}}]);}}else if(!nearSwitch()){flipping=false;V.flip=0;}}
       updBig(dt);
       const n=Math.max(1,Math.ceil(V.left)),aw=Math.round((1-doze)*25)*4,h=V.boss?'':'<span style="color:'+(on?'#ff8fd0':V.warn?'#ffb84d':'#b9c2c9')+'">'+(on?'SONG PLAYING  ':'SONG IN  ')+n+'</span><div class="awk'+(aw<50?' lo':'')+'"><i style="width:'+aw+'%"></i></div><small>'+(booth?'SAFE':'AWAKE')+'</small>';if(h!==hud)a.hud(hud=h);},
     use(){if(nearSwitch()&&!flipping){flipping=true;V.flip=.001;sfx('fuse');}},
