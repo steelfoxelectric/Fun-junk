@@ -122,3 +122,6 @@ body.cine #mini{top:auto!important;bottom:calc(9vh + 14px + env(safe-area-inset-
 body.cine #toast{visibility:visible;top:calc(9vh + 18px + env(safe-area-inset-top));z-index:2}body.cine #hint{visibility:hidden}
 /* swings the camera round behind Fox */
 #bView{right:calc(12px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:52px;height:52px;font-size:11px;border-color:#e8ecef99;color:#e8ecef;box-shadow:none}
+/* difficulty: three to pick from, on the title and pause screens */
+#ovDf{order:3;display:flex;flex-wrap:wrap;gap:7px;width:min(330px,84vw);margin-top:12px}#ov #ovDf button{flex:1;height:40px;padding:0;font-size:13px;font-weight:700;letter-spacing:.1em;color:#aab6c4;background:rgba(10,15,26,.78);border:0;border-bottom:3px solid #ffffff2e}#ov #ovDf .on{color:#fff;background:#26344a;border-color:#ff6b3d}#ovDf small{flex-basis:100%;font-size:13px;color:#b4bfcc;text-align:left}
+@media (max-height:480px){#ovDf{margin-top:8px}#ov #ovDf button{height:34px}}

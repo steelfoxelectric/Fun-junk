@@ -34,7 +34,9 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `ryker.js` | The man at the truck (`assets/ryker.glb`, bones from `tools/rig_model.py`): asleep, waking, climbing in |
 | `crowd.js` | Chapter 5's sleepwalkers (`assets/rabbit.glb`, `beagle.glb`): each kind drawn in one go, legs swung on the graphics chip. The old simple shapes in `level5.js` show if the models don't load |
 | `tools/build_walkers.py` | Makes the three sleepwalker models from one sculpted dog and two pictures |
-| `lane.js` | The first half of the lane in Chapter 1: truck, steam, water, camera and shutter |
+| `lane.js` | The first half of the lane in Chapter 1: truck, steam and its valve, water and the sinking pallet, the two sentries |
+| `turret.js` | The Fuzz Tech sentry: a white bear head whose red eye is the searchlight. Sweeps, locks on, fires sleep darts. `makeTurret({at,dir,...})` can go in any chapter |
+| `hard.js` | The three difficulty levels (`D`) and the picker on the title and pause screens |
 | `signs.js` | Fuzz Tech's posters and the screen that watches you |
 | `things.js` | Loads the sculpted rifle, burnt bear and wagon, and swaps them in for the simple ones |
 | `props.js` | The Micro Chip Rifle, the parked cars and Fox's wagon: bevelled shapes glued into one piece per material |
@@ -102,7 +104,7 @@ Movement is momentum-based (acceleration + friction, reduced air control). **Cam
 
 ## HUD
 
-3 health pips, grenade count (starts at 3), and an objective line that updates (for example *Get through the security door* -> *Power's out - door unlocked, go!* -> *Door unlocked - go!*).
+Health pips (3 on Awake), grenade count (starts at 3 on Awake), and an objective line that updates (for example *Get through the security door* -> *Power's out - door unlocked, go!* -> *Door unlocked - go!*).
 
 ## The bear (guard)
 
@@ -363,12 +365,19 @@ Fox, Volt, the guard bears and Number One are the owner's own sculpted models in
 - The breaker must be fair to a first-time player: 1.2 s of sparks, 3.2 s safe with a flicker before they return, and the rubber mat in front of the panel is always safe.
 - Pressing USE on an exit is the finish (owner's rule). From then on nothing can touch Fox, the door opens quickly and he runs through by himself (`away` in `index.html` and `squad.js`). In Chapter 3 it starts when he reaches the open elevator; the wait for it is still dangerous.
 
+### Difficulty (`hard.js`)
+Drowsy / Awake / Wired, remembered on the device, the same choice for all chapters. Health 5 / 3 / 2, grenades +1 / 0 / -1. `D.see` is how fast bears and sentries notice, `D.gap` how long the safe moments of steam, sparks and the sinking pallet last. Awake is what everything is tuned on. New dangers should read `D` too.
+
 ### The lane, first half (Chapter 1, `lane.js`)
-Four things in a row, each teaching one move. Steam, live water, the live gate and the sparking puddle each cost 1 health of 3. Every obstacle is a checkpoint: run out of health and you start again after the last one you got past, with full health, and anything you switched off stays off (`CPS` in `index.html`). Going over the wall refills health, so the yard always starts even.
+Four things in a row, each teaching one move. Steam, live water, the live gate and the sparking puddle and a sentry's dart each cost 1 health. Every obstacle is a checkpoint: run out of health and you start again after the last one you got past, with full health, and anything you switched off stays off (`CPS` in `index.html`). Going over the wall refills health, so the yard always starts even.
 - **Truck:** crate, cab, over. **Steam:** three pipes, 1.2 s on, 1.9 s off, with a wisp before each burst. **Water:** always live; hop four pallets. A miss throws you back to the last dry place you stood.
-- **Camera:** its light loops down one side of the lane and back up the other. If it sees you, the shutter ahead drops until 3 s after it loses you. This is the first lesson in staying out of a light, before the bear.
+- **Valve:** USE on the red wheel shuts all three steam jets off for 11 s, but the sentry hears it and swings its light down onto the pipes.
+- **Sinking pallet:** the middle one goes under about 1.8 s after you land on it, and comes back up when you leave.
+- **Sentry (`turret.js`):** its light circles close to wherever Fox is. Seen for .16 s = it locks on (red, a polite line) and fires about .85 s later, then again every second while it can see him. A crate between you breaks the lock. A grenade puts it out for good (until a full restart). Running straight past should usually cost a dart, crate to crate should cost nothing: check both after touching the light, the crates or the timing.
+- **Lockdown:** when the crate drops, a second sentry on the gate wakes behind him and looks straight at him, all the way to the wall.
+- **Fuses:** 3 of the 13 are here (over the sinking pallet, under the sentry, in a corner during the lockdown). They survive a checkpoint. If any were left behind, Play again starts back in the alley.
 - The first half only asks you to move and time things. Breaker boxes come second.
-- Anything that spans the lane (the truck, everything over the shutter) must disappear while it is between the camera and Fox. `lane.js` does this. New ones need the same, and a tall solid needs `seeThrough` or the camera jams against it.
+- Anything that spans the lane (the truck, the lit screen over the old shutter frame) must disappear while it is between the camera and Fox. `lane.js` does this. New ones need the same, and a tall solid needs `seeThrough` or the camera jams against it.
 
 - When a switch does something somewhere else, show it. Cutting the power in the lane turns the camera to the gate, or out to the crate as it falls, and then comes back (`glance` in `index.html`). Everywhere else `scenes.js` does it: the yard breaker (the bear nods off, the lock turns green), Chapter 2's breaker and plans, each lock and the elevator in Chapter 3, each switch and Number One's landing in Chapter 4, each fuse in Chapter 5. The world holds still while one plays, so nothing can hurt Fox; each kind plays once per visit, and a tap skips it. `?nocut` turns them off.
 - Pipes and cables have to start and end at something. The owner is an electrician and will notice.
