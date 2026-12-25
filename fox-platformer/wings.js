@@ -1,0 +1,150 @@
+// CYBERFOX Chapter 2, either side of the back office.
+// West: a service corridor (lasers, rolling scanners, wind, then the rifle and two door guards to try it on).
+// East: the packing floor, run with the squad behind you (belts, presses, doors that drop, a sentry, the loading bay).
+// Everything costs one health, every stretch is a checkpoint, and everything here stops while the power is off.
+// Add ?office to the address for the office alone, the way it was before (the older tests use it).
+import * as THREE from 'three';
+import {Kit,PAINT,METAL,DARK} from './props.js';
+import {posters} from './signs.js';
+import {makeTurret} from './turret.js';
+import {D} from './hard.js';
+const N=Math.PI,E=N/2;
+export const HW=2.6,PW=7,X0=-72,DW=-20.2,DE=20.2,X1=67;           // half widths, west end, the office's two doors, east end
+export const CP=[[-69,0],[-58.9,0],[-46.4,0],[-33.2,-.8],[-17.6,0],[22.4,0],[40,0],[54.6,0]]; // where he starts again; from 5 on only with the plans
+const BEAM=.42,LOW=[-65.4,-44.6],CURT=-60.8,ROLL=[[-57,-48,0],[-57,-48,.5]],AIR=[-44.4,-34.4],SHELTER=[[-41,-1.2],[-37.6,1.2]];
+const BELT=[24.6,35.4],BELTS=[[-4.65,-3.2],[0,3.4],[4.65,-3.2]],PRESS=[27.2,30.2,33.2],GATES=[38,53],PSCAN=[42,50];
+export const KEYS=[[-18.2,-11.25,0],[-6.6,11.2,2]];
+export function makeWings(o){
+  const{scene,solids,fox,emit,sfx,toast,hurt,camera,board,cine,lights,resolid,sit}=o;
+  const G=new THREE.Group();scene.add(G);const W=new THREE.Group(),P=new THREE.Group(),O=new THREE.Group();G.add(W,P,O);
+  const add=(geo,m,p,x=0,y=0,z=0)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);p.add(q);return q;},BOX=new THREE.BoxGeometry(),CY=new THREE.CylinderGeometry(1,1,1,18);
+  const box=(p,m,w,h,d,x,y,z)=>{const q=add(BOX,m,p,x,y,z);q.scale.set(w,h,d);return q;};
+  const block=(x0,x1,z0,z1,top)=>{const s={x0,x1,z0,z1,top};solids.push(s);return s;};
+  const hotC=new THREE.Color(0xff3a30).multiplyScalar(2.2),ray=()=>new THREE.MeshBasicMaterial({color:hotC.clone(),toneMapped:false,transparent:true}),haze=(c,a)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:a,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+  const lampM=new THREE.MeshBasicMaterial({color:0xcfe6ff}),warm=new THREE.MeshBasicMaterial({color:0xffc890});
+  /* ---- walls that hold everything in ---- */
+  for(const s of[-1,1]){const a=s<0?-13:HW,b=s<0?-HW:13;block(X0-2,DW-.3,a,b,9);const c=s<0?-13:PW,d=s<0?-PW:13;block(DE+.4,X1+2,c,d,9);
+    block(DW-.5,DW+.32,s<0?-13:1.5,s<0?-1.5:13,9);block(DE-.6,DE+.6,s<0?-13:1.5,s<0?-1.5:13,9);}
+  block(X0-2,X0+.6,-HW,HW,9);block(X1-.2,X1+2,-PW,PW,9);
+  /* ---- the look of both halls ---- */
+  const wall=o.wallM,lk=new Kit(),pk=new Kit();
+  const shell=(p,k,a,b,w,h,lamp)=>{const L=b-a,m=(a+b)/2;for(const s of[-1,1]){box(p,wall,L,h,.3,m,h/2,s*(w+.15));k.box(METAL,L,.5,.08,0x39434f,m,.25,s*(w-.03));k.box(DARK,L,.07,.1,0xc8921c,m,.55,s*(w-.04));k.box(METAL,L,.26,.26,0x4a5560,m,h-.5,s*(w-.25));k.box(METAL,L,.12,.12,0x7a4a34,m,h-.95,s*(w-.12));}
+    box(p,wall,L,.3,w*2+.6,m,h+.15,0);for(let x=a+2.4;x<b-1;x+=5.4){k.box(METAL,.3,h,.22,0x2c343e,x,h/2,w-.08);k.box(METAL,.3,h,.22,0x2c343e,x,h/2,-w+.08);k.box(METAL,.3,.34,w*2,0x2c343e,x,h-.17,0);for(const z of w>4?[-3.4,3.4]:[0]){k.box(DARK,1.7,.1,.4,0x14181e,x+2.5,h-.32,z);box(p,lamp,1.5,.05,.24,x+2.5,h-.39,z);}}};
+  shell(W,lk,X0+.4,DW-.2,HW,5.6,lampM);shell(P,pk,DE+.5,X1,PW,6.4,warm);
+  box(W,wall,.4,5.6,5.6,X0+.5,2.8,0);box(P,wall,.4,6.4,14.4,X1-.1,3.2,0);
+  for(const[p,k,x,w,s]of[[W,lk,DW-.52,HW,-1],[P,pk,DE+.62,PW,1]])for(const q of[-1,1]){k.box(PAINT,.16,3.7,.24,0x2f6f86,x,1.85,q*1.62);if(q>0)k.box(PAINT,.16,.24,3.5,0x2f6f86,x,3.7,0);}
+  for(const[p,x,w,h]of[[W,DW-.45,HW,5.6],[P,DE+.45,PW,6.4]]){box(p,wall,.12,h-3.7,3.2,x,(h+3.7)/2,0);for(const s of[-1,1])box(p,wall,.12,h,w-1.5,x,h/2,s*(w+1.5)/2);}
+  W.add(posters([[0,-70.2,2.4,-HW+.02,0,2],[4,-66.2,2.4,HW-.02,N,2],[1,-46.6,2.4,-HW+.02,0,2],[5,-35.6,2.4,HW-.02,N,2],[6,-27.6,2.4,-HW+.02,0,2],[2,-25.2,2.4,HW-.02,N,2]],.3));
+  P.add(posters([[3,23,2.5,-PW+.02,0,2.2],[7,37,2.5,PW-.02,N,2.2],[0,45,2.5,-PW+.02,0,2.2],[4,48,2.5,PW-.02,N,2.2],[2,58,2.5,-PW+.02,0,2.2],[1,61,2.5,PW-.02,N,2.2]],.3));
+  const plate=(p,w,h,x,y,z,ry,a,b,bg='#0c1420',fg='#dfeaf4')=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d'),H=c.height;g.fillStyle=bg;g.fillRect(0,0,512,H);g.fillStyle='#ff3d5e';g.fillRect(0,0,512,H*.05);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=`bold ${H*.3}px sans-serif`;g.fillText(a,256,H*.38,480);g.font=`${H*.17}px sans-serif`;g.fillText(b,256,H*.74,480);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}),p,x,y,z);m.rotation.y=ry;};
+  plate(W,2.6,.8,-65.6,4.1,0,-E,'STAFF ENTRANCE','Please yawn quietly.');plate(W,2.6,.8,-58.2,4.1,0,-E,'SCAN ZONE','Lift your feet.');plate(W,2.6,.8,DW-.56,4.4,0,-E,'BACK OFFICE','Planning. Do not wake.');
+  plate(P,4.2,1.2,GATES[0]-.35,5.3,0,-E,'PACKING','One bear in every box. One box in every home.');plate(P,4.2,1.2,GATES[1]-.35,5.3,-4.2,-E,'SHIPPING','Three days left. Everyone sleeps on time.');
+  /* ---- lasers ---- */
+  const post=(k,x,w,ys)=>{for(const s of[-1,1]){k.box(PAINT,.24,ys.at(-1)+.3,.18,0x20262e,x,(ys.at(-1)+.3)/2,s*(w-.1));for(const y of ys)k.box(METAL,.12,.12,.08,0x9aa6b2,x,y,s*(w-.22));}k.box(DARK,.9,.02,w*2-.1,0xc8921c,x,.015,0);k.box(DARK,.7,.022,w*2-.1,0x14161a,x,.016,0);};
+  const beam=(p,w,y,m)=>{const g=new THREE.Group();p.add(g);const a=box(g,m,.045,.045,w*2-.4,0,y,0);a.layers.set(1);const h=box(g,haze(0xff2a20,.16),.26,.26,w*2-.4,0,y,0);h.layers.set(1);return g;};
+  const lowM=ray(),lows=LOW.map(x=>{post(lk,x,HW,[BEAM]);const b=beam(W,HW,BEAM,lowM);b.position.x=x;return b;});
+  const curM=ray();post(lk,CURT,HW,[.4,1,1.6,2.2]);const cur=[.4,1,1.6,2.2].map(y=>{const b=beam(W,HW,y,curM);b.position.x=CURT;return b;});
+  const roller=(p,w)=>{const g=beam(p,w,BEAM,ray()),k=new Kit();for(const s of[-1,1]){k.box(PAINT,.7,.62,.3,0xe4e9ee,0,.34,s*(w-.2));k.box(DARK,.5,.16,.32,0x10141a,0,.08,s*(w-.2));k.box(METAL,.1,.1,.1,0xff4030,0,.7,s*(w-.2));}k.build(g);return g;};
+  const rolls=ROLL.map(()=>roller(W,HW)),pr=roller(P,PW);
+  for(const[k,a,b,w]of[[lk,-57,-48,HW],[pk,42,50,PW]])for(const s of[-1,1])k.box(METAL,b-a+1.4,.05,.2,0x59636f,(a+b)/2,.03,s*(w-.2));
+  const between=(q,t,v)=>{const L=(q[1]-q[0])*2,k=((t*v+(q[2]||0)*L)%L+L)%L;return k<L/2?q[1]-k:q[0]+k-L/2;};
+  /* ---- the wind ---- */
+  const fans=[-1.25,1.25].map(z=>{lk.add(METAL,new THREE.CylinderGeometry(1,1,1,22,1,true),0x7d8894,AIR[1]+.4,4.15,z,0,0,E,.95,1.9,.95);lk.box(METAL,.1,.8,.1,0x59636f,AIR[1]+.4,5.3,z);lk.add(METAL,new THREE.TorusGeometry(1,.06,6,24),0xc8921c,AIR[1]-.55,4.15,z,0,E,0,.95,.95,1);const g=new THREE.Group(),k=new Kit();for(let i=0;i<7;i++)k.box(METAL,.05,.8,.26,0xb8c2cc,0,Math.cos(i*N*2/7)*.46,Math.sin(i*N*2/7)*.46,i*N*2/7,.5,0);k.add(DARK,CY,0x14181e,0,0,0,0,0,E,.16,.3,.16);k.build(g);g.position.set(AIR[1]-.3,4.15,z);W.add(g);return g;});
+  const gustM=haze(0xcfe8ff,.0),gust=new THREE.InstancedMesh(BOX,gustM,46),gp=Array.from({length:46},()=>[Math.random(),Math.random()*3+.2,(Math.random()-.5)*4.6,.8+Math.random()*.6]),M=new THREE.Matrix4();gust.frustumCulled=false;gust.layers.set(1);W.add(gust);
+  for(const[x,z]of SHELTER){block(x-.6,x+.6,z-1,z+1,1.7);lk.box(PAINT,1.2,1.66,2,0x55606c,x,.85,z);lk.box(METAL,1.26,.08,2.06,0x8a95a2,x,1.68,z);for(let i=0;i<4;i++)lk.box(DARK,.02,.05,1.5,0x14181e,x-.61,.5+i*.25,z);}
+  /* ---- the way into the office, the way out of it ---- */
+  const slab=(p,w,h,d,c)=>{const g=new THREE.Group(),k=new Kit();k.box(PAINT,w,h,d,c,0,h/2,0);const n=Math.max(1,Math.round(d/3));for(let i=0;i<n;i++)for(const s of[-1,1]){const z=(i+.5)*d/n-d/2;k.box(METAL,.04,h*.34,d/n*.72,0x6b7682,s*(w/2+.01),h*.68,z);k.box(METAL,.04,h*.34,d/n*.72,0x6b7682,s*(w/2+.01),h*.27,z);}k.box(DARK,w+.04,.24,d,0xc8921c,0,.12,0);k.build(g);p.add(g);return g;};
+  const inD=slab(W,.24,3.6,3,0x3c4854);inD.position.set(DW-.1,0,0);const inS={x0:DW-.5,x1:DW+.3,z0:-1.5,z1:1.5,top:9},outS={x0:DE-.6,x1:DE+.6,z0:-1.5,z1:1.5,top:9};
+  const endD=slab(P,.26,4.2,4.4,0x44505c);endD.position.set(X1-.45,0,0);const endM=new THREE.MeshBasicMaterial({color:0x30ff80});box(P,endM,.1,4.1,4.3,X1-.29,2.05,0);
+  for(const s of[-1,1])pk.box(PAINT,.3,4.6,.4,0xc8921c,X1-.5,2.3,s*2.4);pk.box(PAINT,.3,.4,5.2,0xc8921c,X1-.5,4.5,0);plate(P,3.4,.9,X1-.7,5.3,0,-E,'LOADING BAY','Mind the city.');
+  /* ---- belts and presses ---- */
+  const chev=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#15181d';x.fillRect(0,0,128,128);x.strokeStyle='#59636f';x.lineWidth=9;x.beginPath();x.moveTo(34,14);x.lineTo(84,64);x.lineTo(34,114);x.stroke();x.fillStyle='#20252c';x.fillRect(0,0,4,128);return c;})();
+  const belts=BELTS.map(([z,v])=>{const t=new THREE.CanvasTexture(chev);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set((BELT[1]-BELT[0])/1.8,2);t.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(BELT[1]-BELT[0],3.7),new THREE.MeshLambertMaterial({map:t,color:v>0?0xffe0a8:0xc4d2e0}),P,(BELT[0]+BELT[1])/2,.035,z);m.rotation.set(-E,0,v>0?0:N);for(const x of BELT)pk.add(METAL,CY,0x8a95a2,x,-.02,z,E,0,0,.12,3.7,.12);return t;});
+  for(const s of[-1,1]){block(BELT[0],BELT[1],s*2.32-.17,s*2.32+.17,.55);pk.box(PAINT,BELT[1]-BELT[0],.5,.3,0x2f6f86,30,.27,s*2.32);pk.box(METAL,BELT[1]-BELT[0]+.05,.06,.38,0xaab4be,30,.54,s*2.32);}
+  const press=PRESS.map((x,i)=>{for(const s of[-1,1]){pk.box(PAINT,.5,5.2,.34,0xb58418,x,2.6,s*2.32);pk.box(METAL,.2,5.2,.36,0x3a434e,x,2.6,s*2.32);}pk.box(PAINT,1.5,.8,5,0xb58418,x,5.3,0);const g=new THREE.Group(),k=new Kit();k.box(METAL,1.7,.5,3.5,0x9aa4ae,0,.25,0);k.box(DARK,1.72,.14,3.52,0xc8921c,0,.1,0);k.box(METAL,1.2,.3,2.6,0x59636f,0,.62,0);for(const z of[-.8,.8])k.add(METAL,CY,0xd2dae2,0,2.4,z,0,0,0,.16,3.4,.16);k.build(g);g.position.x=x;P.add(g);const l=box(P,new THREE.MeshBasicMaterial({color:0x401008}),.12,.16,.5,x-.8,4.8,0);return{g,l,x,o:i*.8,y:3.3,down:false};});
+  const PER=2.4,pressY=k=>k<.18?3.3*(1-(k/.18)**2):k<.6?0:k<1.5?3.3*(k-.6)/.9:3.3; // seconds: slams, stays, lifts, waits
+  /* ---- the stock, riding overhead ---- */
+  const toy=new THREE.Group();{const k=new Kit(),S=new THREE.SphereGeometry(1,10,8),c=0x8a5a3a,d=0xcaa47c;k.add(PAINT,S,c,0,0,0,0,0,0,.34,.4,.3);k.add(PAINT,S,d,0,-.02,.17,0,0,0,.22,.27,.17);k.add(PAINT,S,c,0,.56,0,0,0,0,.29,.27,.26);k.add(PAINT,S,d,0,.5,.2,0,0,0,.13,.1,.1);for(const s of[-1,1]){k.add(PAINT,S,c,s*.23,.78,0,0,0,0,.11,.11,.07);k.add(PAINT,S,c,s*.36,.02,.06,0,0,s*.5,.11,.26,.12);k.add(PAINT,S,c,s*.19,-.42,.1,0,0,0,.14,.2,.16);k.add(DARK,S,0xff3020,s*.1,.6,.24,0,0,0,.03,.03,.03);}k.box(METAL,.03,1.1,.03,0x8a95a2,0,1.3,0);k.build(toy);}
+  const TN=20,toys=toy.children.map(m=>{const q=new THREE.InstancedMesh(m.geometry,m.material,TN);q.frustumCulled=false;P.add(q);return q;});for(const s of[-1,1])pk.box(METAL,X1-DE-1,.12,.12,0x59636f,(X1+DE)/2,6.15,s*6.15);
+  /* ---- doors that drop, and the boxes that lift them again ---- */
+  const gates=GATES.map((x,i)=>{const g=slab(P,.34,4.5,14,0x4a5662);g.position.x=x;for(const s of[-1,1])pk.box(PAINT,.7,6.4,.3,0xc8921c,x,3.2,s*(PW-.12));const top=box(P,wall,.3,1.9,14,x,5.45,0);const led=new THREE.MeshBasicMaterial({color:0xffb040});pk.box(PAINT,.3,.9,.6,0x39434f,x-.55,1.3,5.9);box(P,led,.05,.2,.3,x-.72,1.5,5.9);pk.add(METAL,CY,0xc22a1c,x-.74,1.1,5.9,0,0,E,.09,.1,.09);return{g,top,x,led,y:4.4,k:0,lift:0,s:{x0:x-.3,x1:x+.3,z0:-PW,z1:PW,top:4.6}};});
+  // stacked stock, some of it cover from the sentry
+  const crate=(x,z,w,d,h)=>{block(x-w/2,x+w/2,z-d/2,z+d/2,h);const q=box(P,o.crateM,w,h,d,x,h/2,z);box(P,o.crateTop,w+.05,.06,d+.05,x,h,z);return q;};
+  for(const a of[[41.6,-2,1.4,3.2,1.8],[45.2,1.6,1.4,3.6,2.2],[48.8,-1.8,1.4,3.6,3],[57.4,-2.6,1.4,6.4,1],[57.4,4.6,1.4,3,1],[61.4,2.4,1.4,6.6,1],[61.4,-5.2,1.4,2.6,1],[64.6,-5.4,2.4,2.4,1.9],[64.8,5.5,2.2,2.2,1.9],[22.4,5.6,2,2,1.4],[22.4,-5.8,1.8,1.8,1]])crate(...a);
+  const sentry=makeTurret({g:P,fox,solids,emit,sfx,camera,hurt:(x,z)=>hurt(fox.x-x,fox.z-z,'dart'),at:[GATES[1]-.7,4.6,0],dir:-1,lead:1,aim:.55,forget:.7});
+  /* ---- the cage on the map table and its two switches ---- */
+  const T=o.table,cageM=haze(0xff3050,.16),cage=new THREE.Group();O.add(cage);for(const s of[-1,1]){box(cage,cageM,T.w+.7,1.7,.02,T.x,.95,T.z+s*(T.d/2+.35));box(cage,cageM,.02,1.7,T.d+.7,T.x+s*(T.w/2+.35),.95,T.z);}cage.children.forEach(m=>m.layers.set(1));
+  const keyM=KEYS.map(([x,z,y],i)=>{const k=new Kit(),s=z<0?1:-1,m=new THREE.MeshBasicMaterial({color:0xff4030});k.box(PAINT,.8,1.1,.16,0x39434f,x,y+1.4,z-s*.2);k.box(METAL,.86,.06,.24,0x8a95a2,x,y+1.98,z-s*.18);k.box(METAL,.12,.4,.1,0xc22a1c,x+.18,y+1.25,z-s*.06);k.build(O);box(O,m,.22,.22,.04,x-.18,y+1.55,z-s*.1);const h=add(new THREE.CylinderGeometry(.45,.45,3.2,18,1,true),haze(0xff5040,.13),O,x,y+1.6,z+s*.5);h.layers.set(1);return{m,h};});
+  const ends=o.sign;ends('SERVICE','#7fe4ff',2,.5,-19.86,4.2,0,E);
+  lk.build(W);pk.build(P);
+  /* ---- state ---- */
+  let t=0,cp=0,inOpen=false,inK=0,outOpen=false,wind=0,keys=[false,false],hold=-1,hk=0,away=false,endK=0,windSnd=0,calm=0,pt=0;
+  const inWest=()=>fox.x<DW-.2,inEast=()=>fox.x>DE+.5,put=(s,on)=>{const i=solids.indexOf(s);if(on&&i<0)solids.push(s);else if(!on&&i>=0)solids.splice(i,1);else return;resolid();};
+  const zap=(x,z,why)=>hurt(x,z,why);
+  function reset(full){hold=-1;hk=0;away=false;endK=0;t=0;pt=0;if(full){cp=0;keys=[false,false];inOpen=outOpen=false;sentry.repair();}
+    if(cp<4){inOpen=false;}inK=inOpen?1:0;if(cp<5)outOpen=false;put(inS,!inOpen);put(outS,!outOpen);if(sentry.alive)sentry.sleep();
+    for(const[i,g]of gates.entries()){g.k=0;g.lift=0;g.y=4.4;g.down=false;put(g.s,false);}}
+  function checkpoint(){for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&(i<5||o.plans())){cp=i;toast('CHECKPOINT');sfx('ding',.6);return;}}
+  const nearLever=()=>gates.findIndex(g=>g.y<3.6&&g.down&&Math.abs(fox.x-g.x+1)<1.7&&Math.abs(fox.z-5.9)<2),nearKey=()=>KEYS.findIndex(([x,z,y],i)=>!keys[i]&&Math.hypot(fox.x-x,fox.z-z)<2&&Math.abs(fox.y-y)<.9),nearEnd=()=>fox.x>X1-4.6&&Math.abs(fox.z)<3.2;
+  function update(dt){t+=dt;if(o.power())pt+=dt;checkpoint();const live=o.power(),f=fox,hit=f.inv<=0&&!o.away();
+    if(inOpen)inK=Math.min(1,inK+dt/1.1);if(away)endK=Math.min(1,endK+dt/1.1);
+    // the west hall
+    wind=0;if(inWest()){
+      if(live&&hit){for(const x of LOW)if(Math.abs(f.x-x)<.3&&f.y<BEAM-.06)zap(f.x<x+.01||f.vx>0?x+1:x-1,f.z,'laser');
+        if(curtain()===2&&Math.abs(f.x-CURT)<.3)zap(f.vx>=0?CURT+1:CURT-1,f.z,'laser');
+        for(const q of ROLL)if(Math.abs(f.x-between(q,pt,3.6))<.3&&f.y<BEAM-.06)zap(between(q,pt,3.6)+(f.x<between(q,pt,3.6)?1:-1),f.z,'laser');}
+      const per=2.3+1.9*D.gap,k=pt%per;const on=live&&k<2.3?Math.min(1,k/.35)*Math.min(1,(2.3-k)/.3):0;calm=on;
+      if(f.x>LOW[1]-.8&&f.x<AIR[1]+.2){if(on>.5&&(windSnd-=dt)<0){windSnd=1.1;sfx('steam',.5);}
+        const lee=SHELTER.some(([x,z])=>f.x<x&&f.x>x-2.4&&Math.abs(f.z-z)<1.05&&f.y<1.5);if(on&&!lee)wind=-10.8*on;}}
+    // the packing floor
+    if(inEast()){
+      const b=beltAt();wind=b;
+      for(const q of press){const k=(pt+q.o)%PER,y=pressY(k),was=q.y;q.y=y;if(live&&was>.4&&y<=.4){sfx('stomp',Math.max(.2,1.2-Math.abs(f.x-q.x)/16));o.fx({shake:Math.max(0,.3-Math.abs(f.x-q.x)*.03)});}
+        if(live&&hit&&f.inv<=0&&y<1.3&&k<.75&&Math.abs(f.x-q.x)<1.05&&Math.abs(f.z)<2)zap(q.x+(f.x<q.x?1:-1),f.z,'press');}
+      const px=between(PSCAN,pt,4.4);if(live&&f.inv<=0&&!o.away()&&Math.abs(f.x-px)<.3&&f.y<BEAM-.06)zap(px+(f.x<px?1:-1),f.z,'laser');
+      if(o.plans())for(const[i,g]of gates.entries()){if(!g.down&&f.x>(i?GATES[0]+.6:DE+1.4)&&f.x<g.x){g.down=true;g.k=0;sfx('door');toast('LOCKDOWN. The doors are dropping');}
+        if(g.down&&!g.lift){g.k=Math.min(1,g.k+dt/((i?10:4.6)*D.gap));g.y=4.4*(1-g.k);if(g.k>=1&&!g.said){g.said=true;sfx('clang');}if(g.y<1.45&&!(Math.abs(f.x-g.x)<.75)&&!solids.includes(g.s))put(g.s,true);if(Math.abs(f.x-g.x)<.75&&!solids.includes(g.s))g.k=Math.min(g.k,.62);}
+        if(g.lift){g.y=Math.min(4.4,g.y+dt*3.4);if(g.y>1.7)put(g.s,false);if(f.x>g.x+1.6){g.lift=0;g.k=1-g.y/4.4;}}else if(g.y>0)g.said=false;}
+      const near=f.x>GATES[0]-1.5&&f.x<GATES[1]+(sentry.locked?.5:-1);if(live&&near&&sentry.mode==='sleep')sentry.wake(.15);else if((!near||!live)&&sentry.alive&&sentry.mode!=='sleep')sentry.nap();}
+    const a=pt*2.1;sentry.update(dt,{x:Math.max(39.5,Math.min(51,f.x+1.4+2*Math.sin(a))),z:f.z*.75+2*Math.sin(a*.63),range:18,fast:6}); // it leans towards him: running past always costs, crate to crate is free
+    // holding a switch
+    if(hold>=0){const ok=hold<9?nearKey()===hold:nearLever()===hold-10;if(!ok){hold=-1;hk=0;}else if((hk+=dt/(hold<9?1.6:1.3))>=1){if(hold<9){keys[hold]=true;sfx('unlock');toast(keys.every(Boolean)?'MAP TABLE OPEN':'SWITCH 1 OF 2');if(keys.every(Boolean))cine.play('cage',[{p:[-1.6,3.4,4.6],l:[T.x,1.1,T.z],s:1.1}]);}else{gates[hold-10].lift=1;sfx('door');}hold=-1;hk=0;}}
+  }
+  const beltAt=()=>{if(!o.power()||fox.y>.2||fox.x<BELT[0]||fox.x>BELT[1])return 0;for(const[z,v]of BELTS)if(Math.abs(fox.z-z)<1.95)return v;return 0;};
+  function curtain(){const per=1.5+1.4*D.gap,k=pt%per;return!o.power()?0:k<1.5?2:k>per-.45?1:0;}
+  const v3=new THREE.Vector3();
+  function draw(T0,f){const c=camera.position,w=c.x<DW+1||fox.x<DW+3,e=c.x>DE-6;W.visible=w||inK>0&&c.x<-6;P.visible=e||outOpen;O.visible=c.x>-24&&c.x<24;
+    inD.position.y=inK*3.65;endD.position.y=endK*4.1;const live=o.power();
+    if(W.visible){const s=.75+.25*Math.sin(T0*13);for(const b of lows)b.visible=live;lowM.opacity=s;const q=curtain();for(const b of cur)b.visible=q===2||q===1&&Math.sin(T0*60)>.2;curM.opacity=q===2?1:.35;
+      rolls.forEach((b,i)=>{b.position.x=between(ROLL[i],pt,3.6);b.children[0].visible=b.children[1].visible=live;});for(const g of fans)g.rotation.x+=(.02+.5*calm);
+      gustM.opacity=.26*calm;gust.visible=calm>.02;if(gust.visible){gp.forEach(([k,y,z,l],i)=>{const u=((T0*1.25*l+k)%1);M.makeScale(1.1*l,.014,.014).setPosition(AIR[1]-u*11,y,z);gust.setMatrixAt(i,M);});gust.instanceMatrix.needsUpdate=true;}}
+    if(P.visible){belts.forEach((x,i)=>{x.offset.x=-(pt*Math.abs(BELTS[i][1])/1.8)%1;});for(const q of press){const k=(pt+q.o)%PER;q.g.position.y=.12+pressY(k);q.g.visible=!(c.x<q.x+1.4&&fox.x>q.x+.6);q.l.material.color.setHex(live&&k>PER-.55&&Math.sin(T0*40)>0?0xff4020:k<.75?0xff4020:0x401008);}
+      pr.position.x=between(PSCAN,pt,4.4);pr.children[0].visible=pr.children[1].visible=live;for(const g of gates){g.g.position.y=g.y;g.g.visible=g.top.visible=!(c.x<g.x+.5&&fox.x>g.x-.4); // out of the way once it is between the camera and Fox
+        g.led.color.setHex(g.lift?0x30ff80:g.down?(Math.sin(T0*10)>0?0xff4020:0x401008):0xffb040);}
+      const L=X1-DE-2;for(let i=0;i<TN;i++){const s=i%2?1:-1,x=DE+1+(((i>>1)/(TN/2)*L+pt*.9)%L);M.makeRotationY(s>0?N+.5:-.5+Math.sin(T0+i)*.05).setPosition(x,4.35+Math.sin(T0*1.4+i)*.03,s*6.15);for(const q of toys)q.setMatrixAt(i,M);}for(const q of toys)q.instanceMatrix.needsUpdate=true;}
+    endM.color.setHex(endK>0?0x30ff80:0x0a2014);sentry.draw(P.visible&&c.x>34&&c.x<62&&!(c.x<GATES[1]&&fox.x>GATES[1]+.5),T0);
+    cage.visible=live&&!keys.every(Boolean);cageM.opacity=.13+.05*Math.sin(T0*5);KEYS.forEach((_,i)=>{keyM[i].m.color.setHex(keys[i]?0x30ff80:0xff4030);keyM[i].h.visible=live&&!keys[i];});
+    // the two room lights come along
+    const[a,b]=lights,h=o.home;if(fox.x<DW-1.5){a.color.setHex(0x9fd0ff);a.position.set(fox.x+4.5,3.9,-1);b.color.setHex(0xff7a50);b.position.set(fox.x-6,3.6,1);}else if(fox.x>DE+1.5){a.color.setHex(0xffc890);a.position.set(fox.x+5,4.6,-2.5);b.color.setHex(0xff5040);b.position.set(fox.x-7,4.4,3);}else h();
+    if(fox.x<DW-1.5||fox.x>DE+1.5){a.intensity=48*f;b.intensity=30*f;}
+  }
+  function goal(){const n=keys.filter(Boolean).length,x=fox.x,g=gates.find(g=>g.x>x&&g.down&&g.y<1.5);
+    if(away)return['out','You\u2019re out',''];
+    if(x<-59.8)return['w1','Get in through the service corridor','Jump the low beam. Wait for the tall ones to blink off'];
+    if(x<-46.8)return['w2','Scanners','They roll at you. Jump over them'];
+    if(x<-34)return['w3','Get past the fans','Hide behind something when they blow'];
+    if(x<DW&&!inOpen)return o.rifle()?['w5','Two guards on the door','Chip one of them. He hugs the other']:['w4','Pick up the Micro Chip Rifle','In the lit case'];
+    if(x<DW+1)return['w6','Door\u2019s open','Go in quietly'];
+    if(!o.plans()&&n<2&&o.rifle())return['k'+n,'Unlock the map table','Switches: '+n+' of 2. One behind the server racks, one up on the gallery'];
+    if(o.plans()&&x>DE-.4){if(x>GATES[1]+.4)return['e4','Get to the loading bay',''];if(g)return['e9','The door is shut','The red switch on the right lifts it again'];if(x<BELT[1])return['e1','Run. The doors are dropping','The middle belt is fast. So are the presses'];if(x<GATES[0])return['e2','Run. The doors are dropping',''];return sentry.locked?['e5','Get behind something','Or keep running']:['e3','Get through before it shuts','Jump the scanner. Stay out of the light'];}
+    return null;}
+  reset(true);
+  return{reset,update,draw,goal,sentry,gates,press,KEYS,CP,get cp(){return cp;},set cp(v){cp=v;},get wind(){return wind;},get inOpen(){return inOpen;},get keys(){return keys;},set keys(v){keys=v;},get end(){return endK;},get calm(){return calm;},
+    curtain,roll:i=>between(ROLL[i],pt,3.6),pscan:()=>between(PSCAN,pt,4.4),get bar(){return hold>=0?hk:-1;},
+    openIn(){if(inOpen)return;inOpen=true;put(inS,false);sfx('door');cine.play('inD',[{p:[-26.4,3.3,1.4],l:[DW,2,0],s:1,do(){toast('The door is open');}}]);},
+    openOut(){if(!outOpen){outOpen=true;put(outS,false);}},blast(x,z){if(sentry.hit(x,z))toast('Sentry down');},
+    caged:()=>!keys.every(Boolean),axis:()=>fox.x<DW-1||fox.x>DE+1?E:undefined,hall:()=>fox.x<DW-1||fox.x>DE+1,
+    // USE: true when it was something of ours
+    use(){const k=nearKey();if(k>=0){if(!o.power()){toast('No power');sfx('deny');}else if(hold!==k){hold=k;hk=0;sfx('fuse');}return true;}const l=nearLever();if(l>=0){if(hold!==l+10){hold=l+10;hk=0;sfx('fuse');}return true;}if(o.plans()&&nearEnd()){away=true;sfx('door');toast('DOOR OPENING');o.leave();return true;}return false;},
+    prompt(){if(hold>=0)return['',false];if(nearKey()>=0)return[o.power()?'USE: throw the switch':'No power',o.power()];if(nearLever()>=0)return['USE: lift the door',true];if(o.plans()&&nearEnd()&&!away)return['USE: open the bay door',true];return null;}};
+}

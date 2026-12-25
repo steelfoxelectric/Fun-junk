@@ -35,6 +35,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `crowd.js` | Chapter 5's sleepwalkers (`assets/rabbit.glb`, `beagle.glb`): each kind drawn in one go, legs swung on the graphics chip. The old simple shapes in `level5.js` show if the models don't load |
 | `tools/build_walkers.py` | Makes the three sleepwalker models from one sculpted dog and two pictures |
 | `lane.js` | The first half of the lane in Chapter 1: truck, steam and its valve, water and the sinking pallet, the two sentries |
+| `wings.js` | Chapter 2 either side of the office: the corridor in, the packing floor out, checkpoints, doors, belts, presses, the map table's switches. `?office` = the office alone |
 | `turret.js` | The Fuzz Tech sentry: a white bear head whose red eye is the searchlight. Sweeps, locks on, fires sleep darts. `makeTurret({at,dir,...})` can go in any chapter |
 | `hard.js` | The three difficulty levels (`D`) and the picker on the title and pause screens |
 | `signs.js` | Fuzz Tech's posters and the screen that watches you |
@@ -171,6 +172,14 @@ Finishing the door shows **Level Complete** (route used, time, grenades thrown, 
 - `window.__fox` is a small debug hook used by the test harness to read state.
 
 ## Chapter 2: The Back Office (built Dec 23)
+
+**Made bigger Dec 25 (`wings.js`).** Order: service corridor, office, packing floor, loading bay. Every stretch is a checkpoint; every hazard costs one health.
+1. Low laser (jump), four tall beams that blink (wait), two scanners that roll along the floor (jump), two fans that blow him back (shelter behind the two crates, move in the calm).
+2. The rifle on its own, with two door guards to try it on. One chip takes both and opens the door. Out of chips with the door still shut: the case has one more. A grenade works too.
+3. Office: the map table is caged. Two switches (behind the server racks, up on the gallery), each held 1.6 s. The office bears do not move until the door opens.
+4. After the plans: conveyor belts (middle fast with three presses, sides run backwards and are safe), a door that drops, a scanner, the sentry, a second door, the loading bay. A shut door has a red switch on the right that lifts it.
+- The sentry here is stricter than the one in the alley: it aims ahead of a running Fox (`lead`), fires sooner (`aim`) and gives up sooner behind cover (`forget`). Measured: running past costs one or more, crate to crate about none. If the crates move, measure again: the one nearest the sentry has to be tall.
+- Dying keeps the bears already dealt with, the switches and at least two chips.
 
 Where Fuzz Tech Industries does its planning. Four bears, one of them the captain (red cap). Fox borrows Volt's **Micro Chip Rifle** (it used to be called the chipper; a new player could not tell what that was). It lies in a lit case with its name on it, straight ahead of where you start.
 
