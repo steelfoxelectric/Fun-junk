@@ -18,7 +18,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
 
 const LV=await import({3:'./level3.js',4:'./level4.js',5:'./level5.js'}[document.documentElement.dataset.level]||'./level2.js'),C3=LV.ID===3,C4=LV.ID===4,OUT=!!LV.AREA; // OUT: an outdoor level, with its own size and no walls or door from here
-const WM=LV.WINGS?await import(C3?'./wings3.js':C4?'./wings4.js':'./wings.js'):null,WIDE=!!WM,W2=WIDE&&!C3&&!C4,W3=WIDE&&C3,W4=WIDE&&C4,E2=W2||W4,{CP:WCP,X0:WX0,X1:WX1}=WM||{};let WG=null; // what Chapters 2, 3 and 4 have either side of the room (wings.js, wings3.js, wings4.js). E2: he can walk on past the room's east wall
+const WM=LV.WINGS&&!OUT?await import(C3?'./wings3.js':C4?'./wings4.js':'./wings.js'):null,WIDE=!!WM,W2=WIDE&&!C3&&!C4,W3=WIDE&&C3,W4=WIDE&&C4,E2=W2||W4,{CP:WCP,X0:WX0,X1:WX1}=WM||{};let WG=null; // what Chapters 2, 3 and 4 have either side of the room (wings.js, wings3.js, wings4.js). E2: he can walk on past the room's east wall
 let RU=null; // Chapter 4 brings its own rules (level4.js); empty in the others
 
 /* ---------- tuning ---------- */
@@ -254,7 +254,7 @@ let away=false,awayT=0; // USE on the exit, or reaching the open elevator: from 
 function hurtFox(ax,az,why='bear'){
   if(away||fox.inv>0||state!=='play')return;
   fox.hp--;fox.inv=1.8;sfx(why==='blast'?'hurt':'zap');lastHit=why;if(why!=='x')stats.hits=(stats.hits||0)+1;
-  const dx=fox.x-ax,dz=fox.z-az,d=Math.hypot(dx,dz)||1;const J=['laser','press','jack','ride','train','wave','song','beam','bolt','tick','bars'].includes(why)?6.5:why==='dart'?4:11;fox.vx=dx/d*J;fox.vz=dz/d*J;fox.vy=J<11?3:5;fox.grounded=false;
+  const dx=fox.x-ax,dz=fox.z-az,d=Math.hypot(dx,dz)||1;const J=['laser','press','jack','ride','train','wave','song','beam','bolt','tick','bars','van','drone','live'].includes(why)?6.5:why==='dart'?4:11;fox.vx=dx/d*J;fox.vz=dz/d*J;fox.vy=J<11?3:5;fox.grounded=false;
   $('dmg').style.opacity=1;setTimeout(()=>$('dmg').style.opacity=0,120);shake=.5;drawHP();
   endAim(false);
   if(fox.hp<=0){pendingReset=true;losses++;}
@@ -314,7 +314,7 @@ function updObjective3(){
   else if(open_()===3)setObj('call','Call the elevator','Far end of the hall. It will wake everyone');
   else setObj('find'+open_()+(songOn()?1:0),'Find a way upstairs',songOn()?(W3?'Locks: ':'Elevator locks: ')+open_()+' of 3. One in each bedroom':'They are up. Stay out of sight');
 }
-function reset(keep){cine.stop();const kept=WIDE&&keep?keepSquad():null;
+function reset(keep){cine.stop();const kept=(WIDE||LV.WINGS)&&keep?keepSquad():null;
   Object.assign(fox,{x:START.x,y:0,z:START.z,vx:0,vy:0,vz:0,ry:Math.PI/2,inv:0,cd:0,hp:maxHp=D.hp,grounded:true});endAim(false);
   MO.reset();for(const g of bears){resetBear(g);g.said='patrol';g.dorm=undefined;}
   for(const n of nades)scene.remove(n.g,n.s);nades.length=0;
@@ -325,11 +325,9 @@ function reset(keep){cine.stop();const kept=WIDE&&keep?keepSquad():null;
   ammo=2+D.ammo;chips=0;hasRifle=false;caseRifle.visible=true;spare.visible=true;copy=0;copying=plans=false;popped=0;power=true;powerT=0;doorOpen=0;doorOpening=away=false;awayT=0;objKey='';
   hitsBefore=keep?hitsBefore+(stats.hits||0):0;if(!keep||!(C3||RU||WIDE)){gameT=0;hitsBefore=0;}stats={thrown:0,shots:0,hits:0};
   // Chapter 3: he already has the rifle, and after a knockout the locks he opened stay open
-  if(RU){hasRifle=true;chips=LV.CHIPS;caseRifle.visible=false;if(!keep)introT=1.2;RU.reset(keep);}
+  if(RU){hasRifle=true;chips=LV.CHIPS;caseRifle.visible=false;if(!keep)introT=1.2;RU.reset(keep);if(!WIDE&&kept)restore(kept);}
   if(WIDE){WG.reset(!keep);const n=WG.cp,s=kept;Object.assign(fox,{x:WCP[n][0],z:WCP[n][1]});if(!keep)introT=0;
-    if(s){hasRifle=s.hasRifle;caseRifle.visible=!hasRifle;spare.visible=s.spare;ammo=Math.max(ammo,s.ammo);for(const g of bears)if(s.out.includes(g.i)){g.state=g.said='out';popped++;for(const m of[g.root,g.cone,g.spEx,g.spQ,g.spZ,g.stars,g.sh,g.cnt])m.visible=false;}
-      if(hasRifle)chips=Math.max(s.chips,Math.min(2,Math.ceil(left()/2)));
-      if(W2&&n>=5){plans=true;lockShown=true;doorOpen=1;WG.openOut();let k=0;for(const g of bears)if(!gone(g)){g.hunt=true;g.x=4+(k%2)*3;g.z=-3+(k>>1)*5;g.state=g.said='wake';g.timer=1.6+k++*.8;g.woke=true;}}}}
+    if(s){restore(s);      if(W2&&n>=5){plans=true;lockShown=true;doorOpen=1;WG.openOut();let k=0;for(const g of bears)if(!gone(g)){g.hunt=true;g.x=4+(k%2)*3;g.z=-3+(k>>1)*5;g.state=g.said='wake';g.timer=1.6+k++*.8;g.woke=true;}}}}
   if(C3){hasRifle=true;if(!kept)chips=CHIPS;caseRifle.visible=false;if(!keep){locks=[false,false,false];introT=1.2;}songT=keep?0:-4;lift=-1;ci=0;for(const g of bears)if(!g.boss&&!gone(g)){g.state=g.said='sleep';g.timer=1e9;}}hud0();
   pendingReset=false;state='play';$('ov').style.display='none';shake=0;aimK=0;recoil=0;
   eye.reset();camYaw=Math.PI/2;camPitch=CAM.pitch;camArm=1;camHold=0;camGY=0;camLead[0]=camLead[1]=0;camAnchor.set(fox.x,fox.y,fox.z);camLook.set(fox.x+2,1,fox.z);
@@ -342,7 +340,11 @@ const wayIn=()=>{try{const w=localStorage.getItem('foxPath');return (w?w==='powe
 const hud0=()=>{songHud='';if(!C3&&!RU)$('fuses').textContent='';};
 // Chapters 2 and 3: what he keeps when he starts again from a checkpoint
 const keepSquad=()=>({chips:chips+loose.length+bears.filter(g=>g.chip>0).length,ammo,hasRifle,plans,spare:spare.visible,out:bears.filter(gone).map(g=>g.i)});
-const dorm=g=>WIDE&&WG.dorm(g); // nobody we could meet yet: not drawn, not moving
+function restore(s){hasRifle=s.hasRifle;caseRifle.visible=!hasRifle;spare.visible=s.spare;ammo=Math.max(ammo,s.ammo);for(const g of bears)if(s.out.includes(g.i)){g.state=g.said='out';popped++;for(const m of[g.root,g.cone,g.spEx,g.spQ,g.spZ,g.stars,g.sh,g.cnt])m.visible=false;}
+  if(hasRifle)chips=Math.max(s.chips,Math.min(2,Math.ceil(left()/2)));}
+// how high the camera may go: under the ceiling of the place the camera itself is in. He can be through a doorway while it is still in the low hall behind him
+const camTop=x=>{if(!WIDE)return ROOM.y1;const h=W4?(x>20?8.5:6):W3?6:4.7;if(WG.hall())return h;const k=clamp(Math.min(x+20.4,W4?9:20.3-x)/2,0,1);return h+(ROOM.y1-h)*k;};
+const dorm=g=>WIDE?WG.dorm(g):!!(RU&&RU.dorm)&&RU.dorm(g); // nobody we could meet yet: not drawn, not moving
 function win(){
   state='win';winMenu(LV.ID);endAim(false);endChat();clearInput();call(LV.CALL.map(k=>k==='cust'?wayIn():k),()=>{$('ov').style.display='flex';sfx('win');});
   $('ovT').textContent='CHAPTER '+LV.ID+' COMPLETE';$('ovT').style.color='';const all=popped===bears.length,ok=!(stats.hits||hitsBefore),n=1+all+ok;let best=0;
@@ -554,7 +556,7 @@ function pop(g){if(gone(g))return;g.state='out';popped++;g.root.visible=false;g.
   sfx('pop');sfx('thud',.8);shake=Math.max(shake,.35*clamp(1.3-Math.hypot(fox.x-g.x,fox.z-g.z)/14,.2,1));}
 /* ---------- bears find their own way round racks and crates ---------- */
 const OX=OUT||WIDE?AREA.x0+.25:-19.25,OZ=OUT?AREA.z0+.25:-10.75,GX=OUT||WIDE?Math.round((AREA.x1-AREA.x0)*2):78,GZ=OUT?Math.round((AREA.z1-AREA.z0)*2):44,gX=i=>OX+i*.5,gZ=j=>OZ+j*.5,walk=new Uint8Array(GX*GZ),dist=new Int16Array(GX*GZ),queue=new Int32Array(GX*GZ);let walkN=-1;
-const noBear=(x,z)=>C4&&(LV.BOOTHS.some(([bx,s])=>Math.abs(x-bx)<1.7&&z*s>7.6)||W4&&WG.noBear(x,z)); // the inside of a booth
+const noBear=(x,z)=>LV.NOBEAR?LV.NOBEAR(x,z):C4&&(LV.BOOTHS.some(([bx,s])=>Math.abs(x-bx)<1.7&&z*s>7.6)||W4&&WG.noBear(x,z)); // the inside of a booth
 function buildWalk(){const n=solids.length;if(walkN===n)return;walkN=n;for(let j=0;j<GZ;j++)for(let i=0;i<GX;i++){const x=gX(i),z=gZ(j);let ok=(OUT||E2||x<18.7+DX)&&!noBear(x,z)?1:0;for(const s of solids)if(x>s.x0-.5&&x<s.x1+.5&&z>s.z0-.5&&z<s.z1+.5){ok=0;break;}walk[j*GX+i]=ok;}}
 function cellNear(x,z){const ci=clamp(Math.round((x-OX)*2),0,GX-1),cj=clamp(Math.round((z-OZ)*2),0,GZ-1);let b=-1,bd=1e9;for(let j=Math.max(0,cj-6);j<=Math.min(GZ-1,cj+6);j++)for(let i=Math.max(0,ci-6);i<=Math.min(GX-1,ci+6);i++)if(walk[j*GX+i]){const d=(gX(i)-x)**2+(gZ(j)-z)**2;if(d<bd){bd=d;b=j*GX+i;}}return b;}
 function clearWalk(ax,az,bx_,bz){const n=Math.ceil(Math.hypot(bx_-ax,bz-az)/.2);for(let k=1;k<=n;k++){const x=ax+(bx_-ax)*k/n,z=az+(bz-az)*k/n;if(noBear(x,z))return false;for(const s of solids)if(x>s.x0-.45&&x<s.x1+.45&&z>s.z0-.45&&z<s.z1+.45)return false;}return true;}
@@ -567,7 +569,7 @@ function goTo(g,tx,tz,top,dt,face,key){buildWalk();g.pathT-=dt;if(g.jolt>0){g.sp
   const dx=g.way[0]-g.x,dz=g.way[1]-g.z,d=Math.hypot(dx,dz);if(g.jolt>0)g.sp=0;g.sp+=(top-g.sp)*Math.min(1,3.2*dt);const v=Math.min(g.sp,d/dt);if(d>.02){g.vx=dx/d*v;g.vz=dz/d*v;g.x+=g.vx*dt;g.z+=g.vz*dt;face(Math.atan2(dx,dz),11);}return v;}
 /* ---------- update ---------- */
 function update(dt){
-  if(pendingReset){reset(true);toast(lastHit==='blast'&&!WIDE?'That was your own grenade. Back to the start':WIDE?(WG.cp?(WG.WHY[lastHit]||'He got you')+'. Back to the checkpoint':'Back to the start'):RU&&RU.V.step?LV.KEEP||'They got you. The switches stay off':C3&&open_()?'They got you. Your locks stay open':'He got you. Back to the start');return;}
+  if(pendingReset){reset(true);toast(lastHit==='blast'&&!WIDE?'That was your own grenade. Back to the start':WIDE?(WG.cp?(WG.WHY[lastHit]||'He got you')+'. Back to the checkpoint':'Back to the start'):RU&&RU.wing?RU.why(lastHit):RU&&RU.V.step?LV.KEEP||'They got you. The switches stay off':C3&&open_()?'They got you. Your locks stay open':'He got you. Back to the start');return;}
   gameT+=dt;fox.cd=Math.max(0,fox.cd-dt);fox.inv=Math.max(0,fox.inv-dt);fox.arm=Math.max(0,fox.arm-dt);jumpBuf=Math.max(0,jumpBuf-dt);
   if(throwReq){throwReq=false;if(!RU||!RU.frozen())throwGrenade();}
   if(interactReq){interactReq=false;interact();}
@@ -734,7 +736,7 @@ function animate(dt,t){
   const sd=(asp<1?1:1.15)*aimK,d=camD.set(-fw[0]*ch-fw[1]*sd,cy,-fw[1]*ch+fw[0]*sd),tt=camClip(o,d);
   camArm=dtc?(tt<camArm?Math.max(tt,camArm+(tt-camArm)*(1-Math.exp(-16*dtc))):camArm+(tt-camArm)*(1-Math.exp(-2.6*dtc))):Math.min(camArm,tt);camArm=Math.min(camArm,tt+.05); // it may ease in, but never through a wall
   const cp=camP.copy(o).addScaledVector(d,camArm);cp.y+=eye.climb(dtc,camClip,cp,camArm,D)*(1-aimK);
-  cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,WIDE&&WG.hall()?(W4?WG.top():W3?6:4.7):ROOM.y1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
+  cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,camTop(cp.x));cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
   st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
   camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
   const ah=2-.8*(1-camArm);camLook.set(camAnchor.x+fw[0]*ah+camLead[0],camAnchor.y+1.15-.8*(1-camArm),camAnchor.z+fw[1]*ah+camLead[1]);
