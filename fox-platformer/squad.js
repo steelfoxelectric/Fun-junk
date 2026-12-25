@@ -18,7 +18,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
 
 const LV=await import({3:'./level3.js',4:'./level4.js',5:'./level5.js'}[document.documentElement.dataset.level]||'./level2.js'),C3=LV.ID===3,C4=LV.ID===4,OUT=!!LV.AREA; // OUT: an outdoor level, with its own size and no walls or door from here
-const WM=LV.WINGS?await import(C3?'./wings3.js':'./wings.js'):null,WIDE=!!WM,W2=WIDE&&!C3,W3=WIDE&&C3,{CP:WCP,X0:WX0,X1:WX1}=WM||{};let WG=null; // what Chapters 2 and 3 have either side of the room (wings.js, wings3.js)
+const WM=LV.WINGS?await import(C3?'./wings3.js':C4?'./wings4.js':'./wings.js'):null,WIDE=!!WM,W2=WIDE&&!C3&&!C4,W3=WIDE&&C3,W4=WIDE&&C4,E2=W2||W4,{CP:WCP,X0:WX0,X1:WX1}=WM||{};let WG=null; // what Chapters 2, 3 and 4 have either side of the room (wings.js, wings3.js, wings4.js). E2: he can walk on past the room's east wall
 let RU=null; // Chapter 4 brings its own rules (level4.js); empty in the others
 
 /* ---------- tuning ---------- */
@@ -30,8 +30,8 @@ const CHIP_TIME=8,HEAD_TIME=3,JOLT=.95,CHIPS=2,CHIP_REACH=13,COPY_TIME=4;
 const SONG=11,AWAKE=7.5,UNLOCK=2.2,LIFT=W3?WM.LIFT:13; // Chapter 3: how long the lullaby plays, how long they are up, seconds per lock, seconds until the elevator comes
 const {START,SQUAD,CASE,SPARE}=LV;
 const DOORX=W3?WM.LIFTX:19.95,DX=DOORX-19.95;
-const AREA=LV.AREA||{x0:WIDE?WX0+.9:-19.5,x1:W2?WX1:19.2+DX,z0:-10.9,z1:10.9}; // where Fox can stand
-const ROOM=OUT?{x0:AREA.x0-.2,x1:AREA.x1+.3,z0:AREA.z0-.5,z1:AREA.z1+.5,y0:.5,y1:10}:{x0:WIDE?WX0+.9:-19.7,x1:W2?WX1-.7:19.5+DX,z0:-11.5,z1:11.5,y0:.5,y1:7};
+const AREA=LV.AREA||{x0:WIDE?WX0+.9:-19.5,x1:E2?WX1:19.2+DX,z0:-10.9,z1:10.9}; // where Fox can stand
+const ROOM=OUT?{x0:AREA.x0-.2,x1:AREA.x1+.3,z0:AREA.z0-.5,z1:AREA.z1+.5,y0:.5,y1:10}:{x0:WIDE?WX0+.9:-19.7,x1:E2?WX1-.7:19.5+DX,z0:-11.5,z1:11.5,y0:.5,y1:7};
 /* ---------- renderer / scene ---------- */
 const canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:devicePixelRatio<2,powerPreference:'high-performance'});
@@ -40,7 +40,7 @@ const scene=new THREE.Scene();
 const BG=0x07060d;
 scene.background=new THREE.Color(BG);
 scene.fog=new THREE.Fog(BG,22,55);
-const camera=new THREE.PerspectiveCamera(55,1,.1,120);
+const camera=new THREE.PerspectiveCamera(55,1,.1,W4?180:120);
 const hemi=new THREE.HemisphereLight(0x7b8ccf,0x1b1226,1.0);scene.add(hemi);
 if(LV.LOOK&&LV.LOOK.hemi)hemi.color.setHex(LV.LOOK.hemi);
 const sun=new THREE.DirectionalLight(LV.LOOK&&LV.LOOK.sun||0xaab6ff,.8);sun.position.set(-6,14,8);scene.add(sun);
@@ -70,7 +70,7 @@ function tex(txt,col,w=256,h=64,bg='rgba(0,0,0,0)'){
 }
 function sign(txt,col,w,h,x,y,z,ry){
   const m=new THREE.MeshBasicMaterial({map:tex(txt,col,256,64,'rgba(6,4,14,.85)'),toneMapped:false});signs.push(m);
-  const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry;scene.add(o);
+  const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry;scene.add(o);return o;
 }
 // wall screens and company posters
 function board(w,h,x,y,z,ry,draw,cw=512){const c=document.createElement('canvas');c.width=cw;c.height=Math.round(cw*h/w);draw(c.getContext('2d'),c.width,c.height);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const m=new THREE.MeshBasicMaterial({map:t});signs.push(m);const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry;scene.add(o);const sd=Math.abs(Math.sin(ry))>.5;bx(sd?.06:w+.16,h+.16,sd?w+.16:.06,metal,x-Math.sin(ry)*.05,y,z-Math.cos(ry)*.05);}
@@ -80,7 +80,7 @@ const wayN=WIDE?neonMat(0x19a8d0,.55):null; // softer round a doorway you walk t
 const wallM=mat(0x1d1b27),metal=mat(0x2c3038),crateM=mat(0x5b4630),crateTop=mat(0x7a6548),cyanN=neonMat(0x19e0ff,1.8);
 if(OUT)bx(LV.FLOOR.w,.5,LV.FLOOR.d,mat(0x14111b),LV.FLOOR.cx,-.25,0);else bx(LV.FLOOR?LV.FLOOR.w:47,.5,25,mat(0x14111b),LV.FLOOR?LV.FLOOR.cx:-2.8,-.25,0);
 if(!OUT&&!(LV.LOOK||{}).glass){bx(41.6,8,.5,wallM,-.2,4,-12.25);if(WIDE){bx(.5,8,10.75,wallM,-20.2,4,-6.9);bx(.5,8,10.75,wallM,-20.2,4,6.9);bx(.5,4.3,3.1,wallM,-20.2,5.85,0);for(const s of[-1,1])bx(.56,3.7,.16,wayN,-20.2,1.85,s*1.56);bx(.56,.16,3.3,wayN,-20.2,3.7,0);}else bx(.5,8,25,wallM,-20.45,4,0);bx(41.6,8,.5,wallM,-.2,4,12.25);}
-if(!OUT){bx(.6,8,10.5,wallM,20.1,4,-6.75);bx(.6,8,10.5,wallM,20.1,4,6.75);bx(.6,4.4,3,wallM,20.1,5.8,0);}
+if(!OUT){bx(.6,8,10.5,wallM,20.1,4,-6.75);bx(.6,8,10.5,wallM,20.1,4,6.75);if(!W4)bx(.6,4.4,3,wallM,20.1,5.8,0);}
 const room=LV.build({THREE,scene,mat,neonMat,mesh,bx,sph,cyl,solid,board,T,face,sign,wireBear,BOXG,SPH,CYL,wallM,metal,crateM,crateTop,cyanN,lamps:[pL1,pL2],camera});
 // fuel barrels
 const barrels=[];
@@ -92,8 +92,8 @@ LV.BARRELS.forEach(([x,z])=>{
 const door=new THREE.Group();scene.add(door);
 bx(.3,3.6,3,mat(0x464c58),0,1.8,0,door);bx(.34,.14,2.2,mat(0x181b22),0,2.6,0,door);
 const lockM=new THREE.MeshBasicMaterial({color:0xff2040});bx(.4,.3,.3,lockM,-.05,1.7,1.1,door);
-door.position.set(DOORX,0,0);door.visible=!OUT;
-if(!OUT){const n=wayN||cyanN;bx(.5,.18,3.6,n,19.75,3.7,0);bx(.5,3.7,.18,n,19.75,1.85,-1.7);bx(.5,3.7,.18,n,19.75,1.85,1.7);}
+door.position.set(DOORX,0,0);door.visible=!OUT&&!W4;
+if(!OUT&&!W4){const n=wayN||cyanN;bx(.5,.18,3.6,n,19.75,3.7,0);bx(.5,3.7,.18,n,19.75,1.85,-1.7);bx(.5,3.7,.18,n,19.75,1.85,1.7);}
 const beyond=bx(.1,3.6,3,new THREE.MeshBasicMaterial({color:0x30ff80}),21.6+DX,1.8,0);
 const PANEL=LV.PANEL||{x:0,y:-50,z:0},TABLE=LV.TABLE||{x:0,z:99,w:0,d:0}; // no breaker or map table in Chapter 3
 const panel=new THREE.Group();panel.position.set(PANEL.x,PANEL.y,PANEL.z);scene.add(panel);
@@ -254,7 +254,7 @@ let away=false,awayT=0; // USE on the exit, or reaching the open elevator: from 
 function hurtFox(ax,az,why='bear'){
   if(away||fox.inv>0||state!=='play')return;
   fox.hp--;fox.inv=1.8;sfx(why==='blast'?'hurt':'zap');lastHit=why;if(why!=='x')stats.hits=(stats.hits||0)+1;
-  const dx=fox.x-ax,dz=fox.z-az,d=Math.hypot(dx,dz)||1;const J=['laser','press','jack','ride','train','wave'].includes(why)?6.5:why==='dart'?4:11;fox.vx=dx/d*J;fox.vz=dz/d*J;fox.vy=J<11?3:5;fox.grounded=false;
+  const dx=fox.x-ax,dz=fox.z-az,d=Math.hypot(dx,dz)||1;const J=['laser','press','jack','ride','train','wave','song','beam','bolt','tick','bars'].includes(why)?6.5:why==='dart'?4:11;fox.vx=dx/d*J;fox.vz=dz/d*J;fox.vy=J<11?3:5;fox.grounded=false;
   $('dmg').style.opacity=1;setTimeout(()=>$('dmg').style.opacity=0,120);shake=.5;drawHP();
   endAim(false);
   if(fox.hp<=0){pendingReset=true;losses++;}
@@ -323,7 +323,7 @@ function reset(keep){cine.stop();const kept=WIDE&&keep?keepSquad():null;
   rifleCd=0;booms.length=0;for(const b of barrels){b.live=true;for(const m of b.m)m.visible=true;if(!solids.includes(b.s))solids.push(b.s);}
   slowT=0;sayFor=0;sayNext=2.5;sayS.visible=false;endCall();endChat();
   ammo=2+D.ammo;chips=0;hasRifle=false;caseRifle.visible=true;spare.visible=true;copy=0;copying=plans=false;popped=0;power=true;powerT=0;doorOpen=0;doorOpening=away=false;awayT=0;objKey='';
-  hitsBefore=keep?hitsBefore+(stats.hits||0):0;if(!keep||!(C3||RU||W2)){gameT=0;hitsBefore=0;}stats={thrown:0,shots:0,hits:0};
+  hitsBefore=keep?hitsBefore+(stats.hits||0):0;if(!keep||!(C3||RU||WIDE)){gameT=0;hitsBefore=0;}stats={thrown:0,shots:0,hits:0};
   // Chapter 3: he already has the rifle, and after a knockout the locks he opened stay open
   if(RU){hasRifle=true;chips=LV.CHIPS;caseRifle.visible=false;if(!keep)introT=1.2;RU.reset(keep);}
   if(WIDE){WG.reset(!keep);const n=WG.cp,s=kept;Object.assign(fox,{x:WCP[n][0],z:WCP[n][1]});if(!keep)introT=0;
@@ -336,6 +336,8 @@ function reset(keep){cine.stop();const kept=WIDE&&keep?keepSquad():null;
   drawHP();drawAmmo();updObjective();
 }
 // the customer who phones at the end of Chapter 4 complains about whatever he did in Chapter 1
+// a chapter that has been made bigger keeps its times apart from the short version's, which nobody could beat
+const timeKey=(LV.WINGS?'foxTime2_ch':'foxBest_ch')+LV.ID;
 const wayIn=()=>{try{const w=localStorage.getItem('foxPath');return (w?w==='power':!!localStorage.getItem('foxBest_power'))?'cp':'cb';}catch(_){return 'cb';}};
 const hud0=()=>{songHud='';if(!C3&&!RU)$('fuses').textContent='';};
 // Chapters 2 and 3: what he keeps when he starts again from a checkpoint
@@ -344,7 +346,7 @@ const dorm=g=>WIDE&&WG.dorm(g); // nobody we could meet yet: not drawn, not movi
 function win(){
   state='win';winMenu(LV.ID);endAim(false);endChat();clearInput();call(LV.CALL.map(k=>k==='cust'?wayIn():k),()=>{$('ov').style.display='flex';sfx('win');});
   $('ovT').textContent='CHAPTER '+LV.ID+' COMPLETE';$('ovT').style.color='';const all=popped===bears.length,ok=!(stats.hits||hitsBefore),n=1+all+ok;let best=0;
-  try{best=+localStorage.getItem('foxBest_ch'+LV.ID)||0;if(!best||gameT<best)localStorage.setItem('foxBest_ch'+LV.ID,gameT.toFixed(2));}catch(_){}
+  try{best=+localStorage.getItem(timeKey)||0;if(!best||gameT<best)localStorage.setItem(timeKey,gameT.toFixed(2));if(!localStorage.getItem('foxBest_ch'+LV.ID))localStorage.setItem('foxBest_ch'+LV.ID,gameT.toFixed(2));}catch(_){}
   $('ovS').innerHTML=[0,1,2].map(i=>'<span class="'+(i<n?'':'no')+'" style="animation-delay:'+(.15+i*.22)+'s">'+(i<n?'\u2605':'\u2606')+'</span>').join('');
   $('ovA').textContent=LV.TITLE+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 NEW BEST':' \u00B7 best '+best.toFixed(1)+'s');
   $('ovB').innerHTML=[[1,LV.GOAL,'done'],[all,'Took out the whole squad',popped+' / '+bears.length],[ok,'No damage',ok?'done':(stats.hits+hitsBefore)+' hit'+(stats.hits+hitsBefore===1?'':'s')]].map(([y,a,b])=>'<span class="r'+(y?' y':'')+'"><span><b>\u2605</b>'+a+'</span><span>'+b+'</span></span>').join('');
@@ -378,7 +380,7 @@ function sees(g){const C=coneOf(),dx=fox.x-g.x,dz=fox.z-g.z,d=Math.hypot(dx,dz);
 function camClip(o,d){let t=1;
   for(const ax of ['x','y','z']){const lo=ax==='x'?ROOM.x0:ax==='y'?ROOM.y0:ROOM.z0,hi=ax==='x'?ROOM.x1:ax==='y'?ROOM.y1:ROOM.z1;
     if(d[ax]>1e-6)t=Math.min(t,(hi-o[ax])/d[ax]);else if(d[ax]<-1e-6)t=Math.min(t,(lo-o[ax])/d[ax]);}
-  for(const s of solids){if(s.top<1.5)continue;const m=o.x>s.x0-.35&&o.x<s.x1+.35&&o.z>s.z0-.35&&o.z<s.z1+.35?.04:.35;let t0=0,t1=1;
+  for(const s of solids){if(s.top<1.5||s.thin)continue;const m=o.x>s.x0-.35&&o.x<s.x1+.35&&o.z>s.z0-.35&&o.z<s.z1+.35?.04:.35;let t0=0,t1=1;
     const bb=[[o.x,d.x,s.x0-m,s.x1+m],[o.y,d.y,-1,s.top+m],[o.z,d.z,s.z0-m,s.z1+m]];let miss=false;
     for(const [p,q,lo,hi] of bb){if(Math.abs(q)<1e-9){if(p<lo||p>hi){miss=true;break;}}else{let a=(lo-p)/q,b=(hi-p)/q;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);}}
     if(!miss&&t0<=t1&&t0>0&&t0<t)t=t0;}
@@ -420,7 +422,7 @@ function look(dx,dy){const k=2.6/Math.min(innerWidth,innerHeight)*(aiming?(lock?
 {const up=e=>{if(e.pointerId===lookId)lookId=null;};for(const n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,up);}
 function updCam(dt){
   camHold=lookId!==null?CAM.hold:Math.max(0,camHold-dt);const sp=Math.hypot(fox.vx,fox.vz);
-  camYaw=eye.steer(dt,{yaw:camYaw,fox,ry:fox.ry,inX,inY,sp,run:RUN,turn:CAM.turn,held:camHold>0,lock:aiming||!!RU&&RU.frozen(),axis:WIDE?WG.axis():undefined,bears:bears.filter(g=>!gone(g)&&g.state!=='ko'&&g.state!=='sleep').map(g=>({x:g.x,z:g.z,hot:g.state==='chase'||g.state==='alert'}))});
+  camYaw=eye.steer(dt,{yaw:camYaw,fox,ry:fox.ry,inX,inY,sp,run:RUN,turn:CAM.turn,held:camHold>0,lock:aiming||!!RU&&RU.frozen(),axis:WIDE?WG.axis():undefined,flip:W4&&WG.flip(),bears:bears.filter(g=>!gone(g)&&g.state!=='ko'&&g.state!=='sleep').map(g=>({x:g.x,z:g.z,hot:g.state==='chase'||g.state==='alert'}))});
   if(fox.grounded||fox.y<camGY)camGY=fox.y; // follow the ground, not the jump
   const a=1-Math.exp(-3*dt);camLead[0]+=(fox.vx*.2-camLead[0])*a;camLead[1]+=(fox.vz*.2-camLead[1])*a;}
 function wishVec(){let ix=sv[0],iy=sv[1];const d=Math.hypot(ix,iy);
@@ -552,8 +554,8 @@ function pop(g){if(gone(g))return;g.state='out';popped++;g.root.visible=false;g.
   sfx('pop');sfx('thud',.8);shake=Math.max(shake,.35*clamp(1.3-Math.hypot(fox.x-g.x,fox.z-g.z)/14,.2,1));}
 /* ---------- bears find their own way round racks and crates ---------- */
 const OX=OUT||WIDE?AREA.x0+.25:-19.25,OZ=OUT?AREA.z0+.25:-10.75,GX=OUT||WIDE?Math.round((AREA.x1-AREA.x0)*2):78,GZ=OUT?Math.round((AREA.z1-AREA.z0)*2):44,gX=i=>OX+i*.5,gZ=j=>OZ+j*.5,walk=new Uint8Array(GX*GZ),dist=new Int16Array(GX*GZ),queue=new Int32Array(GX*GZ);let walkN=-1;
-const noBear=(x,z)=>C4&&LV.BOOTHS.some(([bx,s])=>Math.abs(x-bx)<1.7&&z*s>7.6); // the inside of a booth
-function buildWalk(){const n=solids.length;if(walkN===n)return;walkN=n;for(let j=0;j<GZ;j++)for(let i=0;i<GX;i++){const x=gX(i),z=gZ(j);let ok=(OUT||W2||x<18.7+DX)&&!noBear(x,z)?1:0;for(const s of solids)if(x>s.x0-.5&&x<s.x1+.5&&z>s.z0-.5&&z<s.z1+.5){ok=0;break;}walk[j*GX+i]=ok;}}
+const noBear=(x,z)=>C4&&(LV.BOOTHS.some(([bx,s])=>Math.abs(x-bx)<1.7&&z*s>7.6)||W4&&WG.noBear(x,z)); // the inside of a booth
+function buildWalk(){const n=solids.length;if(walkN===n)return;walkN=n;for(let j=0;j<GZ;j++)for(let i=0;i<GX;i++){const x=gX(i),z=gZ(j);let ok=(OUT||E2||x<18.7+DX)&&!noBear(x,z)?1:0;for(const s of solids)if(x>s.x0-.5&&x<s.x1+.5&&z>s.z0-.5&&z<s.z1+.5){ok=0;break;}walk[j*GX+i]=ok;}}
 function cellNear(x,z){const ci=clamp(Math.round((x-OX)*2),0,GX-1),cj=clamp(Math.round((z-OZ)*2),0,GZ-1);let b=-1,bd=1e9;for(let j=Math.max(0,cj-6);j<=Math.min(GZ-1,cj+6);j++)for(let i=Math.max(0,ci-6);i<=Math.min(GX-1,ci+6);i++)if(walk[j*GX+i]){const d=(gX(i)-x)**2+(gZ(j)-z)**2;if(d<bd){bd=d;b=j*GX+i;}}return b;}
 function clearWalk(ax,az,bx_,bz){const n=Math.ceil(Math.hypot(bx_-ax,bz-az)/.2);for(let k=1;k<=n;k++){const x=ax+(bx_-ax)*k/n,z=az+(bz-az)*k/n;if(noBear(x,z))return false;for(const s of solids)if(x>s.x0-.45&&x<s.x1+.45&&z>s.z0-.45&&z<s.z1+.45)return false;}return true;}
 function flood(goal){dist.fill(-1);let h=0,t=0;dist[goal]=0;queue[t++]=goal;while(h<t){const c=queue[h++],i=c%GX,j=c/GX|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,z=j+b;if(x<0||z<0||x>=GX||z>=GZ)continue;const q=z*GX+x;if(walk[q]&&dist[q]<0){dist[q]=dist[c]+1;queue[t++]=q;}}}}
@@ -580,9 +582,9 @@ function update(dt){
   fox.coyote=fox.grounded?.1:Math.max(0,fox.coyote-dt);
   if(jumpBuf>0&&fox.coyote>0){fox.vy=JUMP;fox.grounded=false;fox.coyote=0;jumpBuf=0;fox.squash=-.25;sfx('jump');}
   fox.vy-=G*dt;
-  const xmax=!OUT&&!W2&&doorOpen>=.5&&Math.abs(fox.z)<1.15?22+DX:AREA.x1;
+  const xmax=!OUT&&!E2&&doorOpen>=.5&&Math.abs(fox.z)<1.15?22+DX:AREA.x1;
   const push=WIDE&&!away&&!held()?WG.wind:0;let nx=fox.x+(fox.vx+push)*dt;if(blocked(nx,fox.z,fox.y)){fox.vx=0;nx=fox.x;}fox.x=clamp(nx,AREA.x0,xmax);
-  let nz=fox.z+fox.vz*dt;if(blocked(fox.x,nz,fox.y)){fox.vz=0;nz=fox.z;}fox.z=!OUT&&!W2&&fox.x>19.25+DX?clamp(nz,-1.1,1.1):clamp(nz,AREA.z0,AREA.z1);
+  let nz=fox.z+fox.vz*dt;if(blocked(fox.x,nz,fox.y)){fox.vz=0;nz=fox.z;}fox.z=!OUT&&!E2&&fox.x>19.25+DX?clamp(nz,-1.1,1.1):clamp(nz,AREA.z0,AREA.z1);
   const ny=fox.y+fox.vy*dt;let f=-1e9;
   if(fox.vy<=0){f=Math.max(0,floorAt(fox.x,fox.z,fox.y));}
   if(fox.vy<=0&&ny<=f){if(fox.vy<-8){fox.squash=.3;sfx('land');}fox.y=f;fox.vy=0;fox.grounded=true;}
@@ -595,7 +597,7 @@ function update(dt){
   updCam(dt);
   if(!away)for(const g of bears){if(g.state==='ko'||g.state==='hug'||gone(g))continue;const dx=fox.x-g.x,dz=fox.z-g.z,d=Math.hypot(dx,dz);if(d<.95&&d>.001&&fox.y<1){fox.x=clamp(fox.x+dx/d*(.95-d),AREA.x0,Math.max(xmax,AREA.x1));fox.z=clamp(fox.z+dz/d*(.95-d),AREA.z0,AREA.z1);}}
   unstick();
-  updSong(dt);if(RU)RU.update(dt);if(W3)WG.update(dt);if(W2){WG.update(dt);if(!WG.inOpen&&bears.slice(4).every(g=>gone(g)||g.state==='ko'))WG.openIn();
+  updSong(dt);if(RU)RU.update(dt);if(W3||W4)WG.update(dt);if(W2){WG.update(dt);if(!WG.inOpen&&bears.slice(4).every(g=>gone(g)||g.state==='ko'))WG.openIn();
     if(hasRifle&&!WG.inOpen&&!chips&&!loose.length&&!bears.some(g=>g.chip>0||busy(g)&&!gone(g))&&Math.hypot(fox.x-CASE.x,fox.z-CASE.z)<1.9){chips=1;drawAmmo();sfx('pick');toast('+1 chip');}} // out of chips before the door is open: the case has one more
   if(introT>0&&(introT-=dt)<=0)chat(...LV.INTRO);
   if(C3){if(copying&&nearLock()===ci){copy+=dt/UNLOCK;if(copy>=1)unlock();}}else if(copying&&power&&nearTable()){copy+=dt/COPY_TIME;if(copy>=1){copy=1;gotPlans();}}
@@ -732,7 +734,7 @@ function animate(dt,t){
   const sd=(asp<1?1:1.15)*aimK,d=camD.set(-fw[0]*ch-fw[1]*sd,cy,-fw[1]*ch+fw[0]*sd),tt=camClip(o,d);
   camArm=dtc?(tt<camArm?Math.max(tt,camArm+(tt-camArm)*(1-Math.exp(-16*dtc))):camArm+(tt-camArm)*(1-Math.exp(-2.6*dtc))):Math.min(camArm,tt);camArm=Math.min(camArm,tt+.05); // it may ease in, but never through a wall
   const cp=camP.copy(o).addScaledVector(d,camArm);cp.y+=eye.climb(dtc,camClip,cp,camArm,D)*(1-aimK);
-  cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,WIDE&&WG.hall()?(W3?6:4.7):ROOM.y1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
+  cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,WIDE&&WG.hall()?(W4?WG.top():W3?6:4.7):ROOM.y1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
   st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
   camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
   const ah=2-.8*(1-camArm);camLook.set(camAnchor.x+fw[0]*ah+camLead[0],camAnchor.y+1.15-.8*(1-camArm),camAnchor.z+fw[1]*ah+camLead[1]);
@@ -789,12 +791,12 @@ for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;
 /* ---------- loop ---------- */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?66:55;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);addEventListener('orientationchange',resize);
-if(LV.play){RU=LV.play({THREE,scene,room,show:(k,shots,o)=>cine.play(k,shots,o),aiming:()=>aiming,armL,armR,LINES,shadowM,fox:Object.defineProperties(fox,{body:{value:body},head:{value:head}}),bears,big,solids,sfx,lullaby,toast,chat,endChat,say,setObj,hurtFox,pop,gone,release,win,mesh,bx,sph,cyl,mat,sprite,doze:$('doze'),stride:strideRate,playing:()=>state==='play',dropAim:()=>endAim(false),chatNow,hud:h=>{$('fuses').innerHTML=h;},
+if(LV.play){RU=LV.play({wing:()=>WG,THREE,scene,room,show:(k,shots,o)=>cine.play(k,shots,o),aiming:()=>aiming,armL,armR,LINES,shadowM,fox:Object.defineProperties(fox,{body:{value:body},head:{value:head}}),bears,big,solids,sfx,lullaby,toast,chat,endChat,say,setObj,hurtFox,pop,gone,release,win,mesh,bx,sph,cyl,mat,sprite,doze:$('doze'),stride:strideRate,playing:()=>state==='play',dropAim:()=>endAim(false),chatNow,hud:h=>{$('fuses').innerHTML=h;},
   fluff:(x,y,z)=>BOOM.fluff(x,y,z),boom:(x,y,z,b)=>BOOM.boom(x,y,z,b),dress:f=>f(),
   sparks:(x,y,z,n)=>{for(let i=0;i<n;i++)emit(i%2?'spark':'elec',x,y,z,(Math.random()-.5)*9,1+Math.random()*6,(Math.random()-.5)*9,.7,.09,10);},
   fx:o=>{shake=Math.max(shake,o.shake||0);kick=Math.max(kick,o.kick||0);if(o.stop)stopT=o.stop;if(o.slow)slowT=o.slow;if(o.stop)Object.assign(shock,{x:o.x,y:o.y,z:o.z,t:0,flash:.08});}});
   if(big)big.cone.visible=false;}
-if(WIDE)WG=WM.makeWings({song:songOn,songT:()=>songT,locks:open_,lift:()=>lift,scene,solids,fox,emit,sfx,toast,hurt:hurtFox,camera,board,cine,sign,wallM,crateM,crateTop,lights:[pL1,pL2],table:TABLE,resolid:()=>{walkN=-1;},power:()=>power,plans:()=>plans,rifle:()=>hasRifle,away:()=>away||cine.on,leave:()=>{away=true;},
+if(WIDE)WG=WM.makeWings({room,song:songOn,songT:()=>songT,locks:open_,lift:()=>lift,scene,solids,fox,emit,sfx,toast,hurt:hurtFox,camera,board,cine,sign,wallM,crateM,crateTop,lights:[pL1,pL2],table:TABLE,resolid:()=>{walkN=-1;},power:()=>power,plans:()=>plans,rifle:()=>hasRifle,away:()=>away||cine.on,rules:()=>RU,leave:()=>{away=true;},
   home:()=>[pL1,pL2].forEach((l,i)=>{const[c,x,y,z]=LV.LIGHTS[i];l.color.setHex(c);l.position.set(x,y,z);}),fx:o=>{shake=Math.max(shake,o.shake||0);}});
 let last=performance.now(),clock=0;
 let fpsN=0;

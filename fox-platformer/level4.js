@@ -1,15 +1,20 @@
 // CYBERFOX Chapter 4: the control room, top of Fuzz Tech Tower. The room, the drowsy song, the three switches and Number One, the first bear.
 // Movement, camera, rifle and the ordinary bears are in squad.js; everything special to this chapter is here.
+import {D} from './hard.js';
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export const ID=4,TITLE='THE CONTROL ROOM',BLURB='Chapter 4. Whatever you do, stay awake.',CALL=['g1','xp','cust','xh','g2','g3','g4','xw','xv'],GOAL='Stopped the lullaby',INTRO=['o1','o2'],CHIPS=3;
-export const START={x:-14.4,z:0},CASE=null,SPARE=[-17.6,2.7,10.2];
+export const ID=4,TITLE='THE CONTROL ROOM',BLURB='Chapter 4. Whatever you do, stay awake.',CALL=['g1','xp','cust','xh','g2','g3','g4','xw','xv'],GOAL='Stopped the lullaby',INTRO=['o1','o2'];
+export const WINGS=!/[?&]control\b/.test(location.search); // the listening hall in, the roof out: wings4.js
+export const FLOOR=WINGS?{cx:-28.3,w:97,d:25}:undefined;
+export const START=WINGS?{x:-72,z:0}:{x:-14.4,z:0},CASE=null,SPARE=[-17.6,2.7,10.2];
+export const CHIPS=WINGS?4:3;
 export const BARRELS=[[18.9,-10.6],[5.6,9]];
-export const LOCKS=[{x:0,z:-10.9},{x:17.9,z:5.4},{x:0,z:10.9}]; // the switches, in order
+export const LOCKS=[{x:0,z:-10.9},{x:17.9,z:5.4},WINGS?{x:59.6,z:0}:{x:0,z:10.9}]; // the switches, in order. The third is out on the roof, at the foot of the mast
 export const BOOTHS=[[-9.5,-1],[9.5,-1],[-9.5,1],[9.5,1]];
 export const SQUAD=[ // all in earmuffs: the song does nothing to them
   {boss:true,round:[[5,0,E,1.6],[5,-5],[-5,-5,W,1.4],[-5,5],[5,5,S_,1.2]]},
   {round:[[14.8,-5,N,1.6],[14.8,4.6,S_,1.8]]},
-  {round:[[-5.4,7.4,W,1.6],[5,7.4,E,1.6]]}];
+  {round:[[-5.4,7.4,W,1.6],[5,7.4,E,1.6]]},
+  ...(WINGS?[{round:[[-29.4,-1.7,W,1.2],[-29.4,3.2],[-34.2,3.2],[-35.4,1.4],[-35.4,-1.8,W,1]]},{round:[[-24.2,3,W,1.6],[-24.2,-3,W,1.6]]},{round:[[57.6,2.9,W,1.5],[57.6,-2.9,W,1.5]]}]:[])]; // two in the hall, one on the roof
 export const POOLS=[[-6,0,11,'90,120,210',.35],[9,0,11,'90,120,210',.35],[0,0,9,'255,110,50',.65],[-15,0,8,'70,120,255',.5],[0,-9,5,'60,220,255',.3],[0,9,5,'60,220,255',.3],[16,4,6,'60,220,255',.3],[-9.5,-8,4,'90,255,190',.3],[9.5,-8,4,'90,255,190',.3],[-9.5,8,4,'90,255,190',.3],[9.5,8,4,'90,255,190',.3]];
 export const HOLOS=[];
 export const LIGHTS=[[0xff7a3a,0,5.4,0],[0x4f8cff,12,4.6,3]];
@@ -18,22 +23,24 @@ export const LOOK={glass:true,floor:2,hemi:0x6f86c0,sun:0x9fb6ff};
 export const SONG=9,QUIET=11,WARN=3,SLEEPY=7,FLIP=2.4,NOD=1.8,HITS=3;
 const M=2.2,R=1.35; // half the music box, and how wide Number One is
 
-export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,face,sign,metal,crateM,crateTop,cyanN,BOXG}){
+export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,face,sign,metal,crateM,crateTop,cyanN,BOXG,camera}){
   const pinkN=neonMat(0xff3fae,1.7),cue=neonMat(0xff3fae,2.2),dark=mat(0x1a1f2b),steel=mat(0x39424f),brass=mat(0x9a6e2c),brassD=mat(0x5f431a);
   // the city, far outside the glass, so it slides past as you move
   let k=11;const r=()=>(k=(k*16807)%2147483647)/2147483647;
   const city=(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a1330');g.addColorStop(.36,'#2c4a8a');g.addColorStop(.52,'#b06a8a');g.addColorStop(1,'#20264a');x.fillStyle=g;x.fillRect(0,0,w,h);
     for(let L=0;L<4;L++)for(let i=-20;i<w;){const bw=22+r()*(26+L*16),bh=h*(.66-L*.13+(r()-.5)*(.34-L*.05));x.fillStyle=['#33447a','#1f2d58','#131c3a','#0a0f22'][L];x.fillRect(i,h-bh,bw,bh);if(r()<.2)x.fillRect(i+bw/2-1,h-bh-24,2,24);const c=['#ffcf8a','#ffe2b0','#9fd0ff'][r()*3|0];x.fillStyle=c;for(let a=i+5;a<i+bw-6;a+=9)for(let b=h-bh+8;b<h;b+=12)if(r()<.17+L*.05){x.globalAlpha=.4+r()*.6;x.fillRect(a,b,5,6);}x.globalAlpha=1;i+=bw+1+r()*5;}
     for(let i=0;i<9;i++){const X=r()*w,Y=h*(.5+r()*.4);x.fillStyle=['#ff5a8a','#4fc8ff','#ffb050'][i%3];x.globalAlpha=.75;x.fillRect(X,Y,8+r()*10,26+r()*30);}x.globalAlpha=1;};
-  const far=(w,x,z,ry)=>{const c=document.createElement('canvas');c.width=2048;c.height=768;city(c.getContext('2d'),2048,768);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=mesh(new THREE.PlaneGeometry(w,w*.375),new THREE.MeshBasicMaterial({map:t,fog:false,transparent:true,depthWrite:false}),x,-1.5,z);o.rotation.y=ry;o.renderOrder=-3;};
-  far(92,0,-30,0);far(92,0,30,N);far(74,-42,0,E);
+  const seen=[];let turn=0;const far=(w,x,z,ry)=>{let t=seen[turn++%2];if(!t){const c=document.createElement('canvas');c.width=2048;c.height=768;city(c.getContext('2d'),2048,768);t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;seen.push(t);}const o=mesh(new THREE.PlaneGeometry(w,w*.375),new THREE.MeshBasicMaterial({map:t,fog:false,transparent:true,depthWrite:false}),x,-1.5,z);o.rotation.y=ry;o.renderOrder=-3;};
+  far(92,0,-30,0);far(92,0,30,N);if(!WINGS)far(74,-42,0,E);else{for(const x of[-91.8,91.8]){far(92,x,-30,0);far(92,x,30,N);}far(92,104,0,W);far(120,-79,0,E); // and all the way round, for the roof
+    const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.fillStyle='#070a16';x.fillRect(0,0,1024,512);for(let i=0;i<260;i++){x.fillStyle=['#101a38','#0c142c','#16224a'][i%3];x.fillRect(r()*1024,r()*512,20+r()*50,16+r()*40);}for(let i=0;i<14;i++){x.fillStyle='rgba(255,170,80,.5)';if(i<9)x.fillRect(i*120+10,0,5,512);else x.fillRect(0,(i-9)*110+30,1024,5);}for(let i=0;i<700;i++){x.fillStyle=['#ffcf8a','#ff6a5a','#dfeaff'][i%3];x.globalAlpha=.3+r()*.7;const v=i%2;x.fillRect(v?((r()*9|0)*120+8+r()*8):r()*1024,v?r()*512:((r()*5|0)*110+28+r()*8),3,3);}x.globalAlpha=1;
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=mesh(new THREE.PlaneGeometry(130,64),new THREE.MeshBasicMaterial({map:t,fog:false,transparent:true,depthWrite:false}),84,-18,0);o.rotation.x=-E;o.renderOrder=-4;}
   // rain running past the windows
   const rc=document.createElement('canvas');rc.width=rc.height=256;{const x=rc.getContext('2d');x.lineCap='round';for(let i=0;i<46;i++){x.strokeStyle='rgba(190,215,255,'+(.08+r()*.3)+')';x.lineWidth=1+r();const a=r()*256,b=r()*256;x.beginPath();x.moveTo(a,b);x.lineTo(a-2,b+14+r()*36);x.stroke();}}
   const rt=new THREE.CanvasTexture(rc);rt.wrapS=rt.wrapT=THREE.RepeatWrapping;rt.repeat.set(9,2);const rm=new THREE.MeshBasicMaterial({map:rt,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.7,fog:false});
-  for(const[w,x,z,ry]of[[41,0,-12.5,0],[41,0,12.5,N],[25,-20.7,0,E]]){const o=mesh(new THREE.PlaneGeometry(w,8),rm,x,4,z);o.rotation.y=ry;}
+  for(const[w,x,z,ry]of[[41,0,-12.5,0],[41,0,12.5,N],...(WINGS?[]:[[25,-20.7,0,E]])]){const o=mesh(new THREE.PlaneGeometry(w,8),rm,x,4,z);o.rotation.y=ry;}
   // window frames
   const frame=mat(0x0d0f15);for(const s of[-1,1]){bx(41,.45,.5,frame,0,.22,s*12.1);bx(41,.12,.2,frame,0,4.6,s*12.1);bx(41,.6,.5,frame,0,7.7,s*12.1);bx(41,.05,.52,brass,0,.47,s*12.1);for(let i=0;i<9;i++)bx(.16,8,.3,frame,-20+i*5,4,s*12.1);}
-  bx(.5,.45,25,frame,-20.3,.22,0);bx(.2,.12,25,frame,-20.3,4.6,0);bx(.5,.6,25,frame,-20.3,7.7,0);bx(.52,.05,25,brass,-20.3,.47,0);for(let i=0;i<6;i++)bx(.3,8,.16,frame,-20.3,4,-12+i*4.8);
+  if(!WINGS){bx(.5,.45,25,frame,-20.3,.22,0);bx(.2,.12,25,frame,-20.3,4.6,0);bx(.5,.6,25,frame,-20.3,7.7,0);bx(.52,.05,25,brass,-20.3,.47,0);for(let i=0;i<6;i++)bx(.3,8,.16,frame,-20.3,4,-12+i*4.8);}
   // wall of sleeping customers: what the song is for
   for(const s of[-1,1])board(5,2,0,4.6,s*11.78,s<0?0:N,(x,w,h)=>{x.fillStyle='#04101f';x.fillRect(0,0,w,h);T(x,'BEARS PLAYING: 1,100',w/2,42,'bold 34px sans-serif','#8fe6ff');for(let i=0;i<8;i++)for(let j=0;j<3;j++){const X=70+i*(w-140)/7,Y=88+j*62;x.fillStyle='#0d2a4c';x.fillRect(X-36,Y-26,72,50);x.fillStyle=(i*3+j)%7?'#5cc0ff':'#ffd070';x.beginPath();x.arc(X-10,Y+2,12,0,7);x.fill();T(x,'z',X+14,Y-2,'bold 20px sans-serif','#cfeaff');}T(x,'99.2% ASLEEP',w/2,h-14,'bold 28px sans-serif','#ff8fd0');},700);
   // control desks along the walls
@@ -48,7 +55,7 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   // stacked crates: a way up to the spare chip
   solid(-17.6,8.2,1.7,1.7,1,crateM);bx(1.76,.06,1.76,crateTop,-17.6,1,8.2);solid(-17.6,10.2,1.9,1.9,2,crateM);bx(1.96,.06,1.96,crateTop,-17.6,2,10.2);
   // the switches: big levers, each under a column of light when it is next
-  const sw=LOCKS.map((L,i)=>{solid(L.x,L.z,1,.8,1,steel);const g=new THREE.Group();g.position.set(L.x,1,L.z);g.rotation.y=[0,W,N][i];scene.add(g);const m=new THREE.MeshBasicMaterial({color:0xff4058,toneMapped:false});bx(.7,.08,.5,dark,0,.04,0,g);const a=new THREE.Group();a.position.y=.08;g.add(a);bx(.09,.75,.09,brass,0,.36,0,a);const b=mesh(new THREE.SphereGeometry(.15,12,9),m,0,.78,0,a);
+  const sw=LOCKS.map((L,i)=>{solid(L.x,L.z,1,.8,1,steel);const g=new THREE.Group();g.position.set(L.x,1,L.z);g.rotation.y=WINGS&&i===2?W:[0,W,N][i];scene.add(g);const m=new THREE.MeshBasicMaterial({color:0xff4058,toneMapped:false});bx(.7,.08,.5,dark,0,.04,0,g);const a=new THREE.Group();a.position.y=.08;g.add(a);bx(.09,.75,.09,brass,0,.36,0,a);const b=mesh(new THREE.SphereGeometry(.15,12,9),m,0,.78,0,a);
     const col=mesh(new THREE.CylinderGeometry(.75,.75,7,20,1,true),new THREE.MeshBasicMaterial({color:0x35d6ff,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),L.x,3.5,L.z);return{m,a,col};});
   // the machine: a music box the size of a house
   solid(0,0,M*2,M*2,7,dark,false);
@@ -70,8 +77,12 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   for(let i=0;i<4;i++){const h=new THREE.Group();h.rotation.y=i*E+E/2;lid.add(h);const c=mesh(new THREE.LatheGeometry(prof,22),hornM,0,.75,.35,h);c.rotation.x=1.02;const g=new THREE.Group();c.add(g);const t=mesh(new THREE.TorusGeometry(1.25,.035,6,30),cue,0,2,0,g);t.rotation.x=E;horns.push(h);}
   const dancer=new THREE.Group();dancer.position.y=.7;lid.add(dancer);cyl(.11,1.5,.11,brassD,0,.75,0,dancer);for(const s of[-1,1]){const q=mesh(new THREE.TorusGeometry(.5,.12,10,26),brass,s*.52,1.75,0,dancer);q.scale.y=.86;}bx(.5,.22,.2,brass,0,1.55,0,dancer);
   const crackM=new THREE.MeshBasicMaterial({color:0xffd27a,toneMapped:false}),cracks=[0,1,2].map(i=>{const g=new THREE.Group();box.add(g);for(let j=0;j<4;j++)for(let q=0;q<7;q++){const s=j%2?1:-1,ax=j<2,t=(q-3)*.3+(i-1)*1.2,y=.5+q*.21,z=s*(M+.15),b=bx(ax?.36:.03,.045,ax?.03:.36,crackM,ax?t:z,y,ax?z:t,g);b.rotation[ax?'z':'x']=(q%2?1.1:-.3)*(ax?1:-1);}return g;});
-  sign('NO EXIT','#ff6a7a',2.4,.6,19.7,4.4,0,W);
-  return {box,animate(t,o){const v=o.v||{};const dt=clamp(t-lastT,0,.1);lastT=t;
+  // one piece per material: the gears alone used to be three hundred
+  const glue=(g,skip=[])=>{const by=new Map();for(const m of[...g.children])if(m.isMesh&&!m.isInstancedMesh&&!m.material.transparent&&m.geometry.index&&!m.children.length&&!skip.includes(m)){const l=by.get(m.material);l?l.push(m):by.set(m.material,[m]);}
+    for(const[mt,L]of by){if(L.length<2)continue;const P=[],Q=[],U=[],I=[];let n=0;for(const m of L){m.updateMatrix();const q=m.geometry.clone().applyMatrix4(m.matrix),a=q.attributes;for(const v of a.position.array)P.push(v);for(const v of a.normal.array)Q.push(v);for(const v of a.uv.array)U.push(v);for(const i of q.index.array)I.push(i+n);n+=a.position.count;g.remove(m);}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));q.setIndex(I);const o=new THREE.Mesh(q,mt);o.userData.merged=true;g.add(o);}};
+  for(const[g]of gears)glue(g);for(const g of[box,works,drum,lid,dancer,...cracks])glue(g);
+  const noExit=sign('NO EXIT','#ff6a7a',2.4,.6,19.7,4.4,0,W);
+  return {box,noExit,animate(t,o){const v=o.v||{};box.visible=!WINGS||!camera||camera.position.x>-32;const dt=clamp(t-lastT,0,.1);lastT=t;
     for(const q of doors){const f=o.fox,shut=f&&Math.abs(f.x-q.x)<1.35&&f.z*q.s>8.5;q.k+=((shut?1:0)-q.k)*(1-Math.exp(-14*dt));q.d.position.y=(1-q.k)*-2.7;q.d.visible=q.k>.02;q.lid.visible=!shut;} // the glass comes up behind him
     const on=v.song,b=v.broken;
     rt.offset.y=(t*1.7)%1;if(on){drum.rotation.x=t*1.1;dancer.rotation.y=t*.8;for(const[g,s]of gears)g.rotation.z=t*s*.7;}glow.emissiveIntensity=b?.1:on?1.3+.3*Math.sin(t*5):.45;cue.emissive.setHex(b?0x201018:on?(v.left<2.4&&!v.boss&&Math.sin(t*14)>0?0x35d6ff:0xff3fae):v.warn&&Math.sin(t*16)>0?0xffa020:0x35d6ff);
@@ -90,7 +101,10 @@ export function play(a){
   a.dress(()=>{const gold=mat(0xd9a53a),red=mat(0xa52438),h=big.parts.head,r=big.root;key.position.set(0,.95,-.5);r.add(key);const s=mesh(new THREE.CylinderGeometry(.05,.05,.4,8),gold,0,0,-.18,key);s.rotation.x=E;for(const m of[-1,1]){const q=mesh(new THREE.TorusGeometry(.17,.055,8,16),gold,m*.2,0,-.42,key);q.scale.y=.8;}
     for(const m of[-1,1]){const q=mesh(new THREE.ConeGeometry(.15,.26,8),red,m*.15,1.2,.5,r);q.rotation.z=m*E;}sph(.07,.07,.07,gold,0,1.2,.54,r);const md=mesh(new THREE.CylinderGeometry(.15,.15,.04,18),gold,.27,.92,.53,r);md.rotation.x=E;bx(.035,.16,.03,mat(0x3a2408),.27,.92,.56,r);
     const b=mat(0xb8d8e8),st=mat(0x24303a);const e=mesh(new THREE.CylinderGeometry(.11,.11,.05,16),b,.18,.09,.4,h);e.rotation.x=E;for(const x of[-1,1])for(const y of[-1,1])sph(.018,.018,.02,st,.18+x*.035,.09+y*.035,.43,h);big.baton&&(big.baton.visible=false);});
-  const inBooth=()=>BOOTHS.some(([x,s])=>Math.abs(fox.x-x)<1.35&&fox.z*s>8.05);
+  const wing=()=>WINGS?a.wing():null,zone=()=>{const w=wing();return w?w.zone():'';};let where='';
+  // the hall: short bursts of the song, and it works faster
+  const beat=()=>zone()==='hall'?{song:5,quiet:7*D.gap,sleepy:2.9}:{song:SONG,quiet:QUIET,sleepy:SLEEPY};
+  const inBooth=()=>!!wing()&&wing().nook()||BOOTHS.some(([x,s])=>Math.abs(fox.x-x)<1.35&&fox.z*s>8.05);
   const B={st:'off',tm:0,cd:0,v:0,run:0,drop:0,dir:1};
   const speed=()=>1-.35*doze;
   const show=y=>{big.root.visible=big.sh.visible=y;};
@@ -107,6 +121,7 @@ export function play(a){
   function finish(){V.broken=true;a.endChat();a.hud(hud='');endT=3.6;B.st='gone';fox.inv=99;boom(0,1.4,0,1.5);boom(big.x*.7,1.2,big.z*.7,1.1);sfx('boom');sfx('pop');sfx('down');fx({shake:1.15,stop:.12,slow:1.3,kick:1.2,x:0,y:1.6,z:0});for(let i=0;i<9;i++)fluff(big.x+(Math.random()-.5)*2,.8+Math.random()*2.4,big.z+(Math.random()-.5)*2);show(false);toast('THE SONG HAS STOPPED');
     for(const g of bears)if(!gone(g)){release(g);g.state='sleep';g.timer=1e9;g.chip=0;g.hunt=false;g.vx=g.vz=0;}}
   function updBig(dt){B.cd-=dt;B.tm-=dt;const dx=fox.x-big.x,dz=fox.z-big.z,d=Math.hypot(dx,dz)||.01,to=Math.atan2(dx,dz);big.t+=dt;let pose='alert',sp=0;
+    if(B.st==='wait'&&wing()&&!wing().home){B.tm=Math.max(B.tm,1.3);return;}
     if(B.st==='wait'){if(B.tm<=0){B.st='drop';B.hold=0;B.drop=10;B.v=0;big.x=fox.x>0?-8.5:8.5;big.z=0;big.h=fox.x>0?E:W;big.motion.reset();show(true);sfx('alarm',.22);if(a.show('big',[{p:[big.x*.9,2.1,7.1],l:[big.x,2.3,0],s:2.6}],{live:true}))B.hold=.75;}return;}
     if(B.st==='off'||B.st==='gone')return;
     if(B.st==='drop'){if(B.hold>0){B.hold-=dt;return;}B.v+=26*dt;B.drop=Math.max(0,B.drop-B.v*dt);if(!B.drop){B.st='roar';B.tm=1.9;fx({shake:1.15,kick:.8,stop:.05,x:big.x,y:.4,z:big.z});sfx('thud');sfx('boom',.5);for(let i=0;i<4;i++)fluff(big.x,.4,big.z);say(big,'big',2.6);chat('b1','b2');for(const g of bears)if(!gone(g)&&Math.hypot(g.x-big.x,g.z-big.z)<2){release(g);pop(g);}}}
@@ -132,20 +147,20 @@ export function play(a){
     big.root.scale.multiplyScalar(2.35);big.root.position.y=big.root.position.y*2.2+B.drop;if(st==='wind'){big.root.rotation.x-=.22;big.root.position.x+=Math.sin(big.t*60)*.05;}big.root.updateMatrixWorld();
     key.rotation.z=big.t*(B.st==='wind'?14:B.st==='charge'?9:1.5);big.sh.position.set(big.x,.03,big.z);big.sh.scale.setScalar(3*(1-B.drop*.06));big.eyeM.color.setHex(B.st==='daze'||B.st==='hugbox'?0xffc040:0xff3020);}
   return {V,B,get doze(){return doze},set doze(v){doze=v},get nod(){return nod},get t(){return t},set t(v){t=v},begin,inBooth,crack,
-    reset(keep){const s=V.step,c=V.cracks,b=V.boss;Object.assign(V,{step:0,flip:0,cracks:0,boss:false,broken:false,hit:0});doze=nod=endT=0;flipping=false;hud='';B.st='off';B.drop=0;big.x=0;big.z=40;big.anim=0;show(false);t=-10;zz.visible=false;if(keep){V.step=s;if(b){V.cracks=c;begin(true);}}},
+    reset(keep){const s=V.step,c=V.cracks,b=V.boss;where='';Object.assign(V,{step:0,flip:0,cracks:0,boss:false,broken:false,hit:0});doze=nod=endT=0;flipping=false;hud='';B.st='off';B.drop=0;big.x=0;big.z=40;big.anim=0;show(false);t=-10;zz.visible=false;if(keep){V.step=s;if(b){V.cracks=c;begin(true);}}},
     speed,frozen:()=>nod>0||V.broken,
     update(dt){
       if(V.broken){lullaby(0);V.song=false;V.flip=0;doze=Math.max(0,doze-dt);fox.inv=9;if(endT>0&&(endT-=dt)<=0)win();return;}
-      const L=SONG+QUIET;t+=dt;if(t>=L)t-=L;const on=t<SONG&&t>=0,was=V.song;V.song=on;V.left=on?SONG-t:t<0?-t:L-t;V.hit=Math.max(0,V.hit-dt*1.4);if(was&&!on&&!V.boss)sfx('chime'); // in the fight V.song stays true, so without this the bell rang on every frame
+      const Z=zone();if(Z!==where){if(where==='hall'&&!Z)t=SONG;where=Z;}const S=beat(),L=S.song+S.quiet,out=Z==='out';t+=dt;if(t>=L)t=t>L+1?0:t-L;const on=t<S.song&&t>=0&&!out,was=V.song;V.song=on;V.left=on?S.song-t:t<0?-t:L-t;V.hit=Math.max(0,V.hit-dt*1.4);if(was&&!on&&!V.boss)sfx('chime'); // in the fight V.song stays true, so without this the bell rang on every frame
       const booth=inBooth();
       // once the three switches are off, the song only goes out to the bears: it can't make him sleepy during the fight
-      if(V.boss){V.song=true;V.warn=false;lullaby(0);doze=Math.max(0,doze-dt*2);nod=0;}else{lullaby(on?(t>SONG-2.6?2:1):0,booth?.22:1);
-      const warn=!on&&V.left<=WARN;if(warn&&!V.warn){sfx('creak',.35);}if(warn&&Math.ceil(V.left)!==tick){tick=Math.ceil(V.left);sfx('beep');}if(!warn)tick=0;V.warn=warn;
-      if(nod>0){nod-=dt;if(nod<=0){doze=.25;toast('You\u2019re awake');}}
-      else{doze=clamp(doze+(booth?-dt/.8:on?dt/SLEEPY:-dt/2.2),0,1);if(doze>=1){nod=NOD;flipping=false;a.dropAim();sfx('down');toast('You passed out');}}}
-      if(flipping){if(nearSwitch()&&nod<=0){V.flip+=dt/FLIP;if(V.flip>=1){flipping=false;V.flip=1;sfx('clang');fx({shake:.35});const n=V.step,q=[[[13.3,3.6,2.6],[17.9,1.7,5.4]],[[-2.8,3.7,5.4],[0,1.7,10.9]],[[8.6,5,6.8],[0,3,0]]][n];a.show('switch'+n,[{p:q[0],l:q[1],s:1.3,do(){V.flip=0;V.step++;sfx('unlock');toast('SWITCH '+V.step+' OF 3');if(V.step<3)chat('p'+V.step);else{chat('p3');begin(false);}}}]);}}else if(!nearSwitch()){flipping=false;V.flip=0;}}
+      if(V.boss){V.song=true;V.warn=false;lullaby(0);doze=Math.max(0,doze-dt*2);nod=0;}else{lullaby(on?(t>S.song-2.6?2:1):0,booth?.22:1);
+      const warn=!on&&!out&&V.left<=WARN;if(warn&&!V.warn){sfx('creak',.35);}if(warn&&Math.ceil(V.left)!==tick){tick=Math.ceil(V.left);sfx('beep');}if(!warn)tick=0;V.warn=warn;
+      if(nod>0){nod-=dt;if(nod<=0){doze=.25;if(Z){hurtFox(fox.x+.5,fox.z,out?'beam':'song');}else toast('You\u2019re awake');}}
+      else{doze=clamp(doze+(booth?-dt/.8:out?(wing().beam?dt/.46:-dt/1.6):on?dt/S.sleepy:-dt/2.2),0,1);if(doze>=1){nod=NOD;flipping=false;a.dropAim();sfx('down');toast('You passed out');}}}
+      if(flipping){if(nearSwitch()&&nod<=0){V.flip+=dt/FLIP;if(V.flip>=1){flipping=false;V.flip=1;sfx('clang');fx({shake:.35});const n=V.step,q=[[[13.3,3.6,2.6],[17.9,1.7,5.4]],WINGS?[[13.4,3.2,-2.2],[20,2.3,0]]:[[-2.8,3.7,5.4],[0,1.7,10.9]],[[8.6,5,6.8],[0,3,0]]][n];a.show('switch'+n,[{p:q[0],l:q[1],s:1.3,do(){V.flip=0;V.step++;sfx('unlock');toast('SWITCH '+V.step+' OF 3');if(V.step<3){chat('p'+V.step);if(V.step===2&&wing())wing().openOut();}else{chat('p3');begin(false);}}}]);}}else if(!nearSwitch()){flipping=false;V.flip=0;}}
       updBig(dt);
-      const n=Math.max(1,Math.ceil(V.left)),aw=Math.round((1-doze)*25)*4,h=V.boss?'':'<span style="color:'+(on?'#ff8fd0':V.warn?'#ffb84d':'#b9c2c9')+'">'+(on?'SONG PLAYING  ':'SONG IN  ')+n+'</span><div class="awk'+(aw<50?' lo':'')+'"><i style="width:'+aw+'%"></i></div><small>'+(booth?'SAFE':'AWAKE')+'</small>';if(h!==hud)a.hud(hud=h);},
+      const n=Math.max(1,Math.ceil(V.left)),aw=Math.round((1-doze)*25)*4,h=V.boss?'':(out?'':'<span style="color:'+(on?'#ff8fd0':V.warn?'#ffb84d':'#b9c2c9')+'">'+(on?'SONG PLAYING  ':'SONG IN  ')+n+'</span>')+'<div class="awk'+(aw<50?' lo':'')+'"><i style="width:'+aw+'%"></i></div><small>'+(booth?'SAFE':out&&wing().beam?'IN THE BEAM':'AWAKE')+'</small>';if(h!==hud)a.hud(hud=h);},
     use(){if(nearSwitch()&&!flipping){flipping=true;V.flip=.001;sfx('fuse');}},
     prompt:()=>nearSwitch()&&!flipping&&nod<=0?['USE: pull the switch',true]:['',false],
     bar:()=>flipping?V.flip:-1,
@@ -154,9 +169,11 @@ export function play(a){
     bounce(){sfx('thud',.5);toast('It bounced off. Chips don\u2019t work on him');},
     objective(common){if(V.broken){setObj('end','The song has stopped','');return;}if(nod>0){setObj('nod','Zzz...','');return;}
       if(!V.boss&&inBooth()){setObj('in'+V.song,'You\u2019re safe in here',V.song?'Go when the song stops':'The song is off. Go');return;}
+      if(zone()==='out'&&!V.boss&&doze>.4&&!flipping){setObj('beam','You\u2019re falling asleep','Get out of the beam');return;}
       if(!V.boss&&V.song&&!inBooth()){setObj(doze>.45?'doze2':'doze',doze>.45?'You\u2019re falling asleep':'The song is playing','Get in a green booth');return;}if(common())return;
       if(V.warn&&!inBooth()&&!flipping){setObj('warn','The song is about to start','Get to a green booth');return;}
       if(flipping){setObj('f'+(V.flip*10|0),'Pulling the switch \u2014 '+(V.flip*100|0)+'%','Stay close');return;}
+      const g=wing()&&wing().goal();if(g){setObj(...g);return;}
       if(!V.boss)setObj('s'+V.step+(inBooth()&&V.song?'b':''),inBooth()&&V.song?'Safe in here, from the song and the guards':'Pull the lit switch \u2014 '+V.step+' of 3 done',inBooth()&&V.song?'Go when it stops':'In the column of light. All three, and the song can\u2019t touch you');
       else if(B.st==='wait'||B.st==='drop')setObj('bw','What was that?','');
       else if(B.st==='wind')setObj('bwind','He\u2019s about to charge','Get behind the music box');

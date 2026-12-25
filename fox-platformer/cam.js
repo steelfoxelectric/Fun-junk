@@ -18,7 +18,7 @@ export function makeCam(){
     get back(){return back;},get arm(){return arm;},reset(){snap=looked=false;idle=back=rise=0;arm=1;},
     // how far away it stands: a phone on its side is short, so it comes in close
     scale(){const w=innerWidth,h=innerHeight;return(w<h?1.22:h<520?.7:.88)*(1+.2*back);},
-    // o: yaw, fox, ry, inX, inY, sp (speed), run, turn, held (a drag is on or just over), lock (aiming), axis (yaw of a narrow lane, or undefined), bears [{x,z,hot}]
+    // o: yaw, fox, ry, inX, inY, sp (speed), run, turn, held (a drag is on or just over), lock (aiming), axis (yaw of a narrow lane, or undefined), flip (turn all the way round to it), bears [{x,z,hot}]
     steer(dt,o){const f=o.fox,moving=o.sp>1.2;let yaw=o.yaw;
       if(o.held){snap=false;looked=true;}else if(moving&&looked&&idle<=0)looked=false;
       idle=moving||!f.grounded?0:idle+dt;
@@ -27,7 +27,7 @@ export function makeCam(){
       if(o.held)return yaw;
       if(snap){const d=diff(yaw,o.ry);yaw+=d*(1-Math.exp(-9*dt));if(Math.abs(d)<.03)snap=false;return yaw;}
       yaw-=o.inX*Math.abs(o.inX)*o.turn*(o.axis!==undefined?.12:f.grounded&&f.y<.3?1:.4)*Math.min(1,o.sp/o.run)*dt;
-      if(o.axis!==undefined){if(!looked){let d=diff(yaw,o.axis);if(Math.abs(d)>Math.PI/2)d=diff(yaw,o.axis+Math.PI);yaw+=d*(1-Math.exp(-2.5*dt));}return yaw;}
+      if(o.axis!==undefined){if(!looked){let d=diff(yaw,o.axis);if(!o.flip&&Math.abs(d)>Math.PI/2)d=diff(yaw,o.axis+Math.PI);yaw+=d*(1-Math.exp(-2.5*dt));}return yaw;}
       let hot=null,near=false,hd=7;for(const b of o.bears){const d=Math.hypot(b.x-f.x,b.z-f.z);if(b.hot&&d<hd){hd=d;hot=b;}if(d<16)near=true;}
       if(hot&&arm<.7&&o.sp<3.5){const d=diff(yaw,Math.atan2(hot.x-f.x,hot.z-f.z)),x=Math.abs(d)-.2;if(x>0)yaw+=Math.sign(d)*x*(1-Math.exp(-3.5*dt));}
       else if(!near&&!looked&&idle>.7)yaw+=diff(yaw,o.ry)*(1-Math.exp(-1.8*Math.min(1,idle-.7)*dt));

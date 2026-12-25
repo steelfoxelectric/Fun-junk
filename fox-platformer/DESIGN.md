@@ -37,6 +37,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `lane.js` | The first half of the lane in Chapter 1: truck, steam and its valve, water and the sinking pallet, the two sentries |
 | `wings.js` | Chapter 2 either side of the office: the corridor in, the packing floor out, checkpoints, doors, belts, presses, the map table's switches. `?office` = the office alone |
 | `wings3.js` | Chapter 3 either side of the showroom: the toy hall in, the sleep trial and elevator lobby out. `?room` = the showroom alone |
+| `wings4.js` | Chapter 4 either side of the control room: the listening hall in, the roof out. `?control` = the room alone |
 | `turret.js` | The Fuzz Tech sentry: a white bear head whose red eye is the searchlight. Sweeps, locks on, fires sleep darts. `makeTurret({at,dir,...})` can go in any chapter |
 | `hard.js` | The three difficulty levels (`D`) and the picker on the title and pause screens |
 | `signs.js` | Fuzz Tech's posters and the screen that watches you |
@@ -239,9 +240,18 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 
 Top floor of the tower. A giant music box in the middle plays the lullaby to the whole city. Last chapter of the first story.
 
+**Made bigger Dec 25 (`wings4.js`).** Order: listening hall, control room (switches 1 and 2), roof (switch 3), back inside for Number One. Six checkpoints. Everything new costs one health.
+- **Listening hall.** The song comes in short bursts (5 s on, 7 s off, asleep in about 3 s), so he goes from booth to booth. Three metronomes swing across the way. Walls of sound come at him with one gap, which moves over one place at a time. Then two guards, crates and a booth that somebody is already in.
+- **Roof.** Switch 2 opens the door marked NO EXIT. Two dishes sweep the gantry: in a beam he is asleep in half a second, each air conditioner hides him from one of them, a grenade puts one out. Then lightning, which aims at where he will be if he keeps running the same way (0.65 s of warning), with rails to run round. One guard by the mast.
+- **Back.** With switch 3 off, the dishes and the lightning stop. Number One waits until he is inside, then both doors shut.
+- Passing out in the hall or on the roof costs one health. In the control room it still doesn't.
+- Volt's lines fit as recorded: "One left" as the roof door opens, "Break the machine" at the mast.
+
+**Best times:** the bigger chapters keep theirs under a new name (`foxTime2_`). The old `foxBest_` keys still say which chapters are beaten.
+
 **The song works on Fox too.** It plays 9 s, then rests 11 s, with a 3 s warning (ticks, amber lights, a message) before it starts. While it plays he falls asleep in about 7 s: an AWAKE bar runs down, the picture darkens, he slows. All the way under, he nods off for 1.8 s. The four mint-green **quiet booths** clear it in under a second. A glass door shuts behind him: guards can't see in, get in or wait outside. The song can't touch him during the boss fight. The guards wear earmuffs.
 
-**Part 1:** pull three switches in order (2.4 s each, stay close). The next one stands in a column of light. Three guards, three chips, one spare on the crates in the south-west corner.
+**Part 1:** pull three switches in order (2.4 s each, stay close; the third is on the roof). The next one stands in a column of light. Three guards, three chips, one spare on the crates in the south-west corner.
 
 **Part 2: Number One,** the first bear they ever made, drops from the ceiling. Chips bounce off him; a pineapple only makes him dizzy for a moment.
 - He winds up (the key on his back spins), then charges in a straight line and hugs whatever he hits. Get him to hit the music box three times.
@@ -250,7 +260,7 @@ Top floor of the tower. A giant music box in the middle plays the lullaby to the
 - He flattens his own guards if they are in the way (they count as popped).
 - He can't get into a booth.
 
-**Knocked out:** back to the start, but switches stay off and cracks stay in the music box.
+**Knocked out:** back to the checkpoint. Switches stay off and cracks stay in the music box.
 
 **Stars:** stopped the lullaby, popped the whole squad, no damage.
 

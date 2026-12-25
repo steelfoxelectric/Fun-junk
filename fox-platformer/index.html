@@ -429,7 +429,7 @@ function win(){
   state='win';clearInput();winMenu(1);call([pathUsed==='power'?'power':'boom','a','b','xb','c','xc','d'],()=>{$('ov').style.display='flex';sfx('win');}); // Volt calls first, then the score
   $('ovT').textContent='LEVEL COMPLETE';$('ovT').style.color='';
   const stars=1+(fuseN===FUSES.length?1:0)+(fox.hp===maxHp?1:0),route=pathUsed==='power'?'power':'boom';let best=0;
-  try{localStorage.setItem('foxPath',route);best=+localStorage.getItem('foxBest_'+route)||0;if(!best||gameT<best)localStorage.setItem('foxBest_'+route,gameT.toFixed(2));}catch(_){}
+  try{localStorage.setItem('foxPath',route);best=+localStorage.getItem('foxTime2_'+route)||0;if(!best||gameT<best){localStorage.setItem('foxTime2_'+route,gameT.toFixed(2));localStorage.setItem('foxBest_'+route,gameT.toFixed(2));}}catch(_){}
   $('ovS').innerHTML=[0,1,2].map(i=>'<span class="'+(i<stars?'':'no')+'" style="animation-delay:'+(.15+i*.22)+'s">'+(i<stars?'\u2605':'\u2606')+'</span>').join('');
   $('ovA').textContent=D.name[0]+D.name.slice(1).toLowerCase()+' \u00B7 '+(route==='power'?'Stealth route':'Loud route')+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 NEW BEST':' \u00B7 best '+best.toFixed(1)+'s');
   $('ovB').innerHTML=[[1,'Got out','done'],[fuseN===FUSES.length,'Every fuse',fuseN+' / '+FUSES.length+(FUSES.some(f=>f.lane&&!f.got)?' \u00B7 '+FUSES.filter(f=>f.lane&&!f.got).length+' in the alley':'')],[fox.hp===maxHp,'No damage',fox.hp===maxHp?'done':(maxHp-fox.hp)+' hit'+(maxHp-fox.hp===1?'':'s')]].map(([y,a,b])=>'<span class="r'+(y?' y':'')+'"><span><b>\u2605</b>'+a+'</span><span>'+b+'</span></span>').join('');
