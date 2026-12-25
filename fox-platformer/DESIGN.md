@@ -37,7 +37,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `lane.js` | The first half of the lane in Chapter 1: truck, steam and its valve, water and the sinking pallet, the two sentries |
 | `wings.js` | Chapter 2 either side of the office: the corridor in, the packing floor out, checkpoints, doors, belts, presses, the map table's switches. `?office` = the office alone |
 | `wings3.js` | Chapter 3 either side of the showroom: the toy hall in, the sleep trial and elevator lobby out. `?room` = the showroom alone |
-| `wings4.js` | Chapter 4 either side of the control room: the listening hall in, the roof out. `?control` = the room alone |
+| `wings4.js` | Chapter 4 either side of the control room: product testing in, the roof out. `?control` = the room alone |
 | `turret.js` | The Fuzz Tech sentry: a white bear head whose red eye is the searchlight. Sweeps, locks on, fires sleep darts. `makeTurret({at,dir,...})` can go in any chapter |
 | `hard.js` | The three difficulty levels (`D`) and the picker on the title and pause screens |
 | `signs.js` | Fuzz Tech's posters and the screen that watches you |
@@ -238,10 +238,11 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 
 ## Chapter 4: The Control Room (built Dec 23)
 
-Top floor of the tower. A giant music box in the middle plays the lullaby to the whole city. Last chapter of the first story.
+Top floor of the tower. A broadcast machine in the middle plays the lullaby to the whole city: server racks, speakers and a mast, with one small brass music box running behind glass at its heart. Last chapter of the first story.
 
-**Made bigger Dec 25 (`wings4.js`).** Order: listening hall, control room (switches 1 and 2), roof (switch 3), back inside for Number One. Six checkpoints. Everything new costs one health.
-- **Listening hall.** The song comes in short bursts (5 s on, 7 s off, asleep in about 3 s), so he goes from booth to booth. Three metronomes swing across the way. Walls of sound come at him with one gap, which moves over one place at a time. Then two guards, crates and a booth that somebody is already in.
+**Made bigger Dec 25 (`wings4.js`).** Order: product testing, control room (switches 1 and 2), roof (switch 3), back inside for Number One. Six checkpoints. Everything new costs one health.
+- **Product testing** (re-themed Dec 25; it was a "listening hall" with metronomes and notes, and too much at once). Where Fuzz Tech tries things on its own staff, asleep behind glass down both walls. One danger at a time: three inspector arms (a white bear head with one eye), then employee scanners, sheets of red light with one green gap that moves over one place at a time, then the song in short bursts (5 s on, 7 s off, asleep in about 3 s) with two booths, two guards and a booth that somebody is already in. The song never plays over the arms or the scanners, and the first one gives 4.5 s of warning.
+- **Look:** cold white, steel and blue. Pink means the song and nothing else; red hurts; green is safe. The song itself is the only music idea in the chapter.
 - **Roof.** Switch 2 opens the door marked NO EXIT. Two dishes sweep the gantry: in a beam he is asleep in half a second, each air conditioner hides him from one of them, a grenade puts one out. Then lightning, which aims at where he will be if he keeps running the same way (0.65 s of warning), with rails to run round. One guard by the mast.
 - **Back.** With switch 3 off, the dishes and the lightning stop. Number One waits until he is inside, then both doors shut.
 - Passing out in the hall or on the roof costs one health. In the control room it still doesn't.
@@ -254,13 +255,13 @@ Top floor of the tower. A giant music box in the middle plays the lullaby to the
 **Part 1:** pull three switches in order (2.4 s each, stay close; the third is on the roof). The next one stands in a column of light. Three guards, three chips, one spare on the crates in the south-west corner.
 
 **Part 2: Number One,** the first bear they ever made, drops from the ceiling. Chips bounce off him; a pineapple only makes him dizzy for a moment.
-- He winds up (the key on his back spins), then charges in a straight line and hugs whatever he hits. Get him to hit the music box three times.
+- He winds up (the key on his back spins), then charges in a straight line and hugs whatever he hits. Get him to hit the machine three times.
 - He needs a run-up of 2.5 units, or it doesn't count.
-- First round he backs off and charges. After each hit he comes around the music box after you, so you have to keep it between you. Standing still doesn't work any more.
+- First round he backs off and charges. After each hit he comes around the machine after you, so you have to keep it between you. Standing still doesn't work any more.
 - He flattens his own guards if they are in the way (they count as popped).
 - He can't get into a booth.
 
-**Knocked out:** back to the checkpoint. Switches stay off and cracks stay in the music box.
+**Knocked out:** back to the checkpoint. Switches stay off and cracks stay in the machine.
 
 **Stars:** stopped the lullaby, popped the whole squad, no damage.
 
@@ -386,7 +387,7 @@ Fox, Volt, the guard bears and Number One are the owner's own sculpted models in
 - The rifle hangs from the chest bone on a loose sling (`sling()` in `squad.js`): it bounces, swings on turns, and swings round his right side when drawn.
 - The end of Chapter 5: the car spins its back wheels from `BURN`, lets go at `LAUNCH`, and leaves smoke and rubber behind (`level5.js`). The car is modelled on the owner's own gray wagon, blue stepladder and all, and carries the owner's real business name, both at the owner's request. No maker's badges, and the plate stays blank. Fox and Volt still call it his truck: that is how the lines were recorded, and it suits him.
 - The bears have recorded voices (`bears.mp3`; table and `bark()` in `sound.js`, matched by the words on screen). Where a mood has recorded lines, only those are used; the rest are mumbled. They get quieter with distance and under a radio line. Number One is the same kind of recording, slowed and deepened. The caller at the end of Chapter 4 is Ryker's voice, still labelled CUSTOMER.
-- The bell (`chime`) in the control room: when a song ends, and once each time Number One hits the music box. It must never ring by itself in the boss fight (it once rang on every frame, because the fight turns the song flag back on).
+- The bell (`chime`) in the control room: when a song ends, and once each time Number One hits the machine. It must never ring by itself in the boss fight (it once rang on every frame, because the fight turns the song flag back on).
 - Chapter 1 must read as an alley behind Fuzz Tech, and the goal as breaking into that building (the owner had played it many times without noticing). Grubby brick everywhere; the Fuzz Tech wall is the only clean, cold thing. Things that stick out of walls hide when the camera is inside them (`part()` in `alley.js`).
 - Chapter 1 opens in a dark lane west of the yard (`LANE_IN` in `alley.js`): over a barrier, up the crates, over the wall. It teaches walking and jumping where nothing can hurt you. The clock starts on the far side, and a retry starts in the yard. `?yard` skips the lane.
 - The breaker must be fair to a first-time player: 1.2 s of sparks, 3.2 s safe with a flicker before they return, and the rubber mat in front of the panel is always safe.
