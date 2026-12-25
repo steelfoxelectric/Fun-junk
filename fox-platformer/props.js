@@ -1,4 +1,4 @@
-// The Chipper, the parked cars and Fox's wagon. Each is built here from bevelled shapes and glued into one piece per material, so the phone draws very little.
+// The Micro Chip Rifle, breaker boxes, the parked cars and Fox's wagon. Each is built here from bevelled shapes and glued into one piece per material, so the phone draws very little.
 import * as THREE from 'three';
 const std=(o)=>new THREE.MeshStandardMaterial({vertexColors:true,...o});
 // visuals.js gives these the neon street to reflect
@@ -72,7 +72,7 @@ export function wagon(tk){const k=new Kit(),w=WAGON.paint,g=0x15171d,R=.4,A=[-1.
   k.box(DARK,.03,.1,.96,0x0a0b0e,2.52,.5,0);k.box(DARK,.03,.03,1.1,0x0a0b0e,2.53,.72,0);k.box(METAL,.02,.022,.9,0x9aa2ae,2.55,.75,0);k.box(DARK,.1,.07,1.5,0x1a1b20,-2.56,.66,0);
   k.box(METAL,.02,.14,.36,0xd8dde4,-2.575,.9,0);k.box(DARK,.016,.03,.42,0x0a0b0e,-2.49,1.24,-.1,.04,0,-.67);k.add(DARK,tube(.007,.34,6),0x0a0b0e,-1.86,2.02,.0,0,0,.55); // plate, wiper, aerial
   k.build(tk);return tk;}
-/* ---- the Chipper, muzzle along +z ---- */
+/* ---- the Micro Chip Rifle, muzzle along +z ---- */
 export function chipper(g,glow){const k=new Kit(),a=0x353c49,b=0x6b7686,d=0x15181f,o=0xe08a2c,rz=(draw,w,bev,seg)=>side(draw,w,bev,seg).rotateY(-E),q=(mat,l,w,c,x=0,bev=.008)=>k.add(mat,rz(poly(l),w,bev,1),c,x);
   q(METAL,[[-.2,-.05],[.2,-.055],[.27,-.03],[.27,.055],[.2,.075],[-.2,.075],[-.24,.05],[-.24,-.02]],.078,a,0,.014); // receiver
   q(METAL,[[-.24,.05],[-.34,.055],[-.5,.05],[-.53,.03],[-.53,-.13],[-.5,-.145],[-.45,-.12],[-.4,-.05],[-.3,-.03],[-.24,-.025]],.052,b,0,.012);q(DARK,[[-.53,.045],[-.555,.04],[-.555,-.14],[-.53,-.14]],.058,d); // stock and butt pad
@@ -87,3 +87,29 @@ export function chipper(g,glow){const k=new Kit(),a=0x353c49,b=0x6b7686,d=0x1518
   k.box(METAL,.03,.014,.44,d,0,.08,.02);for(let i=0;i<14;i++)k.box(METAL,.036,.01,.014,b,0,.09,-.18+i*.031);
   const S=(r,l,z,c,m=METAL,r2=r)=>k.add(m,tube(r,l,18,r2),c,0,.148,z,E);S(.027,.2,.02,a);S(.027,.05,.145,a,METAL,.04);S(.04,.05,.19,a);S(.034,.008,.214,0,glow);S(.034,.05,-.1,a,METAL,.027);S(.035,.03,-.14,d,DARK);S(.027,.008,-.156,0x0b1420,METAL);S(.029,.03,.02,d,DARK);k.add(METAL,tube(.014,.03,12),b,0,.182,.02);k.add(METAL,tube(.014,.03,12),b,.034,.148,.02,0,0,E);for(const z of[-.045,.085])k.box(METAL,.03,.04,.026,d,0,.11,z);
   return k.build(g);}
+/* ---- a breaker box, front along +z, about 1.1 x 1.8 m, its middle at 0,0 and its back at z -.14. set(1) = main on, set(0) = main off ---- */
+let boxPic=null;const CARD=['BEARS','BEARS','BEARS','REAR DOOR','SIGN','SIGN','STREET LIGHTS','NOODLES','MUSIC BOX','DO NOT TOUCH','SPARE','???'];
+function boxTex(){if(boxPic)return boxPic;const c=document.createElement('canvas');c.width=1024;c.height=870;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';
+  // left half: what is printed on the steel cover
+  x.fillStyle='#1c2126';x.font='bold 30px sans-serif';x.fillText('MAIN  200 A',256,44);x.font='bold 21px sans-serif';for(let i=0;i<9;i++)for(const s of[0,1])x.fillText(i*2+1+s,s?424:88,318+i*46);
+  x.strokeStyle='rgba(20,24,30,.55)';x.lineWidth=3;x.strokeRect(6,6,500,858);for(const[a,b]of[[24,24],[488,24],[24,846],[488,846]]){x.beginPath();x.arc(a,b,8,0,7);x.fillStyle='#3a4148';x.fill();}
+  x.fillStyle='#e8a21a';x.fillRect(70,746,372,92);x.fillStyle='#14120c';x.beginPath();x.moveTo(116,758);x.lineTo(152,826);x.lineTo(80,826);x.fill();x.fillStyle='#e8a21a';x.beginPath();x.moveTo(120,776);x.lineTo(106,802);x.lineTo(115,802);x.lineTo(110,820);x.lineTo(128,794);x.lineTo(118,794);x.fill();x.fillStyle='#14120c';x.font='bold 34px sans-serif';x.fillText('DANGER',298,774);x.font='bold 19px sans-serif';x.fillText('ARC FLASH. SHOCK.',298,810);
+  // right half: the card inside the door, filled in by hand
+  x.fillStyle='#a39c86';x.fillRect(560,60,416,740);x.fillStyle='#2a3038';x.font='bold 30px sans-serif';x.fillText('CIRCUIT DIRECTORY',768,98);x.textAlign='left';CARD.forEach((t,i)=>{const y=156+i*52;x.strokeStyle='#6c6856';x.lineWidth=2;x.beginPath();x.moveTo(580,y+24);x.lineTo(956,y+24);x.stroke();x.fillStyle='#4a4e54';x.font='bold 24px sans-serif';x.fillText(i+1,586,y);x.fillStyle=t==='DO NOT TOUCH'?'#a81c1c':'#1c3a7a';x.font='italic 30px cursive,serif';x.save();x.translate(636,y);x.rotate((i%3-1)*.012);x.fillText(t,0,0,310);x.restore();});
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return boxPic=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.6,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.12,polygonOffset:true,polygonOffsetFactor:-2});}
+export function breakerBox(led,{pipes=1.5,ground=true}={}){const g=new THREE.Group(),k=new Kit(),W=1.1,H=1.8,C=0x4c555c,pic=(u,w,h,x,y,z,p=g)=>{const q=new THREE.PlaneGeometry(w,h),a=q.attributes.uv;for(let i=0;i<4;i++)a.setX(i,u+a.getX(i)*.5);const m=new THREE.Mesh(q,boxTex());m.position.set(x,y,z);p.add(m);return m;};
+  k.box(PAINT,W,H,.03,C,0,0,-.125);for(const s of[-1,1]){k.box(PAINT,.035,H,.27,C,s*(W/2-.017),0,0);k.box(PAINT,W,.035,.27,C,0,s*(H/2-.017),0);k.box(METAL,.02,H-.06,.02,0xa8b2ba,s*(W/2-.05),0,.105);}
+  k.box(PAINT,W-.08,H-.08,.02,0x6e777e,0,0,.07);pic(0,W-.09,H-.09,0,0,.0815); // the steel cover
+  k.box(DARK,.56,.98,.02,0x15181c,0,-.13,.076);k.box(METAL,.6,.02,.03,0xc0c8ce,0,.37,.08);k.box(METAL,.6,.02,.03,0xc0c8ce,0,-.63,.08);
+  for(let i=0;i<9;i++)for(const s of[-1,1]){const y=.285-i*.0965,off=i===6&&s>0;k.box(DARK,.25,.088,.06,0x1e2127,s*.133,y,.105);k.box(DARK,.1,.05,.02,0x0a0b0d,s*.075,y,.13);k.box(DARK,.045,.032,.05,off?0xd8581c:0xd4d8da,s*(off?.1:.052),y,.145);if((i*3+(s>0))%4===0)k.box(DARK,.022,.022,.02,i%2?0x2a6ad8:0xe8d23a,s*.2,y,.138);} // one has tripped
+  k.box(DARK,.44,.27,.09,0x17191e,0,.575,.12);k.box(METAL,.16,.24,.02,0x3a4046,0,.575,.168);for(const s of[-1,1])k.add(METAL,tube(.02,.03,10),0xb8a070,s*.17,.655,.17,E); // the main
+  // the door, swung right back, with the list of circuits inside it
+  const D=new THREE.Matrix4().makeRotationY(-2.55).setPosition(-W/2,0,.13);k.m=D;k.box(PAINT,W,H,.025,C,W/2,0,0);for(const s of[-1,1]){k.box(PAINT,W,.03,.05,C,W/2,s*(H/2-.015),-.02);k.box(PAINT,.03,H,.05,C,s>0?W-.015:.015,0,-.02);}k.box(METAL,.05,.16,.03,0xd0d6da,W-.08,0,-.03);for(const s of[-.6,.6])k.add(METAL,tube(.022,.18,8),0xb0b8be,0,s,0);k.m=null;
+  const dg=new THREE.Group();dg.applyMatrix4(D);g.add(dg);const card=pic(.5,.92,1.56,.52,0,-.028,dg);card.rotation.y=Math.PI;
+  // pipes out of the top, a bare copper ground out of the bottom
+  if(pipes)for(const[x,r]of[[-.33,.05],[-.12,.036],[.1,.036],[.34,.05]]){k.add(METAL,tube(r,pipes,10),0x474f56,x,H/2+pipes/2,-.03);k.add(METAL,tube(r*1.45,.09,8),0x6a737a,x,H/2+.045,-.03);k.add(METAL,tube(r*1.25,.1,10),0x5c656c,x,H/2+pipes*.62,-.03);k.box(METAL,r*3.6,.05,.02,0x7a848c,x,H/2+pipes*.4,-.03+r);}
+  if(ground){k.add(METAL,tube(.014,.66,8),0xd0783a,.4,-H/2-.33,-.06);k.add(METAL,tube(.03,.05,10),0xc4ccd2,.4,-H/2-.025,-.06);k.add(METAL,tube(.035,.36,10),0x98a2aa,-.3,-H/2-.18,-.05);}
+  k.build(g);
+  const lever=new THREE.Group();lever.position.set(0,.575,.17);const lk=new Kit();lk.box(PAINT,.1,.26,.05,0xd8241c,0,.11,.04).box(PAINT,.15,.06,.07,0xe83a2c,0,.235,.045);lk.build(lever);g.add(lever);
+  const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.05,14),led);lamp.rotation.x=E;lamp.position.set(.36,.6,.1);g.add(lamp);
+  let v=1;g.userData.set=(on,dt=1)=>{v+=((on?1:0)-v)*Math.min(1,dt*16);lever.rotation.x=v>.5?.15:0;lever.rotation.z=(1-v)*Math.PI;};g.userData.set(1);return g;}

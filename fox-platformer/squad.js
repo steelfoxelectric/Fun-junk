@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import {initVisuals,wireBear} from './visuals.js';
 import {call,endCall,updCall,calling,chat,chatNow,endChat,updChat} from './radio.js';
 import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
-import {chipper} from './props.js';
+import {chipper,breakerBox} from './props.js';
 import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
 import {sfx,bark,spoken,mood,lullaby,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
@@ -91,10 +91,7 @@ if(!OUT){bx(.5,.18,3.6,cyanN,19.75,3.7,0);bx(.5,3.7,.18,cyanN,19.75,1.85,-1.7);b
 const beyond=bx(.1,3.6,3,new THREE.MeshBasicMaterial({color:0x30ff80}),21.6,1.8,0);
 const PANEL=LV.PANEL||{x:0,y:-50,z:0},TABLE=LV.TABLE||{x:0,z:99,w:0,d:0}; // no breaker or map table in Chapter 3
 const panel=new THREE.Group();panel.position.set(PANEL.x,PANEL.y,PANEL.z);scene.add(panel);
-bx(1.5,1.9,.25,mat(0x555a66),0,0,0,panel);bx(1.1,1.4,.05,mat(0x22252d),0,0,.14,panel);
-bx(.14,.6,.1,mat(0xcc2222),.2,.1,.2,panel);
-const pLed=new THREE.MeshBasicMaterial({color:0x30ff60});bx(.2,.2,.1,pLed,-.3,.55,.2,panel);
-bx(.1,.1,.02,mat(0xd8b400),0,-.7,.18,panel);
+const pLed=new THREE.MeshBasicMaterial({color:0x30ff60});const pBox=LV.PANEL?breakerBox(pLed):null;if(pBox)panel.add(pBox);
 bx(2.4,.04,1.2,mat(0xd8b400),PANEL.x,LV.PANEL?.03:-50,-11.1);
 const beamG=new THREE.CylinderGeometry(.95,.6,6,24,1,true);{const q=beamG.attributes.position,a=[];for(let i=0;i<q.count;i++)a.push(1,1,1,q.getY(i)>0?0:1);beamG.setAttribute('color',new THREE.Float32BufferAttribute(a,4));}
 const beacon=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),PANEL.x,LV.PANEL?3.5:-50,-10.4);
@@ -104,9 +101,11 @@ const beacon=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(V,2));g.setIndex(I);const o=new THREE.Mesh(g,mt);o.userData.merged=true;scene.add(o);}}
 
 // Volt's rifle, waiting in an open case by the way in
-if(CASE){solid(CASE.x,CASE.z,1.7,.8,.5,mat(0x20242e));const l=bx(1.7,.06,.8,mat(0x20242e),CASE.x,.82,CASE.z+.55);l.rotation.x=-1.25;bx(1.5,.02,.6,neonMat(0x19e0ff,1.3),CASE.x,.52,CASE.z);}
+if(CASE){solid(CASE.x,CASE.z,.8,1.7,.5,mat(0x20242e));const l=bx(.8,.06,1.7,mat(0x20242e),CASE.x+.5,.86,CASE.z);l.rotation.z=1.25;bx(.6,.02,1.5,neonMat(0x19e0ff,1.3),CASE.x,.52,CASE.z);
+  for(const s of[-1,1])bx(.05,1.7,.05,mat(0x20242e),CASE.x+.62,.85,CASE.z+s*.7);board(1.7,.5,CASE.x+.58,1.62,CASE.z,-Math.PI/2,(x,w,h)=>{x.fillStyle='#04121a';x.fillRect(0,0,w,h);x.strokeStyle='#35d6ff';x.lineWidth=h*.03;x.strokeRect(h*.05,h*.05,w-h*.1,h*.9);x.fillStyle='#bff2ff';x.textAlign='center';x.textBaseline='middle';x.font=`800 ${h*.36}px sans-serif`;x.fillText('MICRO CHIP',w/2,h*.31,w*.88);x.fillText('RIFLE',w/2,h*.7,w*.88);});}
+const caseB=mesh(beamG,new THREE.MeshBasicMaterial({color:0x35d6ff,vertexColors:true,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),CASE?CASE.x:0,CASE?3.5:-50,CASE?CASE.z:0);
 const makeRifle=()=>chipper(new THREE.Group(),neonMat(0x35d6ff,2.2));
-const caseRifle=makeRifle();caseRifle.position.set(CASE?CASE.x:0,.78,CASE?CASE.z:0);caseRifle.rotation.set(0,Math.PI/2,0);caseRifle.scale.setScalar(1.25);scene.add(caseRifle);
+const caseRifle=makeRifle();caseRifle.position.set(CASE?CASE.x:0,.78,CASE?CASE.z:0);caseRifle.rotation.set(0,0,0);caseRifle.scale.setScalar(1.25);scene.add(caseRifle);
 const spare=new THREE.Group();spare.position.set(...SPARE);scene.add(spare);bx(.3,.3,.07,mat(0x1d2a38),0,0,0,spare);bx(.2,.2,.09,neonMat(0x35d6ff,2.4,5),0,0,0,spare);
 const pick=new THREE.Group();scene.add(pick);
 /* ---------- fox ---------- */
@@ -286,7 +285,7 @@ function updObjective(){
   else if(aiming)setObj(lock?(lockHead?'lockh':'lock'):'aim',lock?(lockHead?'Head shot: let go':'Let go to fire'):'Put the beam on a bear',lock?(lockHead?'':'Aim for the head and it goes off sooner'):'Miss, and you have to go get the chip');
   else if(copying)setObj('c'+(copy*20|0),'Copying the plans \u2014 '+(copy*100|0)+'%',power?(nearTable()?'Stay by the table':'Go back to the table'):'The table is dead. Turn the power back on');
   else if(c)setObj('chip'+Math.ceil(c.chip),'Chip goes off in '+Math.ceil(c.chip)+'s','He hugs whoever is nearest');
-  else if(!hasRifle)setObj('rifle','Pick up Volt\u2019s Chipper','In the open case by the wall');
+  else if(!hasRifle)setObj('rifle','Pick up the Micro Chip Rifle','In the lit case. One chip and a bear turns on his friends');
   else if(!power)setObj('dark','The squad is asleep, not for long','The map table is dead without power');
   else setObj('plans'+(chips?1:0),'Get the plans off the map table',chips?'Hold CHIP, drag to aim, let go to fire':'Sneak round behind them');
 }
@@ -684,12 +683,12 @@ function animate(dt,t){
   for(const m of puddles)m.opacity=.18*(power?1:f*.9+.1);
   pL1.intensity=60*f;pL2.intensity=60*f;hemi.intensity=.3+.7*f;sun.intensity=.3+.5*f;
   const bgc=power?BG:0x030308;scene.background.setHex(bgc);scene.fog.color.setHex(bgc);
-  pLed.color.setHex(power?0x30ff60:0xff2020);beacon.visible=power&&state==='play'&&Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)>4.5;beacon.material.opacity=.11+.04*Math.sin(t*4);
+  pLed.color.setHex(power?0x30ff60:0xff2020);if(pBox)pBox.userData.set(power,.02);beacon.visible=power&&state==='play'&&Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)>4.5;beacon.material.opacity=.11+.04*Math.sin(t*4);
   door.position.y=doorOpen*3.7;
   lockM.color.setHex((C3?lift>=0:plans)?0x30ff80:0xff2040);
   beyond.visible=doorOpen>0;
   room.animate(t,{lit:f,plans,song:songOn(),songT,locks,at:copying?ci:-1,copy,lift,doorOpen,v:RU&&RU.V,fox});
-  if(caseRifle.visible){caseRifle.position.y=.82+Math.sin(t*2)*.05;}spare.rotation.y=t*2;spare.position.y=SPARE[1]+.05+Math.sin(t*3)*.1;
+  caseB.visible=!!CASE&&caseRifle.visible;if(caseRifle.visible){caseRifle.position.y=.82+Math.sin(t*2)*.05;}spare.rotation.y=t*2;spare.position.y=SPARE[1]+.05+Math.sin(t*3)*.1;
   updAim(t);
   // fox
   MO.foxPose(dt,fox,RUN);

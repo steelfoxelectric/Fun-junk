@@ -32,7 +32,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `ryker.js` | The man at the truck (`assets/ryker.glb`, bones from `tools/rig_model.py`): asleep, waking, climbing in |
 | `crowd.js` | Chapter 5's sleepwalkers (`assets/rabbit.glb`, `beagle.glb`): each kind drawn in one go, legs swung on the graphics chip. The old simple shapes in `level5.js` show if the models don't load |
 | `tools/build_walkers.py` | Makes the three sleepwalker models from one sculpted dog and two pictures |
-| `props.js` | The Chipper, the parked cars and Fox's wagon: bevelled shapes glued into one piece per material |
+| `props.js` | The Micro Chip Rifle, the parked cars and Fox's wagon: bevelled shapes glued into one piece per material |
 | `menu.js` | Title and score buttons, chapter row, going straight into the next chapter |
 
 To avoid collisions, one person or bot works in this folder at a time. If two must, split by file.
@@ -165,11 +165,11 @@ Finishing the door shows **Level Complete** (route used, time, grenades thrown, 
 
 ## Chapter 2: The Back Office (built Dec 23)
 
-Where Fuzz Tech Industries does its planning. Four bears, one of them the captain (red cap). Fox borrows Volt's chip rifle, called **the Chipper**.
+Where Fuzz Tech Industries does its planning. Four bears, one of them the captain (red cap). Fox borrows Volt's **Micro Chip Rifle** (it used to be called the Micro Chip Rifle; a new player could not tell what that was). It lies in a lit case with its name on it, straight ahead of where you start.
 
-**Goal:** pick up the Chipper, copy the plans off the map table (4 s, power on, stay close), get out the far door. Taking the plans wakes the whole squad and sends everyone who is left after you.
+**Goal:** pick up the Micro Chip Rifle, copy the plans off the map table (4 s, power on, stay close), get out the far door. Taking the plans wakes the whole squad and sends everyone who is left after you.
 
-**The Chipper**
+**The Micro Chip Rifle**
 - Hold CHIP to raise it, slide the same thumb to aim (up, down and sideways), let go to fire. **No auto-aim:** the shot goes exactly where the ring in the middle of the screen points. The only help is that turning slows down while you are on a bear. The ring goes yellow on a body, red on a head.
 - **Body: 8 s fuse. Head: 3 s.** A quick tap lowers the rifle again without firing.
 - **A miss** leaves the chip lying where it landed. Walk over it to get it back, so nobody can run dry.
@@ -194,7 +194,7 @@ Where Fuzz Tech Industries does its planning. Four bears, one of them the captai
 
 ## Chapter 3: The Showroom (built Dec 23)
 
-The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bedrooms, each with a bear asleep beside the bed. Fox starts with the Chipper.
+The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bedrooms, each with a bear asleep beside the bed. Fox starts with the Micro Chip Rifle.
 
 **Goal:** open three elevator locks (disguised as moon night-lights, one per bedroom, 2.2 s each, stay close), call the elevator at the far end, stay alive 13 s until it arrives, get in.
 
@@ -272,10 +272,10 @@ After a win the big button is NEXT. It goes straight into the next chapter behin
 |---|---|---|
 | **Pineapple** | Fox | The one we have: loud, blows things up, wakes everyone |
 | **EMP grenade** | Volt | A quiet pulse. Bears caught in it drop into a nap |
-| **The Chipper** | Volt | A precision shot that sticks a computer chip in a bear and starts a countdown. He wanders on as normal, then turns on his own side: he bear-hugs the nearest bear until both pop in a burst of stuffing |
+| **The Micro Chip Rifle** | Volt | A precision shot that sticks a computer chip in a bear and starts a countdown. He wanders on as normal, then turns on his own side: he bear-hugs the nearest bear until both pop in a burst of stuffing |
 
 How they should work:
-- **The Chipper:** the fun is in the wait. Tag a bear, watch him walk back to his friends, then boom. The chip blinks and beeps faster as time runs out, so you can always read it.
+- **The Micro Chip Rifle:** the fun is in the wait. Tag a bear, watch him walk back to his friends, then boom. The chip blinks and beeps faster as time runs out, so you can always read it.
 - **If no other bear is near when the time is up,** he hugs himself and pops alone. The shot is never wasted, just not as good.
 - **Pops are stuffing, buttons and springs,** never blood. They are toys.
 - **The EMP must not replace the breaker.** Small circle, short nap, few of them. The breaker still puts the whole building to sleep and opens doors.
@@ -356,3 +356,11 @@ Fox, Volt, the guard bears and Number One are the owner's own sculpted models in
 - Chapter 1 opens in a dark lane west of the yard (`LANE_IN` in `alley.js`): over a barrier, up the crates, over the wall. It teaches walking and jumping where nothing can hurt you. The clock starts on the far side, and a retry starts in the yard. `?yard` skips the lane.
 - The breaker must be fair to a first-time player: 1.2 s of sparks, 3.2 s safe with a flicker before they return, and the rubber mat in front of the panel is always safe.
 - Pressing USE on an exit is the finish (owner's rule). From then on nothing can touch Fox, the door opens quickly and he runs through by himself (`away` in `index.html` and `squad.js`). In Chapter 3 it starts when he reaches the open elevator; the wait for it is still dangerous.
+
+### The lane teaches the breaker box (Chapter 1)
+- **Box 1, the gate:** live and held shut by a magnet. Cut the power, it slides open. The little one on its charger nods off.
+- **Box 2, the water:** same sparks, same mat and same timing as the yard. Cut the power and a magnet drops the crate that gets you up the wall.
+- A shock in the lane throws you back and never costs health. In the yard it does.
+- Every breaker box in the game is the same `breakerBox()` in `props.js`: what you learn on one works on all.
+- **Fuzz Tech is a tower.** It goes straight up from its own wall, and the view tips up at the start of the lane and on top of the wall so you see it.
+- Phone cost: from deep in the lane the low half of the yard isn't drawn, and once you're over the wall the lane isn't.
