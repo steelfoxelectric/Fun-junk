@@ -37,6 +37,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `lane.js` | The first half of the lane in Chapter 1: truck, steam and its valve, water and the sinking pallet, the two sentries |
 | `wings.js` | Chapter 2 either side of the office: the corridor in, the packing floor out, checkpoints, doors, belts, presses, the map table's switches. `?office` = the office alone |
 | `wings3.js` | Chapter 3 either side of the showroom: the toy hall in, the sleep trial and elevator lobby out. `?room` = the showroom alone |
+| `wings5.js` | PARKED: a longer way to Chapter 5's street (delivery road, night market with curfew drones, flooded road works with a crane). Only with `?west`. Not finished, not tested through |
 | `wings4.js` | Chapter 4 either side of the control room: product testing in, the roof out. `?control` = the room alone |
 | `turret.js` | The Fuzz Tech sentry: a white bear head whose red eye is the searchlight. Sweeps, locks on, fires sleep darts. `makeTurret({at,dir,...})` can go in any chapter |
 | `hard.js` | The three difficulty levels (`D`) and the picker on the title and pause screens |

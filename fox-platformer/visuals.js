@@ -213,7 +213,7 @@ export function initVisuals(o){
   for(const b of bears)b.root.traverse(m=>{if(m.isMesh&&m.material.transparent)noRefl(m);});
 
   /* ---- wet ground: baked light map + mirrored scene + ripples ---- */
-  const CW=alley||ROOM.w>120?3072:sunny?2048:1024,X=v=>(v-ROOM.cx+ROOM.w/2)/ROOM.w*CW,Z=v=>(v+ROOM.d/2)/ROOM.d*544;
+  const CW=alley||ROOM.w>200?4096:ROOM.w>120?3072:sunny?2048:1024,X=v=>(v-ROOM.cx+ROOM.w/2)/ROOM.w*CW,Z=v=>(v+ROOM.d/2)/ROOM.d*544;
   const glowMap=canvas(CW,544,(x,w,h)=>{x.fillStyle='#1d2230';x.fillRect(0,0,w,h);x.globalCompositeOperation='lighter';
     const pool=(px,pz,r,c,a)=>{const g=x.createRadialGradient(X(px),Z(pz),0,X(px),Z(pz),r*CW/ROOM.w);g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(.5,'rgba('+c+','+a*.3+')');g.addColorStop(1,'rgba('+c+',0)');x.fillStyle=g;x.fillRect(0,0,w,h);};
     if(o.pools)for(const p of o.pools)pool(...p);else{pool(-5,-8,10,'255,47,168',.5);pool(12,7,9,'25,224,255',.42);pool(-11,-10,5,'255,190,70',.6);pool(19,0,6,'60,190,255',.55);pool(-18,3,9,'80,120,220',.28);pool(3,-10,6,'60,255,170',.25);pool(-11,8,6,'255,160,50',.3);pool(0,3,8,'90,100,200',.16);if(alley){for(const[x,k]of[[-24.5,.95],[-37,.8],[-57,.8],[-73.5,.5],[-139.5,.8],[-124,.7],[-109,.7],[-89.5,.8]])pool(x,2.6,6,'255,170,90',k);for(const x of[-30,-47,-65,-98,-131])pool(x,3,7,'70,90,200',.3);}}
@@ -257,7 +257,7 @@ export function initVisuals(o){
   /* ---- night sky and skyline ---- */
   const sky=add(new THREE.SphereGeometry(95,24,12),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{uT:U.t},vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:NOISE+'uniform float uT;varying vec3 vD;void main(){vec3 d=normalize(vD);float h=max(d.y,0.);vec3 c=mix(vec3(.13,.07,.24),vec3(.008,.012,.045),smoothstep(0.,.55,h));c+=vec3(.42,.06,.30)*exp(-h*7.)*(.6+.4*d.x)+vec3(.02,.22,.36)*exp(-h*9.)*(.6-.4*d.x);c+=vec3(.05,.05,.1)*fbm(d.xz/(h+.25)*2.+uT*.01);gl_FragColor=vec4(c,1.);}'}),0,0,0);sky.renderOrder=-2;
-  const towers=[];if(street)for(let i=0;i<54;i++)towers.push(i<10?[(i%2?-1:1)*rr(78,92),rr(-30,30),rr(18,34)]:[rr(-76,76),(i%2?-1:1)*rr(26,44),rr(16,34)]);else for(let i=0;i<46;i++){const e=i<26,far=i%2;towers.push(e?[rr(26,34)+far*14,rr(-46,46),rr(14,30)+far*9]:[rr(-34,26),(rnd()<.5?-1:1)*(rr(18,25)+far*12),rr(12,24)+far*8]);}
+  const towers=[];if(street)for(let i=0,L=ROOM.w-140;i<54+L*.4;i++)towers.push(i<10?[(i%2?-1:1)*rr(78,92)-(i%2?L:0),rr(-30,30),rr(18,34)]:[rr(-76-L,76),(i%2?-1:1)*rr(26,44),rr(16,34)]);else for(let i=0;i<46;i++){const e=i<26,far=i%2;towers.push(e?[rr(26,34)+far*14,rr(-46,46),rr(14,30)+far*9]:[rr(-34,26),(rnd()<.5?-1:1)*(rr(18,25)+far*12),rr(12,24)+far*8]);}
   const city=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),new THREE.ShaderMaterial({uniforms:{uT:U.t,uM:U.mir},
     vertexShader:'varying vec3 vP,vN;varying float vS;void main(){vec4 w=instanceMatrix*vec4(position,1.);vP=w.xyz;vN=normal;vS=fract(instanceMatrix[3].x*.37+instanceMatrix[3].z*.71);gl_Position=projectionMatrix*modelViewMatrix*w;}',
     fragmentShader:NOISE+`uniform float uT,uM;varying vec3 vP,vN;varying float vS;void main(){vec2 p=vec2(abs(vN.x)>.5?vP.z:vP.x,vP.y);vec2 q=p*vec2(1.5,1.15),id=floor(q),f=fract(q);
