@@ -15,7 +15,7 @@ export function makeLane({scene,IN,fox,solids,emit,sfx,toast,jolt,camera}){
   // the shutter, rolled up over the lane until the camera sees you
   const sc=document.createElement('canvas');sc.width=64;sc.height=256;{const x=sc.getContext('2d');for(let y=0;y<256;y+=16){const q=x.createLinearGradient(0,y,0,y+16);q.addColorStop(0,'#171c22');q.addColorStop(.2,'#8792a0');q.addColorStop(.75,'#59636f');q.addColorStop(1,'#101318');x.fillStyle=q;x.fillRect(0,y,64,16);}}
   const st=new THREE.CanvasTexture(sc);st.colorSpace=THREE.SRGBColorSpace;const shG=new THREE.PlaneGeometry(4.7,3.1).rotateY(-N/2).translate(0,-1.55,0),sh=add(shG,new THREE.MeshLambertMaterial({map:st,side:THREE.DoubleSide}),S,3.1,3),lampM=new THREE.MeshBasicMaterial({color:0x30ff80});
-  add(new THREE.BoxGeometry(.12,.14,3.4),lampM,S-.36,3.3,3);const shS={x0:S-.2,x1:S+.2,z0:IN.z0,z1:IN.z1,top:6};
+  const bar=add(new THREE.BoxGeometry(.12,.14,3.4),lampM,S-.36,3.3,3);let top=null,truck=null;const shS={x0:S-.2,x1:S+.2,z0:IN.z0,z1:IN.z1,top:6};
   // the camera over it, its beam and the light it throws on the ground
   const head=new THREE.Group();head.position.set(S-.55,4.25,3);g.add(head);{const k=new Kit();k.box(METAL,.34,.34,.72,0x8a95a2,0,0,.05);k.box(DARK,.4,.05,.86,0x20262e,0,.2,.1);k.box(DARK,.26,.26,.06,0x0a0c10,0,0,.43);k.build(head);}
   const eye=new THREE.MeshBasicMaterial({color:0xffffff});add(new THREE.SphereGeometry(.09,10,8),eye,0,0,.47,head);
@@ -46,7 +46,10 @@ export function makeLane({scene,IN,fox,solids,emit,sfx,toast,jolt,camera}){
   }
   const v=new THREE.Vector3(),puffs=()=>IN.steam.forEach((q,i)=>{const j=jets[i],s=steam(q,t),to=s===2?1:s===1?.16:0;j.f+=(to-j.f)*(to>j.f?.3:.09);const on=j.f>.02&&near(q.x)<16;j.m.opacity=Math.min(.62,j.f*.7);
     j.L.forEach((p,n)=>{p.visible=on;if(!on)return;const a=n%2?1:-1,k=(t*2.1+n*.37)%1,r=Math.max(.2,j.f);p.position.set(q.x+Math.sin(n*9.7+t*5)*.22*k,1.15+Math.sin(n*5.3)*.55*k+k*k*.7,3+a*(2.2-k*2.4*r));p.scale.setScalar((.25+k*1.5)*(.35+.65*r));});});
-  function draw(crossed){g.visible=!crossed&&camera.position.x<-46;if(!g.visible)return;puffs();sh.scale.y=.07+.93*k;const c=al>0?hot:cold;litM.color.copy(c);rimM.color.copy(c);beamM.color.copy(c);eye.color.copy(c);lampM.color.setHex(k>0?0xff3020:0x30ff80);
+  function draw(crossed){g.visible=!crossed&&camera.position.x<-46;if(!g.visible)return;puffs();
+    {const cx=camera.position.x-S,clear=cx*(fox.x-S+.4)>0&&Math.abs(cx)>1.1;top||(top=scene.getObjectByName('shutTop'));if(top)top.visible=clear;head.visible=bar.visible=beam.visible=clear;sh.visible=clear||k>0;
+      truck||(truck=scene.getObjectByName('truck'));const T=camera.position.x-IN.truck,f=fox.x-IN.truck;if(truck)truck.visible=!(fox.y<1.8&&(f>1.1&&T<1.6||f<-1.1&&T>-1.6));}
+    sh.scale.y=.07+.93*k;const c=al>0?hot:cold;litM.color.copy(c);rimM.color.copy(c);beamM.color.copy(c);eye.color.copy(c);lampM.color.setHex(k>0?0xff3020:0x30ff80);
     v.set(lit.position.x,.05,lit.position.z);head.lookAt(v);beam.position.copy(head.position);beam.lookAt(v);beam.scale.set(1,1,beam.position.distanceTo(v));}
   const goal=()=>fox.x<IN.truck-1?['laneA','Get to Fuzz Tech Tower','A truck is blocking the lane. Climb over it']:fox.x<IN.steam[IN.steam.length-1].x+1?['laneB','Get past the steam','Wait for it to stop, then run']:fox.x<W.x1?['laneC','Cross the water','A live cable is in it. Jump from pallet to pallet']:fox.x<S?['laneD','Get past the camera','Stay out of its light or the shutter comes down']:null;
   reset();return{reset,update,draw,goal,steam:i=>steam(IN.steam[i],t),light:lit.position,get t(){return t;},get shut(){return k;},get alarm(){return al;}};

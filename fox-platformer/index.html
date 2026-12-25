@@ -115,7 +115,7 @@ for(const[x,z]of PILES)flat(solid(x,z,1.3,1.1,.5,metal));
 // the way in: a dark lane west of the yard, and the wall across the end of it
 for(const[z0,z1]of[[-14,IN.z0],[IN.z1,14]])flat(solid((IN.x0-2-19.88)/2,(z0+z1)/2,-19.88-IN.x0+2,z1-z0,12,wallM));
 flat(solid(-20.24,(IN.z0+IN.z1)/2,.72,IN.z1-IN.z0,IN.wall,wallM));
-for(const[x,z,w,d,top]of IN.steps)flat(solid(x,z,w,d,top,metal));
+for(const[x,z,w,d,top]of IN.steps){flat(solid(x,z,w,d,top,metal));if(x===IN.truck)solids[solids.length-1].seeThrough=1;} // lane.js hides the truck while it is between the camera and Fox
 const pinkN=neonMat(0xff2fa8,1.8),cyanN=neonMat(0x19e0ff,1.8),amberN=neonMat(0xffb020,1.6);
 flat(bx(40,.12,.12,pinkN,0,5.2,-11.93));flat(bx(40,.12,.12,cyanN,0,1.0,-11.93));
 
@@ -448,7 +448,7 @@ function sees(){const C=curCone(),dx=fox.x-guard.x,dz=fox.z-guard.z,d=Math.hypot
 function camClip(o,d){let t=1;
   for(const ax of ['x','y','z']){const lo=ax==='x'?ROOM.x0:ax==='y'?ROOM.y0:ROOM.z0,hi=ax==='x'?ROOM.x1:ax==='y'?ROOM.y1:ROOM.z1;
     if(d[ax]>1e-6)t=Math.min(t,(hi-o[ax])/d[ax]);else if(d[ax]<-1e-6)t=Math.min(t,(lo-o[ax])/d[ax]);}
-  for(const s of solids){if(s.top<1.5)continue;const m=o.x>s.x0-.35&&o.x<s.x1+.35&&o.z>s.z0-.35&&o.z<s.z1+.35?.04:.35;let t0=0,t1=1;
+  for(const s of solids){if(s.top<1.5||s.seeThrough)continue;const m=o.x>s.x0-.35&&o.x<s.x1+.35&&o.z>s.z0-.35&&o.z<s.z1+.35?.04:.35;let t0=0,t1=1;
     const bb=[[o.x,d.x,s.x0-m,s.x1+m],[o.y,d.y,-1,s.top+m],[o.z,d.z,s.z0-m,s.z1+m]];let miss=false;
     for(const [p,q,lo,hi] of bb){if(Math.abs(q)<1e-9){if(p<lo||p>hi){miss=true;break;}}else{let a=(lo-p)/q,b=(hi-p)/q;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);}}
     if(!miss&&t0<=t1&&t0>0&&t0<t)t=t0;}

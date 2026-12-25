@@ -366,6 +366,7 @@ Four things in a row, each teaching one move. None costs health.
 - **Truck:** crate, cab, over. **Steam:** three pipes, 1.2 s on, 1.9 s off, with a wisp before each burst. **Water:** always live; hop four pallets. A miss throws you back to the last dry place you stood.
 - **Camera:** its light loops down one side of the lane and back up the other. If it sees you, the shutter ahead drops until 3 s after it loses you. This is the first lesson in staying out of a light, before the bear.
 - The first half only asks you to move and time things. Breaker boxes come second.
+- Anything that spans the lane (the truck, everything over the shutter) must disappear while it is between the camera and Fox. `lane.js` does this. New ones need the same, and a tall solid needs `seeThrough` or the camera jams against it.
 
 ### What Fuzz Tech puts on the walls (`signs.js`)
 Eight posters in one picture, after 1984: polite orders from a company that wants the city asleep. Original lines only, straight-faced, no real symbols or parties. `posters()` places any number for one draw; `watcher()` is a screen whose eyes follow the player. They hang in Chapter 1 and on the street in Chapter 5.
