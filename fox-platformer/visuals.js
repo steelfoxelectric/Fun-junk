@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import {SCALE,PARTS} from './models.js';
 import {makeActor,neonEnv,dress,sharp,sharpen,lighten} from './cast.js';
 import {PROPS} from './props.js';
-import {dressAlley,LINES} from './alley.js';
+import {dressAlley} from './alley.js';
 
 const BLUE=0x0090ff,PINK=0xff2fa8,CYAN=0x19e0ff,AMBER=0xffa030;
 const ROOM={cx:-2.8,w:47,d:25};               // floor area, same as the floor slab in index.html
@@ -184,7 +184,7 @@ function partGeo([n,ix,p,c,mt]){const I=new Uint16Array(bytes(ix).buffer),q0=new
 export function initVisuals(o){
   if(/[?&]plain\b/.test(location.search))return null;
   const {renderer,scene,camera,fox,mats,lights,solids,getPower}=o,bears=o.bears||[{...o.bear,bend:o.bend}],inside=o.place==='inside',street=o.place==='street',alley=o.place==='alley',sunny=street||alley,look=o.look||{};
-  if(o.room)Object.assign(ROOM,o.room);STREET=street;
+  if(alley)Object.assign(ROOM,{cx:-16,w:76});if(o.room)Object.assign(ROOM,o.room);STREET=street;
   const U={t:{value:0},f:{value:1},rim:{value:1},mir:{value:1},fogC:{value:col(0x0b1024)},boom:{value:0},boomP:{value:new THREE.Vector3()}};
   const own=new THREE.Group();scene.add(own);
   const noRefl=m=>{m.layers.set(1);return m;};camera.layers.enable(1);
@@ -213,12 +213,12 @@ export function initVisuals(o){
   for(const b of bears)b.root.traverse(m=>{if(m.isMesh&&m.material.transparent)noRefl(m);});
 
   /* ---- wet ground: baked light map + mirrored scene + ripples ---- */
-  const CW=street?2048:1024,X=v=>(v-ROOM.cx+ROOM.w/2)/ROOM.w*CW,Z=v=>(v+ROOM.d/2)/ROOM.d*544;
+  const CW=sunny?2048:1024,X=v=>(v-ROOM.cx+ROOM.w/2)/ROOM.w*CW,Z=v=>(v+ROOM.d/2)/ROOM.d*544;
   const glowMap=canvas(CW,544,(x,w,h)=>{x.fillStyle='#1d2230';x.fillRect(0,0,w,h);x.globalCompositeOperation='lighter';
     const pool=(px,pz,r,c,a)=>{const g=x.createRadialGradient(X(px),Z(pz),0,X(px),Z(pz),r*CW/ROOM.w);g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(.5,'rgba('+c+','+a*.3+')');g.addColorStop(1,'rgba('+c+',0)');x.fillStyle=g;x.fillRect(0,0,w,h);};
-    if(o.pools)for(const p of o.pools)pool(...p);else{pool(-5,-8,10,'255,47,168',.5);pool(12,7,9,'25,224,255',.42);pool(-11,-10,5,'255,190,70',.6);pool(19,0,6,'60,190,255',.55);pool(-18,3,9,'80,120,220',.28);pool(3,-10,6,'60,255,170',.25);pool(-11,8,6,'255,160,50',.3);pool(0,3,8,'90,100,200',.16);}
+    if(o.pools)for(const p of o.pools)pool(...p);else{pool(-5,-8,10,'255,47,168',.5);pool(12,7,9,'25,224,255',.42);pool(-11,-10,5,'255,190,70',.6);pool(19,0,6,'60,190,255',.55);pool(-18,3,9,'80,120,220',.28);pool(3,-10,6,'60,255,170',.25);pool(-11,8,6,'255,160,50',.3);pool(0,3,8,'90,100,200',.16);if(alley){pool(-24.5,2.6,6,'255,170,90',.95);pool(-42,2,6,'255,170,90',.45);pool(-34,3,7,'70,90,200',.3);}}
     x.globalCompositeOperation='source-over';x.shadowColor='rgba(0,0,8,.95)';x.shadowBlur=16;x.fillStyle='rgba(0,0,6,.8)';for(const s of solids)x.fillRect(X(s.x0),Z(s.z0),X(s.x1)-X(s.x0),Z(s.z1)-Z(s.z0));
-    x.shadowBlur=26;if(!street){x.fillRect(0,-20,w,24+Z(-12));x.fillRect(0,Z(12),w,40);x.fillRect(X(-20.2)-60,0,60,h);}});
+    x.shadowBlur=26;if(!street){x.fillRect(0,-20,w,24+Z(-12));x.fillRect(0,Z(12),w,40);if(!alley)x.fillRect(X(-20.2)-60,0,60,h);}});
   const refl=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}),vcam=new THREE.PerspectiveCamera(),texM=new THREE.Matrix4();
   const floor=noRefl(add(new THREE.PlaneGeometry(ROOM.w,ROOM.d).rotateX(-Math.PI/2),new THREE.ShaderMaterial({
     uniforms:{tR:{value:refl.texture},tG:{value:glowMap},uM:{value:texM},uT:U.t,uF:U.f,uFog:U.fogC,uOn:{value:1},uB:U.boom,uBP:U.boomP,uRn:{value:inside?0:1},uK:{value:alley?4:look.floor||0},tC:{value:null},tN:{value:null},uSh:{value:null},uShM:{value:lights.sun.shadow.matrix},uShK:{value:0}},
@@ -235,7 +235,7 @@ export function initVisuals(o){
       if(uK>.5&&uK<1.5){vec2 q=p*.9;vec2 a=abs(fract(vec2(q.x+q.y,q.x-q.y)*.5)-.5);float dm=smoothstep(.02,.05,abs(max(a.x,a.y)-.32)),dot_=smoothstep(.1,.07,length(a));alb=mix(vec3(.30,.17,.12),vec3(.17,.065,.075),dm);alb=mix(alb,vec3(.36,.22,.14),dot_);alb*=.75+.5*vn(p*38.);wet=0.;still=0.;} // carpet
       vec2 bump=vec2(0.);
       if(uK>3.5){ // the alley: old stone setts, a gutter down the middle, water lying in the low spots
-        vec2 q=p/4.;alb=pow(texture2D(tC,q).rgb,vec3(2.2))*(.55+.75*n)*1.5;vec3 nn=texture2D(tN,q).xyz*2.-1.;wet=smoothstep(.47,.60,n+(fine-.5)*.10+.10*smoothstep(.9,.0,abs(p.y-.6))-.06*nn.z*0.);bump=nn.xy*(1.-wet);alb*=1.+dot(nn.xy,vec2(.35,-.5));
+        vec2 q=p/4.;alb=pow(texture2D(tC,q).rgb,vec3(2.2))*(.55+.75*n)*1.5;vec3 nn=texture2D(tN,q).xyz*2.-1.;wet=smoothstep(.47,.60,n+(fine-.5)*.10+.10*smoothstep(.9,.0,abs(p.y-.6)));bump=nn.xy*(1.-wet);alb*=1.+dot(nn.xy,vec2(.35,-.5));
         float g=smoothstep(.17,.13,abs(p.y-.6));alb=mix(alb,vec3(.03),g*.8);vec2 mh=p-vec2(-4.6,2.2);float r=length(mh);float ring=smoothstep(.62,.60,r);vec2 gm=abs(fract(mh*5.)-.5);alb=mix(alb,vec3(.07,.065,.06)*(1.+1.6*step(.28,max(gm.x,gm.y)))*(1.-.6*smoothstep(.03,.0,abs(r-.52))),ring);bump*=1.-ring;wet=mix(wet,.25,ring);}
       else if(uK>2.5){ // a wet street: asphalt, lane dashes, crossings, paved sidewalks
         float road=1.-smoothstep(5.,5.06,abs(p.y)),kerb=smoothstep(.16,.1,abs(abs(p.y)-5.1));vec3 asp=vec3(.105,.11,.125)*(.6+.8*fine)*(.8+.4*vn(p*.8));
@@ -274,7 +274,7 @@ export function initVisuals(o){
       vec3 c=uC*(a*1.75+roll*.22+.07)*s*fl+(vec3(1.)*a*.18+vec3(.6,.05,.4)*max(a2-a,0.))*uW;gl_FragColor=vec4(c*uK*(.05+.95*uF),clamp(.42+a*.5,0.,.95));}`});
     const q=add(quads,m,x,y,z);q.scale.set(w,h,1);q.rotation.y=ry;return q;}
   if(o.holos)for(const[k,...a]of o.holos)holo(ads[k](),...a);else{
-  holo(ads.den(),PINK,2.7,3.6,4.2,7.6,-11.3,0);holo(ads.bear(),AMBER,4.6,3.4,-19.7,7.6,5.4,Math.PI/2,.85);}
+  holo(ads.den(),PINK,2.7,3.6,4.2,7.6,-11.3,0);holo(ads.bear(),AMBER,4.6,3.4,-19.7,7.6,9,Math.PI/2,.85);}
 
   /* ---- wall dressing: pipes, vents, cables, lamps ---- */
   const steel=new THREE.MeshLambertMaterial({color:0x68737f}),darkS=new THREE.MeshLambertMaterial({color:0x2a3038}),copper=new THREE.MeshLambertMaterial({color:0xa8481c});
@@ -304,12 +304,12 @@ export function initVisuals(o){
     if(!look.paper&&!look.glass)for(let i=0;i<7;i++)cable([-19+i*6,7.5,-11.8],[-16+i*6,7.5,11.8],rr(.1,.4),i%2?copper:darkS,rr(.03,.07));}
   const AL=alley?dressAlley({scene,own,renderer,U,bulbs,wireBear,noRefl,camera,soft}):null;
   // drifting haze
-  const haze=[];for(const[x,z,c,s]of street?o.haze||[]:[[-16,-7,0x3b56ff,9],[-3,-9,PINK,10],[5,2,0x2a66c8,11],[13,9,CYAN,8],[17,-7,0x5a4cff,9],[-10,9,0x3060ff,9]]){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:c,transparent:true,opacity:.085,depthWrite:false,blending:THREE.AdditiveBlending}));m.scale.set(s*1.6,s*.6,1);m.position.set(x,1.6,z);m.userData.x=x;own.add(noRefl(m));haze.push(m);}
+  const haze=[];for(const[x,z,c,s]of street?o.haze||[]:[[-16,-7,0x3b56ff,9],[-3,-9,PINK,10],[5,2,0x2a66c8,11],[13,9,CYAN,8],[17,-7,0x5a4cff,9],[-10,9,0x3060ff,9],...(alley?[[-31,3,0x3048c0,2.4],[-40,3,0x5a3ca0,2.4]]:[])]){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:c,transparent:true,opacity:.085,depthWrite:false,blending:THREE.AdditiveBlending}));m.scale.set(s*1.6,s*.6,1);m.position.set(x,s<3?.8:1.6,z);m.userData.x=x;own.add(noRefl(m));haze.push(m);}
 
   /* ---- rain ---- */
   const RN=700,rp=new Float32Array(RN*6),rk=new Float32Array(RN*4);for(let i=0;i<RN;i++){const x=rr(-24,24),z=rr(-13,13),k=rnd(),s=rr(.8,1.25);for(let j=0;j<2;j++){rp.set([x,j,z],i*6+j*3);rk.set([k,s],i*4+j*2);}}
   const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));rg.setAttribute('aK',new THREE.BufferAttribute(rk,2));
-  const rain=new THREE.LineSegments(rg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:U.t,uW:{value:street?1:0}},vertexShader:'attribute vec2 aK;uniform float uT,uW;varying float vA;void main(){float y=fract(aK.x-uT*1.5*aK.y);vec3 p=position;if(uW>.5)p.x=mod(p.x-cameraPosition.x+24.,48.)+cameraPosition.x-24.;float e=p.y;p.y=y*13.+e*.55;p.x+=p.y*.07;vec4 m=viewMatrix*vec4(p,1.);vA=(.12+.3*e)*smoothstep(1.,4.,-m.z)*smoothstep(34.,10.,-m.z);gl_Position=projectionMatrix*m;}',fragmentShader:'varying float vA;void main(){gl_FragColor=vec4(vec3(.5,.7,.95)*vA,1.);}'}));
+  const rain=new THREE.LineSegments(rg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:U.t,uW:{value:sunny?1:0}},vertexShader:'attribute vec2 aK;uniform float uT,uW;varying float vA;void main(){float y=fract(aK.x-uT*1.5*aK.y);vec3 p=position;if(uW>.5)p.x=mod(p.x-cameraPosition.x+24.,48.)+cameraPosition.x-24.;float e=p.y;p.y=y*13.+e*.55;p.x+=p.y*.07;vec4 m=viewMatrix*vec4(p,1.);vA=(.12+.3*e)*smoothstep(1.,4.,-m.z)*smoothstep(34.,10.,-m.z);gl_Position=projectionMatrix*m;}',fragmentShader:'varying float vA;void main(){gl_FragColor=vec4(vec3(.5,.7,.95)*vA,1.);}'}));
   rain.frustumCulled=false;if(!inside)own.add(noRefl(rain));
 
   /* ---- characters: sculpted models hang on the game's own moving parts ---- */

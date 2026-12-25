@@ -41,7 +41,9 @@ const shutterTex=()=>canvas(512,512,(x,w,h)=>{for(let y=0;y<h;y+=32){const g=x.c
 /* the Fuzz Tech wall: black glass and steel, clean, not a scratch on it */
 const corpTex=()=>canvas(512,512,(x,w,h)=>{x.fillStyle='#1a2130';x.fillRect(0,0,w,h);for(let i=0;i<2;i++)for(let j=0;j<4;j++){const g=x.createLinearGradient(i*256,j*128,i*256+256,j*128+128);g.addColorStop(0,'#273247');g.addColorStop(.5,'#1b2333');g.addColorStop(1,'#141a27');x.fillStyle=g;x.fillRect(i*256+3,j*128+3,250,122);x.fillStyle='rgba(150,190,255,.22)';x.fillRect(i*256+3,j*128+3,250,1.5);}});
 
-export const LINES={brick:3.2,cobble:4,plank:1.6,concrete:2.6};
+// the lane you come in by: how far west it runs, its two sides, the height of the wall at its end, and what stands in it [x, z, width, depth, top]
+export const LANE_IN={x0:-47,z0:.5,z1:5.5,wall:3.3,start:-42,steps:[[-34,3,.7,5,.75],[-21.55,3.7,1.9,2,2.2],[-23.45,3.3,1.9,2,1.1],[-28.2,4.65,3.2,1.6,1.05]]};
+const LINES={brick:3.2,cobble:4,plank:1.6,concrete:2.6};
 export function dressAlley({scene,own,renderer,U,bulbs,wireBear,noRefl,camera,soft}){
   scene.traverse(m=>{if(m.userData.flat)m.visible=false;});
   const T=new THREE.TextureLoader(),env=neonEnv(renderer),pic=(n,srgb)=>{const t=T.load(new URL(`./assets/tex/${n}.jpg`,import.meta.url).href);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t;};
@@ -52,7 +54,7 @@ export function dressAlley({scene,own,renderer,U,bulbs,wireBear,noRefl,camera,so
   const L=new Lay(),K=new Kit(),B=LINES.brick,C=LINES.concrete,P=LINES.plank;
 
   /* ---- the houses. at(along, up, out) turns a spot on a wall into a spot in the world ---- */
-  const face={n:(a,y,o)=>[a,y,-12+o],s:(a,y,o)=>[-a,y,12-o],w:(a,y,o)=>[-20.2+o,y,-a]},run={n:[1,0,0],s:[-1,0,0],w:[0,0,-1]},turn={n:0,s:N,w:E};
+  const face={n:(a,y,o)=>[a,y,-12+o],s:(a,y,o)=>[-a,y,12-o],w:(a,y,o)=>[-20.2+o,y,-a],a:(a,y,o)=>[a,y,.5+o],b:(a,y,o)=>[-a,y,5.5-o],m:(a,y,o)=>[-54+o,y,-a]},run={n:[1,0,0],s:[-1,0,0],w:[0,0,-1],a:[1,0,0],b:[-1,0,0],m:[0,0,-1]},turn={n:0,s:N,w:E,a:0,b:N,m:E};
   const slab=(f,m,a0,a1,y0,y1,out,c,s)=>{const w=a1-a0,d=run[f].map(v=>v*w),q=face[f](a0,y0,out);L.quad(m,q,d,[0,y1-y0,0],c,s);
     if(out>.02){const o0=face[f](a0,y0,0),dn=q.map((v,i)=>v-o0[i]);L.quad(m,o0,dn,[0,y1-y0,0],c,s);const e=face[f](a1,y0,out);L.quad(m,e,dn.map(v=>-v),[0,y1-y0,0],c,s);L.quad(m,face[f](a0,y1,out),d,dn.map(v=>-v),c,s);L.quad(m,face[f](a0,y0,0),d,dn,c,s);}};
   const house=(f,a0,a1,h,c,trim)=>{slab(f,brick,a0,a1,.9,h,.01,c,B);slab(f,conc,a0,a1,0,.9,.07,0x8d8a88,C);for(const a of[a0,a1-.5])slab(f,brick,a,a+.5,.9,h,.12,c,B);slab(f,conc,a0,a1,3.18,3.36,.1,trim,C);slab(f,conc,a0,a1,h-.5,h-.28,.16,trim,C);slab(f,conc,a0-.02,a1+.02,h-.12,h+.12,.3,trim,C);};
@@ -60,9 +62,9 @@ export function dressAlley({scene,own,renderer,U,bulbs,wireBear,noRefl,camera,so
     L.quad(win,face[f](a-w/2,y-h/2,.03),run[f].map(q=>q*w),[0,h,0],0xffffff,1,[u+.004,v+.004,u+.246,v+.496]);const r=turn[f],bar=(da,dy,W,H)=>{const[x,Y,z]=face[f](a+da,y+dy,.06);K.box(DARK,W,H,.07,0x20242c,x,Y,z,0,r,0);};
     bar(0,0,.05,h);bar(0,h*.06,w,.05);bar(-w/2,0,.07,h);bar(w/2,0,.07,h);bar(0,h/2,w,.07);bar(0,-h/2,w,.07);};
   house('n',-20.2,-6.9,11,0xd8b8b0,0x9a8f88);house('n',-6.9,8.3,9.4,0x8fa0b4,0x8a939c);house('n',8.3,19.8,10.6,0xe0c09a,0xa0948a);
-  house('w',-12,1,10.2,0xb0a0a8,0x908a90);house('w',1,12,9,0xe0b8a0,0x9c9088);house('s',-19.8,-6.4,9.6,0xa8a4b4,0x8e8c94);house('s',-6.4,7.6,9,0xd8b0a4,0x988e88);house('s',7.6,20.2,10,0x98a8b0,0x8a9098);
+  house('w',-12,-5.5,10.2,0xb0a0a8,0x908a90);house('w',-.5,12,9,0xe0b8a0,0x9c9088);house('s',-19.8,-6.4,9.6,0xa8a4b4,0x8e8c94);house('s',-6.4,7.6,9,0xd8b0a4,0x988e88);house('s',7.6,20.2,10,0x98a8b0,0x8a9098);
   for(const[a,y,i]of[[-18.6,4.35,1],[-16,4.35,7],[-13.9,4.35,4],[-8.3,4.35,6],[-18.6,8,0],[-16,8,2],[-11.4,8,3],[-8.6,8,1],[-5.6,4.4,5],[-3.4,4.4,0],[-1.2,4.4,3],[6.7,4.4,2],[-5.6,7.6,7],[-3.2,7.6,1],[-.8,7.6,4],[1.6,7.6,0],[4,7.6,6],[6.4,7.6,5],[9.7,4.5,6],[17.6,4.5,0],[9.7,8,1],[12,8,7],[14.6,8,3],[17.4,8,2]])pane('n',a,y,1.25,1.75,i);
-  for(const[a,y,i]of[[-10.4,4.7,2],[-7.9,4.7,1],[-.8,5.3,3],[-10.4,7.8,7],[-7.9,7.8,6],[-5,7.8,0],[3.2,5.3,4],[5.6,5.3,1],[8,5.3,7],[10.2,5.3,5]])pane('w',a,y,1.25,1.7,i);
+  for(const[a,y,i]of[[-10.4,4.7,2],[-7.9,4.7,1],[3.2,5.3,4],[5.6,5.3,1],[8,5.3,7],[10.2,5.3,5]])pane('w',a,y,1.25,1.7,i);
   for(const[a,y,i]of[[-14.4,6.3,1],[-12,6.3,0],[-9.4,6.3,4],[-7.6,6.3,7],[-4.6,5.6,3],[-1.8,5.6,6],[.8,5.6,1],[5.6,5.6,2],[9.4,4.6,5],[12,4.6,7],[14.6,4.6,1],[17.6,4.6,0],[9.4,7.6,0],[12,7.6,6],[14.6,7.6,2],[17.6,7.6,1]])pane('s',a,y,1.25,1.7,i);
 
   /* ---- fire escapes ---- */
@@ -82,7 +84,7 @@ export function dressAlley({scene,own,renderer,U,bulbs,wireBear,noRefl,camera,so
   K.box(PAINT,1.5,.16,5.2,0x232c3c,EX-.72,4.02,0);K.box(METAL,.06,.2,5.24,0x8fa4c0,EX-1.47,4.02,0);glow(1,.03,4.4,EX-.75,3.925,0);
   for(const z of[-9.7,-5,5,9.7])glow(.03,8.4,.05,EX-.03,5.2,z);for(const s of[-1,1])glow(.03,.05,9.8,EX-.03,.3,s*6.8); // thin cold lines: nothing else in the alley is this tidy
   const name=canvas(2048,512,(x,w,h)=>{x.fillStyle='#fff';x.strokeStyle='#fff';wireBear(x,250,268,190,6);x.textAlign='left';x.textBaseline='middle';x.font='bold 224px sans-serif';x.fillText('FUZZ TECH',500,178,1500);x.font='bold 112px sans-serif';x.fillText('I N D U S T R I E S',508,362,1484);});
-  const signM=new THREE.MeshBasicMaterial({map:name,transparent:true,depthWrite:false,color:0xbfe0ff});signM.userData.c=new THREE.Color(0x9fd0ff).multiplyScalar(2.1);bulbs.push(signM);
+  const signM=new THREE.MeshBasicMaterial({map:name,transparent:true,depthWrite:false,color:0xbfe0ff});signM.fog=false;signM.userData.c=new THREE.Color(0x9fd0ff).multiplyScalar(2.1);bulbs.push(signM);
   const board=new THREE.Mesh(new THREE.PlaneGeometry(16.4,4.1),signM);board.position.set(EX-.14,7.5,0);board.rotation.y=-E;own.add(board);
   const small=(txt,sub,z,c)=>{const t=canvas(512,256,(x,w,h)=>{x.fillStyle='#0c111a';x.fillRect(0,0,w,h);x.fillStyle=c;x.fillRect(0,0,w,14);x.fillStyle='#e8eef6';x.textAlign='center';x.font='bold 66px sans-serif';x.fillText(txt,w/2,120,470);x.font='34px sans-serif';x.fillStyle='#a8b4c4';x.fillText(sub,w/2,188,470);});const m=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.95),new THREE.MeshBasicMaterial({map:t,color:0xb8b8b8}));m.position.set(EX-.03,2.35,z);m.rotation.y=-E;own.add(m);};
   small('STAFF ONLY','Fuzz Tech rear entrance',2.75,'#19a0ff');small('DELIVERIES','Ring once. Be quiet.',6,'#19a0ff');small('NO ENTRY','This area is watched',-9.7,'#ff3d5e');
@@ -115,24 +117,35 @@ export function dressAlley({scene,own,renderer,U,bulbs,wireBear,noRefl,camera,so
   L.box(conc,6,1.98,2.4,-11.5,.99,9.8,0x9a9a98,C);K.box(METAL,6.04,.12,.08,0x6a7480,-11.5,1.94,8.58);for(const x of[-13.9,-12.3,-10.7,-9.1])K.box(DARK,.36,.7,.1,0x0c0d10,x,1.45,8.56);L.quad(shut,[-9.4,2,11.86],[-4.2,0,0],[0,2.3,0],0xb8c0c8,1,[0,.1,.9,.9]);for(const x of[-9.35,-13.65])K.box(METAL,.12,2.4,.1,0x454e58,x,3.2,11.84);
   {const x=-5.75,z=9.9,g=0x24503f;K.box(PAINT,4.3,.78,1.7,g,x,.5,z);for(let i=0;i<8;i++)K.box(PAINT,.1,.76,1.8,0x1c4032,x-2+i*.571,.5,z);K.box(METAL,4.4,.07,1.8,0x2c5a48,x,.87,z);for(const s of[-1,1])K.box(DARK,2.14,.09,1.74,0x14181a,x+s*1.08,.955,z);for(const s of[-1,1])for(const t of[-1,1])K.add(DARK,ST,0x0a0a0c,x+s*1.8,.09,z+t*.65,E,0,0,.09,.07,.09);}
   const crates=[[-8.2,-6.3,2,2,1],[-14,-5.6,1.8,1.8,1],[-6.4,7.6,1.6,1.6,1],[-2.5,6,2,2,1],[.2,6.6,1.6,1.6,1],[-1.5,3.7,1.4,1.4,.8]],sten=canvas(512,256,(x,w,h)=>{x.fillStyle=x.strokeStyle='#14100c';wireBear(x,110,130,82,5);x.font='bold 62px sans-serif';x.fillText('FUZZ TECH',210,112,290);x.font='bold 34px sans-serif';x.fillText('KEEP ASLEEP',212,166,280);}),stenM=new THREE.MeshStandardMaterial({map:sten,transparent:true,opacity:.85,depthWrite:false,roughness:.8});
-  crates.forEach(([x,z,w,d,h],i)=>{const c=[0xffffff,0xe0d0c0,0xd8d8d0][i%3],e=.1,t=.05;L.box(wood,w-t*2,h-.06,d-t*2,x,h/2-.01,z,c,P);
-    const bar=(W,H,D,X,Y,Z)=>L.box(wood,W,H,D,x+X,Y,z+Z,0xb89a80,P*1.7);for(const s of[-1,1]){for(const q of[e/2,h-e/2]){bar(w,e,t,0,q,s*(d/2-t/2));bar(t,e,d-t*2,s*(w/2-t/2),q,0);}for(const q of[-1,1]){bar(e,h-e*2,t,q*(w/2-e/2),h/2,s*(d/2-t/2));bar(t,h-e*2,e,s*(w/2-t/2),h/2,q*(d/2-e/2-t));}bar(w,.05,e,0,h-.025,s*(d/2-e/2));bar(e,.05,d-e*2,s*(w/2-e/2),h-.025,0);}
-    for(const s of[-1,1]){const g=new THREE.PlaneGeometry(1.1,.55),q=new THREE.Mesh(g,stenM);q.position.set(x+(s<0?-(w/2-t-.0)-.006:0),h/2,z+(s>0?-(d/2-t)-.006:0));q.rotation.y=s<0?-E:N;own.add(q);const q2=new THREE.Mesh(g,stenM);q2.position.set(x+(s<0?(w/2-t)+.006:0),h/2,z+(s>0?(d/2-t)+.006:0));q2.rotation.y=s<0?E:0;own.add(q2);}});
+  crates.push([-23.45,3.3,1.9,2,1.1],[-21.55,3.7,1.9,2,1.1],[-21.55,3.7,1.9,2,1.1,1.1]);crates.forEach(([x,z,w,d,h,yb=0],i)=>{const c=[0xffffff,0xe0d0c0,0xd8d8d0][i%3],e=.1,t=.05;L.box(wood,w-t*2,h-.06,d-t*2,x,yb+h/2-.01,z,c,P);
+    const bar=(W,H,D,X,Y,Z)=>L.box(wood,W,H,D,x+X,yb+Y,z+Z,0xb89a80,P*1.7);for(const s of[-1,1]){for(const q of[e/2,h-e/2]){bar(w,e,t,0,q,s*(d/2-t/2));bar(t,e,d-t*2,s*(w/2-t/2),q,0);}for(const q of[-1,1]){bar(e,h-e*2,t,q*(w/2-e/2),h/2,s*(d/2-t/2));bar(t,h-e*2,e,s*(w/2-t/2),h/2,q*(d/2-e/2-t));}bar(w,.05,e,0,h-.025,s*(d/2-e/2));bar(e,.05,d-e*2,s*(w/2-e/2),h-.025,0);}
+    {const X=w/2-t+.006,Z=d/2-t+.006,y=yb+h/2-.275,A=1.1,U=[0,0,1,1],up=[0,.55,0];L.quad(stenM,[x-X,y,z-A/2],[0,0,A],up,0xffffff,1,U).quad(stenM,[x+X,y,z+A/2],[0,0,-A],up,0xffffff,1,U).quad(stenM,[x+A/2,y,z-Z],[-A,0,0],up,0xffffff,1,U).quad(stenM,[x-A/2,y,z+Z],[A,0,0],up,0xffffff,1,U);}});
   // the lane to the door: a steel fence on one side, concrete blocks on the other
   for(let i=0;i<4;i++){L.box(conc,2.94,.62,.4,9.5+i*3,.69,3.1,0xb8b8b4,C);L.box(conc,2.94,.4,.62,9.5+i*3,.2,3.1,0xa8a8a4,C);for(let j=0;j<4;j++)K.box(DARK,.34,.12,.012,j%2?0x16161a:0xc8921c,8.55+i*3+j*.62,.82,2.89,0,0,0);}
   // steel cabinets that feed the building
   for(let i=0;i<5;i++){const x=-1.5+i*2.1;K.box(PAINT,1.46,2.9,.92,0x3c4a4e,x,1.5,-11);K.box(METAL,1.5,.1,1,0x59666c,x,2.95,-11);K.box(DARK,1.4,.1,.9,0x121417,x,.05,-11);for(const s of[-1,1]){K.box(PAINT,.68,2.6,.05,0x465558,x+s*.355,1.5,-10.53);K.box(METAL,.03,.22,.05,0xa8b4bc,x+s*.07,1.5,-10.48);for(let j=0;j<5;j++)K.box(DARK,.46,.025,.03,0x14181a,x+s*.355,.45+j*.07,-10.5);}}
-  const warnT=canvas(128,128,x=>{x.fillStyle='#e0a81c';x.beginPath();x.moveTo(64,8);x.lineTo(122,114);x.lineTo(6,114);x.fill();x.fillStyle='#14120c';x.beginPath();x.moveTo(70,34);x.lineTo(48,76);x.lineTo(62,76);x.lineTo(54,106);x.lineTo(82,64);x.lineTo(67,64);x.fill();}),warnM=new THREE.MeshStandardMaterial({map:warnT,transparent:true,roughness:.6});for(let i=0;i<5;i++){const q=new THREE.Mesh(new THREE.PlaneGeometry(.34,.34),warnM);q.position.set(-1.86+i*2.1,2.05,-10.49);own.add(q);}
+  const warnT=canvas(128,128,x=>{x.fillStyle='#e0a81c';x.beginPath();x.moveTo(64,8);x.lineTo(122,114);x.lineTo(6,114);x.fill();x.fillStyle='#14120c';x.beginPath();x.moveTo(70,34);x.lineTo(48,76);x.lineTo(62,76);x.lineTo(54,106);x.lineTo(82,64);x.lineTo(67,64);x.fill();}),warnM=new THREE.MeshStandardMaterial({map:warnT,transparent:true,roughness:.6});for(let i=0;i<5;i++)L.quad(warnM,[-2.03+i*2.1,1.88,-10.49],[.34,0,0],[0,.34,0],0xffffff,1,[0,0,1,1]);
 
   /* ---- the small stuff ---- */
   const bagG=new THREE.SphereGeometry(1,14,10);{const p=bagG.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),y=p.getY(i),k=1+.07*Math.sin(a*5+y*3)+.05*Math.sin(a*9-y*7);p.setXYZ(i,p.getX(i)*k,y>.7?y+(y-.7)*1.5:y,p.getZ(i)*k);}bagG.computeVertexNormals();}
   const bag=(x,z,r,c=0x0e1014,y=0)=>K.add(METAL,bagG,c,x,y+r*.72,z,rr(-.2,.2),rr(0,6),rr(-.2,.2),r,r*.8,r);
   for(const[x,z]of PILES){bag(x-.35,z-.1,.42);bag(x+.4,z+.15,.38,0x14161c);bag(x+.05,z-.35*Math.sign(z),.33,0x101216);bag(x,z+.1,.34,0x0c0e12,.42);}
   const ac=(f,a,y)=>{const q=(da,dy,o,W,H,D,m,c)=>{const[x,Y,z]=face[f](a+da,y+dy,o);K.box(m,W,H,D,c,x,Y,z,0,turn[f],0);};q(0,0,.32,1.05,.7,.5,PAINT,0x8d9498);q(-.15,0,.575,.6,.56,.02,DARK,0x15181c);for(let i=0;i<6;i++)q(-.15,-.22+i*.088,.59,.62,.02,.02,METAL,0x7c868c);q(0,-.4,.3,1.1,.06,.55,METAL,0x3a4046);};
-  for(const[f,a,y]of[['n',2.8,4.2],['n',7.9,6],['w',-9.2,6.3],['s',-10.7,5],['s',.1,4.2],['s',11,6.2],['s',16.2,6.2]])ac(f,a,y);
+  for(const[f,a,y]of[['n',2.8,4.2],['n',7.9,6],['s',-10.7,5],['s',.1,4.2],['s',11,6.2],['s',16.2,6.2]])ac(f,a,y);
   const paper=new THREE.MeshStandardMaterial({color:0x8a8478,roughness:.9,side:THREE.DoubleSide}),pg=new THREE.PlaneGeometry(.3,.22).rotateX(-E),pq=new THREE.InstancedMesh(pg,paper,26),M4=new THREE.Matrix4();for(let i=0;i<26;i++)pq.setMatrixAt(i,M4.makeRotationY(rr(0,6)).setPosition(rr(-19,18),.03,rnd()<.5?rr(-11,-7):rr(4,8)));own.add(noRefl(pq));
+
+  /* ---- the dark lane you come in by ---- */
+  house('a',-52,-36,10,0x7a7480,0x6a6870);house('a',-36,-20.5,8.6,0x8a7468,0x76706c);house('b',20.5,33,9.2,0x74707c,0x68666e);house('b',33,52,10.4,0x84706c,0x74706e);house('m',-16,12,11,0x5a5a6a,0x55555f);
+  for(const[f,a,y,i]of[['a',-39,5.2,7],['a',-31,4.9,0],['a',-28.4,4.9,3],['a',-24.6,4.9,7],['a',-31,7.2,6],['b',24.5,5.1,0],['b',29,5.1,7],['b',36,5.1,1],['b',41,5.1,0],['b',29,7.4,2],['m',-6,4.8,1],['m',-2.6,4.8,0],['m',-4.3,8,6]])pane(f,a,y,1.15,1.6,i);
+  {const H=LANE_IN.wall;L.box(brick,.66,H-.16,5.02,-20.24,(H-.16)/2,3,0xa08888,B);L.box(conc,.86,.16,5.02,-20.24,H-.08,3,0x9a968f,C);} // the wall, stone along the top
+  for(let i=0;i<2;i++){const z=1.76+i*2.5;L.box(conc,.62,.34,2.44,-34,.17,z,0x9a9a96,C);L.box(conc,.36,.42,2.44,-34,.54,z,0xb0b0aa,C);for(const s of[-1,1])for(let j=0;j<5;j++)K.box(DARK,.012,.12,.3,j%2?0x16161a:0xc8921c,-34+s*.186,.6,z-.9+j*.45);}
+  {const x=-28.2,z=4.65,g=0x2a3f58;K.box(PAINT,3.1,.8,1.5,g,x,.52,z);for(let i=0;i<7;i++)K.box(PAINT,.1,.78,1.58,0x20324a,x-1.44+i*.48,.52,z);K.box(METAL,3.2,.07,1.6,0x34506e,x,.92,z);for(const s of[-1,1])K.box(DARK,1.56,.09,1.54,0x14181a,x+s*.79,1.005,z);for(const s of[-1,1])for(const t of[-1,1])K.add(DARK,ST,0x0a0a0c,x+s*1.3,.09,z+t*.55,E,0,0,.09,.07,.09);}
+  bag(-30.6,5,.4);bag(-25.9,5.05,.38,0x14161c);bag(-26.5,5.1,.3);bag(-40.2,.95,.36,0x101216);bag(-37.8,5.05,.42);ac('a',-34.2,3.95);ac('b',32,4.1);ac('a',-22.8,6.7);
+  for(const[x,z]of[[-37,.62],[-27,.62],[-31.4,5.38],[-43,5.38]]){K.add(METAL,ST,0x2c323a,x,4.2,z,0,0,0,.09,8.4,.09);for(const y of[1.4,3.8,6.2])K.box(METAL,.28,.08,.16,0x20252c,x,y,z);}
+  // one lamp that still works, right over the way up, and one behind you
+  const lampM=new THREE.MeshBasicMaterial({color:0xffc27a});lampM.userData.c=new THREE.Color(0xffb866).multiplyScalar(2.2);bulbs.push(lampM);for(const[x,z,s]of[[-23,.95,1],[-44.5,.95,1]]){K.box(METAL,.06,.06,.7,0x2a3038,x,4.62,z-.2);K.add(METAL,new THREE.ConeGeometry(1,1,14,1,true),0x39424c,x,4.5,z+.1,0,0,0,.3,.24,.3);const q=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),lampM);q.position.set(x,4.4,z+.1);own.add(q);}
   L.build(own);K.build(own);for(const q of near)q.k.build(q.g);const cp=camera.position;
-  return{update(t,f){for(const{g,b}of near)g.visible=!(cp.x>b[0]&&cp.x<b[1]&&cp.y>b[2]&&cp.y<b[3]&&cp.z>b[4]&&cp.z<b[5]);dock.intensity=30*f;win.emissiveIntensity=.55+.4*f;warm.intensity=17*f;barM.emissiveIntensity=.08+.52*f;steam.forEach((m,i)=>{const k=(t*.22+i/3)%1;m.position.set(.2+i*1.1+Math.sin(t*.6+i)*.15,1.4+k*1.9,8.5);m.scale.setScalar(.5+k*1.3);m.material.opacity=.16*Math.sin(k*N)*f;});}};
+  return{update(t,f){for(const{g,b}of near)g.visible=!(cp.x>b[0]&&cp.x<b[1]&&cp.y>b[2]&&cp.y<b[3]&&cp.z>b[4]&&cp.z<b[5]);{const k=cp.x>-23?1:-1,s=Math.min(1,Math.abs(cp.x+23)/2.5);if(k>0){dock.position.set(-14,4.4,7.6);dock.color.setHex(0xc8d8ff);dock.intensity=30*f*s;}else{dock.position.set(-23.6,4,2);dock.color.setHex(0xffb060);dock.intensity=36*f*s;}}win.emissiveIntensity=.55+.4*f;{const k=cp.x>-31,s=Math.min(1,Math.abs(cp.x+31)/3);if(k)warm.position.set(1.4,3.7,7.5);else warm.position.set(-42.5,3.8,1.9);warm.intensity=(k?17:15)*f*s;}barM.emissiveIntensity=.08+.52*f;steam.forEach((m,i)=>{const k=(t*.22+i/3)%1;m.position.set(.2+i*1.1+Math.sin(t*.6+i)*.15,1.4+k*1.9,8.5);m.scale.setScalar(.5+k*1.3);m.material.opacity=.16*Math.sin(k*N)*f;});}};
 }
 // bags of trash in the corners. index.html makes them solid
 export const PILES=[[-19.2,11],[18.9,-11.1],[6.2,11.3],[-19.2,-11]];
