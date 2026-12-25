@@ -3,7 +3,7 @@
 // Add ?plain to the address to see the game without it.
 import * as THREE from 'three';
 import {SCALE,PARTS} from './models.js';
-import {makeActor,neonEnv,dress} from './cast.js';
+import {makeActor,neonEnv,dress,sharp,sharpen,lighten} from './cast.js';
 import {PROPS} from './props.js';
 
 const BLUE=0x0090ff,PINK=0xff2fa8,CYAN=0x19e0ff,AMBER=0xffa030;
@@ -383,7 +383,8 @@ export function initVisuals(o){
     if(hero){hero.update();if(o.hands)o.hands(hero);hero.mat.envMapIntensity=.35+.65*lights.pL1.intensity/60;}for(const a of troop){a.up();a.mat.envMapIntensity=.3+.5*lights.pL1.intensity/60;}for(const q of furs){const d=q.getWorldPosition(fp_).distanceTo(camera.position);q.visible=level<2&&d<q.userData.far;q.material.userData.uC.value=q.geometry.instanceCount=Math.max(2,Math.min(level?4:SHELLS,Math.round(9-d*.95)));}
     eyeT.offset.x=clock%3.7<.11||(clock+.9)%9.1<.1?.5:0;
     const now=performance.now(),el=now-lastT;lastT=now;n++;
-    if(n>90&&el<250){slow=el>24?slow+1:Math.max(0,slow-.5);if(slow>70&&level<3){level++;slow=0;n=0;applyLevel();}}
+    if(n>90&&el<250){slow=el>24?slow+1:Math.max(0,slow-.5);if(slow>70&&level<3){level++;slow=0;n=0;lighten();applyLevel();}}
+    if(n>(sharp.force?5:300)&&(sharp.force||!level&&slow<4))sharpen(); // running smoothly: bring in the sharp characters
     U.t.value=now/1000%3600;const f=lights.pL1.intensity/60;U.f.value=f; // 1 = power on, 0 = cut, flickers in between
     lights.hemi.intensity=.75+(shOn?.75:1.1)*f;lights.sun.intensity=.75+(shOn?1.9:.9)*f;lights.pL1.intensity=130*f;lights.pL2.intensity=120*f; // the game resets these every frame
     U.fogC.value.set(getPower()?0x100d26:0x080b1c);scene.fog.color.copy(U.fogC.value);

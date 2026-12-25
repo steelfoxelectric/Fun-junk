@@ -102,7 +102,7 @@ export function play(a){
   function move(vx,vz,dt){let ok=false;if(!bump(big.x+vx*dt,big.z)){big.x+=vx*dt;ok=true;}if(!bump(big.x,big.z+vz*dt)){big.z+=vz*dt;ok=true;}return ok;}
   const turn=(to,w,dt)=>{let d=(to-big.h)%(2*N);if(d>N)d-=2*N;if(d<-N)d+=2*N;big.h+=d*Math.min(1,w*dt);};
   function hug(){B.st='gloat';B.tm=1.9;B.cd=1.4;hurtFox(big.x,big.z,'big');sfx('thud',.8);say(big,'bighug',2);}
-  function crack(){V.cracks++;V.hit=1;B.st='hugbox';B.tm=2.3;fx({shake:1,stop:.09,kick:1,x:0,y:1.6,z:0});sfx('clang',.5);sfx('boom',.55);for(let i=0;i<4;i++)fluff(big.x*.6,1+i*.5,big.z*.6);a.sparks(big.x*.55,1.8,big.z*.55,26);lullaby(0);
+  function crack(){V.cracks++;V.hit=1;B.st='hugbox';B.tm=2.3;fx({shake:1,stop:.09,kick:1,x:0,y:1.6,z:0});sfx('chime',.8);sfx('clang',.5);sfx('boom',.55);for(let i=0;i<4;i++)fluff(big.x*.6,1+i*.5,big.z*.6);a.sparks(big.x*.55,1.8,big.z*.55,26);lullaby(0);
     if(V.cracks>=HITS){finish();return;}t=SONG+3.5;toast(V.cracks===1?'Cracked. Two more':'Cracked. One more');chat(V.cracks===1?'h1':'h2');say(big,'bigbox',2.2);}
   function finish(){V.broken=true;a.endChat();a.hud(hud='');endT=3.6;B.st='gone';fox.inv=99;boom(0,1.4,0,1.5);boom(big.x*.7,1.2,big.z*.7,1.1);sfx('boom');sfx('pop');sfx('down');fx({shake:1.15,stop:.12,slow:1.3,kick:1.2,x:0,y:1.6,z:0});for(let i=0;i<9;i++)fluff(big.x+(Math.random()-.5)*2,.8+Math.random()*2.4,big.z+(Math.random()-.5)*2);show(false);toast('THE SONG HAS STOPPED');
     for(const g of bears)if(!gone(g)){release(g);g.state='sleep';g.timer=1e9;g.chip=0;g.hunt=false;g.vx=g.vz=0;}}
@@ -119,7 +119,7 @@ export function play(a){
     else if(B.st==='wind'){pose='wind';if(B.tm>.32)turn(to,9,dt);if(B.tm<=0){B.st='charge';B.tm=2;B.run=0;big.cx=Math.sin(big.h);big.cz=Math.cos(big.h);sfx('alert',.45);say(big,'bigrun',1.2);}}
     else if(B.st==='charge'){pose='chase';const v=Math.min(12.5,5+B.run*3);sp=v;const n=Math.ceil(v*dt/.12);let hit='';for(let i=0;i<n&&!hit;i++){const s=v*dt/n,x=big.x+big.cx*s,z=big.z+big.cz*s;hit=bump(x,z);if(!hit){big.x=x;big.z=z;B.run+=s;}}
       for(const g of bears)if(!gone(g)&&Math.hypot(g.x-big.x,g.z-big.z)<1.9){release(g);const m=g.mate;if(m&&m.mate===g&&!gone(m))pop(m);pop(g);toast('Number One crushed his own guard');}
-      if(hit==='box'){if(B.run>2.5)crack();else{B.st='daze';B.tm=1;sfx('thud');toast('Too close. He needs a run-up');}}
+      if(hit==='box'){if(B.run>2.5)crack();else{B.st='daze';B.tm=1;sfx('thud');sfx('chime',.45);toast('Too close. He needs a run-up');}}
       else if(hit||B.tm<=0){B.st='daze';B.tm=1.5;if(hit){fx({shake:.7,x:big.x,y:1,z:big.z});sfx('thud');fluff(big.x+big.cx,1.6,big.z+big.cz);say(big,'bigwall',1.8);}}}
     else if(B.st==='hugbox'){pose='hug';if(B.tm<=0){B.st='daze';B.tm=1.2;}}
     else if(B.st==='daze'){pose='cower';if(B.tm<=0){B.st='walk';B.cd=[1.6,3.6,4.6][V.cracks]||4;B.dir=Math.random()<.5?1:-1;}}
@@ -151,7 +151,7 @@ export function play(a){
     bar:()=>flipping?V.flip:-1,
     targets:()=>V.boss&&big.root.visible&&B.st!=='drop'&&B.st!=='gone'?[big]:[],
     blast(x,z){if(!V.boss||!['walk','wind','roar','gloat','charge'].includes(B.st)||Math.hypot(x-big.x,z-big.z)>4.4)return;B.st='daze';B.tm=2.2;say(big,'bigwall',1.8);toast('That only slowed him down');},
-    bounce(){sfx('clang');toast('It bounced off. Chips don\u2019t work on him');},
+    bounce(){sfx('thud',.5);toast('It bounced off. Chips don\u2019t work on him');},
     objective(common){if(V.broken){setObj('end','The song has stopped','');return;}if(nod>0){setObj('nod','Zzz...','');return;}
       if(!V.boss&&inBooth()){setObj('in'+V.song,'You\u2019re safe in here',V.song?'Go when the song stops':'The song is off. Go');return;}
       if(!V.boss&&V.song&&!inBooth()){setObj(doze>.45?'doze2':'doze',doze>.45?'You\u2019re falling asleep':'The song is playing','Get in a green booth');return;}if(common())return;

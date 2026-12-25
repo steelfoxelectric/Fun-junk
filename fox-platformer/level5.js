@@ -2,7 +2,7 @@
 import {parkedCars,wagon,WAGON} from './props.js';
 import {makeCrowd} from './crowd.js';
 import {makeRyker} from './ryker.js';
-import {loadModel,neonEnv,dress} from './cast.js';
+import {loadModel,neonEnv,dress,enlist} from './cast.js';
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -95,7 +95,7 @@ for(const s of[-1,1]){const c=document.createElement('canvas');c.width=768;c.hei
   const drv=new THREE.Group();drv.position.set(.66,1.16,.34);tk.add(drv);{const f=mat(0x8a5a3a),d=mat(0x1a1210);sph(.3,.34,.3,f,0,-.2,0,drv);sph(.3,.28,.28,f,0,.28,0,drv);for(const s of[-1,1])sph(.1,.1,.08,f,0,.52,s*.2,drv);sph(.12,.1,.12,mat(0xd0a878),.25,.22,0,drv);for(const s of[-1,1])sph(.045,.045,.045,d,.26,.34,s*.12,drv);const c=new THREE.Mesh(new THREE.CylinderGeometry(.24,.26,.12,14),mat(0xd2691e));c.position.y=.56;drv.add(c);bx(.24,.03,.36,mat(0xd2691e),.24,.52,0,drv);} // he found the cap too
   drv.scale.setScalar(.95);
   // the sculpted one: the bear Fox burned. The shapes above drive if it can't load
-  const dressDriver=(renderer,shadow)=>loadModel('burnt').then(g=>{const o=g.scene,k=new THREE.Group();o.traverse(m=>{if(m.isMesh){const t=m.material;t.side=THREE.DoubleSide;t.envMap=neonEnv(renderer);dress(t,{value:.5});t.envMapIntensity=.9;m.castShadow=m.receiveShadow=!!shadow;}});
+  const dressDriver=(renderer,shadow)=>loadModel('burnt').then(g=>{const o=g.scene,k=new THREE.Group();o.traverse(m=>{if(m.isMesh){const t=m.material;t.side=THREE.DoubleSide;t.envMap=neonEnv(renderer);dress(t,{value:.5});t.envMapIntensity=.9;m.castShadow=m.receiveShadow=!!shadow;enlist('burnt',m);}});
     const hat=new THREE.Group();hat.position.set(0,1.70,-.05);hat.rotation.x=-.17;k.add(hat);const cm=new THREE.MeshStandardMaterial({color:0xd2591e,roughness:.85,envMap:neonEnv(renderer),envMapIntensity:.5});const add=(g,x,y,z,sx,sy,sz,rx=0)=>{const q=new THREE.Mesh(g,cm);q.position.set(x,y,z);q.scale.set(sx,sy,sz);q.rotation.x=rx;q.castShadow=!!shadow;hat.add(q);};
     add(new THREE.SphereGeometry(1,22,8,0,N*2,0,E),0,-.03,-.01,.31,.27,.35);add(new THREE.CylinderGeometry(1,1,1,22,1,false,-E,N),0,-.015,.27,.25,.022,.23,.1);add(new THREE.SphereGeometry(1,8,6),0,.24,-.01,.03,.02,.03);
     const skull=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),new THREE.MeshStandardMaterial({color:0x3a261a,roughness:1,envMap:neonEnv(renderer),envMapIntensity:.4}));skull.position.set(0,1.56,-.03);skull.scale.set(.315,.27,.325);k.add(skull);
