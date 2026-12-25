@@ -136,7 +136,7 @@ export function play(a){
     speed,frozen:()=>nod>0||V.broken,
     update(dt){
       if(V.broken){lullaby(0);V.song=false;V.flip=0;doze=Math.max(0,doze-dt);fox.inv=9;if(endT>0&&(endT-=dt)<=0)win();return;}
-      const L=SONG+QUIET;t+=dt;if(t>=L)t-=L;const on=t<SONG&&t>=0,was=V.song;V.song=on;V.left=on?SONG-t:t<0?-t:L-t;V.hit=Math.max(0,V.hit-dt*1.4);if(was&&!on)sfx('chime');
+      const L=SONG+QUIET;t+=dt;if(t>=L)t-=L;const on=t<SONG&&t>=0,was=V.song;V.song=on;V.left=on?SONG-t:t<0?-t:L-t;V.hit=Math.max(0,V.hit-dt*1.4);if(was&&!on&&!V.boss)sfx('chime'); // in the fight V.song stays true, so without this the bell rang on every frame
       const booth=inBooth();
       // once the three switches are off, the song only goes out to the bears: it can't make him sleepy during the fight
       if(V.boss){V.song=true;V.warn=false;lullaby(0);doze=Math.max(0,doze-dt*2);nod=0;}else{lullaby(on?(t>SONG-2.6?2:1):0,booth?.22:1);
