@@ -1,6 +1,6 @@
 // CYBERFOX Chapter 2, either side of the back office.
 // West: a service corridor (lasers, rolling scanners, wind, then the rifle and two door guards to try it on).
-// East: the packing floor, run with the squad behind you (belts, presses, doors that drop, a sentry, the loading bay).
+// East: the packing floor with the squad behind you. One line, one stamp that seals the boxes. Everybody goes under it; past it there is a panel, and the stamp is his. Then a sentry and cover, and the loading bay.
 // Everything costs one health, every stretch is a checkpoint, and everything here stops while the power is off.
 // Add ?office to the address for the office alone, the way it was before (the older tests use it).
 import * as THREE from 'three';
@@ -12,10 +12,10 @@ const N=Math.PI,E=N/2;
 export const HW=2.6,PW=7,X0=-72,DW=-20.2,DE=20.2,X1=67;           // half widths, west end, the office's two doors, east end
 export const CP=[[-69,0],[-58.9,0],[-46.4,0],[-33.2,-.8],[-17.6,0],[22.4,0],[40,0],[54.6,0]]; // where he starts again; from 5 on only with the plans
 const BEAM=.42,LOW=[-65.4,-44.6],CURT=-60.8,ROLL=[[-57,-48,0],[-57,-48,.5]],AIR=[-44.4,-34.4],SHELTER=[[-41,-1.2],[-37.6,1.2]];
-const BELT=[24.6,35.4],BELTS=[[-4.65,-3.2],[0,3.4],[4.65,-3.2]],PRESS=[27.2,30.2,33.2],GATES=[38,53],PSCAN=[42,50];
+const BELT=[24.4,32.4],BELTS=[[0,3.4]],PRESS=[28.6],PANEL=[34,-2.7],GATES=[38,53];
 export const KEYS=[[-18.2,-11.25,0],[-6.6,11.2,2]];
 export function makeWings(o){
-  const{scene,solids,fox,emit,sfx,toast,hurt,camera,board,cine,lights,resolid,sit}=o;
+  const{scene,solids,fox,emit,sfx,toast,hurt,camera,board,cine,lights,resolid,bears,pop,gone,release}=o;
   const G=new THREE.Group();scene.add(G);const W=new THREE.Group(),P=new THREE.Group(),O=new THREE.Group();G.add(W,P,O);
   const add=(geo,m,p,x=0,y=0,z=0)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);p.add(q);return q;},BOX=new THREE.BoxGeometry(),CY=new THREE.CylinderGeometry(1,1,1,18);
   const box=(p,m,w,h,d,x,y,z)=>{const q=add(BOX,m,p,x,y,z);q.scale.set(w,h,d);return q;};
@@ -32,22 +32,28 @@ export function makeWings(o){
     box(p,wall,L,.3,w*2+.6,m,h+.15,0);for(let x=a+2.4;x<b-1;x+=5.4){k.box(METAL,.3,h,.22,0x2c343e,x,h/2,w-.08);k.box(METAL,.3,h,.22,0x2c343e,x,h/2,-w+.08);k.box(METAL,.3,.34,w*2,0x2c343e,x,h-.17,0);for(const z of w>4?[-3.4,3.4]:[0]){k.box(DARK,1.7,.1,.4,0x14181e,x+2.5,h-.32,z);box(p,lamp,1.5,.05,.24,x+2.5,h-.39,z);}}};
   shell(W,lk,X0+.4,DW-.2,HW,5.6,lampM);shell(P,pk,DE+.5,X1,PW,6.4,warm);
   box(W,wall,.4,5.6,5.6,X0+.5,2.8,0);box(P,wall,.4,6.4,14.4,X1-.1,3.2,0);
-  for(const[p,k,x,w,s]of[[W,lk,DW-.52,HW,-1],[P,pk,DE+.62,PW,1]])for(const q of[-1,1]){k.box(PAINT,.16,3.7,.24,0x2f6f86,x,1.85,q*1.62);if(q>0)k.box(PAINT,.16,.24,3.5,0x2f6f86,x,3.7,0);}
-  for(const[p,x,w,h]of[[W,DW-.45,HW,5.6],[P,DE+.45,PW,6.4]]){box(p,wall,.12,h-3.7,3.2,x,(h+3.7)/2,0);for(const s of[-1,1])box(p,wall,.12,h,w-1.5,x,h/2,s*(w+1.5)/2);}
+  for(const[p,k,x,w,s]of[[W,lk,DW-.52,HW,-1],[P,pk,DE+.62,PW,1]])for(const q of[-1,1]){k.box(PAINT,.16,3.7,.24,0x2f6f86,x,1.85,q*1.62);}
+  const tops=[];for(const[p,x,w,h]of[[W,DW-.45,HW,5.6],[P,DE+.45,PW,6.4]]){tops.push([box(p,wall,.12,h-3.7,3.2,x,(h+3.7)/2,0),x]);for(const s of[-1,1])box(p,wall,.12,h,w-1.5,x,h/2,s*(w+1.5)/2);}
   W.add(posters([[0,-70.2,2.4,-HW+.02,0,2],[4,-66.2,2.4,HW-.02,N,2],[1,-46.6,2.4,-HW+.02,0,2],[5,-35.6,2.4,HW-.02,N,2],[6,-27.6,2.4,-HW+.02,0,2],[2,-25.2,2.4,HW-.02,N,2]],.3));
-  P.add(posters([[3,23,2.5,-PW+.02,0,2.2],[7,37,2.5,PW-.02,N,2.2],[0,45,2.5,-PW+.02,0,2.2],[4,48,2.5,PW-.02,N,2.2],[2,58,2.5,-PW+.02,0,2.2],[1,61,2.5,PW-.02,N,2.2]],.3));
-  const over=[]; // signs overhead: out of the way once they are between the camera and Fox
+  P.add(posters([[3,23,2.5,-PW+.02,0,2.2],[7,37,2.5,PW-.02,N,2.2],[2,63.6,2.5,-PW+.02,0,2.2],[1,63.6,2.5,PW-.02,N,2.2]],.3));
+  const over=[]; for(const[p,x]of[[W,DW-.52],[P,DE+.62]]){const g=new THREE.Group(),k=new Kit();p.add(g);k.box(PAINT,.16,.24,3.5,0x2f6f86,x,3.7,0);k.build(g);over.push([g,x]);}over.push(...tops); // signs overhead: out of the way once they are between the camera and Fox
   const plate=(p,w,h,x,y,z,ry,a,b,bg='#0c1420',fg='#dfeaf4')=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d'),H=c.height;g.fillStyle=bg;g.fillRect(0,0,512,H);g.fillStyle='#ff3d5e';g.fillRect(0,0,512,H*.05);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=`bold ${H*.3}px sans-serif`;g.fillText(a,256,H*.38,480);g.font=`${H*.17}px sans-serif`;g.fillText(b,256,H*.74,480);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}),p,x,y,z);m.rotation.y=ry;if(p===W||y>4.2)over.push([m,x]);};
   plate(W,2.6,.8,-65.6,4.1,0,-E,'STAFF ENTRANCE','Please yawn quietly.');plate(W,2.6,.8,-58.2,4.1,0,-E,'SCAN ZONE','Lift your feet.');plate(W,2.6,.8,DW-.56,4.4,0,-E,'BACK OFFICE','Planning. Do not wake.');
-  plate(P,4.2,1.2,GATES[0]-.35,5.3,0,-E,'PACKING','One bear in every box. One box in every home.');plate(P,4.2,1.2,GATES[1]-.35,5.3,-4.2,-E,'SHIPPING','Three days left. Everyone sleeps on time.');
+  plate(P,4.2,1.2,23.6,5.3,0,-E,'PACKING','One bear in every box. One box in every home.');plate(P,2.6,.75,PRESS[0]-1.35,5.3,0,-E,'SEALING','Please stay inside the box.');plate(P,4.2,1.2,GATES[0]-.35,5.3,0,-E,'SHIPPING','Three days left. Everyone sleeps on time.');
+  plate(P,4.2,1.2,GATES[0]+3.4,5.3,0,-E,'EYE TEST','Each bear must find you before it ships.');
+  // what the bears already out there can see
+  {const c=document.createElement('canvas');c.width=1024;c.height=384;const x=c.getContext('2d');x.fillStyle='#04080f';x.fillRect(0,0,1024,384);x.textAlign='left';x.font='bold 26px sans-serif';x.fillStyle='#8fe6ff';x.fillText('BEARS IN THE FIELD: 1,100',20,34);x.textAlign='right';x.fillStyle='#ff5a4a';x.fillText('\u25CF WATCHING',1004,34);
+    for(let i=0;i<10;i++){const X=20+i%5*199,Y=54+(i/5|0)*164,up=i===6;x.fillStyle=up?'#2a0e10':'#0b2236';x.fillRect(X,Y,188,150);x.fillStyle=up?'#5a2224':'#17405f';x.fillRect(X+118,Y+18,44,40);x.fillRect(X+14,Y+84,160,30);x.fillStyle=up?'#ff8a70':'#7fc4e8';x.fillRect(X+14,Y+74,38,16);x.beginPath();x.arc(X+(up?58:34),Y+(up?52:70),13,0,7);x.fill();if(up)x.fillRect(X+47,Y+62,22,26);else{x.beginPath();x.ellipse(X+102,Y+84,58,14,0,0,7);x.fill();}
+      x.textAlign='left';x.font='bold 17px sans-serif';x.fillStyle=up?'#ff8a70':'#bfe4ff';x.fillText('HOME '+(204+i*37),X+10,Y+138);x.textAlign='right';x.fillText(up?'AWAKE. REPORTED':'ASLEEP',X+180,Y+138);}
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshBasicMaterial({map:t});for(const s of[-1,1])for(const X of[45.6,57.6]){const q=add(new THREE.PlaneGeometry(6.6,2.48),m,P,X,3.3,s*(PW-.06));q.rotation.y=s<0?0:N;pk.box(METAL,6.9,2.76,.05,0x2c343e,X,3.3,s*(PW-.02));}}
   /* ---- lasers ---- */
   const post=(k,x,w,ys)=>{for(const s of[-1,1]){k.box(PAINT,.24,ys.at(-1)+.3,.18,0x20262e,x,(ys.at(-1)+.3)/2,s*(w-.1));for(const y of ys)k.box(METAL,.12,.12,.08,0x9aa6b2,x,y,s*(w-.22));}k.box(DARK,.9,.02,w*2-.1,0xc8921c,x,.015,0);k.box(DARK,.7,.022,w*2-.1,0x14161a,x,.016,0);};
   const beam=(p,w,y,m)=>{const g=new THREE.Group();p.add(g);const a=box(g,m,.045,.045,w*2-.4,0,y,0);a.layers.set(1);const h=box(g,haze(0xff2a20,.16),.26,.26,w*2-.4,0,y,0);h.layers.set(1);return g;};
   const lowM=ray(),lows=LOW.map(x=>{post(lk,x,HW,[BEAM]);const b=beam(W,HW,BEAM,lowM);b.position.x=x;return b;});
   const curM=ray();post(lk,CURT,HW,[.4,1,1.6,2.2]);const cur=[.4,1,1.6,2.2].map(y=>{const b=beam(W,HW,y,curM);b.position.x=CURT;return b;});
   const roller=(p,w)=>{const g=beam(p,w,BEAM,ray()),k=new Kit();for(const s of[-1,1]){k.box(PAINT,.7,.62,.3,0xe4e9ee,0,.34,s*(w-.2));k.box(DARK,.5,.16,.32,0x10141a,0,.08,s*(w-.2));k.box(METAL,.1,.1,.1,0xff4030,0,.7,s*(w-.2));}k.build(g);return g;};
-  const rolls=ROLL.map(()=>roller(W,HW)),pr=roller(P,PW);
-  for(const[k,a,b,w]of[[lk,-57,-48,HW],[pk,42,50,PW]])for(const s of[-1,1])k.box(METAL,b-a+1.4,.05,.2,0x59636f,(a+b)/2,.03,s*(w-.2));
+  const rolls=ROLL.map(()=>roller(W,HW));
+  for(const[k,a,b,w]of[[lk,-57,-48,HW]])for(const s of[-1,1])k.box(METAL,b-a+1.4,.05,.2,0x59636f,(a+b)/2,.03,s*(w-.2));
   const between=(q,t,v)=>{const L=(q[1]-q[0])*2,k=((t*v+(q[2]||0)*L)%L+L)%L;return k<L/2?q[1]-k:q[0]+k-L/2;};
   /* ---- the wind ---- */
   const fans=[-1.25,1.25].map(z=>{const hk_=new Kit(),hg=new THREE.Group();W.add(hg);over.push([hg,AIR[1]]);hk_.add(METAL,new THREE.CylinderGeometry(1,1,1,22,1,true),0x7d8894,AIR[1]+.4,4.15,z,0,0,E,.95,1.9,.95);hk_.box(METAL,.1,.8,.1,0x59636f,AIR[1]+.4,5.3,z);hk_.add(METAL,new THREE.TorusGeometry(1,.06,6,24),0xc8921c,AIR[1]-.55,4.15,z,0,E,0,.95,.95,1);hk_.build(hg);const g=new THREE.Group(),k=new Kit();for(let i=0;i<7;i++)k.box(METAL,.05,.8,.26,0xb8c2cc,0,Math.cos(i*N*2/7)*.46,Math.sin(i*N*2/7)*.46,i*N*2/7,.5,0);k.add(DARK,CY,0x14181e,0,0,0,0,0,E,.16,.3,.16);k.build(g);g.position.set(AIR[1]-.3,4.15,z);W.add(g);over.push([g,AIR[1]]);return g;});
@@ -58,17 +64,21 @@ export function makeWings(o){
   const inD=slab(W,.24,3.6,3,0x3c4854);inD.position.set(DW-.1,0,0);const inS={x0:DW-.5,x1:DW+.3,z0:-1.5,z1:1.5,top:9},outS={x0:DE-.6,x1:DE+.6,z0:-1.5,z1:1.5,top:9};
   const endD=slab(P,.26,4.2,4.4,0x44505c);endD.position.set(X1-.45,0,0);const endM=new THREE.MeshBasicMaterial({color:0x30ff80});box(P,endM,.1,4.1,4.3,X1-.29,2.05,0);
   for(const s of[-1,1])pk.box(PAINT,.3,4.6,.4,0xc8921c,X1-.5,2.3,s*2.4);pk.box(PAINT,.3,.4,5.2,0xc8921c,X1-.5,4.5,0);plate(P,3.4,.9,X1-.7,5.3,0,-E,'LOADING BAY','Mind the city.');
-  /* ---- belts and presses ---- */
+  /* ---- the line, and the stamp that seals the boxes ---- */
   const chev=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#15181d';x.fillRect(0,0,128,128);x.strokeStyle='#59636f';x.lineWidth=9;x.beginPath();x.moveTo(34,14);x.lineTo(84,64);x.lineTo(34,114);x.stroke();x.fillStyle='#20252c';x.fillRect(0,0,4,128);return c;})();
   const belts=BELTS.map(([z,v])=>{const t=new THREE.CanvasTexture(chev);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set((BELT[1]-BELT[0])/1.8,2);t.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(BELT[1]-BELT[0],3.7),new THREE.MeshLambertMaterial({map:t,color:v>0?0xffe0a8:0xc4d2e0}),P,(BELT[0]+BELT[1])/2,.035,z);m.rotation.set(-E,0,v>0?0:N);for(const x of BELT)pk.add(METAL,CY,0x8a95a2,x,-.02,z,E,0,0,.12,3.7,.12);return t;});
-  for(const s of[-1,1]){block(BELT[0],BELT[1],s*2.32-.17,s*2.32+.17,.55);pk.box(PAINT,BELT[1]-BELT[0],.5,.3,0x2f6f86,30,.27,s*2.32);pk.box(METAL,BELT[1]-BELT[0]+.05,.06,.38,0xaab4be,30,.54,s*2.32);}
-  const press=PRESS.map((x,i)=>{for(const s of[-1,1]){pk.box(PAINT,.5,5.2,.34,0xb58418,x,2.6,s*2.32);pk.box(METAL,.2,5.2,.36,0x3a434e,x,2.6,s*2.32);}pk.box(PAINT,1.5,.8,5,0xb58418,x,5.3,0);const g=new THREE.Group(),k=new Kit();k.box(METAL,1.7,.5,3.5,0x9aa4ae,0,.25,0);k.box(DARK,1.72,.14,3.52,0xc8921c,0,.1,0);k.box(METAL,1.2,.3,2.6,0x59636f,0,.62,0);for(const z of[-.8,.8])k.add(METAL,CY,0xd2dae2,0,2.4,z,0,0,0,.16,3.4,.16);k.build(g);g.position.x=x;P.add(g);const l=box(P,new THREE.MeshBasicMaterial({color:0x401008}),.12,.16,.5,x-.8,4.8,0);return{g,l,x,o:i*.8,y:3.3,down:false};});
-  const PER=2.4,pressY=k=>k<.18?3.3*(1-(k/.18)**2):k<.6?0:k<1.5?3.3*(k-.6)/.9:3.3; // seconds: slams, stays, lifts, waits
+  for(const s of[-1,1]){block(BELT[0],BELT[1],s*2.32-.17,s*2.32+.17,.55);pk.box(PAINT,BELT[1]-BELT[0],.5,.3,0x2f6f86,(BELT[0]+BELT[1])/2,.27,s*2.32);pk.box(METAL,BELT[1]-BELT[0]+.05,.06,.38,0xaab4be,(BELT[0]+BELT[1])/2,.54,s*2.32);}
+  const press=PRESS.map((x,i)=>{for(const s of[-1,1]){pk.box(PAINT,.7,5.2,.34,0x6e7a8a,x,2.6,s*2.32);pk.box(METAL,.3,5.2,.36,0x2c343e,x,2.6,s*2.32);for(let j=0;j<4;j++)pk.box(DARK,.72,.16,.36,j%2?0x14161c:0xc8921c,x,.7+j*.16,s*2.32);}{const h=new THREE.Group(),k=new Kit();P.add(h);k.box(PAINT,2.2,.8,5,0x6e7a8a,x,5.3,0);k.build(h);over.push([h,x+1]);}const g=new THREE.Group(),k=new Kit();k.box(METAL,2.1,.5,3.7,0x8a94a0,0,.25,0);k.box(DARK,2.12,.14,3.72,0xc8921c,0,.1,0);k.box(METAL,1.2,.3,2.6,0x59636f,0,.62,0);for(const z of[-.8,.8])k.add(METAL,CY,0xd2dae2,0,2.4,z,0,0,0,.16,3.4,.16);k.build(g);g.position.x=x;P.add(g);const l=box(P,new THREE.MeshBasicMaterial({color:0x401008}),.12,.2,1.2,x-1.15,4.75,0);return{g,l,x,k:1.5,y:3.3};});
+  for(const s of[-1,1]){block(26.9,30.3,s<0?-PW:2.5,s<0?-2.5:PW,2.7);for(let i=0;i<2;i++)for(let j=0;j<3;j++)for(let h=0;h<2;h++){const X=27.75+i*1.7,Z=s*(3.27+j*1.49),y=.68+h*1.34;pk.box(DARK,1.6,1.28,1.4,(i+j+h)%2?0x5b4630:0x6a5238,X,y,Z);pk.box(DARK,1.62,.03,.24,0xb9a27a,X,y+.63,Z);pk.box(DARK,.02,.5,.6,0xc9d2dc,X-.81,y,Z);}} // stock stacked wall to wall: the only way through is under the stamp
+  {const[x,z]=PANEL;block(x-.45,x+.45,z-.6,z+.6,1.05);pk.box(PAINT,.8,.95,1.1,0x39434f,x,.48,z);pk.box(METAL,.9,.08,1.2,0x8a95a2,x,1,z);}const panM=new THREE.MeshBasicMaterial({color:0xff4030}),pan=add(CY,panM,P,PANEL[0]-.05,1.12,PANEL[1]);pan.scale.set(.24,.16,.24);const panH=add(new THREE.CylinderGeometry(.6,.6,3.4,18,1,true),haze(0xffb040,.13),P,PANEL[0],1.7,PANEL[1]);panH.layers.set(1);
+  const CN=5,cart=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:0x8a6a44}),CN),tape=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:0xd8c090}),CN);cart.frustumCulled=tape.frustumCulled=false;P.add(cart,tape);
+  const PER=3,pressY=k=>k<.18?3.3*(1-(k/.18)**2):k<.6?0:k<1.5?3.3*(k-.6)/.9:3.3; // seconds: slams, stays, lifts, waits
   /* ---- the stock, riding overhead ---- */
   const toy=new THREE.Group();{const k=new Kit(),S=new THREE.SphereGeometry(1,10,8),c=0x8a5a3a,d=0xcaa47c;k.add(PAINT,S,c,0,0,0,0,0,0,.34,.4,.3);k.add(PAINT,S,d,0,-.02,.17,0,0,0,.22,.27,.17);k.add(PAINT,S,c,0,.56,0,0,0,0,.29,.27,.26);k.add(PAINT,S,d,0,.5,.2,0,0,0,.13,.1,.1);for(const s of[-1,1]){k.add(PAINT,S,c,s*.23,.78,0,0,0,0,.11,.11,.07);k.add(PAINT,S,c,s*.36,.02,.06,0,0,s*.5,.11,.26,.12);k.add(PAINT,S,c,s*.19,-.42,.1,0,0,0,.14,.2,.16);k.add(DARK,S,0xff3020,s*.1,.6,.24,0,0,0,.03,.03,.03);}k.box(METAL,.03,1.1,.03,0x8a95a2,0,1.3,0);k.build(toy);}
   const TN=20,toys=toy.children.map(m=>{const q=new THREE.InstancedMesh(m.geometry,m.material,TN);q.frustumCulled=false;P.add(q);return q;});for(const s of[-1,1])pk.box(METAL,X1-DE-1,.12,.12,0x59636f,(X1+DE)/2,6.15,s*6.15);
   /* ---- doors that drop, and the boxes that lift them again ---- */
-  const gates=GATES.map((x,i)=>{const g=slab(P,.34,4.5,14,0x4a5662);g.position.x=x;for(const s of[-1,1])pk.box(PAINT,.7,6.4,.3,0xc8921c,x,3.2,s*(PW-.12));const top=box(P,wall,.3,1.9,14,x,5.45,0);const led=new THREE.MeshBasicMaterial({color:0xffb040});pk.box(PAINT,.3,.9,.6,0x39434f,x-.55,1.3,5.9);box(P,led,.05,.2,.3,x-.72,1.5,5.9);pk.add(METAL,CY,0xc22a1c,x-.74,1.1,5.9,0,0,E,.09,.1,.09);return{g,top,x,led,y:4.4,k:0,lift:0,s:{x0:x-.3,x1:x+.3,z0:-PW,z1:PW,top:4.6}};});
+  const gates=GATES.slice(0,1).map((x,i)=>{const g=slab(P,.34,4.5,14,0x4a5662);g.position.x=x;for(const s of[-1,1])pk.box(PAINT,.7,6.4,.3,0xc8921c,x,3.2,s*(PW-.12));const top=box(P,wall,.3,1.9,14,x,5.45,0);const led=new THREE.MeshBasicMaterial({color:0xffb040});pk.box(PAINT,.3,.9,.6,0x39434f,x-.55,1.3,5.9);box(P,led,.05,.2,.3,x-.72,1.5,5.9);pk.add(METAL,CY,0xc22a1c,x-.74,1.1,5.9,0,0,E,.09,.1,.09);return{g,top,x,led,y:4.4,k:0,lift:0,s:{x0:x-.3,x1:x+.3,z0:-PW,z1:PW,top:4.6}};});
+  over.push([box(P,wall,.3,1.9,14,GATES[1],5.45,0),GATES[1]]);for(const s of[-1,1])pk.box(PAINT,.7,6.4,.3,0x6e7a8a,GATES[1],3.2,s*(PW-.12));
   // stacked stock, some of it cover from the sentry
   const crate=(x,z,w,d,h)=>{block(x-w/2,x+w/2,z-d/2,z+d/2,h);const q=box(P,o.crateM,w,h,d,x,h/2,z);box(P,o.crateTop,w+.05,.06,d+.05,x,h,z);return q;};
   for(const a of[[41.6,-2,1.4,3.2,1.8],[45.2,1.6,1.4,3.6,2.2],[48.8,-1.8,1.4,3.6,3],[57.4,-2.6,1.4,6.4,1],[57.4,4.6,1.4,3,1],[61.4,2.4,1.4,6.6,1],[61.4,-5.2,1.4,2.6,1],[64.6,-5.4,2.4,2.4,1.9],[64.8,5.5,2.2,2.2,1.9],[22.4,5.6,2,2,1.4],[22.4,-5.8,1.8,1.8,1]])crate(...a);
@@ -79,14 +89,14 @@ export function makeWings(o){
   const ends=o.sign;ends('SERVICE','#7fe4ff',2,.5,-19.86,4.2,0,E);
   lk.build(W);pk.build(P);
   /* ---- state ---- */
-  let t=0,cp=0,inOpen=false,inK=0,outOpen=false,wind=0,keys=[false,false],hold=-1,hk=0,away=false,endK=0,windSnd=0,calm=0,pt=0;
+  let t=0,cp=0,inOpen=false,inK=0,outOpen=false,wind=0,keys=[false,false],hold=-1,hk=0,away=false,endK=0,mine=false,got=0,windSnd=0,calm=0,pt=0;
   const inWest=()=>fox.x<DW-.2,inEast=()=>fox.x>DE+.5,put=(s,on)=>{const i=solids.indexOf(s);if(on&&i<0)solids.push(s);else if(!on&&i>=0)solids.splice(i,1);else return;resolid();};
   const zap=(x,z,why)=>hurt(x,z,why);
   function reset(full){hold=-1;hk=0;away=false;endK=0;t=0;pt=0;if(full){cp=0;keys=[false,false];inOpen=outOpen=false;sentry.repair();}
     if(cp<4){inOpen=false;}inK=inOpen?1:0;if(cp<5)outOpen=false;put(inS,!inOpen);put(outS,!outOpen);if(sentry.alive)sentry.sleep();
-    for(const[i,g]of gates.entries()){g.k=0;g.lift=0;g.y=4.4;g.down=false;put(g.s,false);}}
+    for(const q of press){q.k=1.5;q.y=3.3;}for(const g of gates){g.lift=0;g.y=0;put(g.s,true);}}
   function checkpoint(){for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&(i<5||o.plans())){cp=i;toast('CHECKPOINT');sfx('ding',.6);return;}}
-  const nearLever=()=>gates.findIndex(g=>g.y<3.6&&g.down&&Math.abs(fox.x-g.x+1)<1.7&&Math.abs(fox.z-5.9)<2),nearKey=()=>KEYS.findIndex(([x,z,y],i)=>!keys[i]&&Math.hypot(fox.x-x,fox.z-z)<2&&Math.abs(fox.y-y)<.9),nearEnd=()=>fox.x>X1-4.6&&Math.abs(fox.z)<3.2;
+  const nearLever=()=>gates.findIndex(g=>g.y<.1&&!g.lift&&Math.abs(fox.x-g.x+1)<1.7&&Math.abs(fox.z-5.9)<2),nearKey=()=>KEYS.findIndex(([x,z,y],i)=>!keys[i]&&Math.hypot(fox.x-x,fox.z-z)<2&&Math.abs(fox.y-y)<.9),nearEnd=()=>fox.x>X1-4.6&&Math.abs(fox.z)<3.2;
   function update(dt){t+=dt;if(o.power())pt+=dt;checkpoint();const live=o.power(),f=fox,hit=f.inv<=0&&!o.away();
     if(inOpen)inK=Math.min(1,inK+dt/1.1);if(away)endK=Math.min(1,endK+dt/1.1);
     // the west hall
@@ -100,29 +110,32 @@ export function makeWings(o){
     // the packing floor
     if(inEast()){
       const b=beltAt();wind=b;
-      for(const q of press){const k=(pt+q.o)%PER,y=pressY(k),was=q.y;q.y=y;if(live&&was>.4&&y<=.4){sfx('stomp',Math.max(.2,1.2-Math.abs(f.x-q.x)/16));o.fx({shake:Math.max(0,.3-Math.abs(f.x-q.x)*.03)});}
-        if(live&&hit&&f.inv<=0&&y<1.3&&k<.75&&Math.abs(f.x-q.x)<1.05&&Math.abs(f.z)<2)zap(q.x+(f.x<q.x?1:-1),f.z,'press');}
-      const px=between(PSCAN,pt,4.4);if(live&&f.inv<=0&&!o.away()&&Math.abs(f.x-px)<.3&&f.y<BEAM-.06)zap(px+(f.x<px?1:-1),f.z,'laser');
-      if(o.plans())for(const[i,g]of gates.entries()){if(!g.down&&f.x>(i?GATES[0]+.6:DE+1.4)&&f.x<g.x){g.down=true;g.k=0;sfx('door');toast('LOCKDOWN. The doors are dropping');}
-        if(g.down&&!g.lift){g.k=Math.min(1,g.k+dt/((i?10:4.6)*D.gap));g.y=4.4*(1-g.k);if(g.k>=1&&!g.said){g.said=true;sfx('clang');}if(g.y<1.45&&!(Math.abs(f.x-g.x)<.75)&&!solids.includes(g.s))put(g.s,true);if(Math.abs(f.x-g.x)<.75&&!solids.includes(g.s))g.k=Math.min(g.k,.62);}
-        if(g.lift){g.y=Math.min(4.4,g.y+dt*3.4);if(g.y>1.7)put(g.s,false);if(f.x>g.x+1.6){g.lift=0;g.k=1-g.y/4.4;}}else if(g.y>0)g.said=false;}
-      const near=f.x>GATES[0]-1.5&&f.x<GATES[1]+(sentry.locked?.5:-1);if(live&&near&&sentry.mode==='sleep')sentry.wake(.15);else if((!near||!live)&&sentry.alive&&sentry.mode!=='sleep')sentry.nap();}
+      // the stamp: on its own time, until he is at the panel. Then it waits for him
+      mine=nearPanel();for(const q of press){const was=q.y;if(live)q.k+=dt;if(q.k>=PER)q.k=mine?PER:0;else if(mine&&q.k>1.5)q.k=PER;q.y=pressY(q.k);if(live&&was>.4&&q.y<=.4){sfx('stomp',Math.max(.2,1.2-Math.abs(f.x-q.x)/16));o.fx({shake:Math.max(0,.3-Math.abs(f.x-q.x)*.03)});}
+        if(live&&q.y<1.3&&q.k<.75){if(hit&&f.inv<=0&&Math.abs(f.x-q.x)<1.25&&Math.abs(f.z)<2)zap(q.x+(f.x<q.x?1:-1),f.z,'press');
+          for(const g of bears)if(!gone(g)&&Math.abs(g.x-q.x)<1.3&&Math.abs(g.z)<2.1){if(was>.4&&q.y<=.4){release(g);pop(g);got++;toast('SEALED');}else if(q.y<.4)g.x=q.x+(g.x<q.x?-1.32:1.32);}}} // it only counts as it lands. While it is down they have to wait
+      // the shipping door: his switch lifts it, and it comes down again behind him
+      for(const g of gates){const past=f.x>g.x+1.6;if(g.lift&&!past)g.y=Math.min(4.4,g.y+dt*3.4);else if(g.y>0){if(g.lift&&past){g.lift=0;sfx('door');}if(!bears.some(b=>!gone(b)&&Math.abs(b.x-g.x)<1)&&Math.abs(f.x-g.x)>.9){g.y=Math.max(0,g.y-dt*5);if(!g.y)sfx('clang',.5);}}
+        put(g.s,g.y<1.7);}
+      const near=f.x>GATES[0]+.4&&f.x<GATES[1]+(sentry.locked?.5:-1);if(live&&near&&sentry.mode==='sleep')sentry.wake(.15);else if((!near||!live)&&sentry.alive&&sentry.mode!=='sleep')sentry.nap();}
     const a=pt*2.1;sentry.update(dt,{x:Math.max(39.5,Math.min(51,f.x+1.4+2*Math.sin(a))),z:f.z*.75+2*Math.sin(a*.63),range:18,fast:6}); // it leans towards him: running past always costs, crate to crate is free
     // holding a switch
     if(hold>=0){const ok=hold<9?nearKey()===hold:nearLever()===hold-10;if(!ok){hold=-1;hk=0;}else if((hk+=dt/(hold<9?1.6:1.3))>=1){if(hold<9){keys[hold]=true;sfx('unlock');toast(keys.every(Boolean)?'MAP TABLE OPEN':'SWITCH 1 OF 2');if(keys.every(Boolean))cine.play('cage',[{p:[-1.6,3.4,4.6],l:[T.x,1.1,T.z],s:1.1}]);}else{gates[hold-10].lift=1;sfx('door');}hold=-1;hk=0;}}
   }
+  const nearPanel=()=>o.power()&&fox.y<.3&&Math.hypot(fox.x-PANEL[0],fox.z-PANEL[1])<1.9,ready=()=>press[0].k>=1.5;
   const beltAt=()=>{if(!o.power()||fox.y>.2||fox.x<BELT[0]||fox.x>BELT[1])return 0;for(const[z,v]of BELTS)if(Math.abs(fox.z-z)<1.95)return v;return 0;};
   function curtain(){const per=1.5+1.4*D.gap,k=pt%per;return!o.power()?0:k<1.5?2:k>per-.45?1:0;}
   const v3=new THREE.Vector3();
   function draw(T0,f){const c=camera.position,w=c.x<DW+1||fox.x<DW+3,e=c.x>DE-6;W.visible=w||inK>0&&c.x<-6;P.visible=e||outOpen;O.visible=c.x>-24&&c.x<24;
     for(const[m,x]of over)m.visible=!(c.x<x+.6&&fox.x>x-.3);
-    inD.position.y=inK*3.65;endD.position.y=endK*4.1;const live=o.power();
+    inD.position.y=inK*3.65;inD.visible=!(inK>.5&&(c.x-DW)*(fox.x-DW)<.1);endD.position.y=endK*4.1;const live=o.power();
     if(W.visible){const s=.75+.25*Math.sin(T0*13);for(const b of lows)b.visible=live;lowM.opacity=s;const q=curtain();for(const b of cur)b.visible=q===2||q===1&&Math.sin(T0*60)>.2;curM.opacity=q===2?1:.35;
       rolls.forEach((b,i)=>{b.position.x=between(ROLL[i],pt,3.6);b.children[0].visible=b.children[1].visible=live;});for(const g of fans)g.rotation.x+=(.02+.5*calm);
       gustM.opacity=.26*calm;gust.visible=calm>.02;if(gust.visible){gp.forEach(([k,y,z,l],i)=>{const u=((T0*1.25*l+k)%1);M.makeScale(1.1*l,.014,.014).setPosition(AIR[1]-u*11,y,z);gust.setMatrixAt(i,M);});gust.instanceMatrix.needsUpdate=true;}}
-    if(P.visible){belts.forEach((x,i)=>{x.offset.x=-(pt*Math.abs(BELTS[i][1])/1.8)%1;});for(const q of press){const k=(pt+q.o)%PER;q.g.position.y=.12+pressY(k);q.g.visible=!(c.x<q.x+1.4&&fox.x>q.x+.6);q.l.material.color.setHex(live&&k>PER-.55&&Math.sin(T0*40)>0?0xff4020:k<.75?0xff4020:0x401008);}
-      pr.position.x=between(PSCAN,pt,4.4);pr.children[0].visible=pr.children[1].visible=live;for(const g of gates){g.g.position.y=g.y;g.g.visible=g.top.visible=!(c.x<g.x+.5&&fox.x>g.x-.4); // out of the way once it is between the camera and Fox
-        g.led.color.setHex(g.lift?0x30ff80:g.down?(Math.sin(T0*10)>0?0xff4020:0x401008):0xffb040);}
+    if(P.visible){belts.forEach((x,i)=>{x.offset.x=-(pt*Math.abs(BELTS[i][1])/1.8)%1;});for(let i=0;i<CN;i++){const L=BELT[1]-BELT[0]-1.4,x=BELT[0]+.7+(i/CN*L+pt*3.4)%L,z=.5*(i%3-1);M.makeScale(1.25,.07,1.25).setPosition(x,.075,z);cart.setMatrixAt(i,M);M.makeScale(x>PRESS[0]?1.27:.0001,.075,.3).setPosition(x,.078,z);tape.setMatrixAt(i,M);}cart.instanceMatrix.needsUpdate=tape.instanceMatrix.needsUpdate=true;panM.color.setHex(mine&&ready()?0x40ff90:0xff4030);panH.visible=live&&fox.x>PRESS[0]&&fox.x<GATES[0]&&!mine;
+      for(const q of press){const k=q.k%PER||(mine?1.6:0);q.g.position.y=.12+pressY(k);q.g.visible=q.l.visible=!(c.x<q.x+1.4&&fox.x>q.x+.6);q.l.material.color.setHex(mine?(k<.75?0xff4020:0x40ff90):live&&k>PER-.8&&Math.sin(T0*40)>0?0xff4020:k<.75?0xff4020:0x401008);}
+      for(const g of gates){g.g.position.y=g.y;g.g.visible=g.top.visible=!(c.x<g.x+.5&&fox.x>g.x-.4); // out of the way once it is between the camera and Fox
+        g.led.color.setHex(g.lift?0x30ff80:Math.sin(T0*6)>0?0xff4020:0x601408);}
       const L=X1-DE-2;for(let i=0;i<TN;i++){const s=i%2?1:-1,x=DE+1+(((i>>1)/(TN/2)*L+pt*.9)%L);M.makeRotationY(s>0?N+.5:-.5+Math.sin(T0+i)*.05).setPosition(x,4.35+Math.sin(T0*1.4+i)*.03,s*6.15);for(const q of toys)q.setMatrixAt(i,M);}for(const q of toys)q.instanceMatrix.needsUpdate=true;}
     endM.color.setHex(endK>0?0x30ff80:0x0a2014);sentry.draw(P.visible&&c.x>34&&c.x<62&&!(c.x<GATES[1]&&fox.x>GATES[1]+.5),T0);
     cage.visible=live&&!keys.every(Boolean);cageM.opacity=.13+.05*Math.sin(T0*5);KEYS.forEach((_,i)=>{keyM[i].m.color.setHex(keys[i]?0x30ff80:0xff4030);keyM[i].h.visible=live&&!keys[i];});
@@ -130,7 +143,7 @@ export function makeWings(o){
     const[a,b]=lights,h=o.home;if(fox.x<DW-1.5){a.color.setHex(0x9fd0ff);a.position.set(fox.x+4.5,3.9,-1);b.color.setHex(0xff7a50);b.position.set(fox.x-6,3.6,1);}else if(fox.x>DE+1.5){a.color.setHex(0xffc890);a.position.set(fox.x+5,4.6,-2.5);b.color.setHex(0xff5040);b.position.set(fox.x-7,4.4,3);}else h();
     if(fox.x<DW-1.5||fox.x>DE+1.5){a.intensity=48*f;b.intensity=30*f;}
   }
-  function goal(){const n=keys.filter(Boolean).length,x=fox.x,g=gates.find(g=>g.x>x&&g.down&&g.y<1.5);
+  function goal(){const n=keys.filter(Boolean).length,x=fox.x,g=gates.find(g=>g.x>x&&g.y<1.5);
     if(away)return['out','You\u2019re out',''];
     if(x<-59.8)return['w1','Get in through the service corridor','Jump the low beam. Wait for the tall ones to blink off'];
     if(x<-46.8)return['w2','Scanners','They roll at you. Jump over them'];
@@ -138,16 +151,18 @@ export function makeWings(o){
     if(x<DW&&!inOpen)return o.rifle()?['w5','Two guards on the door','Chip one of them. He hugs the other']:['w4','Pick up the Micro Chip Rifle','In the lit case'];
     if(x<DW+1)return['w6','Door\u2019s open','Go in quietly'];
     if(!o.plans()&&n<2&&o.rifle())return['k'+n,'Unlock the map table','Switches: '+n+' of 2. One behind the server racks, one up on the gallery'];
-    if(o.plans()&&x>DE-.4){if(x>GATES[1]+.4)return['e4','Get to the loading bay',''];if(g)return['e9','The door is shut','The red switch on the right lifts it again'];if(x<BELT[1])return['e1','Run. The doors are dropping','The middle belt is fast. So are the presses'];if(x<GATES[0])return['e2','Run. The doors are dropping',''];return sentry.locked?['e5','Get behind something','Or keep running']:['e3','Get through before it shuts','Jump the scanner. Stay out of the light'];}
+    if(o.plans()&&x>DE-.4){const h=bears.some(b=>!gone(b)&&b.x>12);if(x>GATES[1]+.4)return['e4','Get to the loading bay',''];if(x<PRESS[0]+1.3)return['e1','Follow the line to the shipping door','It all goes under the stamp. Go as it lifts'];
+      if(x<GATES[0]+.6){if(mine)return['e6',h?'Stamp them':'The stamp is yours',h?'Press USE when one walks under it':'Nobody left to use it on'];return g?h?['e7','They have to come under the stamp too','Use the panel on the left. Or lift the door and go']:['e9','The shipping door is shut','The red switch on the right lifts it']:['e2','Go through','It comes down again behind you'];}
+      return sentry.locked?['e5','Get behind the boxes','']:['e3','Get past the eye test','Box to box. It fires at whoever it finds'];}
     return null;}
   reset(true);
   return{reset,update,draw,goal,sentry,gates,press,KEYS,CP,get cp(){return cp;},set cp(v){cp=v;},get wind(){return wind;},get inOpen(){return inOpen;},get keys(){return keys;},set keys(v){keys=v;},get end(){return endK;},get calm(){return calm;},
-    curtain,roll:i=>between(ROLL[i],pt,3.6),pscan:()=>between(PSCAN,pt,4.4),get bar(){return hold>=0?hk:-1;},
+    curtain,roll:i=>between(ROLL[i],pt,3.6),PANEL,get mine(){return mine;},get got(){return got;},get bar(){return hold>=0?hk:-1;},
     openIn(){if(inOpen)return;inOpen=true;put(inS,false);sfx('door');cine.play('inD',[{p:[-26.4,3.3,1.4],l:[DW,2,0],s:1,do(){toast('The door is open');}}]);},
     openOut(){if(!outOpen){outOpen=true;put(outS,false);}},blast(x,z){if(sentry.hit(x,z))toast('Sentry down');},
-    WHY:{laser:'The laser got you',press:'The press got you',dart:'You dozed off',blast:'That was your own grenade'},dorm:g=>g.i<4&&!inOpen, // the office is asleep to us until its door opens
-    caged:()=>!keys.every(Boolean),axis:()=>fox.x<DW-1||fox.x>DE+1?E:undefined,hall:()=>fox.x<DW-1||fox.x>DE+1,
+    WHY:{laser:'The laser got you',press:'You went under the stamp',dart:'You dozed off',blast:'That was your own grenade'},dorm:g=>g.i<4&&!inOpen, // the office is asleep to us until its door opens
+    caged:()=>!keys.every(Boolean),axis:()=>mine?-E:fox.x<DW-1||fox.x>DE+1?E:undefined,flip:()=>mine,hall:()=>fox.x<DW-1||fox.x>DE+1,
     // USE: true when it was something of ours
-    use(){const k=nearKey();if(k>=0){if(!o.power()){toast('No power');sfx('deny');}else if(hold!==k){hold=k;hk=0;sfx('fuse');}return true;}const l=nearLever();if(l>=0){if(hold!==l+10){hold=l+10;hk=0;sfx('fuse');}return true;}if(o.plans()&&nearEnd()){away=true;sfx('door');toast('DOOR OPENING');o.leave();return true;}return false;},
-    prompt(){if(hold>=0)return['',false];if(nearKey()>=0)return[o.power()?'USE: throw the switch':'No power',o.power()];if(nearLever()>=0)return['USE: lift the door',true];if(o.plans()&&nearEnd()&&!away)return['USE: open the bay door',true];return null;}};
+    use(){const k=nearKey();if(k>=0){if(!o.power()){toast('No power');sfx('deny');}else if(hold!==k){hold=k;hk=0;sfx('fuse');}return true;}const l=nearLever();if(l>=0){if(hold!==l+10){hold=l+10;hk=0;sfx('fuse');}return true;}if(nearPanel()){if(ready()){press[0].k=0;sfx('fuse',.5);}return true;}if(o.plans()&&nearEnd()){away=true;sfx('door');toast('DOOR OPENING');o.leave();return true;}return false;},
+    prompt(){if(hold>=0)return['',false];if(nearKey()>=0)return[o.power()?'USE: throw the switch':'No power',o.power()];if(nearLever()>=0)return['USE: lift the door',true];if(nearPanel())return['USE: stamp',ready()];if(o.plans()&&nearEnd()&&!away)return['USE: open the bay door',true];return null;}};
 }

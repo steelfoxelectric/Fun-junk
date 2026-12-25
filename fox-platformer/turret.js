@@ -48,7 +48,7 @@ export function makeTurret({g,at,dir,fox,solids,emit,sfx,hurt,camera,lead=0,aim=
       mouth();chest();const dx=(fox.x-at[0])*dir,ahead=dx>1.5||mode==='lock'&&dx<-.8,los=ahead&&e.distanceTo(q)<o.range&&clear(e,q);
       if(mode==='scan'){const k=1-Math.exp(-(o.fast||7)*dt);p.x+=(o.x-p.x)*k;p.z+=(o.z-p.z)*k;const inside=los&&(o.any||Math.hypot(fox.x-p.x,fox.z-p.z)<R+.12);see=inside?see+dt*D.see:0;if(see>.16){mode='lock';lock=aim/D.see;lost=0;sfx('alert');speak(LINES[line++%LINES.length]);}}
       else{const k=1-Math.exp(-9*dt);if(los){p.x+=(fox.x-p.x)*k;p.z+=(fox.z-p.z)*k;lost=0;lock-=dt;if(lock<=0){fire();lock=.95/Math.sqrt(D.see);}}else{lock=Math.max(lock,.35/D.see);if((lost+=dt)>forget){mode='scan';see=0;speak('Sleep well.');}}}},
-    draw(show,t){const on=mode==='scan'||mode==='lock',near=Math.abs(camera.position.x-at[0])<1.7;root.visible=show&&!near;lit.visible=rim.visible=beam.visible=show&&on;say.visible=show&&!near&&sayT>0;
+    draw(show,t){const on=mode==='scan'||mode==='lock',cx=camera.position.x,near=Math.abs(cx-at[0])<1.7||Math.hypot(cx-at[0],camera.position.z-at[2])<5.5&&(fox.x-at[0])*(cx-at[0])<0;root.visible=show&&!near;lit.visible=rim.visible=beam.visible=show&&on;say.visible=show&&!near&&sayT>0;
       r+=((mode==='lock'?.55:1)-r)*.12;const blink=mode==='lock'&&Math.sin(t*(lock<.4?46:20))>0,c=mode==='lock'?hot:cold;
       eyeM.color.setHex(!on?0x2a0a08:blink?0xffffff:0xff3a28);eye.scale.setScalar(on?1+.12*Math.sin(t*5):.9);jaw.position.z=-.05+(mode==='lock'?.13:0)-kick*.14;
       if(on){q.set(p.x,mode==='lock'?fox.y+.7:.05,p.z);head.lookAt(q);head.rotateZ(mode==='lock'?0:.1*Math.sin(t*1.1));}else{head.rotation.set(mode==='off'?.75:.5,dir>0?E:-E,mode==='off'?.38:.0,'YXZ');}

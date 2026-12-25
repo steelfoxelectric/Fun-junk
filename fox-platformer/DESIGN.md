@@ -179,7 +179,7 @@ Finishing the door shows **Level Complete** (route used, time, grenades thrown, 
 1. Low laser (jump), four tall beams that blink (wait), two scanners that roll along the floor (jump), two fans that blow him back (shelter behind the two crates, move in the calm).
 2. The rifle on its own, with two door guards to try it on. One chip takes both and opens the door. Out of chips with the door still shut: the case has one more. A grenade works too.
 3. Office: the map table is caged. Two switches (behind the server racks, up on the gallery), each held 1.6 s. The office bears do not move until the door opens.
-4. After the plans: conveyor belts (middle fast with three presses, sides run backwards and are safe), a door that drops, a scanner, the sentry, a second door, the loading bay. A shut door has a red switch on the right that lifts it.
+4. After the plans, the packing floor (rebuilt Dec 25: it was belts, three presses, dropping doors, a scanner and the sentry all at once, on a timer). Now one idea at a time, and each one is a step in making a bear. **Sealing:** one belt, one stamp, stock stacked wall to wall, so everybody goes under it, him and the squad. Past it there is a panel; standing there the camera turns round to face the line and the stamp waits for USE. It only flattens who is under it as it lands (`wings.js`, `press`). Or he ignores them, holds the red switch 1.3 s and leaves; the shipping door comes down again behind him. **Eye test:** the sentry, box to box, with what the bears already out there can see on the walls. **Loading bay.**
 - The sentry here is stricter than the one in the alley: it aims ahead of a running Fox (`lead`), fires sooner (`aim`) and gives up sooner behind cover (`forget`). Measured: running past costs one or more, crate to crate about none. If the crates move, measure again: the one nearest the sentry has to be tall.
 - Dying keeps the bears already dealt with, the switches and at least two chips.
 
@@ -235,6 +235,13 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 **Stars:** caught the elevator, popped the whole squad, no damage.
 
 **Story:** Volt admits the bears were never the weapon. The lullaby is, it works on people too, and she wrote it. (Approved by the owner.) Next stop: the control room.
+
+## Rules for a level (Dec 25, the owner's words: "a thoughtful game with strategy", not "a lot of stuff thrown together")
+- Every danger is something that place would really have, doing its own job. If you can't say what Fuzz Tech uses it for, it doesn't go in.
+- Fuzz Tech makes bears that watch you and then control you. A room should show one or the other.
+- One danger at a time, then a place to stand and think. Two together only if using one against the other is the point.
+- He should be able to turn the place against them (the stamp, the breaker, the box you wired).
+- Nothing between the camera and Fox. `see.js` in the test folder walks a chapter and lists what blocks him; anything over a doorway goes in `WAYTOP` (squad.js) or a wing's `over` list.
 
 ## Chapter 4: The Control Room (built Dec 23)
 
