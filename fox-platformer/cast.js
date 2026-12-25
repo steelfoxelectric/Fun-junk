@@ -10,7 +10,7 @@ export const loadModel=load;
 /* The sharp versions (assets/hd): same bones, 3 to 5 times the triangles, pictures twice as big. The light ones always load first and play right away.
    Once the game has run smoothly for a few seconds these take over, one character at a time; if it ever slows down the light ones come back. ?hd=1 forces them, ?hd=0 keeps them off. */
 const cast=[],MAPS=['map','normalMap','roughnessMap','metalnessMap','emissiveMap'],ask=new URLSearchParams(location.search).get('hd'),touch=matchMedia('(pointer:coarse)').matches,ios=touch&&/iP(hone|ad|od)|Mac/.test(navigator.userAgent);
-const SHARP=['fox','one','ryker','volt','burnt',...(touch&&ask!=='1'?[]:['guard','bear'])]; // a phone has less memory for pictures: its guards stay light
+const SHARP=['fox','one','ryker','volt','burnt','rifle',...(touch&&ask!=='1'?[]:['guard','bear'])]; // a phone has less memory for pictures: its guards stay light
 const strong=!navigator.connection?.saveData&&(!touch||(navigator.deviceMemory?navigator.deviceMemory>=6:ios&&devicePixelRatio>=3)),sharpFiles={};
 export const sharp={want:ask==='1'||ask!=='0'&&strong,force:ask==='1',on:false,done:[]};
 const bound=k=>{k.updateMatrix();k.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),1.9).applyMatrix4(m1.copy(k.matrix).invert());};

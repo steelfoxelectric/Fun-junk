@@ -32,6 +32,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `ryker.js` | The man at the truck (`assets/ryker.glb`, bones from `tools/rig_model.py`): asleep, waking, climbing in |
 | `crowd.js` | Chapter 5's sleepwalkers (`assets/rabbit.glb`, `beagle.glb`): each kind drawn in one go, legs swung on the graphics chip. The old simple shapes in `level5.js` show if the models don't load |
 | `tools/build_walkers.py` | Makes the three sleepwalker models from one sculpted dog and two pictures |
+| `things.js` | Loads the sculpted rifle, burnt bear and wagon, and swaps them in for the simple ones |
 | `props.js` | The Micro Chip Rifle, the parked cars and Fox's wagon: bevelled shapes glued into one piece per material |
 | `menu.js` | Title and score buttons, chapter row, going straight into the next chapter |
 
@@ -165,7 +166,7 @@ Finishing the door shows **Level Complete** (route used, time, grenades thrown, 
 
 ## Chapter 2: The Back Office (built Dec 23)
 
-Where Fuzz Tech Industries does its planning. Four bears, one of them the captain (red cap). Fox borrows Volt's **Micro Chip Rifle** (it used to be called the Micro Chip Rifle; a new player could not tell what that was). It lies in a lit case with its name on it, straight ahead of where you start.
+Where Fuzz Tech Industries does its planning. Four bears, one of them the captain (red cap). Fox borrows Volt's **Micro Chip Rifle** (it used to be called the chipper; a new player could not tell what that was). It lies in a lit case with its name on it, straight ahead of where you start.
 
 **Goal:** pick up the Micro Chip Rifle, copy the plans off the map table (4 s, power on, stay close), get out the far door. Taking the plans wakes the whole squad and sends everyone who is left after you.
 
@@ -248,7 +249,7 @@ The first outdoor level, about four times as long as a room. The song is back, c
 
 **The customer (Ryker):** the last thing on the street is a man asleep, walking into the back doors of Fox's truck over and over. Fox can't leave with someone walking into his truck, so whichever way he got past the gate he has to shut off the speaker beside it (USE). The song dies, the man wakes, looks at his slippers, and they talk. He is the customer who phoned at the end of Chapter 4. He gets earmuffs and climbs in the back. A plate over his head (RYKER, YOUR CUSTOMER) says who he is, and his lines carry his name and picture (`ryker.jpg`, taken in the game). During a scene (`body.cine`) the buttons go away and the lines sit where subtitles go. Nobody can hurt Fox. `ryker.js` poses him; the scene itself is `scene()` in level5.js.
 
-**End:** then the truck leaves with him in it. Fox's bear is at the wheel with his cap on: the one he burned (`assets/burnt.glb`, black down one side, half an ear gone; made by `tools/build_burnt.py`). The camera goes in close while it leans out, looks back, signals, and drives off with the wiring maps for every fuse box in the city. "There was a guy in the back." "He isn't running away. He's making deliveries."
+**End:** then the truck leaves with him in it. Fox's bear is at the wheel with his cap on: the one he burned (`assets/burnt.glb`, black down one side, a red lens for one eye; the owner's own model). The camera goes in close while it leans out, looks back, signals, and drives off with the wiring maps for every fuse box in the city. "There was a guy in the back." "He isn't running away. He's making deliveries."
 
 **Next (idea agreed, not built):** Chapter 6, played as Ryker in the back of the truck: slip out at the delivery stops, wreck the deliveries, take out the bear with Fox's tools, drive the truck home.
 
@@ -341,9 +342,10 @@ Heard but not playable yet: she calls on the radio when you get through the door
 Feet are planted: each foot stays on the floor and slides back under the body at walking speed, then lifts and swings through. Knees are worked out from where the foot is. The weight shifts over the standing foot, shoulders turn against the hips. Walking always has one foot down; running has a moment with neither. Bears waddle: they lean over the standing foot. Shared by all chapters. Legs are short, so at full run the feet still slip a little.
 
 ## The characters (real 3D models)
-Fox, Volt, the guard bears and Number One are the owner's own sculpted models in `assets/*.glb`. `tools/rig_model.py` slims each one (15,000 triangles for Fox and Volt, 10,000 for a bear), adds bones and shrinks its pictures; `gltfpack -cc -kn -km` then packs it. `cast.js` loads them, and each frame their bones copy the poses `motion.js` makes, so every move works on every character. Sharp versions live in `assets/hd` (`rig_model.py ... hd`, `build_burnt.py ... hd`: 46,000 triangles for the leads, 30,000 for a guard, 2048 pictures). The light ones load first; `cast.js` swaps the sharp ones in after about five smooth seconds and swaps back if the game slows down. Phones get them for the leads only, and only strong phones. `?hd=1` forces them, `?hd=0` keeps them off. The rabbit and beagle have no sharp version.
+Fox, Volt, the guard bears and Number One are the owner's own sculpted models in `assets/*.glb`. `tools/rig_model.py` slims each one (15,000 triangles for Fox and Volt, 10,000 for a bear), adds bones and shrinks its pictures; `gltfpack -cc -kn -km` then packs it. `cast.js` loads them, and each frame their bones copy the poses `motion.js` makes, so every move works on every character. Sharp versions live in `assets/hd` (`rig_model.py ... hd`, `slim_prop.py ... hd`: 46,000 triangles for the leads, 30,000 for a guard, 2048 pictures). The light ones load first; `cast.js` swaps the sharp ones in after about five smooth seconds and swaps back if the game slows down. Phones get them for the leads only, and only strong phones. `?hd=1` forces them, `?hd=0` keeps them off. The rabbit and beagle have no sharp version.
 - `guard.glb` is `bear.glb` without the earmuffs. Earmuffs mean the song can't put him to sleep, so only the bears that should have them do.
 - Packed with meshopt, not Draco: the decoder is 25 KB instead of 250 KB.
+- The Micro Chip Rifle, the burnt bear and Fox's wagon are the owner's own models too (`rifle.glb`, `burnt.glb`, `wagon.glb`). They have no bones. `tools/slim_prop.py` slims them, `things.js` dresses them and puts them in. The wagon came as a closed shell with painted windows, so the tool cuts the front windows and windscreen out, makes the hatch a piece of its own, and flattens the badges. Keep it without a maker's badge and with a blank plate.
 - If a model can't load, the older shapes from `models.js` stay on screen and the game still plays.
 
 ## Sound and motion notes (Dec 24)

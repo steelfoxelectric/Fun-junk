@@ -6,6 +6,7 @@ import {initVisuals,wireBear} from './visuals.js';
 import {call,endCall,updCall,calling,chat,chatNow,endChat,updChat} from './radio.js';
 import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
 import {chipper,breakerBox} from './props.js';
+import {dressRifle} from './things.js';
 import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
 import {sfx,bark,spoken,mood,lullaby,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
@@ -743,12 +744,13 @@ function sling(a){const k=aimK,dt=Math.min(.033,SL.dt),c=a.bones.chest;if(!c)ret
   const j=1-k;slP.y+=SL.y*j;slP.z-=Math.abs(SL.r)*.08*j;slQ.premultiply(slQ2.setFromEuler(slE.set(0,0,SL.r*j)));
   if(k>.001){const arc=Math.sin(k*Math.PI);slP.lerp(aimAtP,k);slP.x+=arc*.3;slP.y+=arc*.1;slQ.slerp(aimAtQ,k);}
   foxRifle.position.copy(slP);foxRifle.quaternion.copy(slQ);}
-function holdHands(a){if(!hasRifle)return;sling(a);foxRifle.updateMatrix();if(aimK>.02){a.reach('R',gripR.set(.03,-.13,-.12).applyMatrix4(foxRifle.matrix),aimK);a.reach('L',gripL.set(-.03,-.1,.24).applyMatrix4(foxRifle.matrix),aimK);}foxRifle.updateMatrixWorld(true);}
+function holdHands(a){if(!hasRifle)return;sling(a);foxRifle.updateMatrix();if(aimK>.02){a.reach('R',gripR.set(.03,-.15,-.12).applyMatrix4(foxRifle.matrix),aimK);a.reach('L',gripL.set(-.03,-.09,.34).applyMatrix4(foxRifle.matrix),aimK);}foxRifle.updateMatrixWorld(true);}
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
 let vis=null,st_=0;
 try{vis=initVisuals({crowd:room.dressCrowd,shadowM,place:OUT?'street':'inside',room:LV.FLOOR,follow:fox,look:LV.LOOK,clear:LV.CLEAR,tilt:()=>1-aimK,bend:MO.bend,motion:MO,hands:holdHands,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
   pools:LV.POOLS,holos:LV.HOLOS,haze:LV.HAZE,
   fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bears:(big?[...bears,big]:bears).map(g=>g.parts)});MO.soft=!!vis;for(const g of big?[...bears,big]:bears)g.motion.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
+if(vis)dressRifle(renderer,CASE?[caseRifle,foxRifle]:[foxRifle]);
 for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;g.parts.head.add(g.chipG);g.chipG.visible=false;
   if(C3||C4||OUT){const h=g.parts.head,b=mat(0x2f6fd0),w=mat(0xe8eefc);if(g.boss||C4||OUT){const y=mat(0xffb020);for(const s of[-1,1]){const m=sph(.1,.19,.19,y,s*.46,.0,0,h);}const a=mesh(new THREE.TorusGeometry(.47,.035,6,16,Math.PI),mat(0x20242e),0,.02,0,h);}
     else{const c=mesh(new THREE.ConeGeometry(.36,.62,10),b,.06,.62,-.04,h);c.rotation.z=-.42;cyl(.38,.1,.36,w,0,.36,0,h);sph(.1,.1,.1,w,.33,.86,-.04,h);}}

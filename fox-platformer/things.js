@@ -1,0 +1,25 @@
+// The owner's own sculpted things (assets/rifle.glb, burnt.glb, wagon.glb): how they are dressed and set into the game. The simple shapes in props.js stand in until they have loaded, or if they can't.
+import * as THREE from 'three';
+import {loadModel,neonEnv,dress,enlist} from './cast.js';
+import {Kit,DARK} from './props.js';
+const meshes=g=>{const L=[];g.traverse(m=>{if(m.isMesh)L.push(m);});return L;},E=Math.PI/2;
+// the Micro Chip Rifle goes into every group given; what was in there goes
+export const dressRifle=(renderer,groups)=>loadModel('rifle').then(g=>{const t=meshes(g.scene)[0].material;t.envMap=neonEnv(renderer);t.envMapIntensity=1.5;t.emissive.set(0x8fe6ff);t.emissiveIntensity=2;dress(t,{value:.35});
+  for(const q of groups){const o=g.scene.clone();while(q.children.length)q.remove(q.children[0]);q.add(o);for(const m of meshes(o))enlist('rifle',m);}}).catch(e=>console.warn('rifle:',e));
+// the bear Fox burned, sitting at the wheel. Origin where the simple one had it: about his chest, nose along +x
+export const makeDriver=(renderer,shadow,glow)=>loadModel('burnt').then(g=>{const k=new THREE.Group();for(const m of meshes(g.scene)){const t=m.material;t.envMap=neonEnv(renderer);t.envMapIntensity=2.1;t.emissive.set(0xff5a40);t.emissiveIntensity=1.7;dress(t,{value:.45});m.castShadow=m.receiveShadow=!!shadow;enlist('burnt',m);}
+  const eye=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:0xff2a1c,transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false}));eye.position.set(.1,.765,.25);eye.scale.setScalar(.16);k.add(eye,g.scene);k.rotation.y=E;k.scale.setScalar(.92);k.position.y=-.51;return k;});
+// Fox's wagon. lid = the hatch on its hinge; lights(on) = lamps
+export const makeWagon=(renderer,shadow,sign,wheelZ)=>loadModel('wagon').then(g=>{const root=new THREE.Group(),P={},all=meshes(g.scene);for(const m of all){let q=m;while(q&&!/^(wagon|lining|glass|lid|sign[LR]|lamp[FR])$/.test(q.name))q=q.parent;P[q.name]=m;}
+  const paint=P.wagon.material;paint.envMap=neonEnv(renderer);paint.envMapIntensity=1.5;dress(paint,{value:.12});root.add(g.scene);
+  const inside=new THREE.MeshBasicMaterial({color:0x07080c,side:THREE.BackSide}),line=m=>{const q=new THREE.Mesh(m.geometry,inside);q.position.copy(m.position);q.quaternion.copy(m.quaternion);q.scale.copy(m.scale);m.parent.add(q);};
+  P.lining.material=inside;line(P.lid);P.lining.castShadow=P.lid.castShadow=P.wagon.receiveShadow=P.lid.receiveShadow=!!shadow;
+  P.glass.material=new THREE.MeshStandardMaterial({color:0x0c141c,roughness:.08,metalness:.2,transparent:true,opacity:.2,depthWrite:false,envMap:neonEnv(renderer),envMapIntensity:1.4});
+  // pictures made here have to follow the packed file's own numbering of the skin
+  const fit=t=>{t.flipY=false;t.repeat.copy(paint.map.repeat);t.offset.copy(paint.map.offset);return t;};
+  const sm=new THREE.MeshLambertMaterial({map:fit(sign),transparent:true,emissive:0xffffff,emissiveMap:sign,emissiveIntensity:.18,polygonOffset:true,polygonOffsetFactor:-2});P.signL.material=P.signR.material=sm;
+  const lamp=c=>new THREE.MeshBasicMaterial({map:paint.map,color:new THREE.Color(c).multiplyScalar(2.4),toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2});P.lampF.material=lamp(0xfff0cc);P.lampR.material=lamp(0xff3038);
+  const lid=new THREE.Group();lid.position.set(-2.16,1.53,0);root.add(lid);root.updateMatrixWorld(true);for(const q of P.lid.parent.children.filter(q=>q.geometry===P.lid.geometry))lid.attach(q);
+  const k=new Kit(),d=0x14161c;k.box(DARK,2.9,.1,1.6,0x020203,-.6,.7,0);k.box(DARK,.42,.16,1.62,d,1.08,1.1,0);for(const z of[-.36,.36]){k.box(DARK,.16,.72,.46,0x1b1e26,-.12,1.0,z,0,0,.12);k.box(DARK,.1,.16,.24,0x1b1e26,-.18,1.42,z,0,0,.12);}
+  k.add(DARK,new THREE.TorusGeometry(.17,.018,8,24).toNonIndexed(),0x23262f,.70,1.13,wheelZ,0,E-.0,0);k.build(root);
+  return{root,lid,lights:on=>{P.lampF.visible=P.lampR.visible=on;}};});
