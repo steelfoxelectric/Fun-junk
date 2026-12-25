@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import {SCALE,PARTS} from './models.js';
 import {makeActor,neonEnv,dress,sharp,sharpen,lighten} from './cast.js';
 import {PROPS} from './props.js';
+import {dressAlley,LINES} from './alley.js';
 
 const BLUE=0x0090ff,PINK=0xff2fa8,CYAN=0x19e0ff,AMBER=0xffa030;
 const ROOM={cx:-2.8,w:47,d:25};               // floor area, same as the floor slab in index.html
@@ -182,7 +183,7 @@ function partGeo([n,ix,p,c,mt]){const I=new Uint16Array(bytes(ix).buffer),q0=new
 
 export function initVisuals(o){
   if(/[?&]plain\b/.test(location.search))return null;
-  const {renderer,scene,camera,fox,mats,lights,solids,getPower}=o,bears=o.bears||[{...o.bear,bend:o.bend}],inside=o.place==='inside',street=o.place==='street',look=o.look||{};
+  const {renderer,scene,camera,fox,mats,lights,solids,getPower}=o,bears=o.bears||[{...o.bear,bend:o.bend}],inside=o.place==='inside',street=o.place==='street',alley=o.place==='alley',sunny=street||alley,look=o.look||{};
   if(o.room)Object.assign(ROOM,o.room);STREET=street;
   const U={t:{value:0},f:{value:1},rim:{value:1},mir:{value:1},fogC:{value:col(0x0b1024)},boom:{value:0},boomP:{value:new THREE.Vector3()}};
   const own=new THREE.Group();scene.add(own);
@@ -198,6 +199,8 @@ export function initVisuals(o){
   const floorOld=[];
   scene.traverse(m=>{if(!m.isMesh&&!m.isLineSegments)return;if(m.isLineSegments){floorOld.push(m);return;}
     const c=m.material.color&&m.material.isMeshLambertMaterial&&m.material.emissiveIntensity===1?m.material.color.getHex():-1;
+    if(alley&&c===0x3b4a3a&&m.geometry.type==='CylinderGeometry'){m.geometry=new THREE.LatheGeometry([[0,-.55],[.41,-.55],[.44,-.52],[.44,-.2],[.465,-.18],[.44,-.16],[.44,.16],[.465,.18],[.44,.2],[.44,.5],[.45,.53],[.42,.55],[.40,.51],[0,.51]].map(a=>new THREE.Vector2(...a)),26);const y=m.geometry.attributes.position,u=m.geometry.attributes.uv;for(let i=0;i<y.count;i++)u.setY(i,y.getY(i)/1.1+.5);}
+    if(alley&&m.geometry.type==='CylinderGeometry'&&m.geometry.parameters.height===.1&&m.geometry.parameters.radiusTop===.47)m.scale.set(.985,.45,.985);
     if(c===0x23212e)worldTex(m.material,lt,3,0xaab4c4);
     else if(c===0x22252d&&(m.scale.y>1||m.userData.merged))worldTex(m.material,lt,1.5,0x59616e);
     else if(c===0x2b2f38)worldTex(m.material,lt,2,0xa9b2bd);
@@ -218,18 +221,22 @@ export function initVisuals(o){
     x.shadowBlur=26;if(!street){x.fillRect(0,-20,w,24+Z(-12));x.fillRect(0,Z(12),w,40);x.fillRect(X(-20.2)-60,0,60,h);}});
   const refl=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}),vcam=new THREE.PerspectiveCamera(),texM=new THREE.Matrix4();
   const floor=noRefl(add(new THREE.PlaneGeometry(ROOM.w,ROOM.d).rotateX(-Math.PI/2),new THREE.ShaderMaterial({
-    uniforms:{tR:{value:refl.texture},tG:{value:glowMap},uM:{value:texM},uT:U.t,uF:U.f,uFog:U.fogC,uOn:{value:1},uB:U.boom,uBP:U.boomP,uRn:{value:inside?0:1},uK:{value:look.floor||0},uSh:{value:null},uShM:{value:lights.sun.shadow.matrix},uShK:{value:0}},
+    uniforms:{tR:{value:refl.texture},tG:{value:glowMap},uM:{value:texM},uT:U.t,uF:U.f,uFog:U.fogC,uOn:{value:1},uB:U.boom,uBP:U.boomP,uRn:{value:inside?0:1},uK:{value:alley?4:look.floor||0},tC:{value:null},tN:{value:null},uSh:{value:null},uShM:{value:lights.sun.shadow.matrix},uShK:{value:0}},
     vertexShader:'uniform mat4 uM,uShM;varying vec3 vS;varying vec4 vR;varying vec3 vP;varying vec2 vUv;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vR=uM*w;vS=(uShM*w).xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:'#include <packing>\n'+NOISE+`uniform sampler2D uSh;uniform float uShK;varying vec3 vS;
     float sh1(vec2 u){return step(unpackRGBAToDepth(texture2D(uSh,u)),vS.z-.0015);}
     float shade(){if(uShK<=0.)return 0.;vec2 e=smoothstep(.5,.42,abs(vS.xy-.5));float k=e.x*e.y;if(k<=0.)return 0.;vec2 q=vS.xy*1024.,f=fract(q),o=(floor(q)+.5)/1024.;float s=0.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 d=vec2(float(i),float(j)),w=mix(mix(.5*f*f,.5*(1.-f)*(1.-f),step(d,vec2(-.5))),.75-(f-.5)*(f-.5),step(abs(d),vec2(.5)));s+=w.x*w.y*sh1(o+d/1024.);}return s*k*uShK;}
-    uniform sampler2D tR,tG;uniform float uT,uF,uOn,uB,uRn,uK;uniform vec3 uFog,uBP;varying vec4 vR;varying vec3 vP;varying vec2 vUv;
+    uniform sampler2D tR,tG,tC,tN;uniform float uT,uF,uOn,uB,uRn,uK;uniform vec3 uFog,uBP;varying vec4 vR;varying vec3 vP;varying vec2 vUv;
     vec2 drop(vec2 p){vec2 id=floor(p),f=fract(p)-.5;float r=h21(id),t=fract(uT*.9+r*7.);f-=(vec2(h21(id+3.),h21(id+9.))-.5)*.5;float d=length(f),w=sin((d-t*.45)*60.)*smoothstep(.07,0.,abs(d-t*.45))*(1.-t);return f/(d+.001)*w;}
     void main(){vec2 p=vP.xz;vec2 cell=abs(fract(p/2.)-.5)*2.;float seam=smoothstep(.965,.99,max(cell.x,cell.y));
       float n=fbm(p*.42),fine=fbm(p*5.);float wet=smoothstep(.4,.56,n+(fine-.5)*.08);
       float tile=h21(floor(p/2.));vec3 alb=vec3(.21,.215,.225)*(.72+.35*tile)*(.65+.7*fine)*(1.-seam*.65);
       float still=1.;
       if(uK>.5&&uK<1.5){vec2 q=p*.9;vec2 a=abs(fract(vec2(q.x+q.y,q.x-q.y)*.5)-.5);float dm=smoothstep(.02,.05,abs(max(a.x,a.y)-.32)),dot_=smoothstep(.1,.07,length(a));alb=mix(vec3(.30,.17,.12),vec3(.17,.065,.075),dm);alb=mix(alb,vec3(.36,.22,.14),dot_);alb*=.75+.5*vn(p*38.);wet=0.;still=0.;} // carpet
+      vec2 bump=vec2(0.);
+      if(uK>3.5){ // the alley: old stone setts, a gutter down the middle, water lying in the low spots
+        vec2 q=p/4.;alb=pow(texture2D(tC,q).rgb,vec3(2.2))*(.55+.75*n)*1.5;vec3 nn=texture2D(tN,q).xyz*2.-1.;wet=smoothstep(.47,.60,n+(fine-.5)*.10+.10*smoothstep(.9,.0,abs(p.y-.6))-.06*nn.z*0.);bump=nn.xy*(1.-wet);alb*=1.+dot(nn.xy,vec2(.35,-.5));
+        float g=smoothstep(.17,.13,abs(p.y-.6));alb=mix(alb,vec3(.03),g*.8);vec2 mh=p-vec2(-4.6,2.2);float r=length(mh);float ring=smoothstep(.62,.60,r);vec2 gm=abs(fract(mh*5.)-.5);alb=mix(alb,vec3(.07,.065,.06)*(1.+1.6*step(.28,max(gm.x,gm.y)))*(1.-.6*smoothstep(.03,.0,abs(r-.52))),ring);bump*=1.-ring;wet=mix(wet,.25,ring);}
       else if(uK>2.5){ // a wet street: asphalt, lane dashes, crossings, paved sidewalks
         float road=1.-smoothstep(5.,5.06,abs(p.y)),kerb=smoothstep(.16,.1,abs(abs(p.y)-5.1));vec3 asp=vec3(.105,.11,.125)*(.6+.8*fine)*(.8+.4*vn(p*.8));
         float dash=(1.-smoothstep(.07,.1,abs(p.y)))*step(.5,fract(p.x/4.)),zeb=step(abs(p.y),4.4)*step(.5,fract(p.y/1.1))*max(step(abs(p.x+19.),1.5),step(abs(p.x-15.),1.5));
@@ -239,11 +246,12 @@ export function initVisuals(o){
       vec3 g=texture2D(tG,vUv).rgb;vec3 lit=alb*(g*3.4*(.12+.88*uF)+vec3(.055,.075,.12));lit*=mix(1.,.5,wet);float sd=shade();lit*=1.-.7*sd;if(uShK>0.)lit+=(alb+.03)*vec3(.40,.52,1.)*.5*(1.-sd)*(1.-.45*wet);
       float bd=length(vP-uBP);lit+=alb*vec3(1.,.5,.15)*uB*8./(1.+bd*bd*.5);
       vec3 V=normalize(cameraPosition-vP);float fr=mix(.10,1.,pow(max(1.-max(V.y,0.),0.),3.));
-      vec2 rip=(drop(p*1.6)+drop(p*1.1+5.3))*.5*wet*uRn+(vec2(fbm(p*2.+uT*.25),fbm(p*2.+9.-uT*.2))-.5)*mix(.13,.04,wet)*still;
+      vec2 rip=(drop(p*1.6)+drop(p*1.1+5.3))*.5*wet*uRn+(vec2(fbm(p*2.+uT*.25),fbm(p*2.+9.-uT*.2))-.5)*mix(.13,.04,wet)*still+bump*.55;
       vec3 R=texture2D(tR,vR.xy/vR.w+rip*.055).rgb;
-      vec3 c=lit+R*(1.-.45*sd)*uOn*fr*(uK>.5&&uK<1.5?.05:mix(.30,1.25,wet))+vec3(.35,.5,.6)*length(drop(p*1.6))*wet*.045*uRn;
+      vec3 c=lit+R*(1.-.45*sd)*uOn*fr*(uK>.5&&uK<1.5?.05:mix(uK>3.5?.75:.30,1.25,wet))+vec3(.35,.5,.6)*length(drop(p*1.6))*wet*.045*uRn;
       float d=length(cameraPosition-vP);c=mix(c,uFog,smoothstep(24.,62.,d)*.8);gl_FragColor=vec4(c,1.);}`}),ROOM.cx,.012,0));
   floor.renderOrder=-1;
+  if(alley){const t=new THREE.TextureLoader(),q=n=>{const m=t.load(new URL('./assets/tex/'+n+'.jpg',import.meta.url).href);m.wrapS=m.wrapT=THREE.RepeatWrapping;m.anisotropy=8;return m;};floor.material.uniforms.tC.value=q('cobble');floor.material.uniforms.tN.value=q('cobble_n');}
 
   if(!inside){
   /* ---- night sky and skyline ---- */
@@ -266,8 +274,7 @@ export function initVisuals(o){
       vec3 c=uC*(a*1.75+roll*.22+.07)*s*fl+(vec3(1.)*a*.18+vec3(.6,.05,.4)*max(a2-a,0.))*uW;gl_FragColor=vec4(c*uK*(.05+.95*uF),clamp(.42+a*.5,0.,.95));}`});
     const q=add(quads,m,x,y,z);q.scale.set(w,h,1);q.rotation.y=ry;return q;}
   if(o.holos)for(const[k,...a]of o.holos)holo(ads[k](),...a);else{
-  holo(ads.corp(),BLUE,8.6,3.2,19.3,7.3,-5.8,-Math.PI/2);holo(ads.den(),PINK,3.9,5.2,19.3,8.1,6.2,-Math.PI/2);
-  holo(ads.bear(),AMBER,5.6,4.2,9.8,8.2,-12.4,0,.85);holo(ads.corpT(),BLUE,4.4,5.7,-6.3,8.4,-12.4,0);holo(ads.corp(),BLUE,8,3,-3,9.8,12.6,Math.PI);holo(ads.bear(),CYAN,5.2,3.9,-20.6,9.4,2,Math.PI/2);}
+  holo(ads.den(),PINK,2.7,3.6,4.2,7.6,-11.3,0);holo(ads.bear(),AMBER,4.6,3.4,-19.7,7.6,5.4,Math.PI/2,.85);}
 
   /* ---- wall dressing: pipes, vents, cables, lamps ---- */
   const steel=new THREE.MeshLambertMaterial({color:0x68737f}),darkS=new THREE.MeshLambertMaterial({color:0x2a3038}),copper=new THREE.MeshLambertMaterial({color:0xa8481c});
@@ -295,6 +302,7 @@ export function initVisuals(o){
     for(const m of[steel,darkS]){const Q=L.filter(b=>b[0]===m),q=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),m,Q.length),M=new THREE.Matrix4();Q.forEach(([,w,h,d,x,y,z],i)=>{M.makeScale(w,h,d).setPosition(x,y,z);q.setMatrixAt(i,M);});q.frustumCulled=false;own.add(q);}
     for(let i=0;i<10;i++){const x=-13+(i>>1)*7,z=i%2?3.6:-3.6,c=look.paper?0xffb873:look.glass?0xbfd4ff:i%4<2?0x9fd8ff:0xffc27a,b=add(new THREE.BoxGeometry(1.7,.1,.34),new THREE.MeshBasicMaterial({color:c}),x,6.2,z);b.userData.c=col(c).multiplyScalar(2);bulbs.push(b);const k=noRefl(add(lampG,beamM(c,look.glass?.05:look.paper?.12:.2),x,3.6,z));k.scale.set(1.25,1,1);}
     if(!look.paper&&!look.glass)for(let i=0;i<7;i++)cable([-19+i*6,7.5,-11.8],[-16+i*6,7.5,11.8],rr(.1,.4),i%2?copper:darkS,rr(.03,.07));}
+  const AL=alley?dressAlley({scene,own,renderer,U,bulbs,wireBear,noRefl,camera,soft}):null;
   // drifting haze
   const haze=[];for(const[x,z,c,s]of street?o.haze||[]:[[-16,-7,0x3b56ff,9],[-3,-9,PINK,10],[5,2,0x2a66c8,11],[13,9,CYAN,8],[17,-7,0x5a4cff,9],[-10,9,0x3060ff,9]]){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:c,transparent:true,opacity:.085,depthWrite:false,blending:THREE.AdditiveBlending}));m.scale.set(s*1.6,s*.6,1);m.position.set(x,1.6,z);m.userData.x=x;own.add(noRefl(m));haze.push(m);}
 
@@ -327,7 +335,7 @@ export function initVisuals(o){
   if(o.crowd)o.crowd(renderer,street);
   let hero=null,ready=null;if(o.motion)ready=makeActor('fox',{renderer,rim:U.rim,parts:fox,M:o.motion,head:1.14}).then(a=>{for(const m of was)m.removeFromParent();for(const m of was){const i=furs.indexOf(m);if(i>=0)furs.splice(i,1);}
     const top=new THREE.Group();top.position.set(0,.11,-.03);top.scale.setScalar(.62);a.bones.head.add(top);for(const c of[...fox.head.children])if(c.visible)top.add(c); // earmuffs, if this chapter gave him some
-    fox.body.parent.add(a.root);hero=a;if(street)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('fox model:',e));
+    fox.body.parent.add(a.root);hero=a;if(sunny)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('fox model:',e));
   const troop=[],geoSet=new Set(Object.values(geos).flat());
   for(const bear of bears){const old=new Set();for(const k of['root','head','armL','armR','legL','legR'])for(const c of bear[k].children)old.add(c);
   hide(bear.root,m=>m.material.transparent);hang(bear.root,'bbody',glowB,bear.bend,bears.length>1?9:15);
@@ -341,13 +349,13 @@ export function initVisuals(o){
       for(const c of[...bear.head.children]){if(c.material===bear.eyeM){if(first||!c.visible)c.visible=false;else{b.head.add(c);c.position.set(.158,.272,.352);c.scale.set(.056,.056,.024);c.rotation.set(0,.3,0);}}else if(old.has(c)&&!c.visible)continue;else if(bear.model==='guard'||c.isGroup)top.add(c);else c.visible=false;}
       if(first)for(const c of bear.root.children)if(c.isMesh&&!c.material.transparent)c.visible=false; // he has his own bow tie and medal
       if(bear.baton){if(first)bear.baton.visible=false;bear.motion.soft=false;b.handR.add(bear.baton);bear.baton.position.set(0,-.09,.2);bear.baton.rotation.set(0,0,0);}
-      bear.root.add(a.root);troop.push(a);a.up=()=>{if(bear.root.visible)a.update();};if(street)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('bear model:',e));}
+      bear.root.add(a.root);troop.push(a);a.up=()=>{if(bear.root.visible)a.update();};if(sunny)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('bear model:',e));}
 
   /* ---- real shadows, outdoors: one light that follows Fox ---- */
   const sun=lights.sun,SR=15,sunD=new THREE.Vector3(-5,13,8.5).normalize(),sR=new THREE.Vector3(0,1,0).cross(sunD).normalize(),sU=sunD.clone().cross(sR);let shOn=false;
-  if(street){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;const c=sun.shadow.camera;c.left=c.bottom=-SR;c.right=c.top=SR;c.near=1;c.far=70;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun.target);
-    scene.traverse(m=>{if(!m.isMesh||!m.material.isMeshLambertMaterial||floorOld.includes(m)||furs.includes(m))return;m.receiveShadow=true;const t=m.material;m.castShadow=!t.transparent&&!t.userData.far&&!(t.emissive&&t.emissive.getHex()||t.emissiveMap&&t.map);});}
-  for(const m of PROPS){if(!m.envMap){m.envMap=neonEnv(renderer);if(!m.transparent)dress(m,{value:.55});m.needsUpdate=true;}}scene.traverse(m=>{if(m.isMesh&&m.userData.prop&&street){m.receiveShadow=true;m.castShadow=PROPS.includes(m.material)&&!m.material.transparent;}});
+  if(sunny){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;const c=sun.shadow.camera;c.left=c.bottom=-SR;c.right=c.top=SR;c.near=1;c.far=70;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun.target);
+    scene.traverse(m=>{if(!m.isMesh||!(m.material.isMeshLambertMaterial||m.userData.alley)||floorOld.includes(m)||furs.includes(m))return;m.receiveShadow=true;const t=m.material;m.castShadow=!t.transparent&&!t.userData.far&&!(t.emissive&&t.emissive.getHex()||t.emissiveMap&&t.map);});}
+  for(const m of PROPS){if(!m.envMap){m.envMap=neonEnv(renderer);if(!m.transparent)dress(m,{value:.55});m.needsUpdate=true;}}scene.traverse(m=>{if(m.isMesh&&m.userData.prop&&sunny){m.receiveShadow=true;m.castShadow=PROPS.includes(m.material)&&!m.material.transparent;}});
   function shadows(on){shOn=sun.castShadow=on;floor.material.uniforms.uShK.value=on?1:0;if(o.shadowM)o.shadowM.opacity=on?.17:.45;} // a faint spot stays under everyone, so a jump is still easy to judge
   function aimSun(){const f=o.follow||fox;camera.getWorldDirection(dir);dir.y=0;dir.normalize();tgt.set(f.x+dir.x*7,0,f.z+dir.z*7);
     const px=SR*2/1024,a=tgt.dot(sR),b=tgt.dot(sU);tgt.addScaledVector(sR,Math.round(a/px)*px-a).addScaledVector(sU,Math.round(b/px)*px-b); // whole steps, so edges don't crawl
@@ -369,9 +377,9 @@ export function initVisuals(o){
 
   /* ---- quality steps down by itself if the phone can't keep up ---- */
   let level=+(new URLSearchParams(location.search).get('q')||0),sz=new THREE.Vector2(),slow=0,lastT=0,n=0,w=0,h=0;const baseDPR=renderer.getPixelRatio();
-  function applyLevel(){renderer.setPixelRatio(Math.min(baseDPR,[2,1.5,1.2,1][level]));renderer.setSize(innerWidth,innerHeight,false);if(level>=2&&main.samples){main.dispose();main=RT(0,true);}w=0;if(street)shadows(level<2);}
+  function applyLevel(){renderer.setPixelRatio(Math.min(baseDPR,[2,1.5,1.2,1][level]));renderer.setSize(innerWidth,innerHeight,false);if(level>=2&&main.samples){main.dispose();main=RT(0,true);}w=0;if(sunny)shadows(level<2);}
   function size(){renderer.getDrawingBufferSize(sz);if(sz.x===w&&sz.y===h)return;w=sz.x;h=sz.y;main.setSize(w,h);const s=(t,k)=>t.setSize(Math.max(2,w/k|0),Math.max(2,h/k|0));s(b1,4);s(b2,4);s(c1,12);s(c2,12);s(refl,level?3:2);}
-  if(level)applyLevel();else if(street)shadows(true);
+  if(level)applyLevel();else if(sunny)shadows(true);
 
   const dir=new THREE.Vector3(),tgt=new THREE.Vector3(),bias=new THREE.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
   function mirror(){camera.updateMatrixWorld();camera.getWorldDirection(dir);const p=camera.position;vcam.position.set(p.x,-p.y,p.z);tgt.set(p.x+dir.x,-(p.y+dir.y),p.z+dir.z);vcam.up.set(0,1,0);vcam.lookAt(tgt);
@@ -389,7 +397,8 @@ export function initVisuals(o){
     lights.hemi.intensity=.75+(shOn?.75:1.1)*f;lights.sun.intensity=.75+(shOn?1.9:.9)*f;lights.pL1.intensity=130*f;lights.pL2.intensity=120*f; // the game resets these every frame
     U.fogC.value.set(getPower()?0x100d26:0x080b1c);scene.fog.color.copy(U.fogC.value);
     U.boom.value=lights.boomL.intensity/260;U.boomP.value.copy(lights.boomL.position);U.rim.value=.55+.35*f;
-    for(const b of bulbs)b.material.color.copy(b.userData.c).multiplyScalar(.04+.96*f);
+    for(const b of bulbs)(b.material||b).color.copy(b.userData.c).multiplyScalar(.04+.96*f);
+    if(AL)AL.update(U.t.value,f);
     for(const s of haze){s.position.x=s.userData.x+Math.sin(U.t.value*.13+s.userData.x)*1.6;s.material.opacity=.035+.05*f;}
     for(const m of floorOld)m.visible=false;
     camera.rotateX((innerWidth<innerHeight?.065:.075)*(o.tilt?o.tilt():1)); // tip the view up a little so the skyline shows (the game re-aims the camera every frame)

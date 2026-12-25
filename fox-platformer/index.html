@@ -42,6 +42,7 @@ import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
 import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
 import {initRoof} from './rooftop.js';
+import {PILES} from './alley.js';
 import {sfx,bark,spoken,mood,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -83,7 +84,7 @@ function cyl(rx,h,rz,m,x,y,z,parent){const o=mesh(CYL,m,x,y,z,parent);o.scale.se
 const solids=[];
 function solid(cx,cz,w,d,top,m,vis=true,y0=0){
   solids.push({x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2,top});
-  if(vis)bx(w,top-y0,d,m,cx,y0+(top-y0)/2,cz);
+  if(vis)return bx(w,top-y0,d,m,cx,y0+(top-y0)/2,cz);
 }
 function tex(txt,col,w=256,h=64,bg='rgba(0,0,0,0)'){
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
@@ -105,28 +106,30 @@ const grid=new THREE.GridHelper(44,22,0x3a2a8a,0x211a44);grid.position.set(-2.8,
   const p=new THREE.Mesh(new THREE.CircleGeometry(r,16),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.18,depthWrite:false}));
   p.rotation.x=-Math.PI/2;p.position.set(x,.03,z);scene.add(p);puddles.push(p.material);});
 // room shell: back, west, south walls and east wall with a door gap
-bx(41.6,8,.5,wallM,-.2,4,-12.25);bx(.5,8,25,wallM,-20.45,4,0);bx(41.6,8,.5,wallM,-.2,4,12.25);
-bx(.6,8,10.5,wallM,20.1,4,-6.75);bx(.6,8,10.5,wallM,20.1,4,6.75);bx(.6,4.4,3,wallM,20.1,5.8,0);
+const flat=o=>{o.userData.flat=1;return o;}; // stand-ins: alley.js hides these and draws the real thing
+flat(bx(41.6,8,.5,wallM,-.2,4,-12.25));flat(bx(.5,8,25,wallM,-20.45,4,0));flat(bx(41.6,8,.5,wallM,-.2,4,12.25));
+flat(bx(.6,8,10.5,wallM,20.1,4,-6.75));flat(bx(.6,8,10.5,wallM,20.1,4,6.75));flat(bx(.6,4.4,3,wallM,20.1,5.8,0));
+for(const[x,z]of PILES)flat(solid(x,z,1.3,1.1,.5,metal));
 const pinkN=neonMat(0xff2fa8,1.8),cyanN=neonMat(0x19e0ff,1.8),amberN=neonMat(0xffb020,1.6);
-bx(40,.12,.12,pinkN,0,5.2,-11.93);bx(40,.12,.12,cyanN,0,1.0,-11.93);
-bx(.12,.12,24,cyanN,-20.15,5.0,0);bx(.12,.12,24,pinkN,-20.15,1.0,0);
-for(let i=0;i<6;i++){const x=-17+i*7;bx(.14,3.2,.14,i%2?cyanN:pinkN,x,3.6,-11.9);}
-for(let i=0;i<3;i++){const p=mesh(new THREE.CylinderGeometry(.18,.18,40,8),metal,0,6.8-i*.5,-11.5);p.rotation.z=Math.PI/2;}
-bx(.12,.12,24,cyanN,19.7,5.2,0);
+flat(bx(40,.12,.12,pinkN,0,5.2,-11.93));flat(bx(40,.12,.12,cyanN,0,1.0,-11.93));
+flat(bx(.12,.12,24,cyanN,-20.15,5.0,0));flat(bx(.12,.12,24,pinkN,-20.15,1.0,0));
+for(let i=0;i<6;i++){const x=-17+i*7;flat(bx(.14,3.2,.14,i%2?cyanN:pinkN,x,3.6,-11.9));}
+for(let i=0;i<3;i++){const p=flat(mesh(new THREE.CylinderGeometry(.18,.18,40,8),metal,0,6.8-i*.5,-11.5));p.rotation.z=Math.PI/2;}
+flat(bx(.12,.12,24,cyanN,19.7,5.2,0));
 sign('NEON ALLEY','#ff2fa8',6,1.5,-15,5.9,-11.9,0);
 sign('SERVER ROOM','#19e0ff',5,1.25,3,5.9,-11.9,0);
 sign('SEC DOOR 12 \u25B6','#ffb020',5,1.25,19.7,4.4,-6,-Math.PI/2);
 sign('NO ENTRY','#ff3d6e',4,1,19.7,4.4,6,-Math.PI/2);
 sign('BREAKER','#ffe45e',3,.8,-11,4.4,-11.9,0);
 for(let i=0;i<5;i++){
-  const x=-1.5+i*2.1;solid(x,-11,1.5,1,3,mat(0x22252d));
+  const x=-1.5+i*2.1;flat(solid(x,-11,1.5,1,3,mat(0x22252d)));
   const ledM=neonMat([0x30ff80,0x19e0ff,0xff2fa8,0xffb020,0x30ff80][i],1.8,3+i);
-  bx(1.2,.1,.05,ledM,x,2.4,-10.48);bx(1.2,.1,.05,ledM,x,1.7,-10.48);bx(1.2,.1,.05,neonMat(0x30ff80,1.4,5+i),x,1.0,-10.48);
+  bx(1.2,.1,.05,ledM,x,2.4,-10.48);flat(bx(1.2,.1,.05,ledM,x,1.7,-10.48));flat(bx(1.2,.1,.05,neonMat(0x30ff80,1.4,5+i),x,1.0,-10.48));
 }
-function crate(cx,cz,w,d,h){solid(cx,cz,w,d,h,crateM);bx(w+.06,.06,d+.06,crateTop,cx,h,cz);}
+function crate(cx,cz,w,d,h){flat(solid(cx,cz,w,d,h,crateM));flat(bx(w+.06,.06,d+.06,crateTop,cx,h,cz));}
 // breaker nook: two crates frame the panel; catwalk ledge in the south-west holds spare grenades
 crate(-8.2,-6.3,2,2,1.0);crate(-14,-5.6,1.8,1.8,1.0);
-solid(-11.5,9.8,6,2.4,2.0,mat(0x2b2f38));bx(6,.08,.1,amberN,-11.5,2.04,8.57);
+flat(solid(-11.5,9.8,6,2.4,2.0,mat(0x2b2f38)));bx(6,.04,.05,amberN,-11.5,2.0,8.55);
 crate(-6.4,7.6,1.6,1.6,1.0);
 crate(-2.5,6,2,2,1.0);crate(.2,6.6,1.6,1.6,1.0);crate(-1.5,3.7,1.4,1.4,.8);
 const barrels=[]; // fuel barrels: any blast nearby sets them off, and they set each other off
@@ -136,8 +139,8 @@ const barrels=[]; // fuel barrels: any blast nearby sets them off, and they set 
 });
 // security lane: tall north wall, low south rail
 solid(14,-3.1,12,.4,3.2,mat(0x23212e));
-solid(14,3.1,12,.4,1.0,mat(0x23212e));
-bx(12,.1,.1,amberN,14,.8,3.1);bx(12,.1,.1,pinkN,14,2.9,-2.88);
+flat(solid(14,3.1,12,.4,1.0,mat(0x23212e)));
+flat(bx(12,.1,.1,amberN,14,.8,3.1));bx(12,.1,.1,pinkN,14,2.9,-2.88);
 bx(.9,.04,5.6,mat(0xd8b400),8.3,.03,0);
 const cams=[10.5,17].map(x=>{
   const g=new THREE.Group();g.position.set(x,2.7,-2.75);scene.add(g);
@@ -353,7 +356,7 @@ function updObjective(){
   else if(hasKey)setObj('key','Got the keycard \u2014 open the door','Go to the door and tap USE');
   else if(cardDropped&&s==='ko')setObj('d'+Math.ceil(guard.downT),'Grab the keycard he dropped','He reboots in '+Math.ceil(guard.downT)+'s');
   else if(cardDropped)setObj('drop','Grab the keycard he dropped','He\u2019s up, and he\u2019s looking for you');
-  else setObj('start','Get through the security door','Knock out the bear for his keycard, or find the breaker');
+  else setObj('start','Break into Fuzz Tech','Knock out the bear for his keycard, or cut the power at the breaker');
 }
 function reset(){
   fox.x=-14;fox.y=0;fox.z=3;fox.vx=fox.vy=fox.vz=0;fox.ry=Math.PI/2;fox.inv=0;fox.cd=0;fox.hp=3;fox.grounded=true;
@@ -691,7 +694,7 @@ function animate(dt,t){
 
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
 let vis=null,st_=0;
-try{vis=initVisuals({bend:MO.bend,motion:MO,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
+try{vis=initVisuals({place:'alley',shadowM,follow:fox,bend:MO.bend,motion:MO,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
   fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bear:{root:gg,head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,eyeM,baton,motion:MO,model:'guard'}});MO.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
 
 /* ---------- loop ---------- */

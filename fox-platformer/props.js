@@ -11,7 +11,7 @@ function crease(g,deg=36){g=g.index?g.toNonIndexed():g;g.computeVertexNormals();
   for(let i=0;i<p.count;i++){const k=key(i),l=by.get(k);l?l.push(i):by.set(k,[i]);}
   for(const l of by.values())for(const i of l){let x=0,y=0,z=0;const a=n.getX(i),b=n.getY(i),d=n.getZ(i);for(const j of l){const u=n.getX(j),v=n.getY(j),w=n.getZ(j);if(a*u+b*v+d*w>c){x+=u;y+=v;z+=w;}}const s=1/Math.hypot(x,y,z);o[i*3]=x*s;o[i*3+1]=y*s;o[i*3+2]=z*s;}
   g.setAttribute('normal',new THREE.BufferAttribute(o,3));return g;}
-class Kit{constructor(){this.b=new Map();}
+export class Kit{constructor(){this.b=new Map();}
   add(mat,g,c=0xffffff,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){g=g.index?g.toNonIndexed():g;m4.compose(v3.set(x,y,z),q4.setFromEuler(e3.set(rx,ry,rz)),n3.set(sx,sy,sz));g=g.clone().applyMatrix4(m4);let k=this.b.get(mat);if(!k)this.b.set(mat,k={p:[],n:[],c:[]});
     const m=this.m;if(m)g.applyMatrix4(m);k.p.push(g.attributes.position.array);k.n.push(g.attributes.normal.array);col.set(c);const a=new Float32Array(g.attributes.position.array.length);for(let i=0;i<a.length;i+=3){a[i]=col.r;a[i+1]=col.g;a[i+2]=col.b;}k.c.push(a);return this;}
   box(mat,w,h,d,c,x,y,z,rx,ry,rz){return this.add(mat,BOX,c,x,y,z,rx,ry,rz,w,h,d);}
