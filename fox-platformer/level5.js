@@ -6,6 +6,7 @@ import {loadModel,neonEnv,dress,enlist} from './cast.js';
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+new Image().src='./ryker.jpg'; // his picture is ready before he speaks
 export const ID=5,TITLE='THE STREET',BLURB='Chapter 5. Get to your truck.',GOAL='Found the truck',INTRO=['w1','w2'],CALL=['ya','yb','yc','yr','w5','w6'],CHIPS=3,KEEP='They got you. Your fuses stay pulled';
 export const AREA={x0:-50,x1:50,z0:-12,z1:12},FLOOR={cx:14,w:140,d:46};
 export const START={x:-46,z:0},CASE=null,SPARE=[-1.2,2.9,10.7];

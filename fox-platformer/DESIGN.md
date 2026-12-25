@@ -364,3 +364,8 @@ Fox, Volt, the guard bears and Number One are the owner's own sculpted models in
 - Every breaker box in the game is the same `breakerBox()` in `props.js`: what you learn on one works on all.
 - **Fuzz Tech is a tower.** It goes straight up from its own wall, and the view tips up at the start of the lane and on top of the wall so you see it.
 - Phone cost: from deep in the lane the low half of the yard isn't drawn, and once you're over the wall the lane isn't.
+
+### Rules from the outside audit
+- A radio line turns the music and the bears down only while it plays. `voice()` puts both back when the line ends, and waits a moment in case another line follows.
+- On a title screen Space and Enter press the button that is showing (PLAY or CONTINUE). They never skip Fox's opening call.
+- Hiding the page always ends in PAUSED, also during a call.

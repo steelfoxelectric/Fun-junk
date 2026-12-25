@@ -15,7 +15,7 @@ export function pauseMenu(){$('ovNext').style.display=$('ovCh').style.display='n
 export function againMenu(){$('ovNext').style.display='none';name($('ovBtn'),'RESTART','',true);}
 $('ovNext').addEventListener('click',()=>{if(target)go(target);else location.href='./index.html'+location.search;});
 // fetch the next chapter's own files while Volt is still talking
-function ahead(n){for(const f of[page(n),`./level${n}.js`,`./volt${n}.mp3`,...(n===3||n===4?['./assets/bear.glb']:[]),...(n===4?['./assets/one.glb']:[])])fetch(f,{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{});}
+function ahead(n){for(const f of[page(n),`./level${n}.js`,`./volt${n}.mp3`,...(n===3||n===4?['./assets/bear.glb']:[]),...(n===4?['./assets/one.glb']:[]),...(n===5?['rabbit','beagle','burnt','ryker'].map(m=>`./assets/${m}.glb`).concat('./ryker.jpg'):[])])fetch(f,{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{});}
 // arriving from another chapter: a short title card, then the game starts by itself. iPhones only allow sound after a tap, so there the card asks for one.
 export async function arrive(ready){const h=document.documentElement;if(!h.classList.contains('go'))return;await Promise.race([ready(),new Promise(r=>setTimeout(r,3500))]);
   const start=()=>{removeEventListener('keydown',key,true);h.classList.remove('go','tap');$('ovBtn').click();},key=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();start();}};

@@ -5,7 +5,7 @@ try{muted=localStorage.getItem('foxMute')==='1';}catch(_){}
 try{quiet=localStorage.getItem('foxMusic')==='0';}catch(_){}
 const MV=.5;
 export const isMuted=()=>muted,musicOff=()=>quiet;
-export function setMusicOff(q){quiet=q;try{localStorage.setItem('foxMusic',q?'0':'1');}catch(_){}if(musicG)musicG.gain.setTargetAtTime(q?0:MV,ac.currentTime,.15);}
+export function setMusicOff(q){quiet=q;try{localStorage.setItem('foxMusic',q?'0':'1');}catch(_){}if(musicG)musicG.gain.cancelScheduledValues(ac.currentTime);if(musicG)musicG.gain.setTargetAtTime(q?0:MV,ac.currentTime,.15);}
 export function setMuted(m){muted=m;try{localStorage.setItem('foxMute',m?'1':'0');}catch(_){}if(out)out.gain.setTargetAtTime(m?0:.8,ac.currentTime,.03);}
 // Volt's lines start downloading with the page, so they are ready when PLAY is tapped
 const getVoice=()=>fetch('./'+(document.documentElement.dataset.voice||'volt.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()),early=getVoice().catch(()=>null);
@@ -96,6 +96,8 @@ const FX={
 export const voiceLoading=()=>!!ac&&!vb&&!vbad&&!muted;
 export function voiceStop(){if(vs){try{vs.stop();}catch(_){}vs=null;}if(musicG&&!quiet)musicG.gain.setTargetAtTime(MV,ac.currentTime,.5);}
 export function voice(at,len){voiceStop();if(!ac||!vb||muted||ac.state!=='running')return false;const g=ac.createGain();vs=ac.createBufferSource();vs.buffer=vb;g.gain.value=.95;vs.connect(g);g.connect(out);vs.start(0,at,len);
+  // the line is over: bears back to full, and the music too unless another line follows within a second or so
+  const me=vs;me.onended=()=>{if(vs!==me)return;vs=null;if(!quiet)musicG.gain.setTargetAtTime(MV,ac.currentTime+1.3,.5);};
   if(!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(MV*.3,ac.currentTime,.1);}return true;}
 export function sfx(n,v=1){if(!ac||muted||ac.state!=='running'||!FX[n]&&!(fxB&&FXT[n]))return;try{if(fxB&&FXT[n])clip(n,v);else FX[n](ac.currentTime+.002,v);}catch(_){}}
 // The bears' own voices (bears.mp3): where each line starts and how long it is, by the words on screen. * = Number One. A line that isn't here is mumbled
