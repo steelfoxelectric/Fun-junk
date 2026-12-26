@@ -2,6 +2,10 @@
 import * as THREE from 'three';
 import {loadModel,neonEnv,dress,enlist} from './cast.js';
 import {Kit,DARK} from './props.js';
+// what is painted on his doors, and the sign where he parks
+const card=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';draw(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;},line=(x,s,X,y,f,c,w)=>{x.font=f;x.fillStyle=c;x.fillText(s,X,y,w);};
+export const doorSign=()=>card(768,208,x=>{line(x,'STEEL FOX',384,70,'bold 112px sans-serif','#ff7a35');line(x,'EV & ELECTRIC',384,164,'bold 68px sans-serif','#eef2f7');});
+export const parkSign=()=>card(512,384,x=>{x.fillStyle='#e4e8ee';x.fillRect(0,0,512,384);x.strokeStyle='#1c4f8a';x.lineWidth=14;x.strokeRect(16,16,480,352);x.fillStyle='#1c4f8a';x.fillRect(44,48,128,128);line(x,'P',108,116,'bold 116px sans-serif','#fff');line(x,'4 HOURS',334,114,'bold 72px sans-serif','#1c4f8a',290);line(x,'Please park quietly.',256,242,'bold 46px sans-serif','#15181e',440);line(x,'FUZZ TECH INDUSTRIES',256,318,'30px sans-serif','#4a5260',440);});
 const meshes=g=>{const L=[];g.traverse(m=>{if(m.isMesh)L.push(m);});return L;},E=Math.PI/2;
 // the Micro Chip Rifle goes into every group given; what was in there goes
 export const dressRifle=(renderer,groups)=>loadModel('rifle').then(g=>{const t=meshes(g.scene)[0].material;t.envMap=neonEnv(renderer);t.envMapIntensity=1.5;t.emissive.set(0x8fe6ff);t.emissiveIntensity=2;dress(t,{value:.35});

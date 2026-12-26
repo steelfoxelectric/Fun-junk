@@ -1,6 +1,6 @@
 // CYBERFOX Chapter 5: the first street outside. A long road full of sleepwalkers, a gate, and Fox's truck at the far end. The shared game is in squad.js.
 import {parkedCars,wagon,WAGON,breakerBox} from './props.js';
-import {makeWagon,makeDriver} from './things.js';
+import {makeWagon,makeDriver,parkSign} from './things.js';
 import {posters,countdown} from './signs.js';
 import {makeCrowd} from './crowd.js';
 import {makeRyker} from './ryker.js';
@@ -111,6 +111,8 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   const tk=new THREE.Group();scene.add(tk);const tk0=new THREE.Group();tk.add(tk0);wagon(tk0);let car=null; // tk0: the simple car, until the sculpted one has loaded
   const signT=(()=>{const c=document.createElement('canvas');c.width=768;c.height=208;const x=c.getContext('2d');T(x,'STEEL FOX',384,70,'bold 112px sans-serif','#ff7a35');T(x,'EV & ELECTRIC',384,164,'bold 68px sans-serif','#eef2f7');const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;})();{
 for(const s of[-1,1]){const q=mesh(new THREE.PlaneGeometry(1.9,.515),new THREE.MeshLambertMaterial({map:signT,transparent:true,emissive:0xffffff,emissiveMap:signT,emissiveIntensity:.18}),.08,.69,s*.985,tk0);q.rotation.y=s<0?N:0;}}
+  // the same sign he parked under in Chapter 1
+  {const X=TRUCK.x+3.5,Z=TRUCK.z-1.75;bx(.07,2.9,.07,mat(0x4a545c),X,1.45,Z);const q=mesh(new THREE.PlaneGeometry(1.15,.86),new THREE.MeshBasicMaterial({map:parkSign(),color:0xb0b4bc}),X-.05,2.5,Z);q.rotation.y=-E;}
   const headL=new THREE.MeshBasicMaterial({color:0x30343c,toneMapped:false}),tailL=new THREE.MeshBasicMaterial({color:0x5a1018,toneMapped:false}),turnL=new THREE.MeshBasicMaterial({color:0x3a2408,toneMapped:false});for(const s of[-1,1]){bx(.05,.11,.3,headL,2.455,.83,s*.63,tk0).rotation.set(0,s*-.42,.25);bx(.07,.4,.17,tailL,-2.535,.98,s*.795,tk0).rotation.y=s*.5;}for(const x of[-2.5,2.42])bx(.06,.07,.12,turnL,x,.7,.84,tk0);
   const drv=new THREE.Group();drv.position.set(.66,1.16,SIDE*.34);tk.add(drv);{const f=mat(0x8a5a3a),d=mat(0x1a1210);sph(.3,.34,.3,f,0,-.2,0,drv);sph(.3,.28,.28,f,0,.28,0,drv);for(const s of[-1,1])sph(.1,.1,.08,f,0,.52,s*.2,drv);sph(.12,.1,.12,mat(0xd0a878),.25,.22,0,drv);for(const s of[-1,1])sph(.045,.045,.045,d,.26,.34,s*.12,drv);const c=new THREE.Mesh(new THREE.CylinderGeometry(.24,.26,.12,14),mat(0xd2691e));c.position.y=.56;drv.add(c);bx(.24,.03,.36,mat(0xd2691e),.24,.52,0,drv);} // he found the cap too
   drv.scale.setScalar(.95);

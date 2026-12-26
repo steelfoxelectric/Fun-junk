@@ -446,3 +446,6 @@ Eight posters in one picture, after 1984: polite orders from a company that want
 - A radio line turns the music and the bears down only while it plays. `voice()` puts both back when the line ends, and waits a moment in case another line follows.
 - On a title screen Space and Enter press the button that is showing (PLAY or CONTINUE). They never skip Fox's opening call.
 - Hiding the page always ends in PAUSED, also during a call.
+
+## The opening (Dec 26)
+`opening.js`: Fox parks, says what he is owed, tells the bear to stay and walks off; the bear looks at his keys, which sets up the end of Chapter 5. 35 seconds, a tap skips it, `?nocut` turns it off. It takes over from the four radio lines n1 to n4 (still in `radio.js`, not played). His new lines are words on screen until they are recorded. After it comes the first job: a fence and a breaker box he wired himself. Nothing there can hurt him; the harder version of the same idea is further down the alley.
