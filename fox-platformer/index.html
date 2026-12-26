@@ -27,7 +27,7 @@
 <div class="btn" id="bUse">USE</div>
 <div class="btn" id="bPause" role="button" aria-label="Pause">&#10074;&#10074;</div>
 <div id="ov" class="title" style="display:flex"><h1 id="ovT">CYBERFOX</h1><div id="ovS"></div><p id="ovA">NEON ALLEY</p><p id="ovB">2099. The city sleeps. The bears don&rsquo;t.</p><button id="ovBtn" class="main" disabled>LOADING</button><button id="ovBtn2">RESTART</button><button id="ovNext" style="display:none"></button><div id="ovCh" style="display:none"></div><div id="ovSet"><button id="ovMute" class="sm"></button><button id="ovMus" class="sm"></button></div><a id="ovHome" href="https://steelfoxelectric.com/cyberfox">Back to Steel Fox</a><div id="ovGo"><i></i><b>TAP TO START</b></div></div>
-<div id="radio" role="button" aria-label="Skip Volt's call"><div id="rdB"><div id="rdP"><img src="volt.jpg" alt="Volt"></div><div id="rdT"><b>VOLT//9</b><i></i><p id="rdW"></p></div></div><small>tap to skip</small></div>
+<div id="radio"><div id="rdB"><div id="rdP"><img src="volt.jpg" alt="Volt"></div><div id="rdT"><b>VOLT//9</b><i></i><p id="rdW"></p></div></div></div>
 <div id="err">Could not start the game. It needs a modern browser (iOS 16.4+ / recent Chrome) and must be opened from a web server (not a bare file), so the local ./vendor module can load.</div>
 <script>
 function foxFail(m){var d=document.getElementById('err');if(window.__foxOK||d.style.display==='block')return;d.style.display='block';d.textContent+=' ['+m+']';}
@@ -42,7 +42,14 @@ import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
 import {initMotion,strideRate} from './motion.js';
 import {initBooms} from './boom.js';
 import {initRoof} from './rooftop.js';
-import {sfx,bark,spoken,mood,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
+import {makeCam} from './cam.js';
+import {D,pips} from './hard.js';
+import {makeScenes,lookFrom} from './scenes.js';
+import {PILES,LANE_IN as IN} from './alley.js';
+import {breakerBox,Kit,METAL,DARK} from './props.js';
+import {makeLane} from './lane.js';
+import {makeOpening} from './opening.js';
+import {hush,sfx,bark,spoken,mood,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
@@ -55,7 +62,7 @@ const CONE_FULL={L:9,half:38*Math.PI/180}, CONE_SHORT={L:3.4,half:30*Math.PI/180
 const R_KO=2.8,R_FLEE=5.2,FUSE_AFTER=0.35;
 const SLEEP=12,WAKE=1.4,CHECK_SPEED=3.2;
 const DOORX=19.95;
-const ROOM={x0:-19.7,x1:19.5,z0:-11.5,z1:11.5,y0:.5,y1:7.2};
+const ROOM={x0:IN.x0-.3,x1:19.5,z0:-11.5,z1:11.5,y0:.5,y1:7.2};
 
 /* ---------- renderer / scene ---------- */
 const canvas=$('c');
@@ -65,7 +72,7 @@ const scene=new THREE.Scene();
 const BG=0x07060d;
 scene.background=new THREE.Color(BG);
 scene.fog=new THREE.Fog(BG,22,55);
-const camera=new THREE.PerspectiveCamera(55,1,.1,120);
+const camera=new THREE.PerspectiveCamera(55,1,.1,230);
 const hemi=new THREE.HemisphereLight(0x7b8ccf,0x1b1226,1.0);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xaab6ff,.8);sun.position.set(-6,14,8);scene.add(sun);
 const pL1=new THREE.PointLight(0xff2fa8,60,24,2);pL1.position.set(-5,3.6,-8);scene.add(pL1);
@@ -83,7 +90,7 @@ function cyl(rx,h,rz,m,x,y,z,parent){const o=mesh(CYL,m,x,y,z,parent);o.scale.se
 const solids=[];
 function solid(cx,cz,w,d,top,m,vis=true,y0=0){
   solids.push({x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2,top});
-  if(vis)bx(w,top-y0,d,m,cx,y0+(top-y0)/2,cz);
+  if(vis)return bx(w,top-y0,d,m,cx,y0+(top-y0)/2,cz);
 }
 function tex(txt,col,w=256,h=64,bg='rgba(0,0,0,0)'){
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
@@ -99,34 +106,40 @@ function sign(txt,col,w,h,x,y,z,ry){
 
 /* ---------- level ---------- */
 const wallM=mat(0x1d1b27),metal=mat(0x2c3038),crateM=mat(0x5b4630),crateTop=mat(0x7a6548);
-bx(47,.5,25,mat(0x14111b),-2.8,-.25,0);
+bx(47,.5,25,mat(0x14111b),-2.8,-.25,0);bx(-20-IN.x0+10,.5,8,mat(0x14111b),(IN.x0-30)/2,-.26,3);
 const grid=new THREE.GridHelper(44,22,0x3a2a8a,0x211a44);grid.position.set(-2.8,.02,0);grid.scale.z=24/44;scene.add(grid);
 [[0xff2fa8,-6,3,2.2],[0x19e0ff,5,-6,2.6],[0xff2fa8,12,6.5,1.8]].forEach(([c,x,z,r])=>{
   const p=new THREE.Mesh(new THREE.CircleGeometry(r,16),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.18,depthWrite:false}));
   p.rotation.x=-Math.PI/2;p.position.set(x,.03,z);scene.add(p);puddles.push(p.material);});
 // room shell: back, west, south walls and east wall with a door gap
-bx(41.6,8,.5,wallM,-.2,4,-12.25);bx(.5,8,25,wallM,-20.45,4,0);bx(41.6,8,.5,wallM,-.2,4,12.25);
-bx(.6,8,10.5,wallM,20.1,4,-6.75);bx(.6,8,10.5,wallM,20.1,4,6.75);bx(.6,4.4,3,wallM,20.1,5.8,0);
+const flat=o=>{o.userData.flat=1;return o;}; // stand-ins: alley.js hides these and draws the real thing
+flat(bx(41.6,8,.5,wallM,-.2,4,-12.25));flat(bx(41.6,8,.5,wallM,-.2,4,12.25));
+flat(bx(.6,8,10.5,wallM,20.1,4,-6.75));flat(bx(.6,8,10.5,wallM,20.1,4,6.75));flat(bx(.6,4.4,3,wallM,20.1,5.8,0));
+for(const[x,z]of PILES)flat(solid(x,z,1.3,1.1,.5,metal));
+// the way in: a dark lane west of the yard, and the wall across the end of it
+for(const[z0,z1]of[[-14,IN.z0],[IN.z1,14]])flat(solid((IN.x0-2-19.88)/2,(z0+z1)/2,-19.88-IN.x0+2,z1-z0,12,wallM));
+flat(solid(-20.24,(IN.z0+IN.z1)/2,.72,IN.z1-IN.z0,IN.wall,wallM));
+let sinkBox=null;for(const[x,z,w,d,top]of IN.steps){const m=flat(solid(x,z,w,d,top,metal));if(x===IN.pads[1][0])sinkBox=m;if(x===IN.truck||top===1.9&&w===1.3)solids[solids.length-1].seeThrough=1;} // lane.js hides the truck while it is between the camera and Fox
 const pinkN=neonMat(0xff2fa8,1.8),cyanN=neonMat(0x19e0ff,1.8),amberN=neonMat(0xffb020,1.6);
-bx(40,.12,.12,pinkN,0,5.2,-11.93);bx(40,.12,.12,cyanN,0,1.0,-11.93);
-bx(.12,.12,24,cyanN,-20.15,5.0,0);bx(.12,.12,24,pinkN,-20.15,1.0,0);
-for(let i=0;i<6;i++){const x=-17+i*7;bx(.14,3.2,.14,i%2?cyanN:pinkN,x,3.6,-11.9);}
-for(let i=0;i<3;i++){const p=mesh(new THREE.CylinderGeometry(.18,.18,40,8),metal,0,6.8-i*.5,-11.5);p.rotation.z=Math.PI/2;}
-bx(.12,.12,24,cyanN,19.7,5.2,0);
+flat(bx(40,.12,.12,pinkN,0,5.2,-11.93));flat(bx(40,.12,.12,cyanN,0,1.0,-11.93));
+
+for(let i=0;i<6;i++){const x=-17+i*7;flat(bx(.14,3.2,.14,i%2?cyanN:pinkN,x,3.6,-11.9));}
+for(let i=0;i<3;i++){const p=flat(mesh(new THREE.CylinderGeometry(.18,.18,40,8),metal,0,6.8-i*.5,-11.5));p.rotation.z=Math.PI/2;}
+flat(bx(.12,.12,24,cyanN,19.7,5.2,0));
 sign('NEON ALLEY','#ff2fa8',6,1.5,-15,5.9,-11.9,0);
 sign('SERVER ROOM','#19e0ff',5,1.25,3,5.9,-11.9,0);
 sign('SEC DOOR 12 \u25B6','#ffb020',5,1.25,19.7,4.4,-6,-Math.PI/2);
 sign('NO ENTRY','#ff3d6e',4,1,19.7,4.4,6,-Math.PI/2);
 sign('BREAKER','#ffe45e',3,.8,-11,4.4,-11.9,0);
 for(let i=0;i<5;i++){
-  const x=-1.5+i*2.1;solid(x,-11,1.5,1,3,mat(0x22252d));
+  const x=-1.5+i*2.1;flat(solid(x,-11,1.5,1,3,mat(0x22252d)));
   const ledM=neonMat([0x30ff80,0x19e0ff,0xff2fa8,0xffb020,0x30ff80][i],1.8,3+i);
-  bx(1.2,.1,.05,ledM,x,2.4,-10.48);bx(1.2,.1,.05,ledM,x,1.7,-10.48);bx(1.2,.1,.05,neonMat(0x30ff80,1.4,5+i),x,1.0,-10.48);
+  bx(1.2,.1,.05,ledM,x,2.4,-10.48);flat(bx(1.2,.1,.05,ledM,x,1.7,-10.48));flat(bx(1.2,.1,.05,neonMat(0x30ff80,1.4,5+i),x,1.0,-10.48));
 }
-function crate(cx,cz,w,d,h){solid(cx,cz,w,d,h,crateM);bx(w+.06,.06,d+.06,crateTop,cx,h,cz);}
+function crate(cx,cz,w,d,h){flat(solid(cx,cz,w,d,h,crateM));flat(bx(w+.06,.06,d+.06,crateTop,cx,h,cz));}
 // breaker nook: two crates frame the panel; catwalk ledge in the south-west holds spare grenades
 crate(-8.2,-6.3,2,2,1.0);crate(-14,-5.6,1.8,1.8,1.0);
-solid(-11.5,9.8,6,2.4,2.0,mat(0x2b2f38));bx(6,.08,.1,amberN,-11.5,2.04,8.57);
+flat(solid(-11.5,9.8,6,2.4,2.0,mat(0x2b2f38)));bx(6,.04,.05,amberN,-11.5,2.0,8.55);
 crate(-6.4,7.6,1.6,1.6,1.0);
 crate(-2.5,6,2,2,1.0);crate(.2,6.6,1.6,1.6,1.0);crate(-1.5,3.7,1.4,1.4,.8);
 const barrels=[]; // fuel barrels: any blast nearby sets them off, and they set each other off
@@ -136,8 +149,8 @@ const barrels=[]; // fuel barrels: any blast nearby sets them off, and they set 
 });
 // security lane: tall north wall, low south rail
 solid(14,-3.1,12,.4,3.2,mat(0x23212e));
-solid(14,3.1,12,.4,1.0,mat(0x23212e));
-bx(12,.1,.1,amberN,14,.8,3.1);bx(12,.1,.1,pinkN,14,2.9,-2.88);
+flat(solid(14,3.1,12,.4,1.0,mat(0x23212e)));
+flat(bx(12,.1,.1,amberN,14,.8,3.1));bx(12,.1,.1,pinkN,14,2.9,-2.88);
 bx(.9,.04,5.6,mat(0xd8b400),8.3,.03,0);
 const cams=[10.5,17].map(x=>{
   const g=new THREE.Group();g.position.set(x,2.7,-2.75);scene.add(g);
@@ -153,13 +166,55 @@ const beyond=bx(.1,3.6,3,new THREE.MeshBasicMaterial({color:0x30ff80}),21.6,1.8,
 // breaker panel (ground level, back wall)
 const PANEL={x:-11,z:-11.7,y:1.6};
 const panel=new THREE.Group();panel.position.set(PANEL.x,PANEL.y,PANEL.z);scene.add(panel);
-bx(1.5,1.9,.25,mat(0x555a66),0,0,0,panel);bx(1.1,1.4,.05,mat(0x22252d),0,0,.14,panel);
-bx(.14,.6,.1,mat(0xcc2222),.2,.1,.2,panel);
-const pLed=new THREE.MeshBasicMaterial({color:0x30ff60});bx(.2,.2,.1,pLed,-.3,.55,.2,panel);
-bx(.1,.1,.02,mat(0xd8b400),0,-.7,.18,panel);
-bx(2.4,.04,1.2,mat(0xd8b400),PANEL.x,.03,-11.1);
+const pLed=new THREE.MeshBasicMaterial({color:0x30ff60});const pBox=breakerBox(pLed);panel.add(pBox);
+const MAT_={x:1.45,z:-10.0}; // the rubber mat in front of the breaker: nothing can shock you while you stand on it
+bx(2.9,.04,2,mat(0xd8b400),PANEL.x,.05,-11);bx(2.5,.05,1.75,mat(0x101114),PANEL.x,.06,-11);
 const beamG=new THREE.CylinderGeometry(.95,.6,6,24,1,true);{const q=beamG.attributes.position,a=[];for(let i=0;i<q.count;i++)a.push(1,1,1,q.getY(i)>0?0:1);beamG.setAttribute('color',new THREE.Float32BufferAttribute(a,4));}
 const beacon=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),PANEL.x,3.5,-10.4);
+/* ---------- the lane: two breaker boxes that teach the one in the yard ---------- */
+// 1: the gate is live and held shut by a magnet. 2: the box is behind sparking water, and a magnet holds up the crate you need. Cut the power, the magnet lets go
+const laneBox=IN.boxes.map(([x])=>{const led=new THREE.MeshBasicMaterial({color:0x30ff60}),g=breakerBox(led);g.position.set(x,1.6,IN.z0+.29);scene.add(g);
+  const b=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),x,3.5,IN.z0+1.1);return{x,z:IN.z0,led,g,b,cut:false};});
+const W2={x:IN.boxes[1][0],z:2.6,r:3.2},MAT2={x:1.35,z:IN.z0+1.85};bx(2.7,.04,1.9,mat(0xd8b400),W2.x,.05,IN.z0+.95);bx(2.3,.05,1.65,mat(0x101114),W2.x,.06,IN.z0+.93);
+const wet2M=new THREE.MeshBasicMaterial({color:0x2a9dff,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending}),wet2D=new THREE.Mesh(new THREE.RingGeometry(0,W2.r,28),wet2M);wet2D.rotation.x=-Math.PI/2;wet2D.position.set(W2.x,.045,W2.z);scene.add(wet2D);
+const gate=new THREE.Group();gate.name='gate';gate.position.set(IN.gate,0,3);scene.add(gate);{
+  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.strokeStyle='#aeb8c0';x.lineWidth=7;for(const[a,b,d,e]of[[0,64,64,0],[64,0,128,64],[128,64,64,128],[64,128,0,64]]){x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke();}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(24,13);t.anisotropy=8;const m=mesh(new THREE.PlaneGeometry(4.9,2.75),new THREE.MeshLambertMaterial({map:t,alphaTest:.35,side:THREE.DoubleSide}),0,1.5,0,gate);m.rotation.y=Math.PI/2;
+  const k=new Kit();for(const y of[.1,1.5,2.9])k.box(METAL,.07,.07,4.96,0x7c868e,0,y,0);for(const z of[-2.45,0,2.45])k.box(METAL,.08,2.9,.08,0x7c868e,0,1.5,z);for(let i=0;i<3;i++)k.box(METAL,.015,.015,5,0xc8d0d6,-.1,3.02+i*.09,0);for(const z of[-1.6,1.4])k.box(DARK,.1,.1,.18,0x101216,0,.05,z);k.build(gate);
+  const s=document.createElement('canvas');s.width=256;s.height=192;const y=s.getContext('2d');y.fillStyle='#e8b81c';y.fillRect(0,0,256,192);y.strokeStyle='#14120c';y.lineWidth=8;y.strokeRect(8,8,240,176);y.fillStyle='#14120c';y.textAlign='center';y.font='900 50px sans-serif';y.fillText('LIVE',128,76);y.font='bold 25px sans-serif';y.fillText('CUT THE POWER',128,122,216);y.fillText('TO OPEN',128,156);const st=new THREE.CanvasTexture(s);st.colorSpace=THREE.SRGBColorSpace;const q=mesh(new THREE.PlaneGeometry(1.15,.86),new THREE.MeshLambertMaterial({map:st,emissive:0xffffff,emissiveMap:st,emissiveIntensity:.35}),-.06,1.75,1.15,gate);q.rotation.y=-Math.PI/2;}
+const gateS={x0:IN.gate-.2,x1:IN.gate+.2,z0:IN.z0,z1:IN.z1,top:3.1},gateM=new THREE.MeshBasicMaterial({color:0xff3020});for(const z of[IN.z0+.12,IN.z1-.12]){flat(bx(.16,3.3,.16,metal,IN.gate,1.65,z));}bx(.2,.12,.5,gateM,IN.gate-.02,3.32,3);
+const drop=new THREE.Group();drop.name='drop';scene.add(drop);const DROP=IN.drop,dropS={x0:DROP[0]-.95,x1:DROP[0]+.95,z0:DROP[1]-1,z1:DROP[1]+1,top:1.1};flat(bx(1.9,1.1,2,crateM,0,.55,0,drop));
+// a small one on its charger, watching the gate
+const pup=new THREE.Group(),pupH=new THREE.Group(),pupEye=new THREE.MeshBasicMaterial({color:0xff3020});{const f=mat(0x7a5236),l=mat(0xb98f62),d=mat(0x17100e);pup.position.set(IN.pup[0],.7,IN.pup[1]);pup.rotation.y=-2.2;scene.add(pup);sph(.25,.28,.22,f,0,.27,0,pup);sph(.15,.17,.06,l,0,.27,.18,pup);for(const s of[-1,1]){const a=sph(.085,.2,.085,f,s*.26,.3,.06,pup);a.rotation.z=s*.5;const q=sph(.1,.1,.2,f,s*.15,.09,.22,pup);q.rotation.y=s*.25;sph(.07,.07,.03,l,s*.19,.1,.41,pup);sph(.085,.085,.05,f,s*.17,.2,0,pupH);sph(.05,.05,.03,l,s*.17,.2,.04,pupH);}
+  pupH.position.set(0,.62,.02);pup.add(pupH);sph(.23,.21,.2,f,0,0,0,pupH);sph(.1,.075,.08,l,0,-.05,.18,pupH);sph(.032,.026,.03,d,0,-.02,.25,pupH);sph(.04,.04,.02,pupEye,.09,.05,.19,pupH);sph(.04,.04,.02,d,-.09,.05,.19,pupH);bx(.5,.06,.44,mat(0x20262e),0,.0,0,pup);bx(.12,.03,.02,pupEye,.12,.0,.23,pup);}
+const WEST=makeLane({scene,IN,fox:new Proxy({},{get:(_,k)=>fox[k],set:(_,k,v)=>(fox[k]=v,true)}),solids,emit:(...a)=>emit(...a),sfx,toast:s=>toast(s),jolt,camera,plainSink:sinkBox});
+let gateK=0,dropY=IN.hang,dropV=0,dropped=false,pupK=0;
+// cutting the power in the lane shows you what it did: the camera turns down the lane, goes to look at it, and comes back
+let glance=0,glLen=0,glX=0;const SHOW=.85;
+const dropBeam=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),DROP[0],4.1,DROP[1]);
+/* Every obstacle in the lane is a checkpoint: run out of health and you start again after the last one you got past, with full health.
+   What you have already switched off stays off. [x of the line you cross, z you start from] */
+const CPS=[[IN.start,3],[IN.fence+1.6,3],[IN.truck+3.2,3],[IN.steam[2].x+2.2,3],[IN.water.x1+1.2,3],[IN.shut+1.6,3],[IN.gate+1.4,3],[-43.8,3]];let cp=0;
+function checkpoint(){let n=cp;while(n<CPS.length-1&&fox.x>=CPS[n+1][0])n++;if(n!==cp&&fox.grounded&&fox.y<.3){cp=n;toast('CHECKPOINT');sfx('ding',.5);}}
+function laneBack(){glance=0;WEST.reset(false);}
+function laneReset(){cp=0;OPEN.reset(true);glance=0;WEST.reset(true);for(const b of laneBox)b.cut=false;gateK=0;dropY=IN.hang;dropV=0;dropped=false;for(const s of[gateS,dropS]){const i=solids.indexOf(s);if(i>=0)solids.splice(i,1);}solids.push(gateS);}
+const nearLane=()=>fox.x>-21||fox.y>1?-1:laneBox.findIndex(b=>!b.cut&&Math.hypot(fox.x-b.x,fox.z-b.z)<(b===laneBox[0]?2.4:1.8));
+function cutLane(i){const b=laneBox[i];b.cut=true;sfx('down');shake=.3;toast(i?'POWER CUT. The magnet lets go':'POWER CUT. The gate lets go');glance=glLen=i?2.7:1.7;glX=i?DROP[0]-6.5:b.x+1.5;for(let k=0;k<20;k++)emit('elec',b.x+(Math.random()-.5),1.6,b.z+.6,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);if(!i){const k=solids.indexOf(gateS);if(k>=0)solids.splice(k,1);sfx('door');}}
+// steam and live current throw you back and cost one health
+function jolt(dx,dz,snd='zap',still){if(fox.inv>0&&!still)return;fox.inv=1.1;sfx(snd==='dart'?'hurt':snd);if(fox.hp<=0)return;fox.hp--;lastHit=snd==='hurt'?'steam':snd==='dart'?'dart':'live';drawHP();if(fox.hp<=0){pendingReset=true;losses++;}
+  const d=Math.hypot(dx,dz)||1;const J=snd==='dart'?4:9;fox.vx=dx/d*J;fox.vz=dz/d*J;fox.vy=snd==='dart'?2:4;fox.grounded=false;shake=.35;$('dmg').style.opacity=1;setTimeout(()=>$('dmg').style.opacity=0,120);}
+const OPEN=makeOpening({scene,IN,fox:new Proxy({},{get:(_,k)=>fox[k],set:(_,k,v)=>(fox[k]=v,true)}),body:()=>({root:foxG,head,armL,armR,legL,legR,bend:MO.bend}),solids,emit:(...a)=>emit(...a),sfx,toast:s=>toast(s),camera,renderer,beamG,gate,shake:v=>{shake=v;},hush});
+function updLane(dt){if(fox.x>-19&&crossed)return;OPEN.step(dt);checkpoint();WEST.update(dt);if(dropped&&glance<=0&&!WEST.alarm){WEST.lockdown();sfx('alarm');toast('LOCKDOWN. Get over the wall');cine.play('lockdown',[{p:[IN.gate+5.4,3.3,1.9],l:[IN.gate+.5,4.2,3],s:1.3}]);}const[A,B]=laneBox,live=!B.cut&&wetT<WET.on,warn=!B.cut&&wetT>WET.on+WET.off-WET.warn,d=Math.hypot(fox.x-W2.x,fox.z-W2.z);
+  wet2M.opacity=live?.5+.25*Math.sin(wetT*47):warn?(Math.sin(wetT*60)>0?.35:.08):B.cut?.03:.1;
+  if(live&&Math.random()<dt*34){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*W2.r,ex=W2.x+Math.cos(a)*r,ez=W2.z+Math.sin(a)*r;if(ez>IN.z0+.1&&ez<IN.z1-.1&&(ez>MAT2.z||Math.abs(ex-W2.x)>MAT2.x))emit('elec',ex,.1,ez,(Math.random()-.5)*3,1.5+Math.random()*2.5,(Math.random()-.5)*3,.3,.1,8);}
+  if(live&&d<11&&(buzzT-=dt)<0){buzzT=.16;sfx('buzz');}
+  if(live&&d<W2.r-.1&&fox.y<.12&&fox.inv<=0&&!(Math.abs(fox.x-W2.x)<MAT2.x&&fox.z<MAT2.z)){toast('Wait for the sparks to stop, then run to the rubber mat');jolt(fox.x<W2.x+1?-1:1,0);}
+  if(!A.cut){const gx=IN.gate-fox.x;if(Math.random()<dt*16)emit('elec',IN.gate-.1,.2+Math.random()*2.8,IN.z0+.2+Math.random()*4.6,(Math.random()-.5)*3,(Math.random()-.3)*2.5,(Math.random()-.5)*2,.25,.08,8);if(gx>0&&gx<9&&wetT%.9<dt)sfx('buzz');if(gx>0&&gx<.78){toast('The gate is live. Cut the power first');jolt(-1,0);}}
+  else if(gateK<1&&glLen-glance>.45){gateK=Math.min(1,gateK+dt/1.3);}
+  if(B.cut&&!dropped&&glLen-glance>SHOW){if(!dropV){sfx('zap',.5);for(let i=0;i<16;i++)emit('elec',DROP[0]+(Math.random()-.5)*1.2,IN.hang+1.2,DROP[1]+(Math.random()-.5)*1.2,(Math.random()-.5)*4,Math.random()*2,(Math.random()-.5)*4,.5,.12,9);}dropV+=G*dt;dropY-=dropV*dt;if(dropY<=0){dropY=0;dropped=true;solids.push(dropS);sfx('thud');shake=Math.max(shake,.4);for(let i=0;i<14;i++)emit('smoke',DROP[0]+(Math.random()-.5)*2,.1,DROP[1]+(Math.random()-.5)*2,(Math.random()-.5)*3,.6+Math.random(),(Math.random()-.5)*3,.8,.3);}}}
+function drawLane(dt,t){OPEN.draw(dt,t);dropBeam.visible=dropped&&!crossed&&fox.x<DROP[0]-1.6&&fox.y<1;WEST.draw(crossed,t);for(const b of laneBox){b.led.color.setHex(b.cut?0xff2020:0x30ff60);b.g.userData.set(!b.cut,dt);b.g.visible=!crossed||fox.x<-10;b.b.visible=!b.cut&&!crossed&&Math.abs(fox.x-b.x)>3;b.b.material.opacity=.1+.04*Math.sin(t*4);}
+  const e=gateK*gateK*(3-2*gateK);gate.position.z=3+e*5.3;gateM.color.setHex(WEST.alarm?(Math.sin(t*9)>0?0xff3020:0x300806):laneBox[0].cut?0x30ff80:0xff3020);gate.visible=pup.visible=drop.visible=wet2D.visible=!crossed||fox.x<-10;drop.position.set(DROP[0]+(dropped||laneBox[1].cut?0:Math.sin(t*.7)*.04),dropY,DROP[1]);
+  const out=laneBox[0].cut;pupK+=((out?1:0)-pupK)*Math.min(1,dt*5);pupEye.color.setHex(out?0x2a0a08:0xff3020);const a=clamp(angDiff(pup.rotation.y,Math.atan2(fox.x-pup.position.x,fox.z-pup.position.z)),-1.2,1.2);pupH.rotation.set(pupK*.75,a*(1-pupK),pupK*.2);}
 
 /* ---------- fox ---------- */
 const russet=mat(0xc8531c),cream=mat(0xf2dcb8),dark=mat(0x1c1a20),vestM=mat(0x2f3d2c),olive=mat(0x4a5a3a);
@@ -256,7 +311,7 @@ function explode(n){
   const again=shock.t<.45;Object.assign(shock,{x,y:y+.6,z,t:0,flash:again?0:.22*near});if(!again)stopT=.07; // one short freeze and one flash per chain, never a strobe
   BOOM.boom(x,y,z,big,n.big?[0x8a2f1c,0x5a2014,0xd8b400,0x39393f]:undefined);
   sfx('boom',near);if(navigator.vibrate)try{navigator.vibrate([90,40,60]);}catch(_){}
-  ROOF.hit(x,z);
+  ROOF.hit(x,z);if(!crossed)WEST.hit(x,z);
   for(const b of barrels)if(b.live&&Math.hypot(b.x-x,b.z-z)<3.4&&!segHit(x,z,b.x,b.z)){b.live=false;booms.push({b,t:.08+Math.random()*.08});}
   const dg=Math.hypot(guard.x-x,guard.z-z),df=Math.hypot(fox.x-x,fox.z-z);
   if(guard.state!=='ko'&&!segHit(x,z,guard.x,guard.z)){if(dg<R_KO)guardKO();else if(dg<R_FLEE)guardFlee(x,z);}
@@ -270,21 +325,21 @@ function updFx(dt){
 }
 
 /* ---------- live water: a cut cable electrifies the puddle at the breaker while the power is on ---------- */
-const WET={x:-11,z:-10,r:2.6,on:1.5,off:1.6,warn:.45};
+const WET={x:-11,z:-10,r:2.6,on:1.2,get off(){return 3.2*D.gap;},warn:.9};
 const wetM=new THREE.MeshBasicMaterial({color:0x2a9dff,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending});
 const wetD=new THREE.Mesh(new THREE.RingGeometry(0,WET.r,28),wetM);wetD.rotation.x=-Math.PI/2;wetD.position.set(WET.x,.045,WET.z);scene.add(wetD);
-let wetT=0,wetLive=false,buzzT=0;
+let wetT=0,wetLive=false,buzzT=0;const onMat=()=>Math.abs(fox.x-PANEL.x)<MAT_.x&&fox.z<MAT_.z;
 function updWet(dt){wetT=(wetT+dt)%(WET.on+WET.off);wetLive=power&&wetT<WET.on;const warn=power&&wetT>WET.on+WET.off-WET.warn;
   wetM.opacity=wetLive?.5+.25*Math.sin(wetT*47):warn?(Math.sin(wetT*60)>0?.35:.08):power?.1:.03;
   const d=Math.hypot(fox.x-WET.x,fox.z-WET.z);
-  if(wetLive&&Math.random()<dt*26){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*WET.r;emit('elec',WET.x+Math.cos(a)*r,.1,Math.max(-11.6,WET.z+Math.sin(a)*r),(Math.random()-.5)*3,1.5+Math.random()*2.5,(Math.random()-.5)*3,.3,.1,8);}
+  if(wetLive&&Math.random()<dt*34){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*WET.r,ex=WET.x+Math.cos(a)*r,ez=WET.z+Math.sin(a)*r;if(ez>MAT_.z||Math.abs(ex-PANEL.x)>MAT_.x&&ez>-11.6)emit('elec',ex,.1,ez,(Math.random()-.5)*3,1.5+Math.random()*2.5,(Math.random()-.5)*3,.3,.1,8);}
   if(wetLive&&d<11&&(buzzT-=dt)<0){buzzT=.16;sfx('buzz');}
-  if(wetLive&&d<WET.r-.1&&fox.y<.12&&fox.inv<=0){toast('Cross when the sparks stop');hurtFox(WET.x,WET.z-.6,'shock');}}
+  if(wetLive&&d<WET.r-.1&&fox.y<.12&&fox.inv<=0&&!onMat()){toast('Wait for the sparks to stop, then run to the rubber mat');hurtFox(WET.x,WET.z-.6,'shock');}}
 
 /* ---------- glowing fuses to collect: some easy, some cheeky ---------- */
-const FUSES=[[-8,0,1],[-14,-5.6,1.7],[.2,6.6,1.7],[-6.4,7.6,1.7],[-13.6,9.8,2.7],[5.5,-8,.7],[9,6,1.9],[17.8,-2,.7],[3.4,10.4,3.9],[8.6,10.4,4.6]].map(([x,z,y])=>{
+const FUSES=[...(/[?&]yard\b/.test(location.search)?[]:[[IN.pads[1][0],IN.pads[1][1],1.35],[-77.2,1.1,.75],[-29.4,5,.75]]),[-8,0,1],[-14,-5.6,1.7],[.2,6.6,1.7],[-6.4,7.6,1.7],[-13.6,9.8,2.7],[5.5,-8,.7],[9,6,1.9],[17.8,-2,.7],[3.4,10.4,3.9],[8.6,10.4,4.6]].map(([x,z,y])=>{
   const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);const c=new THREE.MeshBasicMaterial({color:0x5ff0ff}),k=mat(0xd8dde2);
-  cyl(.13,.36,.13,c,0,0,0,g);cyl(.16,.12,.16,k,0,.22,0,g);cyl(.16,.12,.16,k,0,-.22,0,g);return {g,x,y,z,got:false};});
+  cyl(.13,.36,.13,c,0,0,0,g);cyl(.16,.12,.16,k,0,.22,0,g);cyl(.16,.12,.16,k,0,-.22,0,g);return {g,x,y,z,got:false,lane:x<-20};});
 let fuseN=0;
 function drawFuses(){$('fuses').textContent='FUSES  '+fuseN+' / '+FUSES.length;}
 function updFuses(dt){for(const f of FUSES){if(f.got)continue;f.g.rotation.y+=dt*3;f.g.rotation.z=.35;f.g.position.y=f.y+Math.sin(gameT*3+f.x)*.1;
@@ -312,7 +367,8 @@ let ammo=3,state='play',power=true,powerT=0,shake=0,doorOpen=0,doorOpening=false
 let hasKey=false,cardDropped=false,cardX=0,cardZ=0,pendingReset=false,losses=0,camYaw=Math.PI/2,inX=0,inY=0,throwReq=false,interactReq=false;
 // ---- camera: drag anywhere on the picture to look around. On its own it only turns gently with you when you run sideways ----
 // The stick is always relative to what is on screen. Arm length eases (quick in, slow out) and jumps do not bob the view.
-const CAM={dist:7.6,pitch:.5,pMin:.16,pMax:1.05,turn:1.0,hold:1.4};
+const CAM={dist:7.6,pitch:.5,pMin:.16,pMax:1.05,turn:1.6,hold:1.4};
+const eye=makeCam();
 let camPitch=CAM.pitch,camArm=1,camHold=0,camGY=0,lookId=null,lookX=0,lookY=0;const camLead=[0,0];
 const camAnchor=new THREE.Vector3(),camLook=new THREE.Vector3(),dbg={camMin:[1e9,1e9,1e9],camMax:[-1e9,-1e9,-1e9]};
 const pick=new THREE.Group();scene.add(pick);
@@ -327,22 +383,23 @@ function guardKO(){BOOM.fluff(guard.x,1.2,guard.z);guard.koT=0;guard.state='ko';
 function guardFlee(x,z){const g=guard,dx=g.x-x,dz=g.z-z,d=Math.hypot(dx,dz)||1;g.state='flee';g.phase='run';g.timer=1.1;g.vx=g.vz=0;way=null;g.tx=clamp(g.x+dx/d*6,-18.5,18);g.tz=clamp(g.z+dz/d*6,-10.4,10.4);toast('That hurt him');}
 // a noise or a theft he can't ignore: whatever he was doing, he comes for you
 function rouse(t){const g=guard,s=g.state;if(s==='ko'||s==='sleep'){g.state='wake';g.timer=t;g.downT=0;g.doorWoke=true;}else if(s==='wake')g.doorWoke=true;else if(s!=='hug'&&s!=='alert'&&s!=='chase'){g.state='alert';g.timer=.6;g.prev='chase';g.vx=g.vz=0;}}
-let lastHit='';
+let maxHp=D.hp,lastHit='',lockShown=true;const cine=makeScenes(camera);
+let away=false,awayT=0; // USE on the exit: from here on nothing can touch him
 function hurtFox(ax,az,why='bear'){
-  if(fox.inv>0||state!=='play')return;
+  if(away||fox.inv>0||state!=='play')return;
   fox.hp--;fox.inv=1.8;sfx(why==='blast'?'hurt':'zap');lastHit=why;if(why==='bear')stats.hits=(stats.hits||0)+1;
   const dx=fox.x-ax,dz=fox.z-az,d=Math.hypot(dx,dz)||1;fox.vx=dx/d*11;fox.vz=dz/d*11;fox.vy=5;fox.grounded=false;
   $('dmg').style.opacity=1;setTimeout(()=>$('dmg').style.opacity=0,120);shake=.5;drawHP();
   if(fox.hp<=0){pendingReset=true;losses++;}
 }
-function drawHP(){document.body.classList.toggle('low',fox.hp===1);$('hp').innerHTML=[0,1,2].map(i=>'<div class="pip'+(i<fox.hp?'':' off')+'"></div>').join('');}
+function drawHP(){document.body.classList.toggle('low',fox.hp===1);$('hp').innerHTML=pips(fox.hp,maxHp);}
 function drawAmmo(){$('ammo').innerHTML='<i class="ic pine"></i>'+ammo;}
 let toastT=0;
 function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1900);}
 function setObj(k,a,b){if(k===objKey)return;objKey=k;$('obj').innerHTML=a+(b?'<small>'+b+'</small>':'');}
 function updObjective(){
   const s=guard.state;
-  if(doorOpening&&doorOpen<.5)setObj('slow','The door is slow \u2014 keep moving',s==='ko'?'Almost there':hasKey?'He wants his card back':'The noise is waking the bear');
+  if(away)setObj('out','You\u2019re in','');
   else if(s==='hug')setObj('hug','He\u2019s got you','');
   else if(hasKey&&(s==='wake'||s==='alert'||s==='chase')&&!doorOpening)setObj('run','Get to the door','He wants his card back');
   else if(s==='chase')setObj('chase','Run','Get out of sight, climb up high, or throw a grenade');
@@ -353,31 +410,33 @@ function updObjective(){
   else if(hasKey)setObj('key','Got the keycard \u2014 open the door','Go to the door and tap USE');
   else if(cardDropped&&s==='ko')setObj('d'+Math.ceil(guard.downT),'Grab the keycard he dropped','He reboots in '+Math.ceil(guard.downT)+'s');
   else if(cardDropped)setObj('drop','Grab the keycard he dropped','He\u2019s up, and he\u2019s looking for you');
-  else setObj('start','Get through the security door','Knock out the bear for his keycard, or find the breaker');
+  else if(!crossed){const[A,B]=laneBox,w=OPEN.goal()||WEST.goal();if(w)setObj(...w);else if(!A.cut)setObj('lane1','Get through the gate','Cut the power at the breaker box and it lets go');else if(!B.cut){if(fox.x<-45)setObj('lane2','Keep going','Over the dumpster');else setObj('lane2b','Get the crate down','A magnet is holding it. Magnets need power');}else setObj('lane3','Get over the wall','Climb the crates. Fuzz Tech is on the other side');}
+  else setObj('start','Break into Fuzz Tech Tower','Knock out the bear for his keycard, or cut the power at the breaker');
 }
-function reset(){
-  fox.x=-14;fox.y=0;fox.z=3;fox.vx=fox.vy=fox.vz=0;fox.ry=Math.PI/2;fox.inv=0;fox.cd=0;fox.hp=3;fox.grounded=true;
+let crossed=/[?&]yard\b/.test(location.search); // over the wall yet? Once you are, a retry starts in the yard
+function reset(died){cine.stop();
+  if(!crossed)died===true?laneBack():laneReset();camDrag=false;startX=fox.x=crossed?-14:CPS[cp][0];fox.y=0;fox.z=crossed?3:CPS[cp][1];fox.vx=fox.vy=fox.vz=0;fox.ry=Math.PI/2;fox.inv=0;fox.cd=0;maxHp=fox.hp=D.hp;fox.grounded=true;
   Object.assign(guard,{x:LANE.x0,z:0,h:Math.PI/2,vx:0,vz:0,wp:0,pause:.9,state:'patrol',prev:'patrol',timer:0,meter:0,downT:0,scan:0,look:null,hv:0,sp:0,koT:9,calm:0,lost:0,hug:false,doorWoke:false,thief:false});MO.reset();ROOF.reset();
   for(const n of nades){scene.remove(n.g,n.s);}nades.length=0;
   BOOM.clear();shock.t=9;stopT=kick=0;boomL.intensity=0;for(const p of parts){p.life=0;p.m.visible=false;}
   booms.length=0;for(const b of barrels){b.live=true;for(const m of b.m)m.visible=true;if(!solids.includes(b.s))solids.push(b.s);}
-  for(const f of FUSES){f.got=false;f.g.visible=true;}fuseN=0;drawFuses();wetT=0;slowT=0;sayFor=0;sayNext=2.5;sayState='patrol';sayS.visible=false;
-  endCall();ammo=3;power=true;powerT=0;doorOpen=0;doorOpening=false;pickupGot=false;gameT=0;pathUsed='';objKey='';stats={thrown:0,hits:0};
+  if(!crossed&&died!==true||crossed)for(const f of FUSES)if(!(crossed&&f.lane)){f.got=false;f.g.visible=true;}fuseN=FUSES.filter(f=>f.got).length;drawFuses();wetT=0;slowT=0;sayFor=0;sayNext=2.5;sayState='patrol';sayS.visible=false;
+  endCall();ammo=3+D.ammo;power=true;powerT=0;doorOpen=0;doorOpening=away=false;awayT=0;pickupGot=false;gameT=0;pathUsed='';objKey='';stats={thrown:0,hits:0};
   hasKey=false;cardDropped=false;card.visible=false;pendingReset=false;
   pick.visible=true;state='play';$('ov').style.display='none';shake=0;
-  camYaw=Math.PI/2;camPitch=CAM.pitch;camArm=1;camHold=0;camGY=0;camLead[0]=camLead[1]=0;camAnchor.set(fox.x,fox.y,fox.z);camLook.set(fox.x+2,1,fox.z);
+  eye.reset();camYaw=Math.PI/2;camPitch=pitchHere();camArm=1;camHold=0;camGY=0;camLead[0]=camLead[1]=0;camAnchor.set(fox.x,fox.y,fox.z);camLook.set(fox.x+2,1,fox.z);
   drawHP();drawAmmo();updObjective();
 }
 function win(){
   state='win';clearInput();winMenu(1);call([pathUsed==='power'?'power':'boom','a','b','xb','c','xc','d'],()=>{$('ov').style.display='flex';sfx('win');}); // Volt calls first, then the score
   $('ovT').textContent='LEVEL COMPLETE';$('ovT').style.color='';
-  const stars=1+(fuseN===FUSES.length?1:0)+(fox.hp===3?1:0),route=pathUsed==='power'?'power':'boom';let best=0;
-  try{localStorage.setItem('foxPath',route);best=+localStorage.getItem('foxBest_'+route)||0;if(!best||gameT<best)localStorage.setItem('foxBest_'+route,gameT.toFixed(2));}catch(_){}
+  const stars=1+(fuseN===FUSES.length?1:0)+(fox.hp===maxHp?1:0),route=pathUsed==='power'?'power':'boom';let best=0;
+  try{localStorage.setItem('foxPath',route);best=+localStorage.getItem('foxTime2_'+route)||0;if(!best||gameT<best){localStorage.setItem('foxTime2_'+route,gameT.toFixed(2));localStorage.setItem('foxBest_'+route,gameT.toFixed(2));}}catch(_){}
   $('ovS').innerHTML=[0,1,2].map(i=>'<span class="'+(i<stars?'':'no')+'" style="animation-delay:'+(.15+i*.22)+'s">'+(i<stars?'\u2605':'\u2606')+'</span>').join('');
-  $('ovA').textContent=(route==='power'?'Stealth route':'Loud route')+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 NEW BEST':' \u00B7 best '+best.toFixed(1)+'s');
-  $('ovB').innerHTML=[[1,'Got out','done'],[fuseN===FUSES.length,'Every fuse',fuseN+' / '+FUSES.length],[fox.hp===3,'No damage',fox.hp===3?'done':(3-fox.hp)+' hit'+(fox.hp===2?'':'s')]].map(([y,a,b])=>'<span class="r'+(y?' y':'')+'"><span><b>\u2605</b>'+a+'</span><span>'+b+'</span></span>').join('');
+  $('ovA').textContent=D.name[0]+D.name.slice(1).toLowerCase()+' \u00B7 '+(route==='power'?'Stealth route':'Loud route')+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 NEW BEST':' \u00B7 best '+best.toFixed(1)+'s');
+  $('ovB').innerHTML=[[1,'Got out','done'],[fuseN===FUSES.length,'Every fuse',fuseN+' / '+FUSES.length+(FUSES.some(f=>f.lane&&!f.got)?' \u00B7 '+FUSES.filter(f=>f.lane&&!f.got).length+' in the alley':'')],[fox.hp===maxHp,'No damage',fox.hp===maxHp?'done':(maxHp-fox.hp)+' hit'+(maxHp-fox.hp===1?'':'s')]].map(([y,a,b])=>'<span class="r'+(y?' y':'')+'"><span><b>\u2605</b>'+a+'</span><span>'+b+'</span></span>').join('');
 }
-$('ovBtn').addEventListener('click',()=>{if(paused&&$('ov').classList.contains('title')){$('ov').style.display='none';call(['n1','n2','n3','n4'],resume);return;}if(paused){resume();return;}reset();});
+$('ovBtn').addEventListener('click',()=>{if(paused&&$('ov').classList.contains('title')){$('ov').style.display='none';resume();if(!crossed&&!/[?&]nocut\b/.test(location.search))OPEN.play(()=>{jumpBuf=0;throwReq=interactReq=false;eye.reset();camYaw=Math.PI/2;camPitch=pitchHere();camArm=1;camLead[0]=camLead[1]=0;camAnchor.set(fox.x,fox.y,fox.z);});return;}if(paused){resume();return;}if(state==='win'&&FUSES.some(f=>f.lane&&!f.got))crossed=false;reset();});
 function drawMute(){$('ovMute').textContent=isMuted()?'SOUND: OFF':'SOUND: ON';$('ovMus').textContent=musicOff()?'MUSIC: OFF':'MUSIC: ON';$('ovMus').style.display=isMuted()?'none':'';}drawMute();
 $('ovMus').addEventListener('click',()=>{setMusicOff(!musicOff());drawMute();});
 $('ovMute').addEventListener('click',()=>{setMuted(!isMuted());drawMute();});
@@ -404,7 +463,7 @@ function sees(){const C=curCone(),dx=fox.x-guard.x,dz=fox.z-guard.z,d=Math.hypot
 function camClip(o,d){let t=1;
   for(const ax of ['x','y','z']){const lo=ax==='x'?ROOM.x0:ax==='y'?ROOM.y0:ROOM.z0,hi=ax==='x'?ROOM.x1:ax==='y'?ROOM.y1:ROOM.z1;
     if(d[ax]>1e-6)t=Math.min(t,(hi-o[ax])/d[ax]);else if(d[ax]<-1e-6)t=Math.min(t,(lo-o[ax])/d[ax]);}
-  for(const s of solids){if(s.top<1.5)continue;const m=o.x>s.x0-.35&&o.x<s.x1+.35&&o.z>s.z0-.35&&o.z<s.z1+.35?.04:.35;let t0=0,t1=1;
+  for(const s of solids){if(s.top<1.5||s.seeThrough)continue;const m=o.x>s.x0-.35&&o.x<s.x1+.35&&o.z>s.z0-.35&&o.z<s.z1+.35?.04:.35;let t0=0,t1=1;
     const bb=[[o.x,d.x,s.x0-m,s.x1+m],[o.y,d.y,-1,s.top+m],[o.z,d.z,s.z0-m,s.z1+m]];let miss=false;
     for(const [p,q,lo,hi] of bb){if(Math.abs(q)<1e-9){if(p<lo||p>hi){miss=true;break;}}else{let a=(lo-p)/q,b=(hi-p)/q;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);}}
     if(!miss&&t0<=t1&&t0>0&&t0<t)t=t0;}
@@ -428,27 +487,31 @@ btn('bPause',()=>pause());btn('bJump',()=>{jumpBuf=.14;});btn('bThrow',()=>{thro
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(calling()){if(k===' '||k==='enter'||k==='escape'){e.preventDefault();endCall();}return;}keys[k]=true;
   if(k===' '||k.startsWith('arrow'))e.preventDefault();
-  if(k===' '||k==='enter'){if($('ov').classList.contains('title')){resume();return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='r'){if(paused)resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();});
+  if(k===' '||k==='enter'){if($('ov').classList.contains('title')){if(e.target.tagName!=='BUTTON'){e.preventDefault();($('ovNext').style.display==='none'?$('ovBtn'):$('ovNext')).click();}return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='r'){if(paused)resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
-const TIPS=[['Push the left stick to move',()=>Math.hypot(fox.x+14,fox.z-3)>2.5],['Drag the picture to look around',()=>camHold>0],['Tap JUMP to hop on crates',()=>fox.vy>3],['Face the bear and THROW when the ring shows',()=>stats.thrown>0]];
-let tip=0,tipT=0;try{if(localStorage.getItem('foxTips'))tip=TIPS.length;}catch(_){}
-function updTips(dt){const h=$('hint');if(tip>=TIPS.length){h.style.opacity=0;return;}tipT+=dt;
+const TIPS=[['Push the left stick to move',()=>Math.hypot(fox.x-startX,fox.z-3)>2.5],['Tap JUMP to get over things',()=>fox.vy>3],['Drag the picture to look around, or tap VIEW to look ahead',()=>camHold>0],['Face the bear and THROW when the ring shows',()=>stats.thrown>0]];
+let startX=-14,tip=0,tipT=0;try{if(localStorage.getItem('foxTips'))tip=TIPS.length;}catch(_){}
+function updTips(dt){const h=$('hint');if(tip>=TIPS.length||!crossed&&(tip===3||WEST.danger)||nearLane()>=0){h.style.opacity=0;return;}tipT+=dt;
   if(tipT<.7){h.style.opacity=0;return;}
   if(h.textContent!==TIPS[tip][0])h.textContent=TIPS[tip][0];h.style.opacity=1;
   if(TIPS[tip][1]()||tipT>14){tip++;tipT=0;if(tip>=TIPS.length)try{localStorage.setItem('foxTips','1');}catch(_){}}}
 function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';pauseMenu();$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();}
 function clearInput(){sv=[0,0];stickId=null;knob.style.transform='';throwReq=interactReq=false;jumpBuf=0;for(const k in keys)keys[k]=false;}
 function resume(){paused=false;$('ov').classList.remove('title');setPlaying(true);clearInput();$('ovBtn2').style.display='none';againMenu();$('ov').style.display='none';last=performance.now();}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();endCall();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();endCall();pause();}});
 addEventListener('pagehide',pause);addEventListener('blur',()=>clearInput());
 
 function camBasis(){return [Math.sin(camYaw),Math.cos(camYaw)];}
 canvas.addEventListener('pointerdown',e=>{if(lookId!==null)return;e.preventDefault();lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY;try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
-canvas.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const k=2.6/Math.min(innerWidth,innerHeight);camYaw-=(e.clientX-lookX)*k;camPitch=clamp(camPitch+(e.clientY-lookY)*k*.6,CAM.pMin,CAM.pMax);lookX=e.clientX;lookY=e.clientY;camHold=CAM.hold;});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const k=2.6/Math.min(innerWidth,innerHeight);camYaw-=(e.clientX-lookX)*k;camPitch=clamp(camPitch+(e.clientY-lookY)*k*.6,CAM.pMin,CAM.pMax);if(Math.abs(e.clientY-lookY)>3)camDrag=true;lookX=e.clientX;lookY=e.clientY;camHold=CAM.hold;});
 {const up=e=>{if(e.pointerId===lookId)lookId=null;};for(const n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,up);}
+let camDrag=false; // he has tipped the view himself: leave it alone
+const pitchHere=()=>crossed?CAM.pitch:fox.x<IN.start+7||fox.y>3?.17:.4; // look up at the tower as the game opens, and again from the top of the wall
 function updCam(dt){
+  if(glance>0){glance=Math.max(0,glance-dt);camYaw+=angDiff(camYaw,Math.PI/2+(glance<.8?.32:.12))*(1-Math.exp(-6*dt));camHold=0;inX=0;}
+  if(!camDrag)camPitch+=(pitchHere()-camPitch)*(1-Math.exp(-1.6*dt));
   camHold=lookId!==null?CAM.hold:Math.max(0,camHold-dt);const sp=Math.hypot(fox.vx,fox.vz);
-  if(camHold<=0)camYaw-=inX*Math.abs(inX)*CAM.turn*Math.min(1,sp/RUN)*dt;
+  camYaw=eye.steer(dt,{yaw:camYaw,fox,ry:fox.ry,inX,inY,sp,run:RUN,turn:CAM.turn,held:camHold>0||glance>0,axis:!crossed&&fox.x<-22?Math.PI/2:undefined,bears:crossed&&guard.state!=='ko'&&guard.state!=='sleep'?[{x:guard.x,z:guard.z,hot:guard.state==='chase'||guard.state==='alert'}]:[]});
   if(fox.grounded||fox.y<camGY)camGY=fox.y; // follow the ground, not the jump
   const a=1-Math.exp(-3*dt);camLead[0]+=(fox.vx*.2-camLead[0])*a;camLead[1]+=(fox.vz*.2-camLead[1])*a;}
 function wishVec(){let ix=sv[0],iy=sv[1];const d=Math.hypot(ix,iy);
@@ -465,26 +528,28 @@ function arcClears(sx,sy,sz,tx,tz,T){const vy=(.15-sy+.5*G*T*T)/T;for(let i=1;i<
   for(const s of solids)if(s.top>1.3&&x>s.x0-.35&&x<s.x1+.35&&z>s.z0-.35&&z<s.z1+.35&&y<s.top+.3)return false;}return true;}
 function aimAt(fx_,fz_){const rx=ROOF.HX-.9-fox.x,rz=ROOF.HZ-fox.z,rl=Math.hypot(rx,rz),dx=guard.x-fox.x,dz=guard.z-fox.z,gd=Math.hypot(dx,dz);
   if(ROOF.up&&rl<11&&rl>2.6&&rl<gd&&(rx*fx_+rz*fz_)/rl>.86)return 'sign';
+  if(!crossed)return WEST.target(fx_,fz_)?'turret':'';
   return guard.state!=='ko'&&guard.state!=='hug'&&gd<16&&(dx*fx_+dz*fz_)/(gd||1)>.2?'bear':'';}
 const aimM=new THREE.MeshBasicMaterial({color:0xffb040,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}),aimG=new THREE.Group();scene.add(aimG);
 for(let i=0;i<4;i++){const q=new THREE.Mesh(new THREE.RingGeometry(.78,.9,10,1,i*Math.PI/2+.3,Math.PI/2-.6),aimM);q.rotation.x=-Math.PI/2;q.layers.set(1);aimG.add(q);}
 function updAim(t){const k=state==='play'&&!paused&&ammo>0?aimAt(Math.sin(fox.ry),Math.cos(fox.ry)):'';aimG.visible=!!k;if(!k)return;
-  if(k==='sign')aimG.position.set(ROOF.HX-.9,1.07,ROOF.HZ);else aimG.position.set(guard.x,.09,guard.z);aimG.rotation.y=t*1.4;aimG.scale.setScalar(1.05+Math.sin(t*5)*.06);aimM.opacity=fox.cd>0?.25:.8;}
+  if(k==='sign')aimG.position.set(ROOF.HX-.9,1.07,ROOF.HZ);else if(k==='turret'){const q=WEST.target(Math.sin(fox.ry),Math.cos(fox.ry));if(q)aimG.position.set(q.x,.09,q.z);}else aimG.position.set(guard.x,.09,guard.z);aimG.rotation.y=t*1.4;aimG.scale.setScalar(1.05+Math.sin(t*5)*.06);aimM.opacity=fox.cd>0?.25:.8;}
 function throwGrenade(){
   if(state!=='play'||paused||guard.state==='hug')return;
-  if(ammo<=0){toast('Out of grenades. Try the breaker.');return;}
+  const tg=!crossed&&WEST.target(Math.sin(fox.ry),Math.cos(fox.ry))||guard;
+  if(ammo<=0){toast('Out of grenades'+(crossed?'. Try the breaker':''));return;}
   if(fox.cd>0)return;
   ammo--;stats.thrown++;sfx('throw');fox.cd=.5;fox.arm=.3;drawAmmo();
   let fx_=Math.sin(fox.ry),fz_=Math.cos(fox.ry);
   const sx=fox.x+fx_*.5,sy=fox.y+1.2,sz=fox.z+fz_*.5;
-  const gdx=guard.x-fox.x,gdz=guard.z-fox.z,gd=Math.hypot(gdx,gdz);
+  const gdx=tg.x-fox.x,gdz=tg.z-fox.z,gd=Math.hypot(gdx,gdz);
   let tx,tz,T;
   const rx=ROOF.HX-.9-fox.x,rz=ROOF.HZ-fox.z,rl=Math.hypot(rx,rz);
   const aim=aimAt(fx_,fz_);
   if(aim==='sign'){tx=fox.x+rx;tz=fox.z+rz;T=clamp(rl/9,.5,1.1);} // helps you hit the loose sign
-  else if(aim==='bear'){
-    T=clamp(gd/9,.55,1.25);while(T<1.7&&!arcClears(sx,sy,sz,guard.x,guard.z,T))T+=.05;if(!arcClears(sx,sy,sz,guard.x,guard.z,T)){if(segHit(fox.x,fox.z,guard.x,guard.z)){toast('No room to throw. Step back from the wall');ammo++;stats.thrown--;fox.cd=.2;fox.arm=0;drawAmmo();return;}T=clamp(gd/9,.55,1.25);}const lead=T+.2;
-    tx=guard.x+guard.vx*lead;tz=guard.z+guard.vz*lead;
+  else if(aim==='bear'||aim==='turret'){
+    T=clamp(gd/9,.55,1.25);while(T<1.7&&!arcClears(sx,sy,sz,tg.x,tg.z,T))T+=.05;if(!arcClears(sx,sy,sz,tg.x,tg.z,T)){if(segHit(fox.x,fox.z,tg.x,tg.z)){toast('No room to throw. Step back from the wall');ammo++;stats.thrown--;fox.cd=.2;fox.arm=0;drawAmmo();return;}T=clamp(gd/9,.55,1.25);}const lead=T+.2;
+    tx=tg.x+tg.vx*lead;tz=tg.z+tg.vz*lead;
   }else{tx=fox.x+fx_*7;tz=fox.z+fz_*7;T=.8;}
   fox.ry=Math.atan2(tx-fox.x,tz-fox.z);
   const g=new THREE.Group();const m=mesh(nadeGeo,nadeM,0,0,0,g);m.scale.set(1,1.25,1);mesh(nadeLeafG,leafM,0,.27,0,g);
@@ -495,21 +560,21 @@ function throwGrenade(){
 function nearBreaker(){return Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)<2.5&&fox.y<2.5;}
 function nearDoor(){return Math.abs(fox.x-DOORX)<3.6&&Math.abs(fox.z)<2.8;}
 function cutPower(){
+  const g=guard,awake=g.state!=='ko';lockShown=false;cine.play('yard',[...(awake?[{p:lookFrom(camClip,g.x,g.z,camYaw),l:[g.x,1.1,g.z],s:1.5,do:nap}]:[]),{p:[14.2,3,1.7],l:[DOORX,1.9,0],s:1.1,do(){lockShown=true;sfx('unlock');}}]);
   power=false;powerT=0;sfx('down');toast('POWER CUT \u2014 door unlocked');shake=.3;
   for(let i=0;i<20;i++)emit('elec',PANEL.x+(Math.random()-.5),PANEL.y,PANEL.z+.4,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);
-  const s=guard.state;
-  if(s!=='ko'){guard.state='sleep';guard.timer=SLEEP;guard.meter=0;guard.doorWoke=false;}
 }
+function nap(){if(guard.state==='ko')return;powerT=0;guard.state='sleep';guard.timer=SLEEP;guard.meter=0;guard.doorWoke=false;guard.vx=guard.vz=0;}
 function restorePower(){
   power=true;sfx('up');toast('POWER RESTORED \u2014 door relocked');shake=.3;
   for(let i=0;i<14;i++)emit('elec',PANEL.x+(Math.random()-.5),PANEL.y,PANEL.z+.4,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);
 }
 function interact(){
-  if(state!=='play'||paused||guard.state==='hug')return;
+  if(state!=='play'||paused||away||guard.state==='hug')return;
+  {if(!crossed&&OPEN.near()){cine.play('fence',OPEN.pull());return;}const i=nearLane();if(i>=0){cutLane(i);return;}if(!crossed&&WEST.atValve()){WEST.useValve();return;}}
   if(power&&nearBreaker()){cutPower();return;}
   if(nearDoor()&&doorOpen<=0&&!doorOpening){
-    if(doorUnlocked()){doorOpening=true;pathUsed=hasKey?'boom':'power';toast('DOOR OPENING');sfx('door');doorSnd=.8;
-      if(!hasKey)rouse(1.1);} // the racket wakes him, every time
+    if(doorUnlocked()){doorOpening=away=true;pathUsed=hasKey?'boom':'power';toast('DOOR OPENING');sfx('door');doorSnd=.8;}
     else{toast('Locked');sfx('deny');}
   }
 }
@@ -529,15 +594,16 @@ function guardGo(tx,tz,top,dt,face,key){const g=guard;buildWalk();pathT-=dt;
 
 /* ---------- update ---------- */
 function update(dt){
-  if(pendingReset){reset();toast(lastHit==='blast'?'That was your own grenade. Back to the start':lastHit==='shock'?'Electrocuted. Back to the start':'He got you. Back to the start');return;}
+  if(pendingReset){const lane=!crossed;reset(true);toast(lane?(lastHit==='steam'?'The steam got you':lastHit==='dart'?'You dozed off':'Electrocuted')+'. Back to the checkpoint':lastHit==='blast'?'That was your own grenade. Back to the start':lastHit==='shock'?'Electrocuted. Back to the start':'He got you. Back to the start');return;}
   gameT+=dt;fox.cd=Math.max(0,fox.cd-dt);fox.inv=Math.max(0,fox.inv-dt);fox.arm=Math.max(0,fox.arm-dt);jumpBuf=Math.max(0,jumpBuf-dt);
   if(throwReq){throwReq=false;throwGrenade();}
   if(interactReq){interactReq=false;interact();}
-  if(doorOpening&&doorOpen<1){doorOpen=Math.min(1,doorOpen+dt/3.4);if((doorSnd-=dt)<0){doorSnd=.8;sfx('door');}}
+  if(doorOpening&&doorOpen<1){doorOpen=Math.min(1,doorOpen+dt/1.1);if((doorSnd-=dt)<0){doorSnd=.8;sfx('door');}}
   // relock when power is back and nobody holds a keycard (never closes on the fox)
-  if((doorOpening||doorOpen>0)&&!doorUnlocked()&&fox.x<19.3){doorOpening=false;doorOpen=Math.max(0,doorOpen-dt/.9);if(doorOpen===0)toast('Door relocked');}
+  if((doorOpening||doorOpen>0)&&!away&&!doorUnlocked()&&fox.x<19.3){doorOpening=false;doorOpen=Math.max(0,doorOpen-dt/.9);if(doorOpen===0)toast('Door relocked');}
   // fox movement
-  let [wx,wz]=wishVec();if(guard.state==='hug'){wx=wz=0;jumpBuf=0;}const wm=Math.hypot(wx,wz);
+  let [wx,wz]=wishVec();if(guard.state==='hug'||glance>.45){wx=wz=0;jumpBuf=0;}if(away){awayT+=dt;jumpBuf=0;const tx=Math.abs(fox.z)<.7?21.5:18.4,L=Math.hypot(tx-fox.x,fox.z)||1;wx=(tx-fox.x)/L;wz=-fox.z/L;if(doorOpen<.5&&fox.x>18.3&&tx>20)wx=0;} // he runs through by himself
+  const wm=Math.hypot(wx,wz);
   const tvx=wx*RUN,tvz=wz*RUN;let dvx=tvx-fox.vx,dvz=tvz-fox.vz;const dl=Math.hypot(dvx,dvz);
   const rate=(fox.grounded?(wm>.05?ACC:FRIC):AIRACC*(wm>.05?1:.25))*dt;
   if(dl<=rate){fox.vx=tvx;fox.vz=tvz;}else{fox.vx+=dvx/dl*rate;fox.vz+=dvz/dl*rate;}
@@ -545,7 +611,8 @@ function update(dt){
   if(jumpBuf>0&&fox.coyote>0){fox.vy=JUMP;fox.grounded=false;fox.coyote=0;jumpBuf=0;fox.squash=-.25;sfx('jump');}
   fox.vy-=G*dt;
   const xmax=doorOpen>=.5&&Math.abs(fox.z)<1.15?22:19.2;
-  let nx=fox.x+fox.vx*dt;if(blocked(nx,fox.z,fox.y)){fox.vx=0;nx=fox.x;}fox.x=clamp(nx,-19.5,xmax);
+  let nx=fox.x+fox.vx*dt;if(blocked(nx,fox.z,fox.y)){fox.vx=0;nx=fox.x;}fox.x=clamp(nx,IN.x0+.5,xmax);
+  if(!crossed&&fox.x>-19.45&&fox.grounded&&fox.y<1){crossed=true;gameT=0;maxHp=fox.hp=D.hp;drawHP();ammo=Math.max(ammo,3+D.ammo);drawAmmo();} // the clock starts here
   let nz=fox.z+fox.vz*dt;if(blocked(fox.x,nz,fox.y)){fox.vz=0;nz=fox.z;}fox.z=fox.x>19.25?clamp(nz,-1.1,1.1):clamp(nz,-10.9,10.9);
   const ny=fox.y+fox.vy*dt;let f=-1e9;
   if(fox.vy<=0){f=Math.max(0,floorAt(fox.x,fox.z,fox.y));}
@@ -560,12 +627,12 @@ function update(dt){
   // pickups
   if(!pickupGot&&Math.hypot(fox.x+11.5,fox.z-9.8)<1.3&&fox.y>1.2){pickupGot=true;pick.visible=false;ammo+=2;drawAmmo();sfx('pick');toast('+2 grenades');}
   if(cardDropped&&!hasKey&&Math.hypot(fox.x-cardX,fox.z-cardZ)<1.1&&fox.y<1.5){hasKey=true;card.visible=false;sfx('pick');sfx('alert');guard.thief=true;rouse(1.9);toast('Got the keycard. Get to the door');}
-  {const dx=fox.x-guard.x,dz=fox.z-guard.z,d=Math.hypot(dx,dz);if(d<.95&&guard.state!=='ko'&&guard.state!=='hug'&&d>.001&&fox.y<1){fox.x=clamp(fox.x+dx/d*(.95-d),-19.5,Math.max(xmax,19.2));fox.z=clamp(fox.z+dz/d*(.95-d),-10.9,10.9);}}
+  {const dx=fox.x-guard.x,dz=fox.z-guard.z,d=Math.hypot(dx,dz);if(!away&&d<.95&&guard.state!=='ko'&&guard.state!=='hug'&&d>.001&&fox.y<1){fox.x=clamp(fox.x+dx/d*(.95-d),-19.5,Math.max(xmax,19.2));fox.z=clamp(fox.z+dz/d*(.95-d),-10.9,10.9);}}
   unstick();
-  updateGuard(dt);updWet(dt);updFuses(dt);updSay(dt);updBooms(dt);ROOF.update(dt,gameT);updTips(dt);
-  mood(power,guard.state==='alert'||guard.state==='chase'||guard.state==='hug'?1:clamp(1-(Math.hypot(fox.x-guard.x,fox.z-guard.z)-3)/11,0,.7)*(guard.state==='ko'||guard.state==='sleep'?0:1));
+  updateGuard(dt);updWet(dt);updLane(dt);updFuses(dt);updSay(dt);updBooms(dt);ROOF.update(dt,gameT);updTips(dt);
+  mood(power,!crossed&&WEST.danger?1:guard.state==='alert'||guard.state==='chase'||guard.state==='hug'?1:clamp(1-(Math.hypot(fox.x-guard.x,fox.z-guard.z)-3)/11,0,.7)*(guard.state==='ko'||guard.state==='sleep'?0:1));
   if(!power)powerT+=dt;
-  if(doorOpen>=.5&&fox.x>20.1&&state==='play')win();
+  if((doorOpen>=.5&&fox.x>20.1||awayT>4)&&state==='play')win();
   updObjective();
   // grenades
   for(let i=nades.length-1;i>=0;i--){const n=nades[i],p=n.p;n.t+=dt;n.fuse-=dt;n.vy-=G*dt;p.x+=n.vx*dt;p.y+=n.vy*dt;p.z+=n.vz*dt;
@@ -574,7 +641,7 @@ function update(dt){
       const a=p.x-(s.x0-r),b=(s.x1+r)-p.x,c=p.z-(s.z0-r),d=(s.z1+r)-p.z,e=(s.top+r)-p.y,m=Math.min(a,b,c,d,e);
       if(m===e){p.y=s.top+r;if(n.vy<0){n.vy=-n.vy*.35;if(Math.abs(n.vy)<1.5)n.vy=0;}n.vx*=.7;n.vz*=.7;}
       else if(m===a){p.x=s.x0-r;n.vx=-n.vx*.4;}else if(m===b){p.x=s.x1+r;n.vx=-n.vx*.4;}else if(m===c){p.z=s.z0-r;n.vz=-n.vz*.4;}else{p.z=s.z1+r;n.vz=-n.vz*.4;}}}
-    if(p.x<-19.8||p.x>19.6){n.vx*=-.4;p.x=clamp(p.x,-19.8,19.6);}if(p.z<-11.8||p.z>11.8){n.vz*=-.4;p.z=clamp(p.z,-11.8,11.8);}
+    if(p.x<IN.x0||p.x>19.6){n.vx*=-.4;p.x=clamp(p.x,IN.x0,19.6);}if(p.z<-11.8||p.z>11.8){n.vz*=-.4;p.z=clamp(p.z,-11.8,11.8);}
     if(p.y<r){p.y=r;if(n.vy<0){n.vy=-n.vy*.35;if(Math.abs(n.vy)<1.5)n.vy=0;}n.vx*=.6;n.vz*=.6;}
     n.g.position.set(p.x,p.y,p.z);n.g.rotation.x+=dt*9;n.g.rotation.z+=dt*5;
     const spd=Math.hypot(n.vx,n.vy,n.vz),len=Math.min(spd*.05,1.8);
@@ -595,11 +662,12 @@ function updateGuard(dt){
     else{const w=PATROL[g.wp%PATROL.length],d=Math.hypot(w[0]-g.x,w[1]-g.z);if(d<.12){g.wp=(g.wp+1)%PATROL.length;g.look=w[2]??null;g.pause=w[3]||.8;g.vx=g.vz=0;}else spd=guardGo(w[0],w[1],PATROL_SPEED*clamp(d/.7,.25,1),dt,face,'p'+g.wp);}
   }else if(S==='alert'){
     g.vx=0;g.timer-=dt;face(Math.atan2(fox.x-g.x,fox.z-g.z),10);if(g.timer<=0){g.state=g.prev;g.pause=.3;if(g.state==='search')hunt();if(g.state==='chase'){stats.chased=(stats.chased||0)+1;g.timer=9;g.lost=0;g.sp=1.5;way=null;}}
-  }else if(S==='chase'){ // a bit slower than a running fox; he loses you out of sight or up high
+  }else if(S==='chase'&&away&&Math.hypot(fox.x-g.x,fox.z-g.z)<2.4){g.vx=g.vz=g.sp=0;face(Math.atan2(fox.x-g.x,fox.z-g.z),10);}
+  else if(S==='chase'){ // a bit slower than a running fox; he loses you out of sight or up high
     spd=guardGo(fox.x,fox.z,g.timer>8.3?3.4:5.5,dt,face,'fox');g.timer-=dt;const d=Math.hypot(fox.x-g.x,fox.z-g.z);
     if(wetLive&&Math.hypot(g.x-WET.x,g.z-WET.z)<WET.r-.2){guardFlee(WET.x,WET.z);toast('Zapped');sfx('zap');for(let i=0;i<18;i++)emit('elec',g.x+(Math.random()-.5),Math.random()*1.8,g.z+(Math.random()-.5),(Math.random()-.5)*3,Math.random()*3,(Math.random()-.5)*3,.5,.13,7);}
     else if(fox.y>1.5||segHit(g.x,g.z,fox.x,fox.z)||d>13)g.lost+=dt;else g.lost=Math.max(0,g.lost-dt*2);
-    if(g.state==='flee'){}else if(g.timer<8.6&&fox.inv<=0&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;g.hug=true;g.vx=g.vz=g.sp=0;g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('thud',.6);shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
+    if(g.state==='flee'){}else if(!away&&g.timer<8.6&&fox.inv<=0&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;g.hug=true;g.vx=g.vz=g.sp=0;g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('thud',.6);shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
     else if(g.timer<=0||g.lost>2.4){g.state=power?'home':'check';g.calm=2.5;if(power)toast('You lost him');}
   }else if(S==='hug'){ // he has you: a squeeze, then he drops you and it costs a pip
     const a=g.h,k=.72;g.timer-=dt;fox.x=clamp(g.x+Math.sin(a)*k,-19.5,19.2);fox.z=clamp(g.z+Math.cos(a)*k,-10.9,10.9);unstick();fox.y=.28+Math.sin(g.t*22)*.03;fox.vx=fox.vy=fox.vz=0;fox.grounded=false;fox.ry=a+Math.PI;fox.anim+=dt*16;
@@ -625,12 +693,14 @@ function updateGuard(dt){
   }
   // sight
   g.calm=Math.max(0,g.calm-dt);
-  const watching=g.calm<=0&&(g.state==='patrol'||g.state==='check'||g.state==='return'||g.state==='home'||g.state==='search');
-  if(watching&&sees())g.meter+=dt/.4;else if(g.state==='alert'&&g.prev==='chase')g.meter=1;else g.meter=Math.max(0,g.meter-dt*1.5);
+  const watching=!away&&g.calm<=0&&(g.state==='patrol'||g.state==='check'||g.state==='return'||g.state==='home'||g.state==='search');
+  if(watching&&sees())g.meter+=dt/.4*D.see;else if(g.state==='alert'&&g.prev==='chase')g.meter=1;else g.meter=Math.max(0,g.meter-dt*1.5);
   if(g.meter>=1&&watching){sfx('alert');g.state='alert';g.timer=.75;g.prev='chase';g.vx=g.vz=0;stats.seen=(stats.seen||0)+1;} // spotted: a beat to react, then he comes for you
   {const b=Math.floor(g.anim/Math.PI);g.anim+=strideRate(spd,true)*dt;if(g.state==='chase'&&Math.floor(g.anim/Math.PI)!==b){const q=clamp(1.2-Math.hypot(fox.x-g.x,fox.z-g.z)/12,.2,1);sfx('stomp',q);splash(g.x,0,g.z,7,2);shake=Math.max(shake,.24*q);}}
-  // visuals
-  const st=g.state,ko=st==='ko',asleep=st==='sleep';MO.bearPose(dt,g,{wakeLeft:g.timer/WAKE});
+  drawGuard(dt);
+}
+function drawGuard(dt){ // what you see of him; runs in cut scenes too
+  const g=guard,st=g.state,ko=st==='ko',asleep=st==='sleep';MO.bearPose(dt,g,{wakeLeft:g.timer/WAKE});
   const cs=(st==='patrol'||st==='alert'||st==='check'||st==='return'||st==='home'||st==='search');
   cone.visible=cs;cone.geometry=power?coneGeoFull:coneGeoShort;edge.geometry=power?edgeFull:edgeShort;edgeM.color.setHex(g.meter>.05?0xffb060:0xff5a70);if(cs)shapeCone();cone.frustumCulled=false;edgeM.opacity=g.calm>0?.2:.75;coneM.opacity=g.calm>0?.07:st==='alert'?.42:.27+.05*Math.sin(g.t*4);coneM.color.setHex(g.meter>.05?0xff8a20:0xff2040);
   eyeM.color.setHex((asleep||ko)?0x2a0a08:power?0xff3020:st==='wake'?0x772010:0xffa020);
@@ -654,44 +724,48 @@ function animate(dt,t){
   pL1.intensity=60*f;pL2.intensity=60*f;hemi.intensity=.3+.7*f;sun.intensity=.3+.5*f;
   const bgc=power?BG:0x030308;scene.background.setHex(bgc);scene.fog.color.setHex(bgc);
   cams.forEach((c,i)=>{if(power)c.rotation.y=Math.sin(t*.8+i*2)*.7;});
-  pLed.color.setHex(power?0x30ff60:0xff2020);beacon.visible=power&&state==='play'&&Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)>4.5;beacon.material.opacity=.11+.04*Math.sin(t*4);
+  pLed.color.setHex(power?0x30ff60:0xff2020);pBox.userData.set(power,.02);drawLane(dt>0?dt:0,t);beacon.visible=power&&state==='play'&&Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)>4.5;beacon.material.opacity=.11+.04*Math.sin(t*4);
   door.position.y=doorOpen*3.7;
-  lockM.color.setHex(doorOpen>0||doorUnlocked()?0x30ff80:0xff2040);
+  lockM.color.setHex((doorOpen>0||doorUnlocked())&&lockShown?0x30ff80:0xff2040);
   beyond.visible=doorOpen>0;
   pick.rotation.y=t*2;pick.position.y=3.8+Math.sin(t*3)*.12;
   updAim(t);
   // fox
-  MO.foxPose(dt,fox,RUN);
-  foxG.visible=fox.inv<=0||Math.sin(t*40)>0;
+  MO.foxPose(dt,fox,RUN);OPEN.pose(dt);
+  foxG.visible=fox.inv<=0||cine.on||Math.sin(t*40)>0;
   const gy=Math.max(0,floorAt(fox.x,fox.z,fox.y+.1));foxSh.position.set(fox.x,gy+.03,fox.z);foxSh.scale.setScalar(Math.max(.4,1-(fox.y-gy)*.15));
   // chase camera: everything hangs off one smoothed point, so position and aim can't fight each other
-  const asp=innerWidth/innerHeight,sc=asp<1?1.22:1,fw=camBasis(),dtc=dt>0?dt:0;
+  const asp=innerWidth/innerHeight,sc=eye.scale(),fw=camBasis(),dtc=dt>0?dt:0;
   const a=dtc?1-Math.exp(-10*dtc):0,ay=dtc?1-Math.exp(-5*dtc):0;
-  camAnchor.x+=(fox.x-camAnchor.x)*a;camAnchor.z+=(fox.z-camAnchor.z)*a;camAnchor.y+=(camGY-camAnchor.y)*ay;
-  const D=CAM.dist*sc,cy=Math.sin(camPitch)*D,ch=Math.cos(camPitch)*D,o=new THREE.Vector3(camAnchor.x,camAnchor.y+1.2,camAnchor.z);
+  {const g=glance>.6;camAnchor.x+=((g?Math.max(fox.x,glX):fox.x)-camAnchor.x)*(glance>0?1-Math.exp(-5*dtc):a);}camAnchor.z+=((glance>.6?3:fox.z)-camAnchor.z)*(glance>0?1-Math.exp(-5*dtc):a);camAnchor.y+=(camGY-camAnchor.y)*ay;
+  const D=CAM.dist*sc,pt=Math.min(CAM.pMax,camPitch+.14*eye.back),cy=Math.sin(pt)*D,ch=Math.cos(pt)*D,o=new THREE.Vector3(camAnchor.x,camAnchor.y+1.2,camAnchor.z);
   const d=new THREE.Vector3(-fw[0]*ch,cy,-fw[1]*ch),tt=camClip(o,d);
   camArm=dtc?(tt<camArm?Math.max(tt,camArm+(tt-camArm)*(1-Math.exp(-16*dtc))):camArm+(tt-camArm)*(1-Math.exp(-2.6*dtc))):Math.min(camArm,tt);camArm=Math.min(camArm,tt+.05); // it may ease in, but never through a wall
-  const cp=o.clone().addScaledVector(d,camArm);cp.y+=(1-camArm)*2.6;
+  const cp=o.clone().addScaledVector(d,camArm);{const k=eye.climb(dtc,camClip,cp,camArm,D);cp.y+=!crossed&&fox.x<-22?Math.min(k,Math.max(0,camAnchor.y+3.5-cp.y)):k;}
   cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,ROOM.y1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
   st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
   camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
-  camLook.set(camAnchor.x+fw[0]*2+camLead[0],camAnchor.y+1.15,camAnchor.z+fw[1]*2+camLead[1]);
+  const ah=2-.8*(1-camArm);camLook.set(camAnchor.x+fw[0]*ah+camLead[0],camAnchor.y+1.15-.8*(1-camArm),camAnchor.z+fw[1]*ah+camLead[1]);
   camera.lookAt(camLook);if(sh>.001)camera.rotateZ(sn(27,2)*sh*.16);
+  cine.apply();const film=OPEN.film();document.body.classList.toggle('cine',state==='play'&&(film||cine.on||glance>.45));
   const fv=(asp<1?66:55)+kick*7;if(Math.abs(fv-camera.fov)>.02){camera.fov=fv;camera.updateProjectionMatrix();}
   for(let i=0;i<3;i++){const v=[camera.position.x,camera.position.y,camera.position.z][i];dbg.camMin[i]=Math.min(dbg.camMin[i],v);dbg.camMax[i]=Math.max(dbg.camMax[i],v);}
   // prompt + context-sensitive USE button
   let pr='',act=false;
-  if(power&&nearBreaker()){pr='USE: cut the power';act=true;}
-  else if(power&&Math.hypot(fox.x-WET.x,fox.z-WET.z)<4.6)pr=wetLive?'Live water \u2014 wait...':'Now! Go!';
+  const nl=!crossed&&WEST.atValve()?9:!crossed&&OPEN.near()?8:nearLane();
+  if(nl>=0){pr=nl===9?'USE: shut off the steam':'USE: cut the power';act=true;}
+  else if(!crossed&&!laneBox[1].cut&&Math.hypot(fox.x-W2.x,fox.z-W2.z)<5)pr=wetT<WET.on?'Live water. Wait for the sparks to stop':'Now. Run to the rubber mat';
+  else if(power&&nearBreaker()){pr='USE: cut the power';act=true;}
+  else if(power&&Math.hypot(fox.x-WET.x,fox.z-WET.z)<4.6)pr=wetLive?'Live water. Wait for the sparks to stop':'Now. Run to the rubber mat';
   else if(nearDoor()&&doorOpen<=0&&!doorOpening){if(doorUnlocked()){pr='USE: open the door';act=true;}else pr='Locked \u2014 need the keycard, or cut the power';}
   const pe=$('prompt');pe.style.display=pr&&state==='play'?'block':'none';pe.textContent=pr;
-  const showUse=state==='play'&&((power&&nearBreaker())||(nearDoor()&&doorOpen<=0&&!doorOpening));
+  const showUse=state==='play'&&(nl>=0||(power&&nearBreaker())||(nearDoor()&&doorOpen<=0&&!doorOpening));
   $('bUse').style.display=showUse?'flex':'none';$('bUse').classList.toggle('hot',act);
 }
 
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
 let vis=null,st_=0;
-try{vis=initVisuals({bend:MO.bend,motion:MO,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
+try{vis=initVisuals({place:'alley',shadowM,follow:fox,bend:MO.bend,motion:MO,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
   fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bear:{root:gg,head:bHead,armL:bArmL,armR:bArmR,legL:bLegL,legR:bLegR,eyeM,baton,motion:MO,model:'guard'}});MO.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
 
 /* ---------- loop ---------- */
@@ -702,7 +776,7 @@ let fpsN=0;
 function frame(){const n=performance.now(),el=n-last;let dt=Math.min(.05,el/1000);last=n;
   if(el>0&&el<250&&!paused)fpsN+=(1000/el-fpsN)*(fpsN?.03:1);
   if(stopT>0&&!paused){stopT-=dt;dt*=.06;}else if(slowT>0&&!paused){slowT-=dt;dt*=.28;}
-  if(state==='play'&&!paused){update(dt);clock+=dt;}else updCall(Math.min(.1,el/1000));
+  if(state==='play'&&!paused){if(OPEN.on){OPEN.update(dt);fox.anim+=strideRate(Math.hypot(fox.vx,fox.vz))*dt;updParts(dt);if(!OPEN.on)updObjective();}else if(cine.on){cine.update(dt);OPEN.idle(dt);fox.vx=fox.vz=0;guard.t+=dt;drawGuard(dt);if(!power)powerT+=dt;updParts(dt);updSay(dt);if(!cine.on){jumpBuf=0;throwReq=interactReq=false;}}else update(dt);clock+=dt;}else updCall(Math.min(.1,el/1000));
   const idle=paused&&$('ov').classList.contains('title');if(idle)clock+=dt;
   animate((state==='play'&&!paused)||idle?dt:0,clock);
   if(vis)vis.render(dt,clock);else renderer.render(scene,camera);}
@@ -712,8 +786,8 @@ paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ov
 window.__foxOK=true;$('err').style.display='none';
 if(vis)setTimeout(()=>ROOF.load(renderer),400);
 renderer.setAnimationLoop(frame);
-window.__fox={win,scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
-  nades,solids,barrels,ROOF,WET,FUSES,get wetLive(){return wetLive},get wetT(){return wetT},get fuseN(){return fuseN},get said(){return sayLast},say,basis:camBasis,get camPitch(){return camPitch},get camArm(){return camArm},reset};
+window.__fox={cine,OPEN,D,eye,set camYaw(v){camYaw=v},set camHold(v){camHold=v},CPS,get cp(){return cp},get glance(){return glance},win,scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
+  nades,solids,barrels,WEST,ROOF,WET,FUSES,get crossed(){return crossed},laneBox,W2,get gateK(){return gateK},get dropped(){return dropped},get wetLive(){return wetLive},get wetT(){return wetT},get fuseN(){return fuseN},get said(){return sayLast},say,basis:camBasis,get camPitch(){return camPitch},get camArm(){return camArm},reset};
 </script>
 </body>
 </html>

@@ -5,7 +5,7 @@ try{muted=localStorage.getItem('foxMute')==='1';}catch(_){}
 try{quiet=localStorage.getItem('foxMusic')==='0';}catch(_){}
 const MV=.5;
 export const isMuted=()=>muted,musicOff=()=>quiet;
-export function setMusicOff(q){quiet=q;try{localStorage.setItem('foxMusic',q?'0':'1');}catch(_){}if(musicG)musicG.gain.setTargetAtTime(q?0:MV,ac.currentTime,.15);}
+export function setMusicOff(q){quiet=q;try{localStorage.setItem('foxMusic',q?'0':'1');}catch(_){}if(musicG)musicG.gain.cancelScheduledValues(ac.currentTime);if(musicG)musicG.gain.setTargetAtTime(q?0:MV,ac.currentTime,.15);}
 export function setMuted(m){muted=m;try{localStorage.setItem('foxMute',m?'1':'0');}catch(_){}if(out)out.gain.setTargetAtTime(m?0:.8,ac.currentTime,.03);}
 // Volt's lines start downloading with the page, so they are ready when PLAY is tapped
 const getVoice=()=>fetch('./'+(document.documentElement.dataset.voice||'volt.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()),early=getVoice().catch(()=>null);
@@ -31,12 +31,18 @@ function start(){ // browsers only allow sound after a tap or key
   earlyFx.then(b=>b||getFx()).then(b=>ac.decodeAudioData(b)).then(b=>{fxB=b;}).catch(()=>{});
   next=ac.currentTime+.1;setInterval(tick,60);ac.resume().catch(()=>{});}
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,start,{passive:true});
+// a scene without music: only what is in it can be heard
+export function hush(on){if(musicG&&!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(on?0:MV,ac.currentTime,on?.1:1);}}
 export function setPlaying(p){playing=p;if(!ac)return;if(p)ac.resume().catch(()=>{});else ac.suspend().catch(()=>{});}
 export function mood(power,danger){pw=power?1:0;dangerLevel=danger;}
 function tone(type,f0,f1,t,len,vol,to=out){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+len);
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g);g.connect(to);o.start(t);o.stop(t+len+.02);}
 function noise(t,len,vol,f0,f1,type='lowpass',to=out){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+len);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(b);b.connect(g);g.connect(to);s.start(t,Math.random()*.5);s.stop(t+len+.02);}
+// air rushing past, for a long fall (fall.js). k: 0 none, 1 full speed. It stops by itself if the game stops asking
+let wnd=null;
+export function wind(k){if(!ac||!wnd&&!k)return;if(!wnd){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type='lowpass';b.Q.value=.3;g.gain.value=0;s.connect(b);b.connect(g);g.connect(out);s.start();wnd={b,g};}
+  const t=ac.currentTime;wnd.b.frequency.setTargetAtTime(180+520*k,t,.25);wnd.g.gain.cancelScheduledValues(t);wnd.g.gain.setTargetAtTime(.2*k,t,.2);wnd.g.gain.setTargetAtTime(0,t+.5,.2);}
 const hz=m=>440*Math.pow(2,(m-69)/12),pick=a=>a[Math.random()*a.length|0];
 // The lullaby over the speakers (Chapters 3 to 5). m: 0 off, 1 playing, 2 running down. It stops by itself if the game stops asking for it (pause)
 const LBV=.34; // how loud it is: measured to sit level with the background music, well under the voices. MUSIC: OFF silences it too; the screen still shows when it plays
@@ -71,11 +77,13 @@ const FX={
   radio:t=>{noise(t,.32,.16,2600,1500,'bandpass');tone('square',1180,1180,t+.3,.06,.05);tone('square',1570,1570,t+.38,.09,.05);},radioOff:t=>{noise(t,.14,.14,2200,1200,'bandpass');},
   thud:t=>{tone('sine',95,38,t,.25,.55,drive);noise(t,.16,.3,700,120);},
   stomp:(t,v)=>{tone('sine',88,40,t,.13,.42*v);noise(t,.05,.12*v,500,140);},
+  tick:(t,v)=>{noise(t,.018,.22*v,1500,700,'bandpass');tone('sine',210,150,t,.03,.1*v);},rattle:(t,v)=>{for(const d of[0,.07,.11])noise(t+d,.035,.16*v,2100,900,'bandpass');tone('triangle',185,150,t,.09,.07*v);},
   creak:t=>{tone('sawtooth',210,70,t,.75,.12);tone('sawtooth',317,96,t+.08,.65,.07);noise(t,.6,.1,1800,300,'bandpass');},
   clang:t=>{[311,467,733,1130].forEach((f,i)=>tone('triangle',f,f*.985,t,.5-i*.08,.13));noise(t,.12,.4,5000,900);},
   peel:t=>{noise(t,2.6,.35,1400,500,'bandpass');tone('sawtooth',55,120,t,2.6,.2);},
   hurt:t=>{tone('sawtooth',420,110,t,.22,.2);noise(t,.1,.2,3000,800);},
   zap:t=>{for(let i=0;i<4;i++)tone('sawtooth',1700-i*260,240,t+i*.04,.05,.10);noise(t,.18,.16,6500,2200,'highpass');},
+  steam:(t,v)=>{noise(t,1.15,.2*v,3200,1500,'bandpass');noise(t,.5,.1*v,7000,4000,'highpass');},
   buzz:t=>{tone('sawtooth',118,112,t,.14,.05);noise(t,.07,.05,5200,3200,'highpass');},
   down:t=>{tone('sawtooth',330,32,t,1.1,.24);noise(t,.25,.3,3000,200);},up:t=>{tone('sawtooth',45,360,t,.7,.18);tone('square',720,720,t+.65,.1,.08);},
   door:t=>{noise(t,.8,.2,300,900);tone('square',70,95,t,.8,.10);},deny:t=>{tone('square',170,170,t,.1,.13);tone('square',120,120,t+.13,.18,.13);},
@@ -96,6 +104,8 @@ const FX={
 export const voiceLoading=()=>!!ac&&!vb&&!vbad&&!muted;
 export function voiceStop(){if(vs){try{vs.stop();}catch(_){}vs=null;}if(musicG&&!quiet)musicG.gain.setTargetAtTime(MV,ac.currentTime,.5);}
 export function voice(at,len){voiceStop();if(!ac||!vb||muted||ac.state!=='running')return false;const g=ac.createGain();vs=ac.createBufferSource();vs.buffer=vb;g.gain.value=.95;vs.connect(g);g.connect(out);vs.start(0,at,len);
+  // the line is over: bears back to full, and the music too unless another line follows within a second or so
+  const me=vs;me.onended=()=>{if(vs!==me)return;vs=null;if(!quiet)musicG.gain.setTargetAtTime(MV,ac.currentTime+1.3,.5);};
   if(!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(MV*.3,ac.currentTime,.1);}return true;}
 export function sfx(n,v=1){if(!ac||muted||ac.state!=='running'||!FX[n]&&!(fxB&&FXT[n]))return;try{if(fxB&&FXT[n])clip(n,v);else FX[n](ac.currentTime+.002,v);}catch(_){}}
 // The bears' own voices (bears.mp3): where each line starts and how long it is, by the words on screen. * = Number One. A line that isn't here is mumbled

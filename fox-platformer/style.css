@@ -38,8 +38,8 @@ body.call :is(.hud,.btn,#objw,#stick){visibility:hidden}
 #ov h1{margin:0 0 8px;font-size:32px;letter-spacing:2px}
 #ov p{margin:4px 0;color:#cde;font-size:16px}
 @media (max-height:480px){#objw{top:calc(8px + env(safe-area-inset-top))}#obj{padding:4px 12px}#toast{top:74px;font-size:18px}#hint{top:104px}#prompt{bottom:calc(40px + env(safe-area-inset-bottom));padding:0 200px}#stick{bottom:calc(14px + env(safe-area-inset-bottom))}#bJump,#bThrow{bottom:calc(18px + env(safe-area-inset-bottom))}#bUse{bottom:calc(112px + env(safe-area-inset-bottom))}#ov h1{font-size:24px}}
-#radio{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 14px calc(40px + env(safe-area-inset-bottom));background:linear-gradient(rgba(4,3,10,.12),rgba(4,3,10,.82));touch-action:manipulation;cursor:pointer}
-#radio{color:#dff4ff}#radio small{margin-top:14px;color:#9fc;opacity:.6;font-size:13px}
+#radio{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 14px calc(40px + env(safe-area-inset-bottom));background:linear-gradient(rgba(4,3,10,.12),rgba(4,3,10,.82));touch-action:manipulation}
+#radio{color:#dff4ff}
 #rdB{display:flex;gap:14px;width:min(560px,100%);box-sizing:border-box;padding:12px;border:2px solid #39b7ff;border-radius:14px;background:rgba(6,14,28,.92);box-shadow:0 0 26px #39b7ff66}
 #rdP{position:relative;flex:none;width:min(148px,38vw);aspect-ratio:1;border-radius:9px;overflow:hidden;border:1px solid #39b7ff}#rdP img{width:100%;height:100%;display:block;filter:brightness(1.05)}
 #rdP:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(57,183,255,.09) 2px 3px)}
@@ -74,7 +74,7 @@ body:has(#ov[style*="flex"]) :is(#mini,#bar),body.call :is(#mini,#bar){visibilit
 #obj{background:linear-gradient(90deg,transparent,rgba(6,7,10,.74) 18% 82%,transparent);border:0;border-radius:0;padding:7px 38px;color:#f1f3f5;font-size:15px;font-weight:600;letter-spacing:.03em}#obj small{color:#b4bcc4;font-size:12.5px;letter-spacing:.02em}
 #toast{font-size:19px;font-weight:600;letter-spacing:.04em;text-shadow:0 1px 3px #000,0 0 14px #000}#prompt{color:#ff6b3d;font-size:14px;font-weight:600;letter-spacing:.06em}
 #ov.title #ovA{color:#ff6b3d!important;font-weight:600}#mini{border-color:#e8ecef44!important;border-radius:2px!important;box-shadow:none!important;background:rgba(6,8,12,.82)!important}#mini img{border-radius:1px!important}
-#rdB{border-width:1px;border-radius:2px;box-shadow:none}#rdP{border-radius:1px}#radio.fox #rdB,#radio.cust #rdB{box-shadow:none}#radio small{color:#b4bcc4}
+#rdB{border-width:1px;border-radius:2px;box-shadow:none}#rdP{border-radius:1px}#radio.fox #rdB,#radio.cust #rdB{box-shadow:none}
 #radio.cust #rdP{background:#0e1614}#radio.cust #rdP:before{content:'INCOMING\A CALL';white-space:pre;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#9fe8bf;font-size:12px;letter-spacing:.2em;line-height:1.8}
 .awk{width:98px;height:7px;margin-top:5px;background:#ffffff26;border-radius:1px;overflow:hidden}.awk i{display:block;height:100%;background:#ff8fd0;transition:width .15s linear}.awk.lo i{background:#ff4b3e}#fuses small{font-size:10px;opacity:.8}
 
@@ -117,3 +117,14 @@ body.cine #mini{top:auto!important;bottom:calc(9vh + 14px + env(safe-area-inset-
 #ovS span{width:42px;height:42px;background:radial-gradient(circle,#fff 8%,#ff8a5c 26%,#ff5426)}#ovS span.no{background:#333945}
 #ovB .r{align-items:center;font-size:15px;border-bottom:1px solid #ffffff14;padding:9px 2px;color:#737c8b}#ovB .r.y{color:#e9edf3}#ovB .r b{display:inline-block;width:13px;height:13px;margin-right:12px;vertical-align:middle;position:relative;top:-1px;background:#333945}#ovB .r.y b{background:#ff6b3d}
 #ovB .r>:last-child{font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+
+/* cut scenes: the message stays readable */
+body.cine #toast{visibility:visible;top:calc(9vh + 18px + env(safe-area-inset-top));z-index:2}body.cine #hint{visibility:hidden}
+#sub{position:fixed;left:50%;bottom:calc(9vh + 18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 40px));text-align:center;opacity:0;z-index:3;pointer-events:none;text-shadow:0 1px 3px #000,0 0 12px #000}#sub b{display:block;color:#ff6b3d;font-size:12px;letter-spacing:.18em;margin-bottom:4px}#sub p{margin:0;color:#f4f7fb;font-size:20px;font-weight:600;line-height:1.35;text-wrap:balance}
+@media (max-height:480px){#sub{bottom:calc(9vh + 6px)}#sub p{font-size:17px}#sub b{margin-bottom:1px}}
+#dark{position:fixed;inset:0;background:#000;opacity:0;z-index:2;pointer-events:none}#skip{display:none;position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));z-index:4;align-items:center;gap:9px;height:44px;padding:0 18px;border:1px solid #ffffff59;border-radius:3px;background:#070a12b8;color:#eef3f8;font:600 14px "DIN Alternate","Barlow","Roboto Condensed","Helvetica Neue",system-ui,sans-serif;letter-spacing:.16em;cursor:pointer;touch-action:manipulation}#skip i{border:solid transparent;border-width:5px 0 5px 7px;border-left-color:#ff6b3d}#skip:active{background:#ff6b3d;color:#0b0d12}body.call #skip{z-index:7}
+/* swings the camera round behind Fox */
+#bView{right:calc(12px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:52px;height:52px;font-size:11px;border-color:#e8ecef99;color:#e8ecef;box-shadow:none}
+/* difficulty: three to pick from, on the title and pause screens */
+#ovDf{order:3;display:flex;flex-wrap:wrap;gap:7px;width:min(330px,84vw);margin-top:12px}#ov #ovDf button{flex:1;height:40px;padding:0;font-size:13px;font-weight:700;letter-spacing:.1em;color:#aab6c4;background:rgba(10,15,26,.78);border:0;border-bottom:3px solid #ffffff2e}#ov #ovDf .on{color:#fff;background:#26344a;border-color:#ff6b3d}#ovDf small{flex-basis:100%;font-size:13px;color:#b4bfcc;text-align:left}
+@media (max-height:480px){#ovDf{margin-top:8px}#ov #ovDf button{height:34px}}

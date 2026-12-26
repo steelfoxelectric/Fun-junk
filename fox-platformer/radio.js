@@ -1,5 +1,6 @@
 // The radio calls that open and close chapters, and Volt's short messages while you play. Everyone has a voice: one mp3 per chapter (volt.mp3, volt2.mp3 to volt5.mp3) holds every line of that chapter, and the numbers below say where each one starts. Pictures: fox.jpg and volt.jpg (cropped from the owner's concept art).
 // With sound off, or if the voice can't load, the words still play out on screen at the same pace.
+import {canSkip,noSkip} from './skip.js';
 import {sfx,voice,voiceStop,voiceLoading} from './sound.js';
 const LINES={ // words, start and length in the voice file (seconds), how long the next line waits, who (Volt if left out), a sound to play first
   power:["You killed power to the whole block. Just to open one door.",0.20,3.56,1.1],
@@ -79,8 +80,8 @@ const WHO={volt:['VOLT//9','volt.jpg'],fox:['FOX','fox.jpg'],cust:['CUSTOMER',''
 function face(l){const w=l&&l[4]||'volt',r=$('radio'),i=r.querySelector('img');r.classList.toggle('fox',w==='fox');r.classList.toggle('cust',w==='cust');r.querySelector('b').textContent=WHO[w][0];if(WHO[w][1])i.src='./'+WHO[w][1];i.alt=WHO[w][0];}
 new Image().src='./fox.jpg';
 export const calling=()=>!!done;
-export function call(keys,then){q=keys.map(k=>LINES[k]);cur=null;wait=.9;age=0;rung=false;held=0;done=then;$('rdW').textContent='';face(q[0]);$('radio').style.display='flex';document.body.classList.add('call');$('radio').classList.remove('talk');sfx('radio');}
-export function endCall(){if(!done)return;const f=done;done=null;q=[];cur=null;voiceStop();sfx('radioOff');$('radio').style.display='none';document.body.classList.remove('call');f();}
+export function call(keys,then){q=keys.map(k=>LINES[k]);cur=null;wait=.9;age=0;rung=false;held=0;done=then;$('rdW').textContent='';face(q[0]);$('radio').style.display='flex';canSkip(hangUp);document.body.classList.add('call');$('radio').classList.remove('talk');sfx('radio');}
+export function endCall(){if(!done)return;const f=done;done=null;q=[];cur=null;voiceStop();sfx('radioOff');$('radio').style.display='none';noSkip(hangUp);document.body.classList.remove('call');f();}
 export function updCall(dt){if(!done)return;age+=dt;
   if(!cur){if((wait-=dt)>0)return;if(!q.length){endCall();return;}
     if(q[0][5]&&!rung){rung=true;sfx(q[0][5]);wait=1.5;return;} // let the phone ring first
@@ -95,4 +96,4 @@ export const chatNow=()=>cc?Object.keys(LINES).find(k=>LINES[k]===cc):cq.length?
 export function endChat(){cq=[];if(cc)voiceStop();cc=null;const m=$('mini');if(m)m.style.display='none';}
 export function updChat(dt){const m=$('mini');if(!cc){if(!cq.length||(cw-=dt)>0)return;cc=cq.shift();ct=0;$('miniT').textContent=cc[0];$('miniT').dataset.who=WHO[cc[4]||'volt'][0];m.style.display='flex';const w=cc[4]||'volt',im=m.querySelector('img');m.classList.toggle('cust',w==='cust');if(WHO[w][1]){im.src='./'+WHO[w][1];im.alt=WHO[w][0];}if(w==='volt')sfx('beep');say(cc);}
   ct+=dt;if(ct>cc[2]+.7){cc=null;cw=.1;if(!cq.length)m.style.display='none';}}
-$('radio').addEventListener('click',()=>{if(age>.8)endCall();});
+const hangUp=()=>{if(age>.2)endCall();};
