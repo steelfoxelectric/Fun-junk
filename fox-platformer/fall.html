@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-voice="volt4.mp3" data-level="fall">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="data:,">
+<meta name="theme-color" content="#07060d">
+<title>CYBERFOX: The Long Way Down</title>
+<link rel="preload" as="image" href="title.jpg" media="(max-aspect-ratio:1/1)"><link rel="preload" as="image" href="title-wide.jpg" media="(min-aspect-ratio:1/1)">
+<script>try{if(sessionStorage.foxGo){sessionStorage.removeItem("foxGo");document.documentElement.classList.add("go");}}catch(e){}</script>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="dmg"></div>
+<div class="hud" id="top"><div id="hp"></div><div id="ammo"></div><div id="fuses"></div></div>
+<div id="low"></div>
+<div id="objw"><div id="obj"></div></div>
+<div class="hud" id="prompt"></div>
+<div class="hud" id="toast"></div>
+<div class="hud" id="hint"></div>
+<div id="bar"><i id="barI"></i></div>
+<div id="stick"><div id="knob"></div></div>
+<div class="btn" id="bUse">PULL</div>
+<div class="btn" id="bPause" role="button" aria-label="Pause">&#10074;&#10074;</div>
+<div id="ov" class="title" style="display:flex"><h1 id="ovT">CYBERFOX</h1><div id="ovS"></div><p id="ovA">THE LONG WAY DOWN</p><p id="ovB">After Chapter 4. Volt is on the roof, and she isn&rsquo;t alone.</p><button id="ovBtn" class="main" disabled>LOADING</button><button id="ovBtn2">RESTART</button><button id="ovNext" style="display:none"></button><div id="ovCh" style="display:none"></div><div id="ovSet"><button id="ovMute" class="sm"></button><button id="ovMus" class="sm"></button></div><a id="ovHome" href="https://steelfoxelectric.com/cyberfox">Back to Steel Fox</a><div id="ovGo"><i></i><b>TAP TO START</b></div></div>
+<div id="dark"></div><div id="sub"><b></b><p></p></div><small id="skip">tap to skip</small>
+<div id="err">Could not start the game. It needs a modern browser (iOS 16.4+ / recent Chrome) and must be opened from a web server (not a bare file), so the local ./vendor module can load.</div>
+<script>
+function foxFail(m){var d=document.getElementById('err');if(window.__foxOK||d.style.display==='block')return;d.style.display='block';d.textContent+=' ['+m+']';}
+addEventListener('error',function(e){foxFail(e.message||'load error');});
+setTimeout(function(){foxFail('files did not load');},25000); // slow phone connections need the time; hidden again if the game does start
+</script>
+<script type="module" src="./fall.js" onerror="foxFail('files did not load')"></script>
+</body>
+</html>

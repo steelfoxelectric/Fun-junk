@@ -39,6 +39,10 @@ function tone(type,f0,f1,t,len,vol,to=out){const o=ac.createOscillator(),g=ac.cr
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g);g.connect(to);o.start(t);o.stop(t+len+.02);}
 function noise(t,len,vol,f0,f1,type='lowpass',to=out){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+len);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(b);b.connect(g);g.connect(to);s.start(t,Math.random()*.5);s.stop(t+len+.02);}
+// air rushing past, for a long fall (fall.js). k: 0 none, 1 full speed. It stops by itself if the game stops asking
+let wnd=null;
+export function wind(k){if(!ac||!wnd&&!k)return;if(!wnd){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type='lowpass';b.Q.value=.3;g.gain.value=0;s.connect(b);b.connect(g);g.connect(out);s.start();wnd={b,g};}
+  const t=ac.currentTime;wnd.b.frequency.setTargetAtTime(180+520*k,t,.25);wnd.g.gain.cancelScheduledValues(t);wnd.g.gain.setTargetAtTime(.2*k,t,.2);wnd.g.gain.setTargetAtTime(0,t+.5,.2);}
 const hz=m=>440*Math.pow(2,(m-69)/12),pick=a=>a[Math.random()*a.length|0];
 // The lullaby over the speakers (Chapters 3 to 5). m: 0 off, 1 playing, 2 running down. It stops by itself if the game stops asking for it (pause)
 const LBV=.34; // how loud it is: measured to sit level with the background music, well under the voices. MUSIC: OFF silences it too; the screen still shows when it plays

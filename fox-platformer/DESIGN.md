@@ -244,7 +244,15 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 - **Signs** (`signs.js`, one shared picture): SILENCE IS COMPLIANCE, INDOOR VOICES ONLY, QUIET HOURS ARE NOW 24 HOURS, REPORT ALL NOISE, HE HEARS EVERYTHING. One small "No rabbits", on the bus stop in Chapter 5. That is the only one.
 - **The countdown** (`countdown(chapter, width)` in signs.js): "QUIET BEGINS IN 71:53:40". One night, so each chapter starts a little lower (`LEFT`), and it runs for real. Low enough on the wall that a phone's goal box doesn't cover it.
 - **Chapter 5:** the sleepwalkers march in step, one way. They go into Collection Point 4 with nothing and come out with a box. The end of the street is Factory Road, and the factory is lit up behind it. Nobody explains any of it.
-- Open: who the Founder is, Volt's fall off the tower after Chapter 4 (the first time you play her), Chapters 6 and 7, the changed voice lines (listed for the owner, not in the game; record once, after the fall is settled).
+- Open: who the Founder is, Chapters 6 and 7 (next to build, in that order), the changed voice lines (listed for the owner, not in the game). Build everything first, then record once (owner, Dec 26).
+
+## The Long Way Down (Dec 26, `fall.html`, `fall.js`)
+Between Chapters 4 and 5 you play Volt for the first time. About a minute of play, on its own page with its own world; `glow.js` gives it the same finish as `visuals.js`. The chapter row shows it as V. It opens when Chapter 4 is beaten and Chapter 5 never waits for it, so no saved place is lost.
+- **Scene:** she is at the transmitter on the roof, looking for whoever copied her song. The box says it was copied under her name. Two guards ask her, politely, to come back inside. She takes a delivery parachute and steps off. `?nocut` skips the scenes.
+- **The fall:** steer only. One kind of thing at a time, each a thing the tower uses, each a checkpoint: sign platforms (go round, one of them close to the wall), window cleaners' cradles (go where it has just been), delivery drones in lanes (red line: in use, green: empty).
+- **The parachute:** PULL shows for about three seconds. Too late means back to that checkpoint. Then a slow glide to a lit pad.
+- **Landing:** she looks over the edge at the sleepwalkers, all going one way, which is where Chapter 5 begins.
+- Health is the difficulty setting's, the same as Fox's. Stars: got down, landed on the pad, no damage. Her lines are words on screen until they are recorded.
 
 ## Rules for a level (Dec 25, the owner's words: "a thoughtful game with strategy", not "a lot of stuff thrown together")
 - Every danger is something that place would really have, doing its own job. If you can't say what Fuzz Tech uses it for, it doesn't go in.
