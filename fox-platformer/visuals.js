@@ -2,6 +2,7 @@
 // index.html calls initVisuals() once and vis.render() each frame; nothing here changes game state.
 // Add ?plain to the address to see the game without it.
 import * as THREE from 'three';
+import {onePass} from './soft.js';
 import {SCALE,PARTS} from './models.js';
 import {makeActor,neonEnv,dress,sharp,sharpen,lighten} from './cast.js';
 import {PROPS} from './props.js';
@@ -387,7 +388,8 @@ export function initVisuals(o){
     texM.copy(bias).multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse);floor.visible=false;U.mir.value=.22;renderer.setRenderTarget(refl);renderer.render(scene,vcam);U.mir.value=1;floor.visible=true;}
 
   const fp_=new THREE.Vector3();
-  return {ready,get hero(){return hero},troop,render(dt,clock){
+  let frames=0;
+  return {ready,get hero(){return hero},troop,render(dt,clock){if(frames%240===1)onePass(scene);frames++;
     if(hero){hero.update();if(o.hands)o.hands(hero);hero.mat.envMapIntensity=.35+.65*lights.pL1.intensity/60;}for(const a of troop){a.up();a.mat.envMapIntensity=.3+.5*lights.pL1.intensity/60;}for(const q of furs){const d=q.getWorldPosition(fp_).distanceTo(camera.position);q.visible=level<2&&d<q.userData.far;q.material.userData.uC.value=q.geometry.instanceCount=Math.max(2,Math.min(level?4:SHELLS,Math.round(9-d*.95)));}
     eyeT.offset.x=clock%3.7<.11||(clock+.9)%9.1<.1?.5:0;
     const now=performance.now(),el=now-lastT;lastT=now;n++;

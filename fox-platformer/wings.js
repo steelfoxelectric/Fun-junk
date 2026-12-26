@@ -19,24 +19,24 @@ export function makeWings(o){
   const G=new THREE.Group();scene.add(G);const W=new THREE.Group(),P=new THREE.Group(),O=new THREE.Group();G.add(W,P,O);
   const add=(geo,m,p,x=0,y=0,z=0)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);p.add(q);return q;},BOX=new THREE.BoxGeometry(),CY=new THREE.CylinderGeometry(1,1,1,18);
   const box=(p,m,w,h,d,x,y,z)=>{const q=add(BOX,m,p,x,y,z);q.scale.set(w,h,d);return q;};
-  const block=(x0,x1,z0,z1,top)=>{const s={x0,x1,z0,z1,top};solids.push(s);return s;};
+  const block=(x0,x1,z0,z1,top,thin)=>{const s={x0,x1,z0,z1,top,thin};solids.push(s);return s;};
   const hotC=new THREE.Color(0xff3a30).multiplyScalar(2.2),ray=()=>new THREE.MeshBasicMaterial({color:hotC.clone(),toneMapped:false,transparent:true}),haze=(c,a)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:a,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
   const lampM=new THREE.MeshBasicMaterial({color:0xcfe6ff}),warm=new THREE.MeshBasicMaterial({color:0xffc890});
   /* ---- walls that hold everything in ---- */
   for(const s of[-1,1]){const a=s<0?-13:HW,b=s<0?-HW:13;block(X0-2,DW-.3,a,b,9);const c=s<0?-13:PW,d=s<0?-PW:13;block(DE+.4,X1+2,c,d,9);
     block(DW-.5,DW+.32,s<0?-13:1.5,s<0?-1.5:13,9);block(DE-.6,DE+.6,s<0?-13:1.5,s<0?-1.5:13,9);}
-  block(X0-2,X0+.6,-HW,HW,9);block(X1-.2,X1+2,-PW,PW,9);
+  block(X0-2,X0+.6,-HW,HW,9,true);block(X1-.2,X1+2,-PW,PW,9);
   /* ---- the look of both halls ---- */
   const wall=o.wallM,lk=new Kit(),pk=new Kit();
   const shell=(p,k,a,b,w,h,lamp)=>{const L=b-a,m=(a+b)/2;for(const s of[-1,1]){box(p,wall,L,h,.3,m,h/2,s*(w+.15));k.box(METAL,L,.5,.08,0x39434f,m,.25,s*(w-.03));k.box(DARK,L,.07,.1,0xc8921c,m,.55,s*(w-.04));k.box(METAL,L,.26,.26,0x4a5560,m,h-.5,s*(w-.25));k.box(METAL,L,.12,.12,0x7a4a34,m,h-.95,s*(w-.12));}
     box(p,wall,L,.3,w*2+.6,m,h+.15,0);for(let x=a+2.4;x<b-1;x+=5.4){k.box(METAL,.3,h,.22,0x2c343e,x,h/2,w-.08);k.box(METAL,.3,h,.22,0x2c343e,x,h/2,-w+.08);k.box(METAL,.3,.34,w*2,0x2c343e,x,h-.17,0);for(const z of w>4?[-3.4,3.4]:[0]){k.box(DARK,1.7,.1,.4,0x14181e,x+2.5,h-.32,z);box(p,lamp,1.5,.05,.24,x+2.5,h-.39,z);}}};
   shell(W,lk,X0+.4,DW-.2,HW,5.6,lampM);shell(P,pk,DE+.5,X1,PW,6.4,warm);
-  box(W,wall,.4,5.6,5.6,X0+.5,2.8,0);box(P,wall,.4,6.4,14.4,X1-.1,3.2,0);
+  const back=box(W,wall,.4,5.6,5.6,X0+.5,2.8,0);add(new THREE.PlaneGeometry(8,7).rotateX(-E),new THREE.MeshBasicMaterial({color:0x05060b}),W,X0-3.6,-.02,0);box(P,wall,.4,6.4,14.4,X1-.1,3.2,0);
   for(const[p,k,x,w,s]of[[W,lk,DW-.52,HW,-1],[P,pk,DE+.62,PW,1]])for(const q of[-1,1]){k.box(PAINT,.16,3.7,.24,0x2f6f86,x,1.85,q*1.62);}
   const tops=[];for(const[p,x,w,h]of[[W,DW-.45,HW,5.6],[P,DE+.45,PW,6.4]]){tops.push([box(p,wall,.12,h-3.7,3.2,x,(h+3.7)/2,0),x]);for(const s of[-1,1])box(p,wall,.12,h,w-1.5,x,h/2,s*(w+1.5)/2);}
   W.add(posters([[0,-85.6,2.4,-HW+.02,0,2],[4,-83.2,2.4,HW-.02,N,2],[3,-76.8,2.4,-HW+.02,0,2],[7,-69.6,2.4,HW-.02,N,2],[1,-49.4,2.4,-HW+.02,0,2],[5,-35.6,2.4,HW-.02,N,2],[6,-27.6,2.4,-HW+.02,0,2],[2,-25.2,2.4,HW-.02,N,2]],.3));
   P.add(posters([[3,23,2.5,-PW+.02,0,2.2],[5,27.4,2.5,PW-.02,N,2.2],[6,33.4,2.5,-PW+.02,0,2.2],[7,48,2.5,PW-.02,N,2.2],[2,74.6,2.5,-PW+.02,0,2.2],[1,74.6,2.5,PW-.02,N,2.2]],.3));
-  const over=[]; for(const[p,x]of[[W,DW-.52],[P,DE+.62]]){const g=new THREE.Group(),k=new Kit();p.add(g);k.box(PAINT,.16,.24,3.5,0x2f6f86,x,3.7,0);k.build(g);over.push([g,x]);}over.push(...tops); // signs overhead: out of the way once they are between the camera and Fox
+  const over=[[back,X0+.5]]; for(const[p,x]of[[W,DW-.52],[P,DE+.62]]){const g=new THREE.Group(),k=new Kit();p.add(g);k.box(PAINT,.16,.24,3.5,0x2f6f86,x,3.7,0);k.build(g);over.push([g,x]);}over.push(...tops); // signs overhead: out of the way once they are between the camera and Fox
   const plate=(p,w,h,x,y,z,ry,a,b,bg='#0c1420',fg='#dfeaf4')=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d'),H=c.height;g.fillStyle=bg;g.fillRect(0,0,512,H);g.fillStyle='#ff3d5e';g.fillRect(0,0,512,H*.05);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=`bold ${H*.3}px sans-serif`;g.fillText(a,256,H*.38,480);g.font=`${H*.17}px sans-serif`;g.fillText(b,256,H*.74,480);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}),p,x,y,z);m.rotation.y=ry;if(p===W||y>4.2)over.push([m,x]);};
   plate(W,2.6,.8,LOW[0]-.2,4.1,0,-E,'STAFF ENTRANCE','Please yawn quietly.');plate(W,2.6,.8,-68,4.1,0,-E,'SCAN ZONE','Lift your feet.');plate(W,2.6,.8,DW-.56,4.4,0,-E,'BACK OFFICE','Planning. Do not wake.');
   plate(P,4.2,1.2,23.6,5.3,0,-E,'PACKING','One bear in every box. One box in every home.');plate(P,2.6,.75,PRESS[0]-1.35,5.3,0,-E,'BOX PRESS','Please stay inside the box.');plate(P,4.2,1.2,GATES[0]-.35,5.3,0,-E,'SHIPPING','Every home, on time.');
@@ -129,7 +129,8 @@ export function makeWings(o){
   function curtain(){const per=1.5+1.4*D.gap,k=pt%per;return!o.power()?0:k<1.5?2:k>per-.45?1:0;}
   const v3=new THREE.Vector3();
   function draw(T0,f){const c=camera.position,w=c.x<DW+1||fox.x<DW+3,e=c.x>DE-6;W.visible=w||inK>0&&c.x<-6;P.visible=e||outOpen;O.visible=c.x>-24&&c.x<24;
-    for(const[m,x]of over)m.visible=!(c.x<x+.6&&fox.x>x-.3);
+    for(const[m,x]of over)m.visible=!(c.x<x+.6&&fox.x>x-.3);for(const q of gates)q.s.thin=fox.x>q.x; // once he is through, the camera may stay on the other side of it
+   
     inD.position.y=inK*3.65;inD.visible=!(inK>.5&&(c.x-DW)*(fox.x-DW)<.1);endD.position.y=endK*4.1;const live=o.power();
     if(W.visible){const s=.75+.25*Math.sin(T0*13);for(const b of lows)b.visible=live;lowM.opacity=s;const q=curtain();for(const b of cur)b.visible=q===2||q===1&&Math.sin(T0*60)>.2;curM.opacity=q===2?1:.35;
       rolls.forEach((b,i)=>{b.position.x=between(ROLL[i],pt,3.6);b.children[0].visible=b.children[1].visible=live;});for(const g of fans)g.rotation.x+=(.02+.5*calm);

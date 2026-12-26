@@ -21,17 +21,17 @@ export function makeWings(o){
   const W=new THREE.Group(),P=new THREE.Group(),R=new THREE.Group();scene.add(W,P,R);
   const add=(geo,m,p,x=0,y=0,z=0)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);p.add(q);return q;},BOX=new THREE.BoxGeometry(),CY=new THREE.CylinderGeometry(1,1,1,18),S=new THREE.SphereGeometry(1,14,10);
   const box=(p,m,w,h,d,x,y,z)=>{const q=add(BOX,m,p,x,y,z);q.scale.set(w,h,d);return q;};
-  const block=(x0,x1,z0,z1,top)=>{const s={x0,x1,z0,z1,top};solids.push(s);return s;};
+  const block=(x0,x1,z0,z1,top,thin)=>{const s={x0,x1,z0,z1,top,thin};solids.push(s);return s;};
   const lam=c=>new THREE.MeshLambertMaterial({color:c}),glow=(c,a)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:a,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
   const warm=new THREE.MeshBasicMaterial({color:0xffc890}),cold=new THREE.MeshBasicMaterial({color:0xc4dcff}),cue=new THREE.MeshBasicMaterial({color:0x2f7bff,toneMapped:false});
   const wall=o.wallM,ward=lam(0x5d7480),lk=new Kit(),pk=new Kit(),rk=new Kit(),wood=0x4a2c1e,brass=0xa87a34,COL=[0x3d73c4,0xb2445a,0x3d8a5e,0xb98a2e,0x7a4aa0];
   /* ---- walls that hold everything in ---- */
   for(const s of[-1,1]){const z=(a,b)=>s<0?[-b,-a]:[a,b];block(X0-2,DW-.3,...z(HW,13),9);block(DE+.5,LIFTX+3,...z(PW,13),9);block(DW-.5,DW+.32,...z(1.5,13),9);block(DE-.5,DE+.5,...z(1.5,13),9);block(LIFTX-.2,LIFTX+3,...z(1.5,13),9);}
-  block(X0-2,X0+.6,-HW,HW,9);
-  const over=[]; // things overhead: out of the way once they are between the camera and Fox
+  block(X0-2,X0+.6,-HW,HW,9,true);
+  const roofs=[],over=[]; // things overhead: out of the way once they are between the camera and Fox
   const shell=(p,k,a,b,w,h,lamp,wall=o.wallM,wood=0x4a2c1e)=>{const L=b-a,m=(a+b)/2;for(const s of[-1,1]){box(p,wall,L,h,.3,m,h/2,s*(w+.15));k.box(DARK,L,1.1,.08,wood,m,.55,s*(w-.03));k.box(METAL,L,.07,.12,brass,m,1.13,s*(w-.04));box(p,cue,L,.06,.05,m,.1,s*(w-.09));k.box(DARK,L,.26,.2,wood,m,h-.14,s*(w-.1));}
     box(p,wall,L,.3,w*2+.6,m,h+.15,0);for(let x=a+3;x<b-1;x+=6){k.box(DARK,.3,h,.2,wood,x,h/2,w-.08);k.box(DARK,.3,h,.2,wood,x,h/2,-w+.08);k.box(DARK,.3,.3,w*2,wood,x,h-.15,0);for(const z of[-w*.45,w*.45]){k.box(METAL,1.5,.1,.5,brass,x+3,h-.34,z);box(p,lamp,1.3,.05,.32,x+3,h-.41,z);}}};
-  shell(W,lk,X0+.4,DW-.2,HW,TOP[0],warm);shell(P,pk,DE+.5,GATE,PW,TOP[1],cold,ward,0x8fa3ac);shell(P,pk,GATE,LIFTX+.1,PW,TOP[1],warm);box(W,wall,.4,TOP[0],HW*2+.6,X0+.5,TOP[0]/2,0);
+  shell(W,lk,X0+.4,DW-.2,HW,TOP[0],warm);shell(P,pk,DE+.5,GATE,PW,TOP[1],cold,ward,0x8fa3ac);shell(P,pk,GATE,LIFTX+.1,PW,TOP[1],warm);over.push([box(W,wall,.4,TOP[0],HW*2+.6,X0+.5,TOP[0]/2,0),X0+.5]);add(new THREE.PlaneGeometry(8,11).rotateX(-E),new THREE.MeshBasicMaterial({color:0x05060b}),W,X0-3.6,-.02,0);
   for(const[p,x,w,h,m=wall]of[[W,DW-.45,HW,TOP[0]],[P,DE+.45,PW,TOP[1],ward],[P,LIFTX+.15,PW,TOP[1]]]){over.push([box(p,m,.12,h-3.7,3.2,x,(h+3.7)/2,0),x]);for(const s of[-1,1])box(p,m,.12,h,w-1.5,x,h/2,s*(w+1.5)/2);}
   for(const[k,x,s]of[[lk,DW-.55,-1],[pk,DE+.55,1],[pk,LIFTX+.02,-1]]){for(const q of[-1,1])k.box(METAL,.2,3.7,.22,brass,x,1.85,q*1.6);k.box(METAL,.2,.22,3.4,brass,x,3.75,0);}
   W.add(posters([[1,-80.6,2.7,-HW+.02,0,2.2],[4,-76,2.7,HW-.02,N,2.2],[6,-67.4,2.7,-HW+.02,0,2.2],[2,-57.8,2.7,HW-.02,N,2.2],[5,-46.9,2.7,-HW+.02,0,2.2],[7,-25.8,4.6,HW-.02,N,2]],.3));
@@ -50,7 +50,7 @@ export function makeWings(o){
   /* ---- the rides ---- */
   const rides=RIDES.map(([x,w,n],i)=>{block(x-.5,x+.5,-.5,.5,3);const g=new THREE.Group(),k=new Kit();g.position.x=x;W.add(g);k.add(PAINT,CY,COL[i],0,1.4,0,0,0,0,.42,2.8,.42);k.add(METAL,CY,brass,0,.2,0,0,0,0,.62,.4,.62);
     for(let q=0;q<n;q++){const a=q*N*2/n,c=Math.cos(a),s=Math.sin(a);k.box(METAL,ARM,.12,.14,0xd8c08a,c*ARM/2,BAR,-s*ARM/2,0,a,0);for(const r of[2.6,4.3]){const X=c*r,Z=-s*r;k.add(PAINT,S,q%2?0xe8dcc8:0xc7a98a,X,BAR+.12,Z,0,a,0,.2,.24,.42);k.add(PAINT,S,q%2?0xe8dcc8:0xc7a98a,X-s*.4*Math.sign(w),BAR+.36,Z-c*.4*Math.sign(w),0,a,0,.15,.17,.17);}}
-    k.build(g);const top=new THREE.Group(),tk=new Kit();g.add(top);over.push([top,x]);tk.add(PAINT,new THREE.ConeGeometry(1,1,12),COL[i+1],0,3.7,0,0,0,0,2.2,.9,2.2);for(let q=0;q<12;q++)tk.add(PAINT,S,q%2?0xffe2b0:COL[i+1],Math.cos(q*N/6)*2.1,3.2,Math.sin(q*N/6)*2.1,0,0,0,.12,.12,.12);tk.build(top);
+    k.build(g);const top=new THREE.Group(),tk=new Kit();g.add(top);roofs.push([top,x]);tk.add(PAINT,new THREE.ConeGeometry(1,1,12),COL[i+1],0,3.7,0,0,0,0,2.2,.9,2.2);for(let q=0;q<12;q++)tk.add(PAINT,S,q%2?0xffe2b0:COL[i+1],Math.cos(q*N/6)*2.1,3.2,Math.sin(q*N/6)*2.1,0,0,0,.12,.12,.12);tk.build(top);
     const ring=add(new THREE.RingGeometry(ARM-.12,ARM,48).rotateX(-E),glow(0xffb060,.35),W,x,.03,0);return{g,x,w,n,a:i,ring,v:0};});
   /* ---- the trains ---- */
   const bulbs=[];
@@ -115,8 +115,9 @@ export function makeWings(o){
   }
   function openOut(){if(outOpen)return;outOpen=true;put(outS,false);sfx('door');}
   function draw(T,f){const c=camera.position;W.visible=c.x<DW+2||fox.x<DW+4;P.visible=c.x>DE-7||outOpen&&c.x>0;R.visible=c.x>-26&&c.x<24;const on=song(),warn=on&&o.songT()>8.4&&Math.sin(T*14)>0;cue.color.setHex(!on||warn?0xff3048:0x2f7bff);
-    for(const[m,x]of over)m.visible=!(c.x<x+.6&&fox.x>x-.3);
-    slab.visible=outK<1||!(c.x<DE+.6&&fox.x>DE-.3);gate.visible=gk<1||!(c.x<GATE+.6&&fox.x>GATE-.3);slab.position.y=outK*3.65;gate.position.y=gk*4.05;
+    for(const[m,x]of over)m.visible=!(c.x<x+.6&&fox.x>x-.3);for(const[m,x]of roofs)m.visible=Math.abs(c.x-x)>3.2&&!(c.x<x+2.6&&fox.x>x-2.6); // a ride's roof is wide
+    outS.thin=fox.x>DE+.5;gateS.thin=fox.x>GATE+.25;slab.visible=!(c.x<DE+.6&&fox.x>DE-.3);gate.visible=!(c.x<GATE+.6&&fox.x>GATE-.3); // past a door, the camera may stay on the other side of it
+   slab.position.y=outK*3.65;gate.position.y=gk*4.05;
     if(W.visible){rides.forEach(q=>{q.g.rotation.y=q.a;q.ring.material.opacity=Math.abs(q.v)>.3?.45:.12;q.ring.material.color.setHex(Math.abs(q.v)>.3?0xff5a40:0x6fb8ff);});
       ROWS.forEach((x,i)=>{const e=ext(i),k=cyc(i),sh=!on&&k>=0&&k<.45?Math.sin(T*60)*.05:0;for(const q of jacks[i]){const L=.2+e*(HW-1.35);q.g.position.z=q.s*(HW-1-L);q.g.position.x=x+sh;q.g.visible=e>0||sh!==0;q.sp.visible=e>0;q.sp.scale.set(1,1,L);q.g.rotation.z=Math.sin(T*9)*.12*e;}});
       for(const q of trains){q.g.position.z=front(q)*q.d;}for(const[m,i]of bulbs){const k=(pt+TRAINS[i][2])%TP;m.color.setHex((k<2.3||k>TP-.8)&&Math.sin(T*16)>0?0xff4020:0x401008);}

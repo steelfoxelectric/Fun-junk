@@ -23,7 +23,7 @@ export function makeWings(o){
   const box=(p,m,w,h,d,x,y,z)=>{const q=add(BOX,m,p,x,y,z);q.scale.set(w,h,d);return q;};
   const block=(x0,x1,z0,z1,top,thin)=>{const s={x0,x1,z0,z1,top,thin};solids.push(s);return s;};
   const lam=c=>new THREE.MeshLambertMaterial({color:c}),glow=(c,a)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:a,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),lit=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
-  const wall=lam(0x232838),cool=new THREE.MeshBasicMaterial({color:0xbfd4ff}),cue=lit(0xff3fae),pale=lit(0x7fc4ff),mint=lit(0x40ffb0),lk=new Kit(),pk=new Kit(),bk=new Kit(),brass=0x8492a4,lac=0x1a2232,iron=0x39434f;
+  const wall=lam(0x232838),cool=new THREE.MeshBasicMaterial({color:0xbfd4ff}),cue=lit(0xff3fae),pale=lit(0x7fc4ff),mint=lit(0x40ffb0),back=new THREE.Group(),lk=new Kit(),pk=new Kit(),bk=new Kit(),brass=0x8492a4,lac=0x1a2232,iron=0x39434f;
   // staff asleep behind glass, all the way down both walls
   function pods(){const tex=[[14,212],[27,96],[31,340]].map(([no,days],v)=>{const c=document.createElement('canvas');c.width=256;c.height=320;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,320);g.addColorStop(0,'#1c4668');g.addColorStop(1,'#07131f');x.fillStyle=g;x.fillRect(0,0,256,320);const e=(a,b,p,q,r=0)=>{x.beginPath();x.ellipse(a,b,p,q,r,0,7);x.fill();};
       x.fillStyle='#061019';e(128,262,62,82);e(128,160,40,44);if(v===0)for(const s of[-1,1])e(128+s*42,170,13,36,s*-.25);if(v===1)for(const s of[-1,1])e(128+s*20,112,11,42,s*.18);if(v===2)for(const s of[-1,1]){x.beginPath();x.moveTo(128+s*8,122);x.lineTo(128+s*38,92);x.lineTo(128+s*38,146);x.fill();}
@@ -33,17 +33,17 @@ export function makeWings(o){
     const m=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);L.forEach((l,i)=>{const o=new THREE.InstancedMesh(new THREE.PlaneGeometry(2.1,2.62),new THREE.MeshBasicMaterial({map:tex[i]}),l.length);l.forEach(([x,s],j)=>o.setMatrixAt(j,m.compose(new THREE.Vector3(x,2.99,s*(HW-.06)),q.setFromAxisAngle(up,s<0?0:N),new THREE.Vector3(1,1,1))));o.frustumCulled=false;W.add(o);});}
   /* ---- walls that hold everything in ---- */
   for(const s of[-1,1]){const z=(a,b)=>s<0?[-b,-a]:[a,b];block(X0-2,DW-.3,...z(HW,13),9);block(DE+.5,X1+2,...z(GW,13),9,true);block(DW-.5,DW+.32,...z(1.5,13),9);block(DE-.5,DE+.5,...z(1.5,13),9);}
-  block(X0-2,X0+.6,-HW,HW,9);block(X1-.2,X1+2,-GW,GW,9,true);
-  const over=[]; // things overhead: out of the way once they are between the camera and Fox
+  block(X0-2,X0+.6,-HW,HW,9,true);block(X1-.2,X1+2,-GW,GW,9,true);
+  W.add(back);const over=[[back,X0+.5]]; // things overhead: out of the way once they are between the camera and Fox
   const plate=(p,w,h,x,y,z,ry,a,b,bg='#0a0d18',fg='#dfe9ff',rim='#3a6a9a')=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d'),H=c.height;g.fillStyle=bg;g.fillRect(0,0,512,H);g.strokeStyle=rim;g.lineWidth=H*.05;g.strokeRect(0,0,512,H);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=`bold ${H*.32}px sans-serif`;g.fillText(a,256,H*.38,470);g.font=`${H*.17}px sans-serif`;g.fillText(b,256,H*.74,470);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}),p,x,y,z);m.rotation.y=ry;return m;};
   /* ---- product testing: a clean corridor, and the staff who are being tested ---- */
   {const a=X0+.4,b=DW-.2,L=b-a,m=(a+b)/2;for(const s of[-1,1]){box(W,wall,L,TOP,.3,m,TOP/2,s*(HW+.15));lk.box(PAINT,L,1.1,.08,lac,m,.55,s*(HW-.03));lk.box(METAL,L,.07,.12,brass,m,1.13,s*(HW-.04));box(W,cue,L,.06,.05,m,.1,s*(HW-.09));
       for(let x=a+2;x<b-1;x+=4)lk.box(METAL,.1,TOP,.1,0x59636f,x+2,TOP/2,s*(HW-.05));}
     pods();
     box(W,wall,L,.3,HW*2+.6,m,TOP+.15,0);for(let x=a+4;x<b-1;x+=6){lk.box(DARK,.3,.4,HW*2,lac,x,TOP-.2,0);for(const z of[-2.3,2.3]){lk.box(METAL,1.5,.1,.5,brass,x+3,TOP-.3,z);box(W,cool,1.3,.05,.32,x+3,TOP-.37,z);}}
-    box(W,wall,.4,TOP,HW*2+.6,X0+.5,TOP/2,0);}
+    box(back,wall,.4,TOP,HW*2+.6,X0+.5,TOP/2,0);add(new THREE.PlaneGeometry(8,11).rotateX(-E),new THREE.MeshBasicMaterial({color:0x05060b}),W,X0-3.6,-.02,0);}
   // the elevator he came up in, shut again
-  for(const s of[-1,1]){lk.box(METAL,.12,3,1.18,0x59636f,X0+.78,1.5,s*.6);lk.box(METAL,.24,3.3,.2,brass,X0+.8,1.65,s*1.3);}lk.box(METAL,.24,.2,2.8,brass,X0+.8,3.2,0);
+  {const k=new Kit();for(const s of[-1,1]){k.box(METAL,.12,3,1.18,0x59636f,X0+.78,1.5,s*.6);k.box(METAL,.24,3.3,.2,brass,X0+.8,1.65,s*1.3);}k.box(METAL,.24,.2,2.8,brass,X0+.8,3.2,0);k.build(back);}
   // the wall between the hall and the control room, from both sides
   for(const[p,k,x,c]of[[W,lk,DW-.42,wall],[B,bk,DW+.1,wall]]){const zz=p===W?HW:12.2,h=p===W?TOP:8;over.push([box(p,c,.14,h-3.7,3.2,x,(h+3.7)/2,0),x]);for(const s of[-1,1]){box(p,c,.14,h,zz-1.5,x,h/2,s*(zz+1.5)/2);k.box(METAL,.24,3.7,.22,brass,x,1.85,s*1.6);}k.box(METAL,.24,.22,3.4,brass,x,3.75,0);}
   for(const s of[-1,1]){bk.box(DARK,.1,1.1,10.5,lac,DW+.24,.55,s*6.9);bk.box(METAL,.14,.07,10.5,brass,DW+.26,1.13,s*6.9);}

@@ -103,7 +103,7 @@ Everything is multi-touch (pointers tracked by id), so you can hold the stick an
 - **JUMP** (right): jump with a short buffer and coyote time.
 - **THROW 🍍** (right): throw a pineapple grenade. Auto-aims at the bear if he is within ~16 units and roughly in front of you; otherwise lobs ~7 units ahead.
 - **USE** (right): only appears near the breaker or the door.
-- Keyboard (testing): WASD / arrows, Space, F, E, R (restart), P / Esc (pause).
+- Keyboard (testing): WASD / arrows, Space, F, E, P / Esc (pause), R (restart, only from the pause menu: in a shooter people press R to reload, and it used to wipe the chapter).
 
 Movement is momentum-based (acceleration + friction, reduced air control). **Camera:** drag anywhere on the picture to look around, sideways and up or down. VIEW (or Q) swings it round behind Fox. On its own (`cam.js`, shared by every chapter): it turns with you when you run sideways, less in the air so jumps go where they were aimed; backs off when you run toward it; settles behind Fox when he stands still with no bear about; climbs the wall and looks down when there is no room behind him; and in a corner turns to face the bear that is after him. A drag always wins, and is kept until Fox moves off. On a phone held sideways it stands much closer. The stick is always relative to the screen. The view follows the ground rather than jumps, and only tall walls (over 1.5 units) shorten the camera arm, quick in and slow out.
 
@@ -461,3 +461,10 @@ Eight posters in one picture, after 1984: polite orders from a company that want
 
 ## The opening (Dec 26)
 `opening.js`: Fox parks, says what he is owed, tells the bear to stay and walks off; the bear looks at his keys, which sets up the end of Chapter 5. 35 seconds, SKIP ends it, `?nocut` turns it off. It takes over from the four radio lines n1 to n4 (still in `radio.js`, not played). His new lines are words on screen until they are recorded. The car is driven, not moved: its back wheels follow a line, the nose points along it, the front wheels steer and all four roll as far as it goes (`things.js` cuts the wheels out of the body; `car.roll`). The bear is whole; where he leans out in Chapter 5, `level5.js` hides what is below his waist. After it comes the first job: a fence and a breaker box he wired himself. Nothing there can hurt him; the harder version of the same idea is further down the alley.
+
+## Whole-game check (Dec 26)
+- **Start and retry spots:** every place he can start again must show Fox and the way ahead. If a wall or a shut door is right behind him, mark it `thin` (the camera may pass) and hide it once he is past it. Test each checkpoint by dying there, not by walking to it.
+- Chapter 2's exit door is built by `squad.js` for every chapter. Chapter 4 has its own; the old one must stay hidden there.
+- A ride's roof is wide, so it goes away by its real width (`roofs` in `wings3.js`).
+- Soft shadows and light columns come from `soft.js`. Nothing on the floor should show straight edges unless it is an object.
+- SKIP is never on top of a menu.

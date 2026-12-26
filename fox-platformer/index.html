@@ -36,6 +36,7 @@ setTimeout(function(){foxFail('files did not load');},25000); // slow phone conn
 </script>
 <script type="module" onerror="foxFail('files did not load')">
 import * as THREE from 'three';
+import {softBeam,softShadow} from './soft.js';
 import {initVisuals} from './visuals.js';
 import {call,endCall,updCall,calling} from './radio.js';
 import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
@@ -170,11 +171,11 @@ const pLed=new THREE.MeshBasicMaterial({color:0x30ff60});const pBox=breakerBox(p
 const MAT_={x:1.45,z:-10.0}; // the rubber mat in front of the breaker: nothing can shock you while you stand on it
 bx(2.9,.04,2,mat(0xd8b400),PANEL.x,.05,-11);bx(2.5,.05,1.75,mat(0x101114),PANEL.x,.06,-11);
 const beamG=new THREE.CylinderGeometry(.95,.6,6,24,1,true);{const q=beamG.attributes.position,a=[];for(let i=0;i<q.count;i++)a.push(1,1,1,q.getY(i)>0?0:1);beamG.setAttribute('color',new THREE.Float32BufferAttribute(a,4));}
-const beacon=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),PANEL.x,3.5,-10.4);
+const beacon=mesh(beamG,softBeam(new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})),PANEL.x,3.5,-10.4);
 /* ---------- the lane: two breaker boxes that teach the one in the yard ---------- */
 // 1: the gate is live and held shut by a magnet. 2: the box is behind sparking water, and a magnet holds up the crate you need. Cut the power, the magnet lets go
 const laneBox=IN.boxes.map(([x])=>{const led=new THREE.MeshBasicMaterial({color:0x30ff60}),g=breakerBox(led);g.position.set(x,1.6,IN.z0+.29);scene.add(g);
-  const b=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),x,3.5,IN.z0+1.1);return{x,z:IN.z0,led,g,b,cut:false};});
+  const b=mesh(beamG,softBeam(new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})),x,3.5,IN.z0+1.1);return{x,z:IN.z0,led,g,b,cut:false};});
 const W2={x:IN.boxes[1][0],z:2.6,r:3.2},MAT2={x:1.35,z:IN.z0+1.85};bx(2.7,.04,1.9,mat(0xd8b400),W2.x,.05,IN.z0+.95);bx(2.3,.05,1.65,mat(0x101114),W2.x,.06,IN.z0+.93);
 const wet2M=new THREE.MeshBasicMaterial({color:0x2a9dff,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending}),wet2D=new THREE.Mesh(new THREE.RingGeometry(0,W2.r,28),wet2M);wet2D.rotation.x=-Math.PI/2;wet2D.position.set(W2.x,.045,W2.z);scene.add(wet2D);
 const gate=new THREE.Group();gate.name='gate';gate.position.set(IN.gate,0,3);scene.add(gate);{
@@ -191,7 +192,7 @@ const WEST=makeLane({scene,IN,fox:new Proxy({},{get:(_,k)=>fox[k],set:(_,k,v)=>(
 let gateK=0,dropY=IN.hang,dropV=0,dropped=false,pupK=0;
 // cutting the power in the lane shows you what it did: the camera turns down the lane, goes to look at it, and comes back
 let glance=0,glLen=0,glX=0;const SHOW=.85;
-const dropBeam=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),DROP[0],4.1,DROP[1]);
+const dropBeam=mesh(beamG,softBeam(new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})),DROP[0],4.1,DROP[1]);
 /* Every obstacle in the lane is a checkpoint: run out of health and you start again after the last one you got past, with full health.
    What you have already switched off stays off. [x of the line you cross, z you start from] */
 const CPS=[[IN.start,3],[IN.fence+1.6,3],[IN.truck+3.2,3],[IN.steam[2].x+2.2,3],[IN.water.x1+1.2,3],[IN.shut+1.6,3],[IN.gate+1.4,3],[-43.8,3]];let cp=0;
@@ -237,8 +238,8 @@ const tail=new THREE.Group();tail.position.set(0,.5,-.2);body.add(tail);
 const tIn=new THREE.Group();tIn.rotation.x=-1.0;tail.add(tIn);
 const tc=mesh(new THREE.ConeGeometry(.24,.75,7),russet,0,.38,0,tIn);tc.scale.z=1.1;
 mesh(new THREE.OctahedronGeometry(.17),cream,0,.76,0,tIn);
-const shadowM=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.45,depthWrite:false});
-const SHG=new THREE.CircleGeometry(.5,14);
+const shadowM=softShadow();
+const SHG=new THREE.PlaneGeometry(1.25,1.25);
 const foxSh=new THREE.Mesh(SHG,shadowM);foxSh.rotation.x=-Math.PI/2;scene.add(foxSh);
 
 /* ---------- the bear (recalled smart toy, rewired itself, runs on building power) ---------- */
@@ -487,7 +488,7 @@ btn('bPause',()=>pause());btn('bJump',()=>{jumpBuf=.14;});btn('bThrow',()=>{thro
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(calling()){if(k===' '||k==='enter'||k==='escape'){e.preventDefault();endCall();}return;}keys[k]=true;
   if(k===' '||k.startsWith('arrow'))e.preventDefault();
-  if(k===' '||k==='enter'){if($('ov').classList.contains('title')){if(e.target.tagName!=='BUTTON'){e.preventDefault();($('ovNext').style.display==='none'?$('ovBtn'):$('ovNext')).click();}return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='r'){if(paused)resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();});
+  if(k===' '||k==='enter'){if($('ov').classList.contains('title')){if(e.target.tagName!=='BUTTON'){e.preventDefault();($('ovNext').style.display==='none'?$('ovBtn'):$('ovNext')).click();}return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if($('ov').classList.contains('title'))return;if(k==='r'&&paused){resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 const TIPS=[['Push the left stick to move',()=>Math.hypot(fox.x-startX,fox.z-3)>2.5],['Tap JUMP to get over things',()=>fox.vy>3],['Drag the picture to look around, or tap VIEW to look ahead',()=>camHold>0],['Face the bear and THROW when the ring shows',()=>stats.thrown>0]];
 let startX=-14,tip=0,tipT=0;try{if(localStorage.getItem('foxTips'))tip=TIPS.length;}catch(_){}
@@ -745,7 +746,7 @@ function animate(dt,t){
   cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,ROOM.y1);cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
   st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
   camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
-  const ah=2-.8*(1-camArm);camLook.set(camAnchor.x+fw[0]*ah+camLead[0],camAnchor.y+1.15-.8*(1-camArm),camAnchor.z+fw[1]*ah+camLead[1]);
+  const ah=2-.55*(1-camArm);camLook.set(camAnchor.x+fw[0]*ah+camLead[0],camAnchor.y+1.15-.65*(1-camArm),camAnchor.z+fw[1]*ah+camLead[1]);
   camera.lookAt(camLook);if(sh>.001)camera.rotateZ(sn(27,2)*sh*.16);
   cine.apply();const film=OPEN.film();document.body.classList.toggle('cine',state==='play'&&(film||cine.on||glance>.45));
   const fv=(asp<1?66:55)+kick*7;if(Math.abs(fv-camera.fov)>.02){camera.fov=fv;camera.updateProjectionMatrix();}

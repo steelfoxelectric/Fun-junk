@@ -2,6 +2,7 @@
 // Looks, bodies, sounds and blasts are shared with Chapter 1.
 // Movement, camera, buttons and path-finding started as a copy of index.html. If the feel changes in one, change the other.
 import * as THREE from 'three';
+import {softBeam,softShadow} from './soft.js';
 import {initVisuals,wireBear} from './visuals.js';
 import {call,endCall,updCall,calling,chat,chatNow,endChat,updChat} from './radio.js';
 import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
@@ -31,7 +32,7 @@ const SONG=11,AWAKE=7.5,UNLOCK=2.2,LIFT=W3?WM.LIFT:13; // Chapter 3: how long th
 const {START,SQUAD,CASE,SPARE}=LV;
 const DOORX=W3?WM.LIFTX:19.95,DX=DOORX-19.95;
 const AREA=LV.AREA||{x0:WIDE?WX0+.9:-19.5,x1:E2?WX1:19.2+DX,z0:-10.9,z1:10.9}; // where Fox can stand
-const ROOM=OUT?{x0:AREA.x0-.2,x1:AREA.x1+.3,z0:AREA.z0-.5,z1:AREA.z1+.5,y0:.5,y1:10}:{x0:WIDE?WX0+.9:-19.7,x1:E2?WX1-.7:19.5+DX,z0:-11.5,z1:11.5,y0:.5,y1:7};
+const ROOM=OUT?{x0:AREA.x0-.2,x1:AREA.x1+.3,z0:AREA.z0-.5,z1:AREA.z1+.5,y0:.5,y1:10}:{x0:WIDE?WX0-5:-19.7,x1:E2?WX1-.7:19.5+DX,z0:-11.5,z1:11.5,y0:.5,y1:7};
 /* ---------- renderer / scene ---------- */
 const canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:devicePixelRatio<2,powerPreference:'high-performance'});
@@ -101,7 +102,7 @@ const panel=new THREE.Group();panel.position.set(PANEL.x,PANEL.y,PANEL.z);scene.
 const pLed=new THREE.MeshBasicMaterial({color:0x30ff60});const pBox=LV.PANEL?breakerBox(pLed):null;if(pBox)panel.add(pBox);
 bx(2.4,.04,1.2,mat(0xd8b400),PANEL.x,LV.PANEL?.03:-50,-11.1);
 const beamG=new THREE.CylinderGeometry(.95,.6,6,24,1,true);{const q=beamG.attributes.position,a=[];for(let i=0;i<q.count;i++)a.push(1,1,1,q.getY(i)>0?0:1);beamG.setAttribute('color',new THREE.Float32BufferAttribute(a,4));}
-const beacon=mesh(beamG,new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),PANEL.x,LV.PANEL?3.5:-50,-10.4);
+const beacon=mesh(beamG,softBeam(new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})),PANEL.x,LV.PANEL?3.5:-50,-10.4);
 // everything that never moves is glued together, one piece per material, so the phone has far less to draw
 if(WIDE)for(const m of scene.children)if(m.isMesh&&m!==room.noExit&&Math.abs(Math.abs(m.position.x)-20)<.9&&Math.abs(m.position.z)<.9&&m.position.y>3.5&&!WAYTOP.some(q=>q[0]===m))WAYTOP.push([m,m.position.x>0?20.1:-20.2]);
 {const by=new Map();for(const m of[...scene.children])if(m.isMesh&&!WAYTOP.some(q=>q[0]===m)&&!m.isInstancedMesh&&m.geometry.index&&!m.material.transparent&&m!==beacon&&m!==beyond&&!barrels.some(b=>b.m.includes(m))&&m.position.y>=.08){const l=by.get(m.material);l?l.push(m):by.set(m.material,[m]);}
@@ -111,7 +112,7 @@ if(WIDE)for(const m of scene.children)if(m.isMesh&&m!==room.noExit&&Math.abs(Mat
 // Volt's rifle, waiting in an open case by the way in
 if(CASE){solid(CASE.x,CASE.z,.8,1.7,.5,mat(0x20242e));const l=bx(.8,.06,1.7,mat(0x20242e),CASE.x+.5,.86,CASE.z);l.rotation.z=1.25;bx(.6,.02,1.5,neonMat(0x19e0ff,1.3),CASE.x,.52,CASE.z);
   for(const s of[-1,1])bx(.05,1.7,.05,mat(0x20242e),CASE.x+.62,.85,CASE.z+s*.7);board(1.7,.5,CASE.x+.58,1.62,CASE.z,-Math.PI/2,(x,w,h)=>{x.fillStyle='#04121a';x.fillRect(0,0,w,h);x.strokeStyle='#35d6ff';x.lineWidth=h*.03;x.strokeRect(h*.05,h*.05,w-h*.1,h*.9);x.fillStyle='#bff2ff';x.textAlign='center';x.textBaseline='middle';x.font=`800 ${h*.36}px sans-serif`;x.fillText('MICRO CHIP',w/2,h*.31,w*.88);x.fillText('RIFLE',w/2,h*.7,w*.88);});}
-const caseB=mesh(beamG,new THREE.MeshBasicMaterial({color:0x35d6ff,vertexColors:true,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),CASE?CASE.x:0,CASE?3.5:-50,CASE?CASE.z:0);
+const caseB=mesh(beamG,softBeam(new THREE.MeshBasicMaterial({color:0x35d6ff,vertexColors:true,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})),CASE?CASE.x:0,CASE?3.5:-50,CASE?CASE.z:0);
 const makeRifle=()=>chipper(new THREE.Group(),neonMat(0x35d6ff,2.2));
 const caseRifle=makeRifle();caseRifle.position.set(CASE?CASE.x:0,.78,CASE?CASE.z:0);caseRifle.rotation.set(0,0,0);caseRifle.scale.setScalar(1.25);scene.add(caseRifle);
 const spare=new THREE.Group();spare.position.set(...SPARE);scene.add(spare);bx(.3,.3,.07,mat(0x1d2a38),0,0,0,spare);bx(.2,.2,.09,neonMat(0x35d6ff,2.4,5),0,0,0,spare);
@@ -137,8 +138,8 @@ const tail=new THREE.Group();tail.position.set(0,.5,-.2);body.add(tail);
 const tIn=new THREE.Group();tIn.rotation.x=-1.0;tail.add(tIn);
 const tc=mesh(new THREE.ConeGeometry(.24,.75,7),russet,0,.38,0,tIn);tc.scale.z=1.1;
 mesh(new THREE.OctahedronGeometry(.17),cream,0,.76,0,tIn);
-const shadowM=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.45,depthWrite:false});
-const SHG=new THREE.CircleGeometry(.5,14);
+const shadowM=softShadow();
+const SHG=new THREE.PlaneGeometry(1.25,1.25);
 const foxSh=new THREE.Mesh(SHG,shadowM);foxSh.rotation.x=-Math.PI/2;scene.add(foxSh);
 /* ---------- the squad ---------- */
 function makeCone(c){const v=[0,0,0],N=32;for(let i=0;i<=N;i++){const a=-c.half+2*c.half*i/N;v.push(Math.sin(a)*c.L,0,Math.cos(a)*c.L);}
@@ -412,7 +413,7 @@ btn('bPause',()=>pause());btn('bJump',()=>{jumpBuf=.14;});btn('bThrow',()=>{thro
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(calling()){if(k===' ')e.preventDefault();return;}keys[k]=true;
   if(k===' '||k.startsWith('arrow'))e.preventDefault();
-  if(k===' '||k==='enter'){if($('ov').classList.contains('title')){if(e.target.tagName!=='BUTTON'){e.preventDefault();($('ovNext').style.display==='none'?$('ovBtn'):$('ovNext')).click();}return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='c')startAim();if(k==='r'){if(paused)resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();});
+  if(k===' '||k==='enter'){if($('ov').classList.contains('title')){if(e.target.tagName!=='BUTTON'){e.preventDefault();($('ovNext').style.display==='none'?$('ovBtn'):$('ovNext')).click();}return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='c')startAim();if($('ov').classList.contains('title'))return;if(k==='r'&&paused){resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='c')endAim(true);keys[e.key.toLowerCase()]=false;});
 function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';pauseMenu();$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();endAim(false);}
 function clearInput(){sv=[0,0];stickId=null;knob.style.transform='';throwReq=interactReq=false;endAim(false);jumpBuf=0;for(const k in keys)keys[k]=false;}
@@ -720,7 +721,7 @@ function animate(dt,t){
   door.position.y=doorOpen*3.7;
   lockM.color.setHex((C3?lift>=0:plans&&lockShown)?0x30ff80:0xff2040);
   beyond.visible=doorOpen>0&&!W2;
-  if(WIDE)door.visible=!(doorOpen>.5&&(camera.position.x-20.1)*(fox.x-20.1)<.1);
+  if(WIDE&&!W4)door.visible=!(doorOpen>.5&&(camera.position.x-20.1)*(fox.x-20.1)<.1);
   if(WIDE)WG.draw(t,f);for(const[m,x]of WAYTOP)m.visible=!((camera.position.x-x)*(fox.x-x)<.1&&Math.abs(fox.x-x)<14); // over a doorway: out of the way while he is on the other side of it
   room.animate(t,{lit:f,plans,song:songOn(),songT,locks,at:copying?ci:-1,copy,lift,doorOpen,v:RU&&RU.V,fox});
   caseB.visible=!!CASE&&caseRifle.visible;if(caseRifle.visible){caseRifle.position.y=.82+Math.sin(t*2)*.05;}spare.rotation.y=t*2;spare.position.y=SPARE[1]+.05+Math.sin(t*3)*.1;
@@ -742,7 +743,7 @@ function animate(dt,t){
   cp.x=clamp(cp.x,ROOM.x0,ROOM.x1);cp.y=clamp(cp.y,ROOM.y0,camTop(cp.x));cp.z=clamp(cp.z,ROOM.z0,ROOM.z1);
   st_+=dt;shake=Math.max(0,shake-dt*1.7);const sh=shake*shake*.42,sn=(a,b)=>Math.sin(st_*a+b)*.6+Math.sin(st_*a*1.73+b*2)*.4;
   camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
-  const ah=2-.8*(1-camArm);camLook.set(camAnchor.x+fw[0]*ah+camLead[0],camAnchor.y+1.15-.8*(1-camArm),camAnchor.z+fw[1]*ah+camLead[1]);
+  const ah=2-.55*(1-camArm);camLook.set(camAnchor.x+fw[0]*ah+camLead[0],camAnchor.y+1.15-.65*(1-camArm),camAnchor.z+fw[1]*ah+camLead[1]);
   if(aimK>.001)camLook.lerp(aimC.set(cp.x+fw[0]*Math.cos(aimP)*12,cp.y-Math.sin(aimP)*12,cp.z+fw[1]*Math.cos(aimP)*12),aimK);
   const shot=RU&&RU.shot?RU.shot(shotP,shotL):0;if(shot){camera.position.lerp(shotP,shot);camLook.lerp(shotL,shot);}
   camera.lookAt(camLook);if(sh>.001)camera.rotateZ(sn(27,2)*sh*.16);
