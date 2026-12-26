@@ -396,7 +396,7 @@ function hurtFox(ax,az,why='bear'){
 function drawHP(){document.body.classList.toggle('low',fox.hp===1);$('hp').innerHTML=pips(fox.hp,maxHp);}
 function drawAmmo(){$('ammo').innerHTML='<i class="ic pine"></i>'+ammo;}
 let toastT=0;
-function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1900);}
+function toast(s){if(s==='CHECKPOINT'&&$('mini')?.style.display==='flex')return;const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1900);}
 function setObj(k,a,b){if(k===objKey)return;objKey=k;$('obj').innerHTML=a+(b?'<small>'+b+'</small>':'');}
 function updObjective(){
   const s=guard.state;
@@ -496,7 +496,7 @@ function updTips(dt){const h=$('hint');if(tip>=TIPS.length||!crossed&&(tip===3||
   if(tipT<.7){h.style.opacity=0;return;}
   if(h.textContent!==TIPS[tip][0])h.textContent=TIPS[tip][0];h.style.opacity=1;
   if(TIPS[tip][1]()||tipT>14){tip++;tipT=0;if(tip>=TIPS.length)try{localStorage.setItem('foxTips','1');}catch(_){}}}
-function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent='';$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';pauseMenu();$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();}
+function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent=[...$('obj').childNodes].map(n=>n.textContent).join('. ');$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';pauseMenu();$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();}
 function clearInput(){sv=[0,0];stickId=null;knob.style.transform='';throwReq=interactReq=false;jumpBuf=0;for(const k in keys)keys[k]=false;}
 function resume(){paused=false;$('ov').classList.remove('title');setPlaying(true);clearInput();$('ovBtn2').style.display='none';againMenu();$('ov').style.display='none';last=performance.now();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();endCall();pause();}});

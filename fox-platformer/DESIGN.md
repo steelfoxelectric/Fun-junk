@@ -314,7 +314,7 @@ The first outdoor level, about four times as long as a room. The song is back, c
 
 **End:** then the truck leaves with him in it. Fox's bear is at the wheel with his cap on: the one he burned (`assets/burnt.glb`, black down one side, a red lens for one eye; the owner's own model). The camera goes in close while it leans out, looks back, signals, and drives off with the wiring maps for every fuse box in the city. "There was a guy in the back." "He isn't running away. He's making deliveries."
 
-**Next (idea agreed, not built):** Chapter 6, played as Ryker in the back of the truck: slip out at the delivery stops, wreck the deliveries, take out the bear with Fox's tools, drive the truck home.
+**Chapter 6** is built (see the end of this file).
 
 **Engine:** a level with `AREA` and `FLOOR` is outdoors: own size, sky, rain that follows the camera, no walls or door from squad.js.
 
@@ -468,3 +468,18 @@ Eight posters in one picture, after 1984: polite orders from a company that want
 - A ride's roof is wide, so it goes away by its real width (`roofs` in `wings3.js`).
 - Soft shadows and light columns come from `soft.js`. Nothing on the floor should show straight edges unless it is an object.
 - SKIP is never on top of a menu.
+
+## On-screen text: one thing at a time (Dec 26)
+- A radio line hides the goal and the control tip; a tip hides the goal's small print. The small print fades after 8 s. "CHECKPOINT" is not shown under a radio line. Pause shows the current goal and hint, so nothing is lost.
+
+## Chapter 6: The Truck (`level6.js`, `chapter6.html`)
+Played as Ryker. Same shared game (`squad.js`), with `UNARMED`: no rifle, no grenades; the throw button is HOLLER (`RU.holler`). `HERO` picks the model.
+- **One idea: noise is the tool and the risk.** A holler wakes any house within 7.5 m (`HEAR`), knocks over a guard within 2.7 m who hasn't seen him (`EAR`), and brings every guard within 13 m to that spot (`FAR`). So: holler, then be somewhere else. It does nothing to a guard who is already chasing.
+- **Deliveries:** a box on the step is kicked (quiet). A bear already indoors means waking the house, and whoever lives there throws it out of the window. Pink rings mark what is left. No clock anywhere: the driver waits.
+- **The car is the safe place.** USE at the hatch hides him until the stop is finished; after that it means "drive on". Each stop is a checkpoint and what he has wrecked stays wrecked.
+- **Stop 1**, row houses, one guard: learn it. **Stop 2**, apartments, three guards, two kicks and two hollers. **Stop 3**, the depot: pull the two wedges, one on each side of the ramp, and the car rolls into every bear for this side of the city. There is no car to hide in here until it has rolled.
+- **The rides** are short scenes (`RIDE`; `shot()` places the camera), with SKIP. Keep the middle of the road (z within 1.5) empty: the car drives there.
+- The driver never hears him: Fox burned his ears. He never looks round either.
+- The last shot is the factory gate. Bears going by on hooks, sleepers at the benches. Nothing there may say who runs it.
+- Call it a **holler**, never a bark.
+- His holler (`holler` in `sound.js`) is made in code until it is recorded; his new lines (`ta` to `tu` in `radio.js`) are words on screen.

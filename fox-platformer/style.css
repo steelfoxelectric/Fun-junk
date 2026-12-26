@@ -132,3 +132,11 @@ body.cine #toast{visibility:visible;top:calc(9vh + 18px + env(safe-area-inset-to
 #ov[style*="flex"]~#skip{display:none!important} /* no SKIP over the pause menu */
 #ovS{flex-shrink:0}
 @media (max-height:480px){#ov:not(.title) h1{margin-bottom:0;padding-bottom:8px}#ovS:not(:empty){margin:4px 0 2px;gap:12px}#ovS span{width:24px;height:24px}#ov:not(.title) #ovA{margin:0}}
+
+/* one thing to read at a time: a radio line takes the goal's place, a control tip takes the hint's, and the hint leaves once it has been read (it is on the pause screen too) */
+#obj small{overflow:hidden;animation:read 8s ease-in both}@keyframes read{0%,92%{opacity:1;max-height:40px}100%{opacity:0;max-height:0;margin:0}}
+body:not(.cine):has(#mini[style*="flex"]) :is(#objw,#hint){display:none}
+body:has(#hint[style*="opacity: 1"]) #obj small{display:none}
+body:has(#toast[style*="opacity: 1"]) #hint{visibility:hidden}
+@media (max-width:759px) and (min-height:481px){body:not(.cine) #mini{top:calc(122px + env(safe-area-inset-top))}#hint{top:calc(134px + env(safe-area-inset-top))}}
+@media (max-height:480px){#hint{top:44px}#mini{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%)}#toast{top:64px}}

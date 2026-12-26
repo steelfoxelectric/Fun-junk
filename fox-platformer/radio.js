@@ -71,7 +71,29 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   xh:["Could be anything. I'll come take a look.",62.35,2.08,1,'fox'],
   xi:["I ran the power for that thing. Asked what needed that much juice. They said a night light.",37.07,4.87,.9,'fox'],
   xw:["My name's on all the wiring.",64.63,1.59,1.2,'fox'],
-  xv:["Volt. Was it you?",66.42,1.67,1.6,'fox']
+  xv:["Volt. Was it you?",66.42,1.67,1.6,'fox'],
+  // Chapter 6: Ryker in the truck. Not recorded yet
+  ta:["It's your customer. I'm in the back of your truck.",-1,2.9,0.8,'ryker'],
+  tb:["Who's driving?",-1,1.2,0.8,'fox'],
+  tc:["A teddy bear. He's been in a fire.",-1,2.6,1,'ryker'],
+  td:["That was me.",-1,1.1,0.9,'fox'],
+  te:["He's delivering. Every bear he leaves puts another house under.",-1,3.8,0.7],
+  tf:["I can be loud. I've had complaints.",-1,2.6,0.7,'ryker'],
+  tg:["Good. If it's on the step, kick it. If it's already inside, wake the house. They'll do the rest.",-1,5.4,0.7],
+  th:["Those guards listen for noise. From far off, they come and look. Right in the ear, they fall over.",-1,5.6,0.7],
+  ti:["Why can't the driver hear me?",-1,1.8,0.8,'ryker'],
+  tj:["I set fire to his ears.",-1,1.6,1,'fox'],
+  tk:["Three guards on this one. Holler at one end, work the other.",-1,3.6,0.7],
+  tl:["That's the depot. Every bear for this side of the city, and he's parked right above it.",-1,4.8,0.7],
+  tm:["Is the handbrake on?",-1,1.3,0.8,'ryker'],
+  tn:["It never worked. That's what the wedges are for.",-1,2.8,1,'fox'],
+  to:["He didn't even slow down.",-1,1.6,0.9,'ryker'],
+  tp:["We've stopped. There's a big gate.",-1,2.2,0.8,'ryker'],
+  tq:["What do you see?",-1,1.2,0.8],
+  tr:["My street. My whole street. They're building bears.",-1,3.6,1.2,'ryker'],
+  ts:["That's the night shift.",-1,1.6,1],
+  tt:["Stay in the truck.",-1,1.2,0.8,'fox'],
+  tu:["I'm not in the truck.",-1,1.5,0.6,'ryker']
 };
 // a line that starts at -1 has no recording yet: the words show by themselves
 const say=l=>l[1]<0?voiceStop():voice(l[1],l[2]);

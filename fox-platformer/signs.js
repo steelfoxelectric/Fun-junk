@@ -33,7 +33,8 @@ const SAY={1:[['THE TOWER LOVES YOU','Please love it quietly.'],['THINKING OUT L
   2:[['LAUGHTER REQUIRES A PERMIT','Allow 6 to 8 weeks.'],['YOUR BEAR HAS NOTICED','A change in your tone.'],['NOBODY IS WATCHING YOU','He is only a bear.']],
   3:[['IF YOU CAN READ THIS','You are awake. Stay where you are.'],['BEDTIME IS MANDATORY','So is enjoying it.']],
   4:[['YOUR OPINION MATTERS','It has been removed.'],['SILENCE IS FREE','Speech is billed monthly.'],['A QUIET CITY IS A HAPPY CITY','Happiness is checked at 9.']],
-  5:[['SLEEPWALKERS HAVE RIGHT OF WAY','Do not ask where they are going.'],['CURFEW IS NOW','It was also earlier.']]},LOOK=[[RED,'#f2e6c8',INK],[PAPER,INK,RED],[NAVY,PAPER,RED],['#e0b13a',INK,RED]],said={};
+  5:[['SLEEPWALKERS HAVE RIGHT OF WAY','Do not ask where they are going.'],['CURFEW IS NOW','It was also earlier.']],
+  6:[['YOUR BEAR IS ON THE WAY','You did not order one.'],['NIGHTSHIFT ENTRANCE','Please arrive asleep.']]},LOOK=[[RED,'#f2e6c8',INK],[PAPER,INK,RED],[NAVY,PAPER,RED],['#e0b13a',INK,RED]],said={};
 export function notice(ch,w){const k=said[ch]=(said[ch]??-1)+1,[a,b]=SAY[ch][k%SAY[ch].length],[bg,fg,ac]=LOOK[(ch+k)%4],c=document.createElement('canvas');c.width=768;c.height=288;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,768,288);if((ch+k)%4===0){x.save();x.beginPath();x.rect(0,0,768,288);x.clip();rays(x,126,144,'rgba(20,8,6,.22)');x.restore();}
   if(k%2)eye(x,126,140,62,fg,bg);else{bear(x,126,152,76,fg,bg);x.fillStyle=ac;x.beginPath();x.arc(154,140,9,0,7);x.fill();}
   const fit=(t,y,s,col,f)=>{do x.font=f(s);while(x.measureText(t).width>484&&(s-=2)>14);x.fillStyle=col;x.fillText(t,498,y);},F=s=>`900 ${s}px "Arial Narrow",Impact,sans-serif`;x.textAlign='center';x.textBaseline='middle';

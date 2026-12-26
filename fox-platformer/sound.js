@@ -81,6 +81,9 @@ const FX={
   creak:t=>{tone('sawtooth',210,70,t,.75,.12);tone('sawtooth',317,96,t+.08,.65,.07);noise(t,.6,.1,1800,300,'bandpass');},
   clang:t=>{[311,467,733,1130].forEach((f,i)=>tone('triangle',f,f*.985,t,.5-i*.08,.13));noise(t,.12,.4,5000,900);},
   peel:t=>{noise(t,2.6,.35,1400,500,'bandpass');tone('sawtooth',55,120,t,2.6,.2);},
+  // Ryker hollers. A stand-in made of a buzz and three throat shapes, until he has been recorded
+  holler:t=>{const o=ac.createOscillator(),e=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(128,t);o.frequency.linearRampToValueAtTime(196,t+.09);o.frequency.linearRampToValueAtTime(172,t+.32);o.frequency.exponentialRampToValueAtTime(104,t+.56);e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(1,t+.04);e.gain.setValueAtTime(1,t+.3);e.gain.exponentialRampToValueAtTime(.001,t+.58);
+    for(const[f,q,v]of[[520,5,1.1],[1050,7,.6],[2300,8,.16]]){const b=ac.createBiquadFilter(),g=ac.createGain();b.type='bandpass';b.frequency.setValueAtTime(f*.8,t);b.frequency.linearRampToValueAtTime(f*1.12,t+.16);b.Q.value=q;g.gain.value=v;o.connect(b);b.connect(g);g.connect(e);}e.connect(drive);o.start(t);o.stop(t+.62);noise(t,.3,.05,1500,700,'bandpass');},
   hurt:t=>{tone('sawtooth',420,110,t,.22,.2);noise(t,.1,.2,3000,800);},
   zap:t=>{for(let i=0;i<4;i++)tone('sawtooth',1700-i*260,240,t+i*.04,.05,.10);noise(t,.18,.16,6500,2200,'highpass');},
   steam:(t,v)=>{noise(t,1.15,.2*v,3200,1500,'bandpass');noise(t,.5,.1*v,7000,4000,'highpass');},
