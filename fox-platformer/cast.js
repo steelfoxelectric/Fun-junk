@@ -20,27 +20,33 @@ function wear(o,L){o.geometry=L.geo;o.position.copy(L.p);o.quaternion.copy(L.q);
 export function enlist(name,mesh){const c={name,mesh,light:look(mesh)};cast.push(c);if(sharp.on)dressUp([name]);}
 async function dressUp(names){for(const n of names){if(!sharp.on)return;try{const L=await(sharpFiles[n]||=load('hd/'+n).then(g=>{let m;g.scene.traverse(o=>{if(o.isMesh)m=o;});for(const k of MAPS)if(m.material[k])m.material[k].anisotropy=8;return look(m);}));if(!sharp.on)return;
     for(const c of cast)if(c.name===n&&c.mesh.geometry!==L.geo)wear(c.mesh,L);if(!sharp.done.includes(n))sharp.done.push(n);await new Promise(r=>setTimeout(r,250));}catch(e){console.warn('sharp model:',e);}}}
-export function sharpen(){if(sharp.on||!sharp.want)return;sharp.on=true;dressUp(SHARP.filter(n=>cast.some(c=>c.name===n)));}
+export function sharpen(more=[]){if(sharp.on||!sharp.want)return;sharp.on=true;dressUp([...new Set([...SHARP,...more])].filter(n=>cast.some(c=>c.name===n)));}
 export function lighten(){if(!sharp.on||sharp.force)return;sharp.on=sharp.want=false;for(const c of cast)if(c.mesh.geometry!==c.light.geo)wear(c.mesh,c.light);for(const n in sharpFiles)sharpFiles[n].then(L=>{L.geo.dispose();for(const t of L.maps)if(t)t.dispose();}).catch(()=>{});sharp.done=[];}
 /* What leather and metal reflect: a dark alley with neon on both sides and a cold sky. */
 let env;
 export function neonEnv(renderer){if(env)return env;const s=new THREE.Scene(),p=new THREE.PMREMGenerator(renderer),box=new THREE.BoxGeometry();s.background=new THREE.Color(0x0a0e1c);
   for(const[c,k,x,y,z,a,b,d]of[[0x2f9dff,5,-6,1.5,1,.2,4,5],[0xff3aa8,3.2,6,1,1.5,.2,3,4],[0xbfd4ff,2.6,0,7,2,6,.2,4],[0xffa860,1.6,1,.6,7,5,1.2,.2],[0x3a5cff,1.6,-1,2,-7,7,3,.2]]){const m=new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.scale.set(a,b,d);s.add(m);}
   env=p.fromScene(s,.03).texture;p.dispose();return env;}
-export function dress(m,rim){m.envMapIntensity=1;m.onBeforeCompile=s=>{s.uniforms.uRim=rim;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRim;').replace('#include <opaque_fragment>',`float rm=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6);
-    outgoingLight+=diffuseColor.rgb*(.16+.16*max(normal.y,0.))+rm*uRim*(normal.x>0.?vec3(.42,.12,.36):vec3(.07,.36,.75))*(.35+diffuseColor.rgb);
-    #include <opaque_fragment>`);};m.customProgramCacheKey=()=>'cast';}
+export function dress(m,rim,tone){m.envMapIntensity=1;m.onBeforeCompile=s=>{s.uniforms.uRim=rim;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRim;').replace('#include <opaque_fragment>',`${tone?'vec3 rA=vec3(.02,.2,.62),rB=vec3(.05,.26,.6);':'vec3 rA=vec3(.42,.12,.36),rB=vec3(.07,.36,.75);'}float rm=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6);
+    outgoingLight+=diffuseColor.rgb*(.16+.16*max(normal.y,0.))+rm*uRim*(normal.x>0.?rA:rB)*(.35+diffuseColor.rgb);
+    #include <opaque_fragment>`);if(tone){s.uniforms.uRest=REST;s.uniforms.uName={value:nameT()};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 uRest;varying vec4 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=vec4((uRest*vec4(position,1.)).xyz,normalize(mat3(uRest)*normal).z);');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uName;varying vec4 vRest;').replace('#include <map_fragment>','#include <map_fragment>\n'+tone);}};m.customProgramCacheKey=()=>'cast'+(tone?1:0);}
+// Volt's own colours: the pictures on her model are right, but bright light bleaches grey fur to white. This holds the greys down and leaves the pale muzzle and the blues
+const VOLT=`float vl=dot(diffuseColor.rgb,vec3(.3,.59,.11));if(diffuseColor.b<diffuseColor.r*1.25)diffuseColor.rgb=mix(diffuseColor.rgb,vl*vec3(.95,.99,1.08),.7);diffuseColor.rgb*=clamp(1.12*pow(max(vl,.001),.72),.3,.9);
+  vec2 nu=vec2(.5-vRest.x/.23,(vRest.y-.088)/.054+.5);if(vRest.w<-.2&&vRest.z<0.&&nu.x>0.&&nu.x<1.&&nu.y>0.&&nu.y<1.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.46,.5),texture2D(uName,nu).a*.9);`;
+// the name on the back of her jacket. uRest takes a point of the model to where it sits from her chest bone, so the name is part of the jacket and folds with it
+const REST={value:new THREE.Matrix4()};let nameTex;const nameT=()=>{if(nameTex)return nameTex;const c=document.createElement('canvas');c.width=512;c.height=116;const x=c.getContext('2d');x.font='bold 104px "Arial Narrow",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('VOLT',168,62,300);x.fillText('9',468,62);x.lineWidth=13;x.strokeStyle='#fff';for(const X of[336,384]){x.beginPath();x.moveTo(X,98);x.lineTo(X+44,22);x.stroke();}nameTex=new THREE.CanvasTexture(c);nameTex.anisotropy=8;nameTex.generateMipmaps=true;nameTex.minFilter=THREE.LinearMipmapLinearFilter;return nameTex;};
 /* parts: the game's moving groups (body, head, armL...). M: what initMotion returned. */
 export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.86}){
   const g=await load(name),root=clone(g.scene),b={};let skin;root.traverse(o=>{if(o.isBone)b[o.name]=o;if(o.isSkinnedMesh)skin=o;});
-  const mt=skin.material;if(!mt.envMap){mt.envMap=neonEnv(renderer);dress(mt,rim);}for(const t of[mt.map,mt.normalMap])if(t)t.anisotropy=4;bound(skin);b.head.scale.setScalar(head);
+  const mt=skin.material;if(!mt.envMap){mt.envMap=neonEnv(renderer);dress(mt,rim,name==='volt'?VOLT:'');}for(const t of[mt.map,mt.normalMap])if(t)t.anisotropy=4;bound(skin);b.head.scale.setScalar(head);
   root.updateMatrixWorld(true);const at={},rest={};for(const k in b)at[k]=b[k].getWorldPosition(new THREE.Vector3());const hip0=b.hips.position.clone();
   // the model was made with its arms held out; this turns them to hang, which is where every move starts from
   const len={};for(const s of['L','R']){const d=at['fore'+s].clone().sub(at['arm'+s]);rest[s]=new THREE.Quaternion().setFromAxisAngle(Z,(-Math.PI/2-Math.atan2(d.y,d.x))*hang);rest['i'+s]=rest[s].clone().invert();len['a'+s]=d.length();len['f'+s]=at['hand'+s].distanceTo(at['fore'+s]);}
   const thigh=at.legR.distanceTo(at.shinR),shin=at.shinR.distanceTo(at.footR);
   if(M.leg&&!pre){M.leg.L=(thigh+shin)/2;M.leg.H=(thigh+shin)*.992;}
   const tail=b.tail1&&{r:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.atan2(at.tail3.x-at.tail1.x,at.tail1.z-at.tail3.z)*.85)};
-  function update(){const P=parts,B=M.bend,body=P.body;
+  function update(){const P=parts,B=M.bend,body=P.body;if(name==='volt'){const k=skin.skeleton;REST.value.multiplyMatrices(k.boneInverses[k.bones.indexOf(b.chest)],skin.bindMatrix);}
     b.hips.position.set(hip0.x+(M.sway||0),hip0.y+(M.sink||0),hip0.z);if(body)root.scale.copy(body.scale);
     b.spine.quaternion.copy(ID);if(body)b.spine.quaternion.slerp(body.quaternion,.5);b.chest.quaternion.copy(b.spine.quaternion);b.head.quaternion.copy(P.head.quaternion);
     for(const s of['L','R']){b['arm'+s].quaternion.copy(P['arm'+s].quaternion).multiply(rest[s]);
@@ -55,5 +61,6 @@ export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.8
     v3.copy(v2).multiplyScalar(d).addScaledVector(v4,-a).normalize().applyQuaternion(q2.copy(q1).invert());u.copy(at['hand'+s]).sub(at['fore'+s]).normalize();F.quaternion.slerp(q2.setFromUnitVectors(u,v3),k);}
   enlist(name,skin);update();return {root,skin,bones:b,update,reach,mat:mt};}
 // Volt, standing. Turn her parts like the old model's, then call update().
-export async function makeVolt(renderer){const parts={},bend={};for(const k of['body','head','armL','armR','legL','legR','tail']){parts[k]=new THREE.Group();bend[k]={value:new THREE.Vector2()};}
-  bend.armL.value.x=-.35;bend.armR.value.x=-.35;const a=await makeActor('volt',{renderer,rim:{value:.9},parts,M:{bend},head:1.12});a.mat.emissive.set(0x5cc4ff);a.mat.emissiveIntensity=1.5;a.mat.envMapIntensity=.7;const root=new THREE.Group();root.add(a.root);return {root,parts,bend,update:a.update};}
+export async function makeVolt(renderer,own){const parts=own?own.parts:{},bend=own?own.M.bend:{};if(!own)for(const k of['body','head','armL','armR','legL','legR','tail']){parts[k]=new THREE.Group();bend[k]={value:new THREE.Vector2()};}
+  bend.armL.value.x=-.35;bend.armR.value.x=-.35;const a=await makeActor('volt',{renderer,rim:{value:.9},parts,M:own?own.M:{bend},head:1.12});a.mat.emissive.set(0x5cc4ff);a.mat.emissiveIntensity=1.5;a.mat.envMapIntensity=.45;
+  const root=new THREE.Group();root.add(a.root);return {root,parts,bend,update:a.update,actor:a};}

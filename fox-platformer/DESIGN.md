@@ -249,6 +249,7 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 ## The Long Way Down (Dec 26, `fall.html`, `fall.js`)
 Between Chapters 4 and 5 you play Volt for the first time. About a minute of play, on its own page with its own world; `glow.js` gives it the same finish as `visuals.js`. The chapter row shows it as V. It opens when Chapter 4 is beaten and Chapter 5 never waits for it, so no saved place is lost.
 - **Scene:** she is at the transmitter on the roof, looking for whoever copied her song. The box says it was copied under her name. Two guards ask her, politely, to come back inside. She takes a delivery parachute and steps off. `?nocut` skips the scenes.
+- **How the scene is made (`roof.js`, redone Dec 26):** the set, the lights and the shot list are here; `fall.js` plays them. Hands always go to a real thing: she types WHO SENT IT? key by key, the screen answers with her own login, and she takes her hands off the desk. Guards step with `plant()`: each foot is set down on a spot on the path and stays there until its next step (checked: it used to slide nearly as far as the guard moved). Every person has a shadow. About 33 seconds, a tap skips it.
 - **The fall:** steer only. One kind of thing at a time, each a thing the tower uses, each a checkpoint: sign platforms (go round, one of them close to the wall), window cleaners' cradles (go where it has just been), delivery drones in lanes (red line: in use, green: empty).
 - **The parachute:** PULL shows for about three seconds. Too late means back to that checkpoint. Then a slow glide to a lit pad.
 - **Landing:** she looks over the edge at the sleepwalkers, all going one way, which is where Chapter 5 begins.
@@ -385,7 +386,7 @@ Heard but not playable yet: she calls on the radio when you get through the door
 
 **Story role (decided Dec 23):** she stays in the background for a while, as a voice on the radio, before you play as her in the story. She can be played early in Arena mode.
 
-**3D model:** `assets/volt.glb`, loaded by `cast.js`. Built to match the reference picture. She appears in Chapter 1 watching from a ledge (`rooftop.js`). She only sways and looks around so far; no walking yet.
+**3D model:** `assets/volt.glb`, loaded by `cast.js`. Built to match the reference picture. Her fur is held to a mid grey and VOLT//9 is drawn on the back of her jacket in code (`VOLT` in `cast.js`), so the look is the same in every light. Keep the lights near her low and blue: strong light turns her white. She appears in Chapter 1 watching from a ledge (`rooftop.js`). She only sways and looks around so far; no walking yet.
 
 **How she plays**
 - Faster than him, with a double jump, but only 2 health pips.
