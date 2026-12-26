@@ -154,7 +154,7 @@ function done(){S.mode='win';quiet();document.body.classList.remove('cine');winM
 /* ---------- scenes: a list of shots. p: camera, l: what it looks at (q, m: phone upright). say: [when, who, words] ---------- */
 let cut=null;const quiet=()=>{$('sub').style.opacity=0;},say=(w,s)=>{$('sub').firstChild.textContent=w;$('sub').lastChild.textContent=s;$('sub').style.opacity=1;};
 const stand=(x,y,z,ry,o={})=>{holder.position.set(x,y+.8,z);holder.rotation.set(0,ry,0,'YXZ');pose({still:true,...o});};
-const EX=-6.3,LEAP=[{s:1.5,p:[EX+.6,1.6,4],l:[EX,-12,2],q:[EX+.6,4,4.8],m:[EX,-16,1.6],f:t=>{const y=-1.6-5*t-9*t*t;holder.position.set(EX,y,2+t*1.2);holder.rotation.set(mix(.9,E,ease(t/1.1)),mix(.1,N,ease(t)),0,'YXZ');pose({fall:1});for(const g of guards)if(g)g.r.visible=false;},do(){sfx('throw');}}];let ROOF=[],fur=null;
+const EX=-6.3,LEAP=[{s:1.5,p:[EX+.6,1.6,4],l:[EX,-12,2],q:[EX+.6,4,4.8],m:[EX,-16,1.6],f:t=>{const y=-3.1-8.5*t-4.9*t*t;holder.position.set(EX,y,2.65+t*1.4);holder.rotation.set(mix(.95,E,ease(t/1.1)),mix(.1,N,ease(t)),0,'YXZ');pose({fall:1});for(const g of guards)if(g)g.r.visible=false;},do(){sfx('throw');}}];let ROOF=[],fur=null;
 const LAND=[
   {s:3.2,p:[0,0,0],l:[0,0,0],rel:[[-3.2,1.7,5],[.3,.9,0],[-2.6,1.8,6],[.2,1,0]],f:t=>{S.open=Math.max(0,1-t*1.1);chute.position.set(S.lx,-GROUND+1.1,S.lz);chute.rotation.x=-1.3*ease(t*1.1);stand(S.lx,-GROUND,S.lz,mix(N,.35,ease((t-.6)/1.4)),{crouch:1-ease((t-.3)/.8)});}},
   {s:4.4,p:[-2.3,-GROUND+3.6,27.6],l:[.4,-GROUND-9,36],q:[-1.2,-GROUND+4,27.1],m:[.1,-GROUND-10,36],f:()=>{stand(-.2,-GROUND,29.1,.1);walkers.show(true);walkers.set(clock);},say:[[1.1,'VOLT','Fox. Don\u2019t go home yet.']]},
