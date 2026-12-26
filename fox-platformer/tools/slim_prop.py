@@ -5,7 +5,7 @@ import bpy,bmesh,sys,math,os,numpy as np
 from mathutils import Matrix,Vector
 from PIL import Image,ImageFilter
 HD=sys.argv[-1]=='hd';kind,src,out=(sys.argv[:-1] if HD else sys.argv)[-3:]
-K=dict(rifle=dict(tris=9000,tex=1024,hd=30000),burnt=dict(tris=15000,tex=1024,hd=46000),wagon=dict(tris=26000,tex=2048,hd=26000))[kind];TEX=2048 if HD else K['tex'];TRIS=K['hd'] if HD else K['tris']
+K=dict(rifle=dict(tris=9000,tex=1024,hd=30000),burnt=dict(tris=18000,tex=1024,hd=52000),wagon=dict(tris=26000,tex=2048,hd=26000))[kind];TEX=2048 if HD else K['tex'];TRIS=K['hd'] if HD else K['tris']
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=src)
 o=[x for x in bpy.data.objects if x.type=='MESH'][0]
 def only(q):
@@ -18,7 +18,7 @@ C=np.array([v.co[:] for v in o.data.vertices]);lo,hi=C.min(0),C.max(0);T,R,S=Mat
 # blender's axes: x, -z of the game, y of the game
 if kind=='wagon':o.data.transform(T((.015,0,0))@R(-math.pi/2,4,'Z')@S(5.17/(hi[1]-lo[1]))@T((-(lo[0]+hi[0])/2,-(lo[1]+hi[1])/2,-lo[2])))
 if kind=='rifle':o.data.transform(T((0,-.1225,0))@R(-math.pi/2,4,'Z')@S(1.355/(hi[0]-lo[0]))@T((-(lo[0]+hi[0])/2,-(lo[1]+hi[1])/2,-lo[2]-.232))) # muzzle at z .8, the barrel at y .02
-if kind=='burnt':o.data.transform(S(1.1)@T((0,0,-lo[2])));crop(o,.40) # his legs are always behind the door
+if kind=='burnt':o.data.transform(S(1.1)@T((0,0,-lo[2])))
 def slim(q,n):
     only(q);k=len(q.data.polygons);h=bpy.data.objects.new('high',q.data.copy());bpy.context.collection.objects.link(h)
     for f in h.data.polygons:f.use_smooth=True

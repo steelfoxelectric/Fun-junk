@@ -12,11 +12,20 @@ export const dressRifle=(renderer,groups)=>loadModel('rifle').then(g=>{const t=m
   for(const q of groups){const o=g.scene.clone();while(q.children.length)q.remove(q.children[0]);q.add(o);for(const m of meshes(o))enlist('rifle',m);}}).catch(e=>console.warn('rifle:',e));
 // the bear Fox burned, sitting at the wheel. Origin where the simple one had it: about his chest, nose along +x
 export const makeDriver=(renderer,shadow,glow)=>loadModel('burnt').then(g=>{const k=new THREE.Group();for(const m of meshes(g.scene)){const t=m.material;t.envMap=neonEnv(renderer);t.envMapIntensity=2.1;t.emissive.set(0xff5a40);t.emissiveIntensity=1.7;dress(t,{value:.45});m.castShadow=m.receiveShadow=!!shadow;enlist('burnt',m);}
-  const eye=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:0xff2a1c,transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false}));eye.position.set(.1,.765,.25);eye.scale.setScalar(.16);k.add(eye,g.scene);k.rotation.y=E;k.scale.setScalar(.92);k.position.y=-.51;return k;});
+  const eye=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:0xff2a1c,transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false}));eye.position.set(.1,.765,.25);eye.scale.setScalar(.16);k.add(eye,g.scene);k.rotation.y=E;k.scale.setScalar(.92);k.position.y=-.51;k.userData.mats=meshes(g.scene).map(m=>m.material);return k;});
 // Fox's wagon. lid = the hatch on its hinge; lights(on) = lamps
 export const makeWagon=(renderer,shadow,sign,wheelZ)=>loadModel('wagon').then(g=>{const root=new THREE.Group(),P={},all=meshes(g.scene);for(const m of all){let q=m;while(q&&!/^(wagon|lining|glass|lid|sign[LR]|lamp[FR])$/.test(q.name))q=q.parent;P[q.name]=m;}
   const paint=P.wagon.material;paint.envMap=neonEnv(renderer);paint.envMapIntensity=1.5;dress(paint,{value:.12});root.add(g.scene);
+  // the wheels are part of the body: take them out so they can roll and steer
+  const wheels=[];{g.scene.updateMatrixWorld(true);const m=P.wagon,G=m.geometry,p=G.attributes.position,ix=G.index,v=new THREE.Vector3(),at=[[1.537,1],[1.537,-1],[-1.558,1],[-1.558,-1]],R=.378,own=new Int8Array(p.count),L=at.map(()=>[]),rest=[];
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);own[i]=at.findIndex(([x,s])=>v.z*s>.7&&Math.hypot(v.x-x,v.y-R)<.392);}
+    for(let i=0;i<ix.count;i+=3){const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2),w=own[a];(w>=0&&own[b]===w&&own[c]===w?L[w]:rest).push(a,b,c);}
+    const part=l=>{const q=new THREE.BufferGeometry();for(const n in G.attributes)q.setAttribute(n,G.attributes[n]);q.setIndex(l);return q;};
+    at.forEach(([x,s],i)=>{const steer=new THREE.Group(),spin=new THREE.Group(),q=new THREE.Mesh(part(L[i]),m.material);steer.position.set(x,R,s*.9);q.applyMatrix4(new THREE.Matrix4().makeTranslation(-x,-R,-s*.9).multiply(m.matrixWorld));q.castShadow=q.receiveShadow=!!shadow;spin.add(q);steer.add(spin);root.add(steer);wheels.push({steer,spin});});m.geometry=part(rest);}
   const inside=new THREE.MeshBasicMaterial({color:0x07080c,side:THREE.BackSide}),line=m=>{const q=new THREE.Mesh(m.geometry,inside);q.position.copy(m.position);q.quaternion.copy(m.quaternion);q.scale.copy(m.scale);m.parent.add(q);};
+  {const m=P.lining,G=m.geometry,p=G.attributes.position,ix=G.index,v=[0,1,2].map(()=>new THREE.Vector3()),keep=[],e=new THREE.Vector3(),f=new THREE.Vector3();g.scene.updateMatrixWorld(true); // slimming folded a few of its triangles over at the doors: they lay on the paint as a black sliver
+    for(let i=0;i<ix.count;i+=3){v.forEach((w,k)=>w.fromBufferAttribute(p,ix.getX(i+k)).applyMatrix4(m.matrixWorld));e.subVectors(v[1],v[0]).cross(f.subVectors(v[2],v[0])).normalize();const z=(v[0].z+v[1].z+v[2].z)/3,x=(v[0].x+v[1].x+v[2].x)/3;if(!(Math.abs(z)>.75&&x>-1&&x<1.3&&e.z*Math.sign(z)<-.2))keep.push(ix.getX(i),ix.getX(i+1),ix.getX(i+2));}
+    m.userData.cut=ix.count/3-keep.length/3;G.setIndex(keep);}
   P.lining.material=inside;line(P.lid);P.lining.castShadow=P.lid.castShadow=P.wagon.receiveShadow=P.lid.receiveShadow=!!shadow;
   P.glass.material=new THREE.MeshStandardMaterial({color:0x0c141c,roughness:.08,metalness:.2,transparent:true,opacity:.2,depthWrite:false,envMap:neonEnv(renderer),envMapIntensity:1.4});
   // pictures made here have to follow the packed file's own numbering of the skin
@@ -26,4 +35,6 @@ export const makeWagon=(renderer,shadow,sign,wheelZ)=>loadModel('wagon').then(g=
   const lid=new THREE.Group();lid.position.set(-2.16,1.53,0);root.add(lid);root.updateMatrixWorld(true);for(const q of P.lid.parent.children.filter(q=>q.geometry===P.lid.geometry))lid.attach(q);
   const k=new Kit(),d=0x14161c;k.box(DARK,2.9,.1,1.6,0x020203,-.6,.7,0);k.box(DARK,.42,.16,1.62,d,1.08,1.1,0);for(const z of[-.36,.36]){k.box(DARK,.16,.72,.46,0x1b1e26,-.12,1.0,z,0,0,.12);k.box(DARK,.1,.16,.24,0x1b1e26,-.18,1.42,z,0,0,.12);}
   k.add(DARK,new THREE.TorusGeometry(.17,.018,8,24).toNonIndexed(),0x23262f,.70,1.13,wheelZ,0,E-.0,0);k.build(root);
-  return{root,lid,lights:on=>{P.lampF.visible=P.lampR.visible=on;}};});
+  // how far it has gone, which way the front wheels point, how much further the back ones have spun
+  const roll=(d,turn=0,extra=0)=>wheels.forEach((w,i)=>{w.spin.rotation.z=-(d+(i>1?extra:0))/.378;w.steer.rotation.y=i<2?turn:0;});
+  return{root,lid,roll,lights:on=>{P.lampF.visible=P.lampR.visible=on;}};});
