@@ -1,6 +1,7 @@
 // How the game opens: Fox drives into the alley, parks, says what he is owed and walks off. Then the first job: a fence with nothing dangerous about it, and a breaker box that opens it.
 // The scene is a list of shots (SHOTS). The SKIP button ends it early. ?nocut and ?yard start without it. His lines are words on screen until they are recorded.
 import {canSkip,noSkip} from './skip.js';
+import {car as car_} from './sound.js';
 import * as THREE from 'three';
 import {softBeam} from './soft.js';
 import {Kit,METAL,DARK,breakerBox,wagon} from './props.js';
@@ -60,8 +61,8 @@ export function makeOpening({scene,IN,fox,body,solids,emit,sfx,toast,camera,rend
     {s:2.4,p:[C+1.6,1.5,2.2],l:[C+14,2.3,3],q:[C+1.2,1.5,2.4],m:[C+14,3.4,3.05],f:t=>walk(C+4.1,2.9,IN.start+7,3,2.3,t)},
     {s:4,p:[C+.22,1.5,Z-1.02],l:[C+.42,1.25,Z+.3],q:[C+.36,1.53,Z-1.72],m:[C+.43,1.22,Z+.3],f:()=>walk(C+4.1,2.9,IN.start+7,3,2.3,9)}];
   const park=()=>{tk.rotation.set(0,0,0);if(car)car.roll(WAY);};
-  let i=-1,t=0,age=0,wait=0,skipA=false,B=0,done=null,tock=-1,ratt=0;
-  const shot=()=>SHOTS[i],cue=n=>{i=n;t=0;ratt=0;quiet();for(const s of SHOTS)s.a=s.b=false;};
+  let i=-1,t=0,age=0,wait=0,skipA=false,B=0,done=null,tock=-1;
+  const shot=()=>SHOTS[i],cue=n=>{i=n;t=0;if(n===1)sfx('cardoor');quiet();for(const s of SHOTS)s.a=s.b=false;};
   const end=()=>{i=-1;quiet();act='';tk.position.set(C,0,Z);park();lights(0,false,false);hush(false);dark.style.opacity=0;noSkip(skip);fox.x=IN.start;fox.z=3;fox.y=0;fox.vx=fox.vz=0;fox.ry=E;const f=done;done=null;if(f)f();};
   const skip=()=>{if(i>=0&&age>.2&&!skipA){noSkip(skip);skipA=true;B=.3;dark.style.opacity=1;}};
   const lights=(on,turn,stop)=>{for(const m of blink)m.material.opacity=turn?.95:0;for(const m of brake)m.material.opacity=stop?.9:on*.35;for(const m of head)m.material.opacity=on*.8;beam.material.opacity=on*.34;if(car)car.lights(on>0||!!turn);};
@@ -73,7 +74,7 @@ export function makeOpening({scene,IN,fox,body,solids,emit,sfx,toast,camera,rend
     age+=dt;t+=dt;if(B>0&&(B-=dt)<=0&&skipA){end();return;}if(!skipA)dark.style.opacity=i===0?1-ease(t/.9):i===SHOTS.length-1?ease((t-shot().s+.45)/.4):0;
     const s=shot();if(i>0){tk.position.set(C,0,Z);park();}s.f(t);if(s.line&&!s.a&&t>s.at){s.a=true;say(s.line,9);}if(s.then&&!s.b&&t>s.at2){s.b=true;say(s.then,9);}
     // the only car in town, and he signals
-    const n=Math.floor(t/.36),turning=i===0&&t>.8&&t<5.1;if(i===0){lights(t<5.9?1:0,turning&&n%2===0,t>2.6&&t<5.6);if(turning&&n!==tock){tock=n;sfx('tick',n%2?.5:.8);}if((ratt-=dt)<0&&t<4.9){ratt=.24+.3*Math.random();sfx('rattle',.5+.5*Math.random());}if(!s.th&&t>5){s.th=true;sfx('rattle',1);}}else{lights(0,false,false);s.th=false;}
+    const n=Math.floor(t/.36),turning=i===0&&t>.8&&t<5.1;if(i===0){lights(t<5.9?1:0,turning&&n%2===0,t>2.6&&t<5.6);if(turning&&n!==tock){tock=n;sfx('tick',n%2?.25:.4);}if(t<5.75)car_(Math.max(0,1-t/STOP),1);if(!s.th&&t>STOP+.05){s.th=true;sfx('settle');}}else{lights(0,false,false);s.th=false;}
     if(i===SHOTS.length-1)setBear(.95*ease((t-1.9)/1.6),.05+.5*ease((t-1)/.4));else setBear(0,.08);
     if(t>=s.s){if(i+1<SHOTS.length)cue(i+1);else end();}
   }

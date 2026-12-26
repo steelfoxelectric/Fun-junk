@@ -11,8 +11,8 @@ export function setMuted(m){muted=m;try{localStorage.setItem('foxMute',m?'1':'0'
 const getVoice=()=>fetch('./'+(document.documentElement.dataset.voice||'volt.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()),early=getVoice().catch(()=>null);
 const getFx=()=>fetch('./fx.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()),earlyFx=getFx().catch(()=>null);let fxB=null;
 // where each effect starts in fx.mp3 and how long it is (seconds); more than one = picked at random
-const FXT={jump:[[0.1,0.248]],land:[[0.438,0.175]],step:[[0.702,0.159],[0.952,0.147],[1.188,0.15],[1.428,0.153],[1.671,0.164]],stomp:[[1.925,0.815],[2.83,0.758],[3.678,0.901]],throw:[[4.669,0.25]],fuse:[[5.009,0.429]],pick:[[5.528,0.475]],boom:[[6.092,2.182],[8.364,2.441]],ring:[[10.895,1.435]],radio:[[12.421,0.507]],radioOff:[[13.017,0.229]],thud:[[13.337,1.104]],creak:[[14.53,1.449]],clang:[[16.07,1.5]],hurt:[[17.66,0.314]],zap:[[18.063,0.588]],buzz:[[18.742,0.156],[18.988,0.154],[19.232,0.156]],down:[[19.477,1.311]],up:[[20.878,1.685]],door:[[22.653,1.84]],deny:[[24.583,0.423]],alert:[[25.096,0.945]],talk:[[26.131,0.848],[27.068,0.874],[28.032,0.802],[28.924,0.846],[29.86,0.814]],beep:[[30.764,0.098]],shot:[[30.952,1.229]],smack:[[32.271,0.565],[32.926,0.51]],chime:[[33.526,2.0]],ding:[[35.616,1.68]],unlock:[[37.386,0.81]],pop:[[38.286,0.643]],alarm:[[39.019,2.6]],ko:[[41.709,1.496]],win:[[43.295,2.313]],peel:[[45.698,3.205]],ui:[[48.993,0.063]],go:[[49.146,1.455]]};
-const SAME=new Set(['ring','radio','up','down','deny','chime','ding','unlock','alarm','ko','win','ui']);let lastV={};
+const FXT={jump:[[0.1,0.248]],land:[[0.438,0.175]],step:[[0.702,0.159],[0.952,0.147],[1.188,0.15],[1.428,0.153],[1.671,0.164]],stomp:[[1.925,0.815],[2.83,0.758],[3.678,0.901]],throw:[[4.669,0.25]],fuse:[[5.009,0.429]],pick:[[5.528,0.475]],boom:[[6.092,2.182],[8.364,2.441]],ring:[[10.895,1.435]],radio:[[12.421,0.507]],radioOff:[[13.017,0.229]],thud:[[13.337,1.104]],creak:[[14.53,1.449]],clang:[[16.07,1.5]],hurt:[[17.66,0.314]],zap:[[18.063,0.588]],buzz:[[18.742,0.156],[18.988,0.154],[19.232,0.156]],down:[[19.477,1.311]],up:[[20.878,1.685]],door:[[22.653,1.84]],deny:[[24.583,0.423]],alert:[[25.096,0.945]],talk:[[26.131,0.848],[27.068,0.874],[28.032,0.802],[28.924,0.846],[29.86,0.814]],beep:[[30.764,0.098]],shot:[[30.952,1.229]],smack:[[32.271,0.565],[32.926,0.51]],chime:[[33.526,2.0]],unlock:[[37.386,0.81]],pop:[[38.286,0.643]],alarm:[[39.019,2.6]],ko:[[41.709,1.496]],win:[[43.295,2.313]],peel:[[45.698,3.205]],ui:[[48.993,0.063]],go:[[49.146,1.455]]};
+const SAME=new Set(['ring','radio','up','down','deny','chime','unlock','alarm','ko','win','ui']);let lastV={};
 function clip(n,v){const L=FXT[n];let i=L.length>1?Math.random()*L.length|0:0;if(L.length>1&&i===lastV[n])i=(i+1)%L.length;lastV[n]=i;const s=ac.createBufferSource(),g=ac.createGain(),r=SAME.has(n)?1:.94+Math.random()*.12;s.buffer=fxB;s.playbackRate.value=r;g.gain.value=v;s.connect(g);g.connect(out);s.start(0,L[i][0],L[i][1]);
   if(n==='boom'&&!quiet){const t=ac.currentTime;musicG.gain.cancelScheduledValues(t);musicG.gain.setValueAtTime(MV*.15,t);musicG.gain.linearRampToValueAtTime(MV,t+2.4);}}
 // can this page make sound before anyone taps it? (yes on most Android and desktop browsers when they just tapped the page before)
@@ -43,6 +43,12 @@ function noise(t,len,vol,f0,f1,type='lowpass',to=out){const s=ac.createBufferSou
 let wnd=null;
 export function wind(k){if(!ac||!wnd&&!k)return;if(!wnd){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type='lowpass';b.Q.value=.3;g.gain.value=0;s.connect(b);b.connect(g);g.connect(out);s.start();wnd={b,g};}
   const t=ac.currentTime;wnd.b.frequency.setTargetAtTime(180+520*k,t,.25);wnd.g.gain.cancelScheduledValues(t);wnd.g.gain.setTargetAtTime(.2*k,t,.2);wnd.g.gain.setTargetAtTime(0,t+.5,.2);}
+// a car going by at speed k (0 to 1), with the motor on or off: tires on a wet road and a low motor. Ask every frame; it stops by itself
+let crr=null;
+export function car(k,motor=1){if(!ac)return;if(!crr){const mk=(src,type,f,q)=>{const b=ac.createBiquadFilter(),g=ac.createGain();b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.value=0;src.connect(b);b.connect(g);g.connect(out);return{b,g};},ns=()=>{const s=ac.createBufferSource();s.buffer=nb;s.loop=true;s.start(0,Math.random()*.5);return s;},os=(type,f)=>{const o=ac.createOscillator();o.type=type;o.frequency.value=f;o.start();return o;};
+    const o1=os('sawtooth',62),o2=os('triangle',93);crr={hiss:mk(ns(),'bandpass',1100,.5),road:mk(ns(),'lowpass',260,.4),m1:mk(o1,'lowpass',260,.5),m2:mk(o2,'lowpass',420,.4),o1,o2};}
+  const t=ac.currentTime,set=(g,v)=>{g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(v,t,.09);g.gain.setTargetAtTime(0,t+.25,.12);};set(crr.hiss.g,.075*k*k);set(crr.road.g,.34*k);set(crr.m1.g,motor*(.05+.05*k));set(crr.m2.g,motor*(.05+.07*k));
+  crr.hiss.b.frequency.setTargetAtTime(700+700*k,t,.1);crr.o1.frequency.setTargetAtTime(50+46*k,t,.12);crr.o2.frequency.setTargetAtTime(76+68*k,t,.12);}
 const hz=m=>440*Math.pow(2,(m-69)/12),pick=a=>a[Math.random()*a.length|0];
 // The lullaby over the speakers (Chapters 3 to 5). m: 0 off, 1 playing, 2 running down. It stops by itself if the game stops asking for it (pause)
 const LBV=.34; // how loud it is: measured to sit level with the background music, well under the voices. MUSIC: OFF silences it too; the screen still shows when it plays
@@ -57,6 +63,11 @@ const CH=[[33,57,60,64,71],[29,57,60,64,67],[26,53,57,60,64],[28,56,59,62,69]]; 
 function swell(m,t,len,vol){for(const d of[-4,5]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hz(m);o.detune.value=d;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+len*.4);g.gain.linearRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(filt);o.start(t);o.stop(t+len+.05);}}
 function pluck(m,t,vol){tone('triangle',hz(m),hz(m),t,.9,vol,filt);tone('sine',hz(m),hz(m),t,1.1,vol*.8,filt);}
 function key(m,t,vol){for(const to of[musicG,echo]){tone('sine',hz(m),hz(m),t,1.5,vol,to);tone('sine',hz(m)*2,hz(m)*2,t,.5,vol*.22,to);}}
+// CHECKPOINT and other small good news: a few slow, low electric piano notes that fit the chord the music is on. It was a doorbell, and it grated
+const CHILL=[[45,57,60,64,69,67,64],[41,57,60,64,67,69,64],[38,57,60,65,64,65,60],[40,56,59,64,62,64,59]];let chF=null; // bass, three for the chord, three for the tune
+function ep(m,t,len,vol){const f=hz(m);for(const[k,w,l]of[[1,1,1],[1.003,.5,.9],[2,.16,.35]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*k;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol*w,t+.03);g.gain.exponentialRampToValueAtTime(.0005,t+len*l);o.connect(g);g.connect(chF);o.start(t);o.stop(t+len*l+.05);}}
+function chill(t,v){v*=.7;if(!chF){chF=ac.createBiquadFilter();chF.type='lowpass';chF.frequency.value=950;chF.Q.value=.3;chF.connect(out);chF.connect(echo);}
+  const c=CHILL[(Math.max(0,step-1)>>4)%4];ep(c[0],t,3,.17*v);c.slice(1,4).forEach((m,i)=>ep(m,t+i*.045,2.8,.085*v));c.slice(4).forEach((m,i)=>ep(m,t+[.63,1.05,1.68][i],[1.3,1.6,2.4][i],.1*v));}
 function tick(){if(!ac||ac.state!=='running')return;if(next<ac.currentTime-.3)next=ac.currentTime+.05;
   filt.frequency.setTargetAtTime(pw?700+dangerLevel*500:320,ac.currentTime,.6);
   if(lbOn()){if(lbNext<ac.currentTime-.3)lbNext=ac.currentTime+.05;while(lbNext<ac.currentTime+.15){const i=lbI++%LB.length;if(!quiet){if(LB[i])boxNote(LB[i],lbNext,.1*LBV*lbV);if(i%6===0)boxNote(LBB[i/6],lbNext,.07*LBV*lbV);}if(lbM===2)lbNext+=.36+Math.min(.5,(lbS+=.06));else{lbS=0;lbNext+=.36;if(lbV<.15&&lbI%LB.length===0)lbNext+=9;}}}
@@ -78,6 +89,7 @@ const FX={
   thud:t=>{tone('sine',95,38,t,.25,.55,drive);noise(t,.16,.3,700,120);},
   stomp:(t,v)=>{tone('sine',88,40,t,.13,.42*v);noise(t,.05,.12*v,500,140);},
   tick:(t,v)=>{noise(t,.018,.22*v,1500,700,'bandpass');tone('sine',210,150,t,.03,.1*v);},rattle:(t,v)=>{for(const d of[0,.07,.11])noise(t+d,.035,.16*v,2100,900,'bandpass');tone('triangle',185,150,t,.09,.07*v);},
+  settle:(t,v)=>{noise(t,.05,.2*v,900,300);tone('triangle',150,118,t,.1,.13*v);noise(t+.13,.035,.09*v,1000,400);},cardoor:(t,v)=>{noise(t,.03,.12*v,1400,700,'bandpass');noise(t+.05,.11,.5*v,520,90);tone('sine',118,56,t+.05,.16,.4*v);},
   creak:t=>{tone('sawtooth',210,70,t,.75,.12);tone('sawtooth',317,96,t+.08,.65,.07);noise(t,.6,.1,1800,300,'bandpass');},
   clang:t=>{[311,467,733,1130].forEach((f,i)=>tone('triangle',f,f*.985,t,.5-i*.08,.13));noise(t,.12,.4,5000,900);},
   peel:t=>{noise(t,2.6,.35,1400,500,'bandpass');tone('sawtooth',55,120,t,2.6,.2);},
@@ -97,7 +109,7 @@ const FX={
   shot:t=>{noise(t,.045,.85,11000,3000,'highpass');tone('sine',190,36,t,.34,1,drive);tone('sine',74,28,t+.02,.6,.55,drive);noise(t,.22,.7,5200,260,'lowpass',drive);tone('sawtooth',2600,180,t+.01,.2,.16);noise(t+.06,.9,.2,1500,120);tone('square',1240,1240,t+.42,.03,.05);tone('square',820,820,t+.5,.04,.06);},
   smack:(t,v)=>{noise(t+.03,.09,.6*v,1800,220);tone('sine',240,62,t+.03,.16,.65*v,drive);for(let i=0;i<4;i++)tone('sawtooth',1500-i*240,260,t+.05+i*.045,.05,.08*v);tone('triangle',980,420,t+.12,.2,.2*v);},
   chime:t=>{tone('sine',392,360,t,.7,.16);tone('sine',277,240,t+.18,1,.18);tone('square',620,620,t+.05,.07,.08);},
-  ding:t=>{tone('sine',1047,1047,t,1.1,.26);tone('sine',1319,1319,t+.22,1.3,.24);},
+  ding:(t,v)=>chill(t,v),
   unlock:t=>{noise(t,.05,.3,3000,900);tone('triangle',523,523,t,.1,.2);tone('triangle',784,784,t+.09,.1,.2);tone('triangle',1047,1047,t+.18,.26,.2);},
   pop:(t,v)=>{noise(t,.12,.6*v,2600,300);tone('sine',220,60,t,.24,.6*v);},
   alarm:t=>{for(let i=0;i<4;i++){tone('square',520,760,t+i*.42,.2,.12);tone('square',760,520,t+.2+i*.42,.2,.12);}},

@@ -486,3 +486,6 @@ Played as Ryker. Same shared game (`squad.js`), with `UNARMED`: no rifle, no gre
 
 ## Volt's eyes (`eyes()` in `cast.js`)
 Real balls with lid shells, on her head bone. Don't paint them on her face: the socket has a ledge, and paint folds over it from the side. Check any change from the front, 50° and full profile.
+
+## The checkpoint sound (`chill()` in `sound.js`)
+A slow, low electric piano phrase in the key of the music, not a bell. The owner dislikes bells, high notes and repeats. `ding` still names it in the chapters. The doorbell recording is still inside fx.mp3 but nothing plays it.

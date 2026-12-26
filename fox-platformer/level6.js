@@ -1,4 +1,5 @@
 // CYBERFOX Chapter 6: the truck. You are Ryker, in the back of Fox's stolen car. It stops three times to deliver bears; at every stop you get out, wreck the deliveries and get back in. No gun: he has a voice. The shared game is in squad.js.
+import {car as motor} from './sound.js';
 import {Kit,DARK,PAINT,METAL,parkedCars} from './props.js';
 import {makeWagon,makeDriver,doorSign} from './things.js';
 import {posters,notice} from './signs.js';
@@ -185,7 +186,7 @@ export function play(a){
       for(const g of bears){if(STOP_OF[g.i]!==V.stop||g.state==='ko'||hot(g)||Math.hypot(g.x-fox.x,g.z-fox.z)>EAR||a.segHit(g.x,g.z,fox.x,fox.z))continue;a.knock(g);DOWN.add(g.i);hit++;}
       a.noise(fox.x,fox.z,FAR,false);for(const h of houses)if(Math.hypot(h.x-fox.x,h.s*12-fox.z)<HEAR)h.lit=Math.max(h.lit,3.4);for(const d of mine())if(d.in&&d.t<0&&Math.hypot(d.x-fox.x,d.s*12-fox.z)<HEAR)wreck(d,true);},
     update(dt){t+=dt;cool-=dt;hol+=dt;kick+=dt;updDrops(dt);updPile(dt);
-      if(V.sc){const s=V.sc;if(s.t>90){inside();return;}s.t+=dt;const R=RIDE[s.k],x0=V.tx,x=R.pos(s.t);V.tx=x;const d=x-x0;V.moving=Math.abs(d)>.001;if(Math.abs(d)<2)V.gone+=d;
+      if(V.sc){const s=V.sc;if(s.t>90){inside();return;}s.t+=dt;const R=RIDE[s.k],x0=V.tx,x=R.pos(s.t);V.tx=x;const d=x-x0;V.moving=Math.abs(d)>.001;if(dt>0)motor(Math.min(1,Math.abs(d)/dt/8),s.k==='roll'?0:1);if(Math.abs(d)<2)V.gone+=d;
         if(s.k==='roll'){fox.vx=fox.vz=0;fox.inv=1;if(!s.hit&&(x>PILE.x-2.5||s.t>=R.len)){s.hit=true;burst();}if(s.hit)V.tilt=.05*Math.sin(s.t*22)*Math.exp(-(s.t-5)*2.4);if(s.t<1.05&&s.t+dt>=1.05)sfx('creak');}
         else inside();if(s.t>=R.len){if(s.k==='roll'&&!s.hit)burst();arrive();}return;}
       if(late>0&&(late-=dt)<=0)V.ready=!left();if(V.rolled)V.ready=true;
