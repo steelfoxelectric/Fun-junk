@@ -5,7 +5,7 @@
 // Add ?office to the address for the office alone, the way it was before (the older tests use it).
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK} from './props.js';
-import {posters} from './signs.js';
+import {posters,countdown} from './signs.js';
 import {makeTurret} from './turret.js';
 import {D} from './hard.js';
 const N=Math.PI,E=N/2;
@@ -39,7 +39,8 @@ export function makeWings(o){
   const over=[]; for(const[p,x]of[[W,DW-.52],[P,DE+.62]]){const g=new THREE.Group(),k=new Kit();p.add(g);k.box(PAINT,.16,.24,3.5,0x2f6f86,x,3.7,0);k.build(g);over.push([g,x]);}over.push(...tops); // signs overhead: out of the way once they are between the camera and Fox
   const plate=(p,w,h,x,y,z,ry,a,b,bg='#0c1420',fg='#dfeaf4')=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d'),H=c.height;g.fillStyle=bg;g.fillRect(0,0,512,H);g.fillStyle='#ff3d5e';g.fillRect(0,0,512,H*.05);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=`bold ${H*.3}px sans-serif`;g.fillText(a,256,H*.38,480);g.font=`${H*.17}px sans-serif`;g.fillText(b,256,H*.74,480);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}),p,x,y,z);m.rotation.y=ry;if(p===W||y>4.2)over.push([m,x]);};
   plate(W,2.6,.8,-65.6,4.1,0,-E,'STAFF ENTRANCE','Please yawn quietly.');plate(W,2.6,.8,-58.2,4.1,0,-E,'SCAN ZONE','Lift your feet.');plate(W,2.6,.8,DW-.56,4.4,0,-E,'BACK OFFICE','Planning. Do not wake.');
-  plate(P,4.2,1.2,23.6,5.3,0,-E,'PACKING','One bear in every box. One box in every home.');plate(P,2.6,.75,PRESS[0]-1.35,5.3,0,-E,'SEALING','Please stay inside the box.');plate(P,4.2,1.2,GATES[0]-.35,5.3,0,-E,'SHIPPING','Three days left. Everyone sleeps on time.');
+  plate(P,4.2,1.2,23.6,5.3,0,-E,'PACKING','One bear in every box. One box in every home.');plate(P,2.6,.75,PRESS[0]-1.35,5.3,0,-E,'SEALING','Please stay inside the box.');plate(P,4.2,1.2,GATES[0]-.35,5.3,0,-E,'SHIPPING','Every home, on time.');
+  const clock=(p,w,x,y,z,ry)=>{const q=countdown(2,w);q.position.set(x,y,z);q.rotation.y=ry;p.add(q);return q;};over.push([clock(W,3.2,-52.4,4.55,0,-E),-52.4]);clock(P,3,GATES[0]-.4,3.2,-3.9,-E);
   plate(P,4.2,1.2,GATES[0]+3.4,5.3,0,-E,'EYE TEST','Each bear must find you before it ships.');
   // what the bears already out there can see
   {const c=document.createElement('canvas');c.width=1024;c.height=384;const x=c.getContext('2d');x.fillStyle='#04080f';x.fillRect(0,0,1024,384);x.textAlign='left';x.font='bold 26px sans-serif';x.fillStyle='#8fe6ff';x.fillText('BEARS IN THE FIELD: 1,100',20,34);x.textAlign='right';x.fillStyle='#ff5a4a';x.fillText('\u25CF WATCHING',1004,34);

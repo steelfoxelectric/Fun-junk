@@ -1,6 +1,7 @@
 // CYBERFOX Chapter 2: the back office. The room, the bears' rounds and the posters. How it plays is in squad.js.
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
+import {countdown} from './signs.js';
 export const ID=2,TITLE='THE BACK OFFICE',BLURB='Chapter 2. Find out what they\u2019re planning.',GOAL='Got the plans',CALL=['e1','e2','xe','e3'];
 export const WINGS=!/[?&]office\b/.test(location.search); // the corridor in and the packing floor out: wings.js
 export const FLOOR=WINGS?{cx:-2.5,w:142,d:25}:undefined;
@@ -47,6 +48,7 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,solid,board,T,face,si
     for(let i=0;i<4;i++){const X=68+i*125;x.fillStyle='#b9c4cc';x.fillRect(X-46,78,92,104);x.fillStyle=i===2?'#8c98a5':'#7a5238';face(x,X,138,28,i===2?'fox':'bear');x.fillStyle='#3a3f4a';x.fillRect(X-40,166,80,16);if(i===2){x.fillStyle='#14151a';x.fillRect(X-50,118,100,24);T(x,'REMOVED',X,136,'bold 18px sans-serif','#ff5a6a');}T(x,['2096','2097','2098','2099'][i],X,206,'bold 17px sans-serif','#3a3f4a');}});
   board(2.7,3.4,-20.1,3.2,6,E,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle=x.strokeStyle='#5cc0ff';wireBear(x,w/2,236,165,2.6);x.globalCompositeOperation='destination-over';x.fillStyle='#04101f';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';T(x,'WE HOLD YOU CLOSE',w/2,478,'bold 42px sans-serif','#cfeaff');T(x,'FUZZ TECH',w/2,562,'bold 70px sans-serif','#5cc0ff');T(x,'INDUSTRIES',w/2,622,'bold 56px sans-serif','#5cc0ff');});
   board(2.6,1.7,-1.5,2.9,-11.9,0,(x,w,h)=>{x.fillStyle='#d9b233';x.fillRect(0,0,w,h);x.fillStyle='#14151a';x.fillRect(14,14,w-28,74);T(x,'NOTICE',w/2,72,'bold 58px sans-serif','#d9b233');T(x,'UNATTENDED BEARS',w/2,160,'bold 44px sans-serif','#14151a');T(x,'WILL HUG',w/2,215,'bold 44px sans-serif','#14151a');T(x,'EACH OTHER',w/2,270,'bold 44px sans-serif','#14151a');});
+  {const q=countdown(2,3.2);q.position.set(11.3,4.4,-11.88);scene.add(q);}
   sign('BREAKER','#ffe45e',3,.8,15.4,4.3,-11.9,0);sign('EXIT \u25B6','#30ff80',2.6,.65,19.7,4.5,0,-Math.PI/2);
   return {animate(t,o){holo.visible=o.lit>.5&&!o.plans;holo.rotation.y=Math.sin(t*.25)*.06;holoM.opacity=.17+.04*Math.sin(t*3);pinM.color.setHex(Math.sin(t*4)>0?0xff3a58:0x8a2034);}};
 }

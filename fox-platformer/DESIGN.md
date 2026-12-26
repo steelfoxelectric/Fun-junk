@@ -237,6 +237,15 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 
 **Story:** Volt admits the bears were never the weapon. The lullaby is, it works on people too, and she wrote it. (Approved by the owner.) Next stop: the control room.
 
+## The story: The Night Shift (agreed Dec 26)
+- Fuzz Tech gives every home a free bear. By day it listens for noise. At night it plays the lullaby, and the people under it walk to the factory and build more bears. In three days every home has one and the city is quiet for good.
+- The Founder is a name nobody has met. Always "the Founder" and "they" until the last chapter. No hints about who it is in the files, the signs or the lines until the owner says so.
+- Everybody plays it straight. Sad or eerie first, funny second. Personal touches live in the background and never drive the plot (would a stranger enjoy it?).
+- **Signs** (`signs.js`, one shared picture): SILENCE IS COMPLIANCE, INDOOR VOICES ONLY, QUIET HOURS ARE NOW 24 HOURS, REPORT ALL NOISE, HE HEARS EVERYTHING. One small "No rabbits", on the bus stop in Chapter 5. That is the only one.
+- **The countdown** (`countdown(chapter, width)` in signs.js): "QUIET BEGINS IN 71:53:40". One night, so each chapter starts a little lower (`LEFT`), and it runs for real. Low enough on the wall that a phone's goal box doesn't cover it.
+- **Chapter 5:** the sleepwalkers march in step, one way. They go into Collection Point 4 with nothing and come out with a box. The end of the street is Factory Road, and the factory is lit up behind it. Nobody explains any of it.
+- Open: who the Founder is, Volt's fall off the tower after Chapter 4 (the first time you play her), Chapters 6 and 7, the changed voice lines (listed for the owner, not in the game; record once, after the fall is settled).
+
 ## Rules for a level (Dec 25, the owner's words: "a thoughtful game with strategy", not "a lot of stuff thrown together")
 - Every danger is something that place would really have, doing its own job. If you can't say what Fuzz Tech uses it for, it doesn't go in.
 - Fuzz Tech makes bears that watch you and then control you. A room should show one or the other.
@@ -281,7 +290,7 @@ Top floor of the tower. A broadcast machine in the middle plays the lullaby to t
 
 ## Chapter 5: The Street (first version, Dec 24)
 
-The first outdoor level, about four times as long as a room. The song is back, coming from the street, and people in pajamas shuffle to the all-night Fuzz Tech shop and out again with another bear. Fox wears a guard's earmuffs.
+The first outdoor level, about four times as long as a room. The song is back, coming from the street, and people in pajamas walk in step into a Fuzz Tech collection point and out again with a box. Fox wears a guard's earmuffs.
 
 **Act asleep (USE near a sleepwalker):** eyes shut, arms out, sleepwalker speed. Guards ignore him while he stays within about 3 steps of a sleepwalker. It doesn't work with a guard right on his heels, and jumping, aiming or USE ends it.
 

@@ -1,7 +1,7 @@
 // CYBERFOX Chapter 5: the first street outside. A long road full of sleepwalkers, a gate, and Fox's truck at the far end. The shared game is in squad.js.
 import {parkedCars,wagon,WAGON,breakerBox} from './props.js';
 import {makeWagon,makeDriver} from './things.js';
-import {posters} from './signs.js';
+import {posters,countdown} from './signs.js';
 import {makeCrowd} from './crowd.js';
 import {makeRyker} from './ryker.js';
 import * as WE from './wings5.js';
@@ -33,7 +33,7 @@ let puffs=[]; // tire smoke: made with the street, moved by the story
 const BURN=3.35,LAUNCH=4.5,gone5=g=>g>LAUNCH?(g-LAUNCH)*(g-LAUNCH)*5:0,END5=7;
 const SIDE=-1; // he drives from the left seat
 const TRUCK={x:43.5,z:-1},DOOR=TRUCK.x-3.34; // where Ryker stands, walking into the hatch
-// the way the sleepwalkers go: up the street, into the shop, out again with a bear, through the gate. Between IN and OUT they are inside
+// the way the sleepwalkers go: up the street, into the collection point, out again with a box, through the gate. Between IN and OUT they are inside
 const PATH=[...(BIG?[...WE.PATH,[-53.5,12.7],[-53.5,8.6]]:[[-52,8.6]]),[-27,8.6],[-20,3],[-13,-1.2],[-4,-6.2],[2.6,-9.4],[2.6,-12.6],[8.4,-12.6],[8.4,-9.4],[8.7,-5],[13,-.6],[18.4,2],[30,2],[39,7],[45,8.8],[54,8.8]];
 const SEG=[];let LEN=0;for(let i=1;i<PATH.length;i++){const[a,b]=[PATH[i-1],PATH[i]],shop=Math.abs(a[1])>12&&Math.abs(b[1])>12,l=shop&&b[0]<0?4:Math.hypot(b[0]-a[0],b[1]-a[1]);SEG.push({a,b,l,s:LEN,shop,out:a[0]>5});LEN+=l;}
 const WALK=1.25,GAPW=4.4,WN=Math.floor(LEN/GAPW);
@@ -56,9 +56,15 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   if(BIG)for(const s of[-1,1]){let x=-52;while(x>-134){const w=8+r()*5,h=7+r()*9;wall(x-w/2,w,h,s,F[r()*3|0]);x-=w;}}
   for(const s of[-1,1])for(const[a,b]of BIG?[[TX,-117.2],[-104.8,WE.T0-.4],[WE.T1+.4,71]]:[[-53,71]])bx(b-a,.16,.24,kerbM,(a+b)/2,.08,s*5.1); // kerbs
   // the end of the street: a cross road, a train bridge over it and the next block behind
-  for(const[z,w,h,k]of[[-15,14,17,1],[-3,10,22,2],[8,12,14,0],[19,11,20,1]]){const g=new THREE.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/10,u.getY(i)*h/10);const o=mesh(g,F[k],82,h/2+3,z);o.rotation.y=W;bx(.5,3.2,w,darkB,82,1.6,z);bx(.8,.4,w,trim,81.8,h+3,z);}
+  for(const[z,w,h,k]of[[-15,14,17,1],[19,11,20,1]]){const g=new THREE.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/10,u.getY(i)*h/10);const o=mesh(g,F[k],82,h/2+3,z);o.rotation.y=W;bx(.5,3.2,w,darkB,82,1.6,z);bx(.8,.4,w,trim,81.8,h+3,z);}
   bx(4,.9,46,trim,72,7.4,0);bx(.2,.7,46,mat(0x3a4250),69.9,8.2,0);for(const z of[-8.5,8.5])bx(1.1,7,1.1,darkB,72,3.5,z);bx(.08,.1,46,neonMat(0xff2fa8,1.6),69.85,7,0);for(let i=0;i<5;i++)bx(.1,1.5,2.6,i===2?glassM:neonMat(0xffd9a8,.9),81.7,1.6,-13+i*7);
-  sign('DOWNTOWN','#8fe6ff',5,.9,69.7,6.2,0,W);
+  sign('FACTORY ROAD','#8fe6ff',5,.9,69.7,6.2,0,W);
+  const clock=(w,x,y,z)=>{const q=countdown(5,w);q.position.set(x,y,z);q.rotation.y=W;scene.add(q);bx(.14,w*.375+.24,w+.24,trim,x+.1,y,z);};clock(5,69.6,4.7,-1);clock(3.7,GX-.2,3.9,-6);
+  // far off, behind everything: something big with its lights on. Nobody says what it is, and everybody out here is walking toward it
+  {const c=document.createElement('canvas');c.width=1024;c.height=768;const x=c.getContext('2d');const g=x.createRadialGradient(512,560,40,512,560,500);g.addColorStop(0,'rgba(255,120,50,.34)');g.addColorStop(1,'rgba(255,120,50,0)');x.fillStyle=g;x.fillRect(0,0,1024,768);x.fillStyle='#07080f';for(const[X,W,H]of[[150,190,330],[330,360,430],[680,210,350]])x.fillRect(X,768-H,W,H);for(let i=0;i<5;i++){x.beginPath();x.moveTo(330+i*72,338);x.lineTo(330+i*72,300);x.lineTo(402+i*72,338);x.fill();}
+    for(const[X,H]of[[215,560],[455,680],[585,640],[790,580]]){x.fillStyle='#07080f';x.beginPath();x.moveTo(X-24,768);x.lineTo(X-15,768-H);x.lineTo(X+15,768-H);x.lineTo(X+24,768);x.fill();x.fillStyle='#ff3a2a';x.beginPath();x.arc(X,768-H+12,7,0,7);x.fill();const s=x.createLinearGradient(X,768-H,X+90,768-H-90);s.addColorStop(0,'rgba(255,170,130,.3)');s.addColorStop(1,'rgba(255,170,130,0)');x.fillStyle=s;for(let k=0;k<4;k++){x.beginPath();x.arc(X+8+k*22,768-H-14-k*16,14+k*9,0,7);x.fill();}}
+    x.fillStyle='#d9853a';for(let j=0;j<22;j++)for(let i=0;i<51;i++){const X=160+i*14,Y=352+j*17,top=X<326||X>688?446:350;if(Y>top&&j%4!==3&&i%9!==8)x.fillRect(X,Y,8,6);}
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=mesh(new THREE.PlaneGeometry(34,25.5),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false}),78,12.4,-1);m.rotation.y=W;m.userData.keep=1;m.name='factory';}
   // Fuzz Tech's orders to the street, between the shop fronts
   scene.add(posters([[1,-49.4,-1],[0,-42.1,-1],[3,-30,-1],[2,-16.5,-1],[5,-7,-1],[6,16.6,-1],[4,24.4,-1],[7,31.4,-1],[0,38.5,-1],[2,-44.6,1],[4,-37.2,1],[7,-27.4,1],[1,-12,1],[3,4.9,1],[5,14.7,1],[0,24.5,1],[6,34.3,1],[1,44,1]].map(([i,x,s])=>[i,x,2,s*12.84,s<0?0:N,2]),.3));
   // shutters, lit shop windows and doors along the pavement
@@ -66,10 +72,10 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   if(BIG)for(const[x,s]of[[-128,1],[-121.5,1],[-121,-1],[-101,1],[-93.4,1],[-89.4,1],[-82.4,1],[-98,-1],[-94.4,-1],[-83,-1],[-70,1],[-65,-1],[-58.6,-1],[-58.4,1]]){bx(3,1.7,.1,glassM,x,1.5,s*12.9);bx(3.2,.12,.3,trim,x,.6,s*12.8);bx(3.3,.1,.8,x%2?cyanN:red,x,2.6,s*12.6);}
   /* ---- the tower door behind him, closed ---- */
   const tower=mat(0x171c28);tower.userData.far=true;bx(.6,14,27,tower,TX,7,0);bx(.3,4.4,5,trim,TX+.4,2.2,0);bx(.2,.12,5.4,cyanN,TX+.6,4.5,0);for(const s of[-1,1])bx(.2,4.4,.12,cyanN,TX+.6,2.2,s*2.7);
-  /* ---- the Fuzz Tech shop, open all night ---- */
+  /* ---- the collection point: they go in with nothing and come out with a box ---- */
   bx(13,3.2,.2,neonMat(0x2a6fd8,.75),5.5,1.6,-12.88);for(let i=0;i<8;i++)bx(.14,3.2,.3,trim,-.9+i*1.83,1.6,-12.78);for(const x of[2.6,8.4]){bx(1.7,2.7,.12,white,x,1.35,-12.72);bx(2.1,.16,.4,cyanN,x,2.84,-12.6);}
   sign('IN','#8fe6ff',1.2,.4,2.6,3.12,-12.35,0);sign('OUT','#8fe6ff',1.2,.4,8.4,3.12,-12.35,0);
-  board(4.2,1.4,5.5,4.4,-12.6,0,(x,w,h)=>{x.fillStyle='#04101f';x.fillRect(0,0,w,h);T(x,'SPECIAL TONIGHT',w/2,48,'bold 34px sans-serif','#8fe6ff');T(x,'BUY A BEAR, GET A BEAR',w/2,102,'bold 36px sans-serif','#fff');T(x,'NO NEED TO WAKE UP',w/2,148,'bold 24px sans-serif','#ff8fd0');});
+  board(4.2,1.4,5.5,4.4,-12.6,0,(x,w,h)=>{x.fillStyle='#04101f';x.fillRect(0,0,w,h);T(x,'COLLECTION POINT 4',w/2,52,'bold 40px sans-serif','#fff');T(x,'TAKE ONE BOX. KEEP WALKING.',w/2,104,'bold 30px sans-serif','#8fe6ff');T(x,'Do not look inside.',w/2,146,'24px sans-serif','#a8b4c4');});
   for(const x of[-.2,11.2])for(let i=0;i<3;i++){sph(.34,.38,.3,mat([0x8a5a3a,0x6f4a34,0xa9774f][i]),x+i*.0,.42+i*.62,-12.25);}
   /* ---- things to hide behind: parked cars, a bus stop, a noodle cart, crates ---- */
   const rb=(w,h,d,k)=>{const q=new THREE.Shape(),a=w/2-k,b=h/2-k;q.absarc(a,b,k,0,E);q.absarc(-a,b,k,E,N);q.absarc(-a,-b,k,N,N*1.5);q.absarc(a,-b,k,N*1.5,N*2);const g=new THREE.ExtrudeGeometry(q,{depth:d-.16,bevelEnabled:true,bevelSize:.08,bevelThickness:.08,bevelSegments:2,curveSegments:4});g.translate(0,0,-(d-.16)/2);const n=g.attributes.position.count,I=[];for(let i=0;i<n;i++)I.push(i);g.setIndex(I);return g;};
@@ -79,6 +85,7 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   crate(-9.4,10.4,1.7,1.05);solid(-4.6,10.8,7.6,2.2,2.1,trim,false);bx(7.7,.14,2.3,mat(0x6a4a2c),-4.6,2.03,10.8);for(const x of[-8.3,-4.6,-.9])for(const z of[9.8,11.8])bx(.09,4.2,.09,chrome,x,2.1,z);for(const z of[9.8,11.8])bx(7.6,.07,.07,chrome,-4.6,4.1,z);bx(7.5,1.9,.06,mat(0x1f2f3a),-4.6,1,9.9);
   // bus stop: two sides and a roof
   solid(-20.6,10.6,.2,2.6,2.4,trim);solid(-15.4,10.6,.2,2.6,2.4,trim);bx(5.6,.14,2.9,trim,-18,2.5,10.6);bx(5.2,1.7,.06,glassM,-18,1.4,11.85);bx(3.6,.12,.6,chrome,-18,.55,11.3);sign('NIGHT BUS: CANCELLED','#ffcf7a',3.4,.45,-18,2.85,9.2,N);
+  board(.9,.66,-16.6,1.55,11.78,N,(x,w,h)=>{x.fillStyle='#d8d2c0';x.fillRect(0,0,w,h);T(x,'PAVEMENT RULES',w/2,h*.2,'bold 44px sans-serif','#16243a');['1. Walk softly.','2. No singing.','3. No rabbits.'].forEach((t,i)=>T(x,t,w/2,h*(.44+i*.2),'40px sans-serif','#16243a'));});
   // noodle cart
   solid(-22.6,-9.4,3.2,1.6,1.4,mat(0x7a2c22));bx(3.6,.1,2.2,red,-22.6,2.7,-9.3);for(const s of[-1,1])bx(.08,1.4,.08,chrome,-22.6+s*1.5,2,-8.5);bx(2.8,.1,.06,white,-22.6,2.5,-8.4);sign('NOODLES','#ffe0a0',2.4,.6,-22.6,3.15,-8.3,0);
   solid(-41.8,-10.6,3,1.5,1.35,mat(0x2f4438));bx(3.1,.1,1.6,trim,-41.8,1.4,-10.6);
@@ -127,7 +134,7 @@ for(const s of[-1,1]){const q=mesh(new THREE.PlaneGeometry(1.9,.515),new THREE.M
   const inst=(g,n,m)=>{const q=new THREE.InstancedMesh(g,m,n);q.frustumCulled=false;scene.add(q);return q;},pj=()=>new THREE.MeshLambertMaterial({map:stripe}),pl=()=>new THREE.MeshLambertMaterial({color:0xffffff});
   const P={body:inst(G.body,WN,pj()),arm:inst(G.arm,WN*2,pj()),leg:inst(G.leg,WN*2,pj()),head:inst(G.head,WN,pl()),nose:inst(G.nose,WN,pl()),ear:inst(G.ear,WN*2,pl()),slip:inst(G.slip,WN*2,pl()),cap:inst(G.cap,WN,pj()),pom:inst(G.pom,WN,pl()),lid:inst(G.lid,WN*2,pl()),pack:inst(G.pack,WN,pl()),bow:inst(G.bow,WN,pl())};
   const FUR=[0x9a8f86,0xc9a27a,0x6b6f7c,0xd8cfc2,0x8a5f46,0x4f4a52,0xb98352],PJ=[0x86a8e0,0xe0a0b4,0x9ad0b0,0xe0cf90,0xb8a0e0,0xe8e4da],C=new THREE.Color();
-  const who=[];for(let i=0;i<WN;i++){const f=FUR[i*5%7],p=PJ[i*7%6],ears=i%3;who.push({k:.86+r()*.26,ph:r()*6,ears,ox:0,oz:0,x:0,z:0,h:0});for(const n of['body','cap'])P[n].setColorAt(i,C.set(p));for(const n of['arm','leg'])for(const j of[0,1])P[n].setColorAt(i*2+j,C.set(p));P.head.setColorAt(i,C.set(f));P.nose.setColorAt(i,C.set(f).lerp(new THREE.Color(0xffffff),.45));for(const j of[0,1]){P.ear.setColorAt(i*2+j,C.set(f));P.slip.setColorAt(i*2+j,C.set(0xd8d2c8));P.lid.setColorAt(i*2+j,C.set(0x120d10));}P.pom.setColorAt(i,C.set(0xf0ece4));P.pack.setColorAt(i,C.set(0x2f6fd0));P.bow.setColorAt(i,C.set(0xffd070));}
+  const who=[];for(let i=0;i<WN;i++){const f=FUR[i*5%7],p=PJ[i*7%6],ears=i%3;who.push({k:.86+r()*.26,ph:r()*.35,ears,ox:0,oz:0,x:0,z:0,h:0});for(const n of['body','cap'])P[n].setColorAt(i,C.set(p));for(const n of['arm','leg'])for(const j of[0,1])P[n].setColorAt(i*2+j,C.set(p));P.head.setColorAt(i,C.set(f));P.nose.setColorAt(i,C.set(f).lerp(new THREE.Color(0xffffff),.45));for(const j of[0,1]){P.ear.setColorAt(i*2+j,C.set(f));P.slip.setColorAt(i*2+j,C.set(0xd8d2c8));P.lid.setColorAt(i*2+j,C.set(0x120d10));}P.pom.setColorAt(i,C.set(0xf0ece4));P.pack.setColorAt(i,C.set(0xb4ac9c));P.bow.setColorAt(i,C.set(0xb8281c));}
   const A=new THREE.Matrix4(),B=new THREE.Matrix4(),Q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s1=new THREE.Vector3();
   const put=(q,i,x,y,z,rx,ry,rz,sx=1,sy=sx,sz=sx)=>{B.compose(v.set(x,y,z),Q.setFromEuler(e.set(rx,ry,rz)),s1.set(sx,sy,sz));q.setMatrixAt(i,B.premultiply(A));};
   const R=new THREE.Matrix4(),lampAt=[0,1];
@@ -161,7 +168,7 @@ for(const s of[-1,1]){const q=mesh(new THREE.PlaneGeometry(1.9,.515),new THREE.M
 }
 export function play(a){
   const{fox,bears,solids,sfx,lullaby,toast,chat,say,setObj,win,doze:el,armL,armR,room,LINES,THREE,sph,mesh,mat,noRoom}=a,who=room.who;
-  Object.assign(LINES,{walk:['One for each room.','He seems nice.','I need a bigger bear.','Is it open?','We hold you close.','Five more minutes.','Where are my shoes?'],pass:['Good. Keep walking.','Sleep well.','This one is doing it right.'],bump:['Mmf.','Sorry, Mom.','I have a coupon.']});
+  Object.assign(LINES,{walk:['Five more minutes.','Where are my shoes?'],pass:['Good. Keep walking.','Sleep well.','This one is doing it right.'],bump:['Mmf.','Sorry, Mom.']});
   // guards' earmuffs, borrowed
   {const y=mat(0xffb020);for(const s of[-1,1])sph(.07,.13,.13,y,s*.29,.05,0,fox.head);mesh(new THREE.TorusGeometry(.3,.026,6,16,N),mat(0x20242e),0,.07,0,fox.head);}
   LINES.door=['It\u2019s stuck.','Hello?','Mmf.','Who locked this?'];
@@ -207,7 +214,7 @@ export function play(a){
       // the lane reads who is asleep
       has(lane,!V.open&&!V.hid&&!(!solids.includes(lane)&&Math.abs(fox.x-GX)<.75&&fox.z>GAP[0]&&fox.z<GAP[1]));
       const sp=Math.hypot(fox.vx,fox.vz);if((bump-=dt)<0&&sp>3.4&&d<1){bump=3;const w=who.find(w=>!w.hide&&Math.hypot(w.x-fox.x,w.z-fox.z)<1.1);if(w)say(Object.assign(w,{state:'walk'}),'bump',1.6);}
-      if((murmur-=dt)<0){murmur=5+Math.random()*5;const b=V.hid&&bears.find(g=>g.state==='patrol'&&Math.hypot(g.x-fox.x,g.z-fox.z)<5);if(b)say(b,'pass',2.2);else{const w=who.filter(w=>!w.hide&&Math.hypot(w.x-fox.x,w.z-fox.z)<9);if(w.length)say(Object.assign(w[Math.random()*w.length|0],{state:'walk'}),'walk',2.4);}}
+      if((murmur-=dt)<0){murmur=13+Math.random()*9;const b=V.hid&&bears.find(g=>g.state==='patrol'&&Math.hypot(g.x-fox.x,g.z-fox.z)<5);if(b)say(b,'pass',2.2);else{const w=who.filter(w=>!w.hide&&Math.hypot(w.x-fox.x,w.z-fox.z)<9);if(w.length)say(Object.assign(w[Math.random()*w.length|0],{state:'walk'}),'walk',2.4);}}
       if(!gateSaid&&fox.x>GX-9&&fox.x<GX&&!V.open){gateSaid=true;chat('w3');}
       if(pull>=0){if(beside(pull)){k+=dt/1.8;if(k>=1){const p=pull;V.box[p]=true;pull=-1;sfx('unlock');a.sparks(BOX[p].x,2,fox.z,14);a.fx({shake:.25});if(p===3)a.show('crane',[{p:[-72.4,4.6,7.4],l:[-64,2.6,0],s:1.9,do(){WG.start();sfx('door');toast('THE CRANE IS RUNNING');}}]);else if(p===2){V.sc=.001;sfx('down');wake();a.dropAim();fox.vx=fox.vz=0;for(const g of bears)a.release(g);a.endChat();}else{V.step++;const n=V.step,at={p:[GX-8,3.7,6.2],l:[GX,2,1.4]};a.show('fuse'+n,[{...at,s:n===2?1.5:1.2,do(){V.lamps=n;sfx('down');if(n===2){V.open=true;for(const s of[...bars,lane])has(s,false);toast('THE GATE IS DEAD');chat('w4');}else toast('FUSE 1 OF 2');}}]);}}}else pull=-1;}
       const h=fox.x<-52?'':V.open?'GATE OPEN':'FUSES '+V.step+' OF 2';if(h!==hud)a.hud(hud=h);},

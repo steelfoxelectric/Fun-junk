@@ -4,7 +4,7 @@
 // Then the elevator lobby, where the last stand is. Every stretch is a checkpoint. Add ?room to the address for the showroom alone, as it was.
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK} from './props.js';
-import {posters} from './signs.js';
+import {posters,countdown} from './signs.js';
 import {makeTurret} from './turret.js';
 import {D} from './hard.js';
 const N=Math.PI,E=N/2;
@@ -74,7 +74,7 @@ export function makeWings(o){
     pk.add(PAINT,S,skin[n%4],x+.05,.98,s*6.25,0,0,0,.24,.22,.26);pk.add(PAINT,S,hair[(n*3)%4],x+.05,1.03,s*6.38,0,0,0,.27,.24,.24);for(const q of[-1,1])pk.add(PAINT,S,0x3aa0ff,x+.05+q*.25,.98,s*6.24,0,0,0,.07,.12,.12);
     pk.add(DARK,S,COL[n%5],x,.78,s*5.2,0,0,0,.62,.36,1.1);pk.box(DARK,1.84,.1,2.1,COL[n%5],x,.75,s*4.9);headK(pk,x-.5,1.1,s*5.75,.42,0x8a5a3a);
     box(P,cold,.5,.3,.05,x,2,s*6.93);pk.box(DARK,.62,.42,.06,0x11151c,x,2,s*6.97);}
-  const face=plate(P,3.6,1.5,34,4.2,-PW+.05,0,'11 OF 12 DID NOT WAKE','Number 7 opened one eye. It has been noted.','#07131f','#9fe0ff');plate(P,3.6,1.5,34,4.6,PW-.05,N,'TONIGHT: 3 DAYS TO GO','Then everyone sleeps at home.','#07131f','#9fe0ff');
+  const face=plate(P,3.6,1.5,34,4.2,-PW+.05,0,'11 OF 12 DID NOT WAKE','Number 7 opened one eye. It has been noted.','#07131f','#9fe0ff');{const q=countdown(3,4);q.position.set(34,4.6,PW-.05);q.rotation.y=N;P.add(q);const h=countdown(3,3.8);h.position.set(-53,TOP[0]-1.25,0);h.rotation.y=-E;W.add(h);over.push([h,-53]);for(const z of[-1.7,1.7])lk.box(METAL,.05,.6,.05,brass,-52.95,TOP[0]-.4,z);}
   const spk=SPK.map((x,i)=>{const sl=block(x-.55,x+.55,-.55,.55,2.4),k=new Kit(),g=new THREE.Group();k.box(PAINT,1,2.3,1,0x2a3038,0,1.15,0);k.box(METAL,1.12,.1,1.12,brass,0,2.34,0);k.box(DARK,1.2,.14,1.2,0x11151c,0,.07,0);for(let q=0;q<4;q++)for(const y of[.75,1.6]){const a=q*E;k.add(METAL,new THREE.TorusGeometry(.32,.05,6,18),0xaeb8c4,Math.sin(a)*.52,y,Math.cos(a)*.52,0,a,0);k.add(DARK,S,0x0a0c10,Math.sin(a)*.47,y,Math.cos(a)*.47,0,0,0,.24,.24,.24);}k.build(g);g.position.x=x;P.add(g);
     const wm=glow(0x6fb8ff,.8),w=add(new THREE.RingGeometry(.9,1,56).rotateX(-E),wm,P,x,.09,0),wall=add(new THREE.CylinderGeometry(1,1,.34,56,1,true),glow(0x4f9cff,.4),P,x,.18,0);return{x,g,w,wm,wall,on:true,o:i*.8,sl};});
   // the door to the lobby and its lever
