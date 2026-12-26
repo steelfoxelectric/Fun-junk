@@ -180,7 +180,7 @@ Finishing the door shows **Level Complete** (route used, time, grenades thrown, 
 1. Low laser (jump), four tall beams that blink (wait), two scanners that roll along the floor (jump), two fans that blow him back (shelter behind the two crates, move in the calm).
 2. The rifle on its own, with two door guards to try it on. One chip takes both and opens the door. Out of chips with the door still shut: the case has one more. A grenade works too.
 3. Office: the map table is caged. Two switches (behind the server racks, up on the gallery), each held 1.6 s. The office bears do not move until the door opens.
-4. After the plans, the packing floor (rebuilt Dec 25: it was belts, three presses, dropping doors, a scanner and the sentry all at once, on a timer). Now one idea at a time, and each one is a step in making a bear. **Sealing:** one belt, one stamp, stock stacked wall to wall, so everybody goes under it, him and the squad. Past it there is a panel; standing there the camera turns round to face the line and the stamp waits for USE. It only flattens who is under it as it lands (`wings.js`, `press`). Or he ignores them, holds the red switch 1.3 s and leaves; the shipping door comes down again behind him. **Eye test:** the sentry, box to box, with what the bears already out there can see on the walls. **Loading bay.**
+4. After the plans, the packing floor. One idea at a time, and each one is a step in making a bear. **The box press** (was "the stamp"; the owner didn't know what that was): trays with a small bear in each ride a 14 m belt, the press comes down, sealed boxes come out. A two-second look at it when he walks in shows exactly that. There is 9 m of open floor before the belt, floor on both sides of it, and the belt never carries him until he has stepped over the yellow line himself. Stock is stacked wall to wall at the press, so everybody goes under it, him and the squad. Past it there is a panel, on only while there is somebody left to box: the camera turns round to face the line and the press waits for USE. Or he ignores them, holds the red switch 1.3 s and leaves; the shipping door comes down again behind him. **Eye test:** the sentry, box to box, with what the bears already out there can see on the walls. **Loading bay.**
 - The sentry here is stricter than the one in the alley: it aims ahead of a running Fox (`lead`), fires sooner (`aim`) and gives up sooner behind cover (`forget`). Measured: running past costs one or more, crate to crate about none. If the crates move, measure again: the one nearest the sentry has to be tall.
 - Dying keeps the bears already dealt with, the switches and at least two chips.
 
@@ -242,7 +242,7 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 - The Founder is a name nobody has met. Always "the Founder" and "they" until the last chapter. No hints about who it is in the files, the signs or the lines until the owner says so.
 - Everybody plays it straight. Sad or eerie first, funny second. Personal touches live in the background and never drive the plot (would a stranger enjoy it?).
 - **Signs** (`signs.js`, one shared picture): SILENCE IS COMPLIANCE, INDOOR VOICES ONLY, QUIET HOURS ARE NOW 24 HOURS, REPORT ALL NOISE, HE HEARS EVERYTHING. One small "No rabbits", on the bus stop in Chapter 5. That is the only one.
-- **The countdown** (`countdown(chapter, width)` in signs.js): "QUIET BEGINS IN 71:53:40". One night, so each chapter starts a little lower (`LEFT`), and it runs for real. Low enough on the wall that a phone's goal box doesn't cover it.
+- **Company notices** (`notice(chapter, width)` in signs.js): wide signs in the posters' colours, each line used once in the whole game. They replaced a running "QUIET BEGINS IN" clock on Dec 26: the owner felt timed by it and likes the propaganda better. **Nothing on a wall may tick down unless the player really is being timed.**
 - **Chapter 5:** the sleepwalkers march in step, one way. They go into Collection Point 4 with nothing and come out with a box. The end of the street is Factory Road, and the factory is lit up behind it. Nobody explains any of it.
 - Open: who the Founder is, Chapters 6 and 7 (next to build, in that order), the changed voice lines (listed for the owner, not in the game). Build everything first, then record once (owner, Dec 26).
 
@@ -255,10 +255,11 @@ Between Chapters 4 and 5 you play Volt for the first time. About a minute of pla
 - Health is the difficulty setting's, the same as Fox's. Stars: got down, landed on the pad, no damage. Her lines are words on screen until they are recorded.
 
 ## Rules for a level (Dec 25, the owner's words: "a thoughtful game with strategy", not "a lot of stuff thrown together")
+- **Room to stop.** Before anything that can hurt him there is at least 6 m of plain floor where he can stand still, see it work, and choose when to go. Nothing may carry or push him into it. (Dec 26: Chapter 2's lasers and belt felt cramped, so the corridor is 18 m longer and wider and the packing floor 11 m longer.)
 - Every danger is something that place would really have, doing its own job. If you can't say what Fuzz Tech uses it for, it doesn't go in.
 - Fuzz Tech makes bears that watch you and then control you. A room should show one or the other.
 - One danger at a time, then a place to stand and think. Two together only if using one against the other is the point.
-- He should be able to turn the place against them (the stamp, the breaker, the box you wired).
+- He should be able to turn the place against them (the box press, the breaker, the box you wired).
 - Nothing between the camera and Fox. `see.js` in the test folder walks a chapter and lists what blocks him; anything over a doorway goes in `WAYTOP` (squad.js) or a wing's `over` list.
 
 ## Chapter 4: The Control Room (built Dec 23)

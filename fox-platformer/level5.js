@@ -1,7 +1,7 @@
 // CYBERFOX Chapter 5: the first street outside. A long road full of sleepwalkers, a gate, and Fox's truck at the far end. The shared game is in squad.js.
 import {parkedCars,wagon,WAGON,breakerBox} from './props.js';
 import {makeWagon,makeDriver,parkSign} from './things.js';
-import {posters,countdown} from './signs.js';
+import {posters,notice} from './signs.js';
 import {makeCrowd} from './crowd.js';
 import {makeRyker} from './ryker.js';
 import * as WE from './wings5.js';
@@ -59,7 +59,7 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   for(const[z,w,h,k]of[[-15,14,17,1],[19,11,20,1]]){const g=new THREE.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/10,u.getY(i)*h/10);const o=mesh(g,F[k],82,h/2+3,z);o.rotation.y=W;bx(.5,3.2,w,darkB,82,1.6,z);bx(.8,.4,w,trim,81.8,h+3,z);}
   bx(4,.9,46,trim,72,7.4,0);bx(.2,.7,46,mat(0x3a4250),69.9,8.2,0);for(const z of[-8.5,8.5])bx(1.1,7,1.1,darkB,72,3.5,z);bx(.08,.1,46,neonMat(0xff2fa8,1.6),69.85,7,0);for(let i=0;i<5;i++)bx(.1,1.5,2.6,i===2?glassM:neonMat(0xffd9a8,.9),81.7,1.6,-13+i*7);
   sign('FACTORY ROAD','#8fe6ff',5,.9,69.7,6.2,0,W);
-  const clock=(w,x,y,z)=>{const q=countdown(5,w);q.position.set(x,y,z);q.rotation.y=W;scene.add(q);bx(.14,w*.375+.24,w+.24,trim,x+.1,y,z);};clock(5,69.6,4.7,-1);clock(3.7,GX-.2,3.9,-6);
+  const clock=(w,x,y,z)=>{const q=notice(5,w);q.position.set(x,y,z);q.rotation.y=W;scene.add(q);bx(.14,w*.375+.24,w+.24,trim,x+.1,y,z);};clock(5,69.6,4.7,-1);clock(3.7,GX-.2,3.9,-6);
   // far off, behind everything: something big with its lights on. Nobody says what it is, and everybody out here is walking toward it
   {const c=document.createElement('canvas');c.width=1024;c.height=768;const x=c.getContext('2d');const g=x.createRadialGradient(512,560,40,512,560,500);g.addColorStop(0,'rgba(255,120,50,.34)');g.addColorStop(1,'rgba(255,120,50,0)');x.fillStyle=g;x.fillRect(0,0,1024,768);x.fillStyle='#07080f';for(const[X,W,H]of[[150,190,330],[330,360,430],[680,210,350]])x.fillRect(X,768-H,W,H);for(let i=0;i<5;i++){x.beginPath();x.moveTo(330+i*72,338);x.lineTo(330+i*72,300);x.lineTo(402+i*72,338);x.fill();}
     for(const[X,H]of[[215,560],[455,680],[585,640],[790,580]]){x.fillStyle='#07080f';x.beginPath();x.moveTo(X-24,768);x.lineTo(X-15,768-H);x.lineTo(X+15,768-H);x.lineTo(X+24,768);x.fill();x.fillStyle='#ff3a2a';x.beginPath();x.arc(X,768-H+12,7,0,7);x.fill();const s=x.createLinearGradient(X,768-H,X+90,768-H-90);s.addColorStop(0,'rgba(255,170,130,.3)');s.addColorStop(1,'rgba(255,170,130,0)');x.fillStyle=s;for(let k=0;k<4;k++){x.beginPath();x.arc(X+8+k*22,768-H-14-k*16,14+k*9,0,7);x.fill();}}

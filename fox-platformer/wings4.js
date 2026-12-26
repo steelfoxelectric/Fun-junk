@@ -4,7 +4,7 @@
 // Then back inside, both doors shut, and Number One drops (level4.js). Every stretch is a checkpoint. Add ?control to the address for the room alone, as it was.
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK} from './props.js';
-import {posters,countdown} from './signs.js';
+import {posters,notice} from './signs.js';
 import {D} from './hard.js';
 const N=Math.PI,E=N/2;
 export const X0=-75,X1=62.6,HW=5,GW=4.2,ROOMCP=3;                 // west end, east end, half widths of the hall and the gantry
@@ -49,7 +49,7 @@ export function makeWings(o){
   for(const s of[-1,1]){bk.box(DARK,.1,1.1,10.5,lac,DW+.24,.55,s*6.9);bk.box(METAL,.14,.07,10.5,brass,DW+.26,1.13,s*6.9);}
   W.add(posters([[5,-72.6,2.9,-HW+.13,0,2.2],[3,-57.2,3,-HW+.13,0,2.2],[1,-57.2,3,HW-.13,N,2.2],[0,-26.5,3,HW-.13,N,2.4]],.32));
   const hang=(x,a,b)=>{over.push([plate(W,4.4,1.25,x,TOP-1.15,0,-E,a,b),x]);for(const z of[-1.8,1.8])lk.box(METAL,.05,.6,.05,brass,x+.05,TOP-.4,z);};
-  {const h=countdown(4,3.6);h.position.set(-49.4,TOP-1.2,0);h.rotation.y=-E;W.add(h);over.push([h,-49.4]);for(const z of[-1.6,1.6])lk.box(METAL,.05,.6,.05,brass,-49.35,TOP-.4,z);}hang(-70,'PRODUCT TESTING','Testing is voluntary. You have volunteered.');hang(-56.4,'EMPLOYEE SCAN','Staff may pass through the gap.');hang(-42.2,'LIVE TRIAL','Earmuffs must be worn at all times.');
+  {const h=notice(4,3.6);h.position.set(-49.4,TOP-1.2,0);h.rotation.y=-E;W.add(h);over.push([h,-49.4]);for(const z of[-1.6,1.6])lk.box(METAL,.05,.6,.05,brass,-49.35,TOP-.4,z);}hang(-70,'PRODUCT TESTING','Testing is voluntary. You have volunteered.');hang(-56.4,'EMPLOYEE SCAN','Staff may pass through the gap.');hang(-42.2,'LIVE TRIAL','Earmuffs must be worn at all times.');
   /* ---- inspector arms: a white head with one eye on the end of a robot arm ---- */
   const ticks=TICK.map(([x,w,off])=>{for(const s of[-1,1]){block(x-.55,x+.55,s<0?-HW:3,s<0?-3:HW,9);lk.box(PAINT,1.1,TOP,2,0x6e7a8a,x,TOP/2,s*4);lk.box(DARK,1.14,.5,2.04,0x14161c,x,.25,s*4);for(let i=0;i<4;i++)lk.box(DARK,.03,.2,.34,0xc8921c,x-.58,.25,s*(3.25+i*.5));lk.box(DARK,.04,1.5,1.1,0x101826,x-.55,2.1,s*4);box(W,pale,.03,.05,.9,x-.58,2.7,s*4);box(W,pale,.03,.05,.6,x-.58,2.5,s*4.15);}
     const hd=new THREE.Group(),hk=new Kit();W.add(hd);hk.box(PAINT,1.1,.8,6.8,0x6e7a8a,x,TOP-.4,0);hk.box(DARK,1.2,.12,6.8,0x14161c,x,TOP-.82,0);hk.build(hd);over.push([hd,x]);

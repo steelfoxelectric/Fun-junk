@@ -1,7 +1,7 @@
 // CYBERFOX Chapter 4: the control room, top of Fuzz Tech Tower. The room, the drowsy song, the three switches and Number One, the first bear.
 // Movement, camera, rifle and the ordinary bears are in squad.js; everything special to this chapter is here.
 import {D} from './hard.js';
-import {countdown} from './signs.js';
+import {notice} from './signs.js';
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const ID=4,TITLE='THE CONTROL ROOM',BLURB='Chapter 4. Whatever you do, stay awake.',CALL=['g1','xp','cust','xh','g2','g3','g4','xw','xv'],GOAL='Stopped the lullaby',INTRO=['o1','o2'];
 export const WINGS=!/[?&]control\b/.test(location.search); // product testing in, the roof out: wings4.js
@@ -44,7 +44,7 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
   if(!WINGS){bx(.5,.45,25,frame,-20.3,.22,0);bx(.2,.12,25,frame,-20.3,4.6,0);bx(.5,.6,25,frame,-20.3,7.7,0);bx(.52,.05,25,brass,-20.3,.47,0);for(let i=0;i<6;i++)bx(.3,8,.16,frame,-20.3,4,-12+i*4.8);}
   // wall of sleeping customers: what the song is for
   for(const s of[-1,1])board(5,2,0,4.6,s*11.78,s<0?0:N,(x,w,h)=>{x.fillStyle='#04101f';x.fillRect(0,0,w,h);T(x,'BEARS PLAYING: 1,100',w/2,42,'bold 34px sans-serif','#8fe6ff');for(let i=0;i<8;i++)for(let j=0;j<3;j++){const X=70+i*(w-140)/7,Y=88+j*62;x.fillStyle='#0d2a4c';x.fillRect(X-36,Y-26,72,50);x.fillStyle=(i*3+j)%7?'#5cc0ff':'#ffd070';x.beginPath();x.arc(X-10,Y+2,12,0,7);x.fill();T(x,'z',X+14,Y-2,'bold 20px sans-serif','#cfeaff');}T(x,'99.2% QUIET',w/2,h-14,'bold 28px sans-serif','#ff8fd0');},700);
-  for(const s of[-1,1]){const q=countdown(4,3.4);q.position.set(-9.5,5.2,s*11.78);q.rotation.y=s<0?0:Math.PI;scene.add(q);}
+  for(const s of[-1,1]){const q=notice(4,3.4);q.position.set(-9.5,5.2,s*11.78);q.rotation.y=s<0?0:Math.PI;scene.add(q);}
   // control desks along the walls
   const desk=(x,z,w,ry)=>{const s=Math.abs(ry)===E;solid(x,z,s?1:w,s?w:1,.9,dark);for(let i=0;i<w/1.1-1;i++){const o=(i+.5)*1.1-w/2+.3;bx(s?.06:.7,.4,s?.7:.06,neonMat([0x35d6ff,0xff3fae,0x40ff90][i%3],1.1),s?x:x+o,1.15,s?z+o:z);}};
   desk(-4.6,-11.2,4,0);desk(4.6,-11.2,4,0);desk(-4.6,11.2,3.4,0);desk(18.9,-5.4,5,E);

@@ -2,7 +2,7 @@
 // Looks only. The things you bump into are in index.html and rooftop.js; whatever they mark `userData.flat` is hidden here and drawn properly instead (add ?plain to see the originals).
 import * as THREE from 'three';
 import {neonEnv} from './cast.js';
-import {posters,watcher,countdown} from './signs.js';
+import {posters,watcher,notice} from './signs.js';
 import {Kit,METAL,DARK,PAINT,GLASS} from './props.js';
 const E=Math.PI/2,N=Math.PI;
 let seed=23;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;},rr=(a,b)=>a+(b-a)*rnd();
@@ -177,7 +177,7 @@ export function dressAlley({scene,own,renderer,U,bulbs,wireBear,noRefl,camera,so
   const hang=hung.map(([i,x])=>{const g=new THREE.Group(),K=new Kit();laneG.add(g);g.add(posters([[i,x-.07,5.15,4.62,-E,2.1]],.5));K.box(DARK,.12,2.22,1.52,0x14161c,x,5.15,4.62);for(const y of[4.4,5.9])K.box(METAL,.06,.06,.3,0x4a545c,x,y,5.42);K.box(METAL,.2,.05,1.52,0x4a545c,x-.03,6.28,4.62);K.build(g);return[g,x];});
   own.add(posters([[2,-9.6,2.2,-11.93,0,2.1],[0,7.4,2.3,-11.93,0,2.2],[1,-16.4,2.2,-11.93,0,2.1],[5,-20.13,2.2,-8.6,E,2.1],[3,-20.13,2.2,9.2,E,2.1],[7,4.95,2.1,11.93,N,2],[4,-17,2.1,11.93,N,2],[6,16.6,2.2,11.93,N,2.1],[0,14.4,2.3,-11.93,0,2.2]],.26));
   const eyes=watcher(3.5,1.97);eyes.g.position.set(LANE_IN.shut-.34,5.75,3);eyes.g.rotation.y=-E;top.add(eyes.g);
-  const clock=(p,w,x,y,z)=>{const q=countdown(1,w);q.position.set(x,y,z);q.rotation.y=-E;p.add(q);const b=new THREE.Mesh(new THREE.BoxGeometry(.1,w*.375+.2,w+.2),new THREE.MeshLambertMaterial({color:0x2a3038}));b.position.set(x+.07,y,z);p.add(b);};clock(top,3,LANE_IN.gate-.2,4.35,3);clock(own,3.6,19.6,4.6,.6);
+  const clock=(p,w,x,y,z)=>{const q=notice(1,w);q.position.set(x,y,z);q.rotation.y=-E;p.add(q);const b=new THREE.Mesh(new THREE.BoxGeometry(.1,w*.375+.2,w+.2),new THREE.MeshLambertMaterial({color:0x2a3038}));b.position.set(x+.07,y,z);p.add(b);};clock(top,3,LANE_IN.gate-.2,4.35,3);clock(own,3.6,19.6,4.6,.6);
   // lamps that still work
   const lampM=new THREE.MeshBasicMaterial({color:0xffc27a});lampM.userData.c=new THREE.Color(0xffb866).multiplyScalar(2.2);bulbs.push(lampM);for(const x of[-23,-37,-57.5,-76.5,-89.5,-109,-124,-139.5,-153.2,-168.4]){K.box(METAL,.06,.06,.7,0x2a3038,x,4.62,.75);K.add(METAL,new THREE.ConeGeometry(1,1,14,1,true),0x39424c,x,4.5,1.05,0,0,0,.3,.24,.3);const q=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),lampM);q.position.set(x,4.4,1.05);laneG.add(q);}
   L.build(laneG);K.build(laneG);for(const q of near)q.k.build(q.g);const cp=camera.position;
