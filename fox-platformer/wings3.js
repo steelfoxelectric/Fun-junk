@@ -97,7 +97,7 @@ export function makeWings(o){
   const front=q=>-HW-1+TV*((pt+q.off)%TP); // the engine's nose, along its own way
   const wave=q=>{const k=(wt+q.o)%WP;return k*WV+.6;};
   function reset(full){hold=false;hk=0;pt=0;wt=0;js=0;onBed=-1;if(full){cp=0;gateOpen=false;sentry.repair();for(const q of spk){q.on=true;}}if(cp<6)gateOpen=false;gk=gateOpen?1:0;outOpen=o.locks()===3&&cp>=5;outK=outOpen?1:0;put(gateS,!gateOpen);put(outS,!outOpen);if(sentry.alive)sentry.sleep();}
-  function checkpoint(){for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&fox.y<.3&&(i<5||outOpen)){cp=i;toast('CHECKPOINT');sfx('ding',.6);return;}}
+  function checkpoint(){for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&fox.y<.3&&(i<5||outOpen)){cp=i;toast('CHECKPOINT');return;}}
   const nearLever=()=>!gateOpen&&fox.x<GATE&&Math.hypot(fox.x-LEVER[0],fox.z-LEVER[1])<1.7;
   function update(dt){const f=fox,on=song(),lift=o.lift();pt+=dt;checkpoint();js=on?0:js+dt;if(on)wt+=dt;
     if(outOpen)outK=Math.min(1,outK+dt/1.1);if(gateOpen)gk=Math.min(1,gk+dt/1.1);

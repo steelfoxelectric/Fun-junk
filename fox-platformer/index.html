@@ -196,7 +196,7 @@ const dropBeam=mesh(beamG,softBeam(new THREE.MeshBasicMaterial({color:0xffc84a,v
 /* Every obstacle in the lane is a checkpoint: run out of health and you start again after the last one you got past, with full health.
    What you have already switched off stays off. [x of the line you cross, z you start from] */
 const CPS=[[IN.start,3],[IN.fence+1.6,3],[IN.truck+3.2,3],[IN.steam[2].x+2.2,3],[IN.water.x1+1.2,3],[IN.shut+1.6,3],[IN.gate+1.4,3],[-43.8,3]];let cp=0;
-function checkpoint(){let n=cp;while(n<CPS.length-1&&fox.x>=CPS[n+1][0])n++;if(n!==cp&&fox.grounded&&fox.y<.3){cp=n;toast('CHECKPOINT');sfx('ding',.5);}}
+function checkpoint(){let n=cp;while(n<CPS.length-1&&fox.x>=CPS[n+1][0])n++;if(n!==cp&&fox.grounded&&fox.y<.3){cp=n;toast('CHECKPOINT');}}
 function laneBack(){glance=0;WEST.reset(false);}
 function laneReset(){cp=0;OPEN.reset(true);glance=0;WEST.reset(true);for(const b of laneBox)b.cut=false;gateK=0;dropY=IN.hang;dropV=0;dropped=false;for(const s of[gateS,dropS]){const i=solids.indexOf(s);if(i>=0)solids.splice(i,1);}solids.push(gateS);}
 const nearLane=()=>fox.x>-21||fox.y>1?-1:laneBox.findIndex(b=>!b.cut&&Math.hypot(fox.x-b.x,fox.z-b.z)<(b===laneBox[0]?2.4:1.8));

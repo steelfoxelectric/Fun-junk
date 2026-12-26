@@ -96,7 +96,7 @@ export function makeWings(o){
   function reset(full){hold=-1;hk=0;away=false;endK=0;t=0;pt=0;if(full){cp=0;keys=[false,false];inOpen=outOpen=false;sentry.repair();}
     if(cp<4){inOpen=false;}inK=inOpen?1:0;if(cp<5)outOpen=false;put(inS,!inOpen);put(outS,!outOpen);if(sentry.alive)sentry.sleep();
     for(const q of press){q.k=1.5;q.y=3.3;}for(const g of gates){g.lift=0;g.y=0;put(g.s,true);}}
-  function checkpoint(){for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&(i<5||o.plans())){cp=i;toast('CHECKPOINT');sfx('ding',.6);return;}}
+  function checkpoint(){for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&(i<5||o.plans())){cp=i;toast('CHECKPOINT');return;}}
   const nearLever=()=>gates.findIndex(g=>g.y<.1&&!g.lift&&Math.abs(fox.x-g.x+1)<1.7&&Math.abs(fox.z-5.9)<2),nearKey=()=>KEYS.findIndex(([x,z,y],i)=>!keys[i]&&Math.hypot(fox.x-x,fox.z-z)<2&&Math.abs(fox.y-y)<.9),nearEnd=()=>fox.x>X1-4.6&&Math.abs(fox.z)<3.2;
   function update(dt){t+=dt;if(o.power())pt+=dt;checkpoint();const live=o.power(),f=fox,hit=f.inv<=0&&!o.away();
     if(inOpen)inK=Math.min(1,inK+dt/1.1);if(away)endK=Math.min(1,endK+dt/1.1);

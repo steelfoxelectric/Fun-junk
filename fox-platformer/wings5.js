@@ -92,7 +92,7 @@ export function makeWest({scene,solids,trim}){
     reset(keep){if(!keep){cp=0;t=0;for(const q of drones){q.on=true;q.down=0;}}for(const q of drones){q.mode='scan';q.see=q.lock=q.lost=0;q.rest=.8;[q.x,q.z]=path(q,0);}const c=o.V.box[3];ck=c?1:0;ct=0;has(palS,!!c);palS.z0=-1.2;palS.z1=1.2;},
     start(){ck=.001;ct=0;},
     update(dt){t+=dt;const f=o.fox,V=o.V,busy=o.busy();
-      if(!busy)for(let i=CP.length-1;i>cp;i--)if(f.x>CP[i][0]&&f.grounded&&f.y<.3&&f.x<21){cp=i;o.toast('CHECKPOINT');o.sfx('ding',.6);break;}
+      if(!busy)for(let i=CP.length-1;i>cp;i--)if(f.x>CP[i][0]&&f.grounded&&f.y<.3&&f.x<21){cp=i;o.toast('CHECKPOINT');break;}
       // the road
       for(const q of lanes){const a=vansAt(q);q.red=a[2]?1:0;q.vans.forEach((v,j)=>{const was=v.z;v.z=a[j];if(was===99&&v.z!==99&&Math.abs(f.x-q.x)<9)o.sfx('stomp',.14);if(v.z!==99&&!busy&&f.inv<=0&&Math.abs(f.x-q.x)<1.38&&Math.abs(f.z-v.z)<VL/2+.3&&f.y<2.3)o.hurt(f.x+(f.x<q.x?.8:-.8),f.z-q.d,'van');});}
       // the crane

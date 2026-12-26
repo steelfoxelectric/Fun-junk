@@ -115,7 +115,7 @@ export function makeWings(o){
   const hidden=(x,z,X,Z)=>{for(const s of solids){if(s.thin||s.top<1.5||s.x0<DE+1)continue;let t0=0,t1=1;for(const[o,d,lo,hi]of[[x,X-x,s.x0,s.x1],[z,Z-z,s.z0,s.z1]]){if(Math.abs(d)<1e-9){if(o<lo||o>hi){t0=2;break;}}else{let m=(lo-o)/d,n=(hi-o)/d;if(m>n)[m,n]=[n,m];t0=Math.max(t0,m);t1=Math.min(t1,n);}}if(t0<=t1)return true;}return false;};
   function shut(){put(inS,true);put(outS,true);outOpen=false;}
   function reset(full){pt=0;beam=0;next=.6;home=true;for(const b of bolts)b.t=-1;for(const q of doors)q.k=0;if(full){cp=0;for(const q of dishes)q.on=true;}if(V.boss){cp=ROOMCP;shut();outK=0;return;}put(inS,false);outOpen=V.step>=2;outK=outOpen?1:0;put(outS,!outOpen);}
-  function checkpoint(){if(V.boss)return;for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&fox.y<.3&&(i<4||outOpen)){cp=i;toast('CHECKPOINT');sfx('ding',.6);return;}}
+  function checkpoint(){if(V.boss)return;for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&fox.y<.3&&(i<4||outOpen)){cp=i;toast('CHECKPOINT');return;}}
   const at=(q,i)=>{const u=(pt+i*BT)%(nb*BT);q.x=BARS[1]-u*BV;q.live=q.x>BARS[0];const n=(Math.floor((pt+i*BT)/(nb*BT))*nb+nb-i)%ORDER.length;q.z=LANE[ORDER[(n+ORDER.length)%ORDER.length]];}; // the ways through never jump more than one lane at a time
   const aim=(q,t)=>Math.atan2(5.6*Math.sin((pt+t)*q.w+q.off),GW+.9);
   const lit_=(x,z,t)=>x>DE+1&&x<43.4&&dishes.some(q=>{const dx=x-q.x,dz=(z-q.z)*-q.s,d=Math.hypot(dx,dz);return q.on&&d<DR&&dz>0&&Math.abs(Math.atan2(dx,dz)-aim(q,t))<DC+.3/d&&!hidden(q.x,q.z,x,z);});

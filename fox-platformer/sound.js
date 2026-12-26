@@ -63,7 +63,7 @@ const CH=[[33,57,60,64,71],[29,57,60,64,67],[26,53,57,60,64],[28,56,59,62,69]]; 
 function swell(m,t,len,vol){for(const d of[-4,5]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hz(m);o.detune.value=d;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+len*.4);g.gain.linearRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(filt);o.start(t);o.stop(t+len+.05);}}
 function pluck(m,t,vol){tone('triangle',hz(m),hz(m),t,.9,vol,filt);tone('sine',hz(m),hz(m),t,1.1,vol*.8,filt);}
 function key(m,t,vol){for(const to of[musicG,echo]){tone('sine',hz(m),hz(m),t,1.5,vol,to);tone('sine',hz(m)*2,hz(m)*2,t,.5,vol*.22,to);}}
-// CHECKPOINT and other small good news: a few slow, low electric piano notes that fit the chord the music is on. It was a doorbell, and it grated
+// Small good news (a lock opens, the lift arrives): a few slow, low electric piano notes that fit the chord the music is on. It was a doorbell, and it grated
 const CHILL=[[45,57,60,64,69,67,64],[41,57,60,64,67,69,64],[38,57,60,65,64,65,60],[40,56,59,64,62,64,59]];let chF=null; // bass, three for the chord, three for the tune
 function ep(m,t,len,vol){const f=hz(m);for(const[k,w,l]of[[1,1,1],[1.003,.5,.9],[2,.16,.35]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*k;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol*w,t+.03);g.gain.exponentialRampToValueAtTime(.0005,t+len*l);o.connect(g);g.connect(chF);o.start(t);o.stop(t+len*l+.05);}}
 function chill(t,v){v*=.7;if(!chF){chF=ac.createBiquadFilter();chF.type='lowpass';chF.frequency.value=950;chF.Q.value=.3;chF.connect(out);chF.connect(echo);}
