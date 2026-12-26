@@ -483,3 +483,6 @@ Played as Ryker. Same shared game (`squad.js`), with `UNARMED`: no rifle, no gre
 - The last shot is the factory gate. Bears going by on hooks, sleepers at the benches. Nothing there may say who runs it.
 - Call it a **holler**, never a bark.
 - His holler (`holler` in `sound.js`) is made in code until it is recorded; his new lines (`ta` to `tu` in `radio.js`) are words on screen.
+
+## Volt's eyes (`eyes()` in `cast.js`)
+Real balls with lid shells, on her head bone. Don't paint them on her face: the socket has a ledge, and paint folds over it from the side. Check any change from the front, 50° and full profile.

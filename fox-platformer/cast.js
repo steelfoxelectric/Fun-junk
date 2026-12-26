@@ -35,21 +35,14 @@ export function dress(m,rim,tone){m.envMapIntensity=1;m.onBeforeCompile=s=>{s.un
 const VOLT=`float vl=dot(diffuseColor.rgb,vec3(.3,.59,.11));if(diffuseColor.b<diffuseColor.r*1.25)diffuseColor.rgb=mix(diffuseColor.rgb,vl*vec3(.95,.99,1.08),.7);diffuseColor.rgb*=clamp(1.12*pow(max(vl,.001),.72),.3,.9);
   vec2 nu=vec2(.5-vRest.x/.23,(vRest.y-.088)/.054+.5);if(vRest.w<-.2&&vRest.z<0.&&nu.x>0.&&nu.x<1.&&nu.y>0.&&nu.y<1.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.46,.5),texture2D(uName,nu).a*.9);
   float cloth=(1.-smoothstep(.06,.12,vl))*(1.-smoothstep(-.02,.03,vHead.y));vec4 kit=vec4(0.);if(cloth>.01&&vRest.y<-.2&&abs(vRest.x)<.26&&vViewPosition.z<9.){kit=gear(vRest.xyz);diffuseColor.rgb=mix(diffuseColor.rgb*1.7+vec3(.004,.006,.01),kit.y>1.5?vec3(.34,.37,.42):kit.y>.5?vec3(.034,.042,.058):vec3(.012,.014,.02),kit.z);}vec3 eyeC=vec3(0.);float eyeA=0.;eye(diffuseColor.rgb,eyeC,eyeA);`;
-// her eyes, drawn in code because the model's own are a smear up close: iris, pupil, dark rim, a catchlight, and a lid that comes down (blink)
 const HEAD={value:new THREE.Matrix4()},BLINK={value:0};export const blink=k=>{BLINK.value=k;};
-const CLOSE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-void eye(inout vec3 c,out vec3 g,out float a){g=vec3(0.);a=0.;
+`;
+const CLOSE=NOISE+`void eye(inout vec3 c,out vec3 g,out float a){g=vec3(0.);a=0.;
   vec3 k=(vHead-vec3(0.,.07,.262))/vec3(.025,.022,.026);float ns=1.-smoothstep(.8,1.1,length(k));if(ns>0.){float pb=n3(vHead*1500.);c=mix(c,vec3(.018,.019,.024)*(.6+.8*pb),ns);a=ns*.75;}
-  vec3 e=vec3(abs(vHead.x)-.0505,vHead.y-.1305,vHead.z-.149);if(dot(e,e)>.0011)return;vec2 p=vec2(e.x*1.08,e.y);float r=length(p)/.0104,A=atan(p.y,p.x);
-  float lid=.0066*(1.-1.9*uBlink)-p.x*p.x*34.,low=p.y+.0076-p.x*p.x*30.,open=smoothstep(-.0005,.0005,lid-p.y)*smoothstep(-.0005,.0005,low),in_=1.-smoothstep(.94,1.02,r),near=1.-smoothstep(.9,1.35,length(p/vec2(.0165,.0125)));
-  float fib=n3(vec3(A*9.,r*1.6,3.))*.6+n3(vec3(A*21.,r*3.,9.))*.4;fib=mix(fib,.5,smoothstep(.06,.2,fwidth(r)));vec3 iris=mix(vec3(.1,.46,.82),vec3(.012,.1,.34),smoothstep(.42,.98,r))*(.45+1.1*fib);iris=mix(iris,vec3(.5,.85,1.),(1.-smoothstep(.0,.09,abs(r-.63)))*.2*fib);
-  iris=mix(iris,vec3(.002),1.-smoothstep(.5,.57,r));iris*=1.-.88*smoothstep(.8,.99,r);
-  float glint=1.-smoothstep(.0009,.0017,length(p-vec2(.003*sign(vHead.x)-.0006,.0036))),g2=(1.-smoothstep(.0004,.001,length(p-vec2(-.0024*sign(vHead.x),-.0038))))*.45;
-  vec3 ball=mix(vec3(.07,.09,.13),iris,in_);ball*=.32+.68*smoothstep(-.0005,.0065,lid-p.y);ball=mix(ball,vec3(.9,.97,1.),max(glint,g2));
-  vec3 skin=vec3(.03,.032,.04);c=mix(c,skin,near*(1.-open));c=mix(c,vec3(.17,.175,.19),near*(1.-open)*step(lid,p.y)*smoothstep(.02,.12,uBlink));c=mix(c,ball,open*near);
-  float wet=(1.-smoothstep(.0002,.0007,abs(low-.0003)))*near*step(p.y,lid);c=mix(c,vec3(.3,.42,.5),wet*.6);
-  a=max(a,near);g=iris*in_*open*.2+vec3((glint+g2)*open*1.3);}
+  vec3 e=vec3(abs(vHead.x)-.0505,vHead.y-.1305,vHead.z-.149);if(dot(e,e)>.0011)return;vec2 p=vec2(e.x*1.08,e.y);
+  float near=1.-smoothstep(.9,1.35,length(p/vec2(.0165,.0125)));c=mix(c,vec3(.03,.032,.04),near);a=max(a,near*.5);} // only the dark skin round the eye; the eye itself is EYES
 `;
 // rain on leather: a fine grain, and drops that sit on it
 // what is sewn on her trousers, worked out from how far down and how far round the leg a point is: thigh panels with stitching, ribbed knee pads, a strap with a buckle, shin plates, creases behind the knee and at the ankle, boot soles
@@ -67,12 +60,33 @@ vec4 gear(vec3 w){float sd=sign(w.x),y=w.y,ax=.087+(-.231-y)*.104,X=abs(w.x)-ax,
 const WET=`if(cloth>.01&&vViewPosition.z<7.){vec3 w=vRest.xyz,G=vec3(0.);float near=1.-smoothstep(1.1,2.6,vViewPosition.z),dr=0.;vec3 q=w/.0125,c=floor(q);float rr=.1+.15*h3(c+21.);vec3 d=q-c-.3-.4*vec3(h3(c),h3(c+7.),h3(c+13.));
   if(h3(c+31.)>.55&&dot(d,d)<rr*rr){dr=1.;G=-d/rr*.9;}else{vec3 k=w*520.;float n=n3(k);G=(vec3(n3(k+vec3(.4,0,0)),n3(k+vec3(0,.4,0)),n3(k+vec3(0,0,.4)))-n)*.55;}G*=cloth*near;
   vec3 vp=-vViewPosition,sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);if(abs(dt)>1e-12){if(w.y<-.2&&abs(w.x)<.26&&vViewPosition.z<7.){const float e=.0007;G+=(vec3(gear(w+vec3(e,0,0)).x,gear(w+vec3(0,e,0)).x,gear(w+vec3(0,0,e)).x)-kit.x)/e*cloth*(1.-smoothstep(3.5,7.,vViewPosition.z));}normal=normalize(normal-(dot(G,dFdx(w))*r1+dot(G,dFdy(w))*r2)/dt);}roughnessFactor=mix(roughnessFactor,mix(max(roughnessFactor,.34),.1,dr),cloth*near);if(kit.z>0.)roughnessFactor=mix(roughnessFactor,kit.y>1.5?.3:.5,kit.z*cloth);}`;
+// her eyes. Real balls set in the sockets, each with a lid shell just outside it: painted on her face they folded over the lower lid when seen from the side.
+// Drawn in code: iris, pupil, dark rim, a catchlight, and a lid that comes down (blink). One mesh, in the head bone's own space
+const EYE=[.0515,.1305,.1395,.0178]; // x, y, z of the left one, radius
+let eyeG,eyeM;function eyes(src){
+  if(!eyeG){const P=[],N=[],I=[],v=new THREE.Vector3();for(const s of[1,-1])for(const r of[EYE[3],EYE[3]+.0011]){const g=new THREE.SphereGeometry(1,28,20,0,Math.PI*2,0,Math.PI*.5),o=P.length/3,p=g.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.set(v.x,-v.z,v.y);N.push(v.x,v.y,v.z);P.push(s*EYE[0]+v.x*r,EYE[1]+v.y*r,EYE[2]+v.z*r);}for(const i of g.index.array)I.push(i+o);}
+    eyeG=new THREE.BufferGeometry();eyeG.setAttribute('position',new THREE.Float32BufferAttribute(P,3));eyeG.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));eyeG.setIndex(I);}
+  if(!eyeM){eyeM=new THREE.MeshStandardMaterial({roughness:.12,metalness:0,envMap:src.envMap,envMapIntensity:.45});eyeM.name='voltEyes';eyeM.onBeforeCompile=s=>{s.uniforms.uBlink=BLINK;
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vE;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=position;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uBlink;varying vec3 vE;\n'+NOISE).replace('#include <map_fragment>',`#include <map_fragment>
+  float sd=sign(vE.x);vec3 e=vE-vec3(sd*${EYE[0]},${EYE[1]},${EYE[2]});float shell=step(${EYE[3]+.0005},length(e));e=normalize(e)*${EYE[3]};
+  float out_=e.x*sd-.002,lid=.0056*(1.-2.3*uBlink)-out_*out_*34.,low=e.y+.0076-out_*out_*30.;
+  if(shell>.5&&e.y<lid&&low>0.)discard;
+  vec3 g=vec3(e.x*.9703-sd*e.z*.2419,e.y,e.z);vec2 p=g.xy;float r=length(p)/.0108,A=atan(p.y,p.x),in_=1.-smoothstep(.94,1.02,r);
+  float fib=n3(vec3(A*9.,r*1.6,3.))*.6+n3(vec3(A*21.,r*3.,9.))*.4;fib=mix(fib,.5,smoothstep(.06,.2,fwidth(r)));vec3 iris=mix(vec3(.11,.5,.88),vec3(.02,.15,.44),smoothstep(.42,.98,r))*(.6+1.1*fib);iris=mix(iris,vec3(.5,.85,1.),(1.-smoothstep(.0,.09,abs(r-.63)))*.2*fib);
+  iris=mix(iris,vec3(.002),1.-smoothstep(.46,.53,r));iris*=1.-.86*smoothstep(.8,.99,r);
+  float glint=1.-smoothstep(.0009,.0017,length(p-vec2(.003*sd-.0006,.0036))),g2=(1.-smoothstep(.0004,.001,length(p-vec2(-.0024*sd,-.0038))))*.45;
+  vec3 ball=mix(vec3(.07,.09,.13),iris,in_);ball*=.32+.68*smoothstep(-.0005,.0065,lid-e.y);ball=mix(ball,vec3(.9,.97,1.),max(glint,g2));ball=mix(ball,vec3(.3,.42,.5),(1.-smoothstep(.0002,.0008,abs(low-.0004)))*.6);
+  float edge=e.y>-.002+lid*.5?e.y-lid:-low,hair=n3(vec3(e.x*900.+e.y*500.,e.y*2600.,e.z*900.))*.6+n3(vec3(e.x*2200.,e.y*5200.,e.z*2200.))*.4;
+  vec3 skin=mix(vec3(.008,.008,.012),vec3(.075,.078,.09)*(.35+1.3*hair),smoothstep(.0007,.0034,edge)); // short fur, with a dark line along the edge
+  diffuseColor.rgb=mix(ball,skin,shell);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,1.,shell);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=(1.-shell)*(iris*in_*.22+vec3((glint+g2)*.65));');};}
+  const m=new THREE.Mesh(eyeG,eyeM);m.name='voltEyes';m.frustumCulled=false;return m;}
 // the name on the back of her jacket. uRest takes a point of the model to where it sits from her chest bone, so the name is part of the jacket and folds with it
 const REST={value:new THREE.Matrix4()};let nameTex;const nameT=()=>{if(nameTex)return nameTex;const c=document.createElement('canvas');c.width=512;c.height=116;const x=c.getContext('2d');x.font='bold 104px "Arial Narrow",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('VOLT',168,62,300);x.fillText('9',468,62);x.lineWidth=13;x.strokeStyle='#fff';for(const X of[336,384]){x.beginPath();x.moveTo(X,98);x.lineTo(X+44,22);x.stroke();}nameTex=new THREE.CanvasTexture(c);nameTex.anisotropy=8;nameTex.generateMipmaps=true;nameTex.minFilter=THREE.LinearMipmapLinearFilter;return nameTex;};
 /* parts: the game's moving groups (body, head, armL...). M: what initMotion returned. */
 export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.86}){
   const g=await load(name),root=clone(g.scene),b={};let skin;root.traverse(o=>{if(o.isBone)b[o.name]=o;if(o.isSkinnedMesh)skin=o;});
-  const mt=skin.material;if(!mt.envMap){mt.envMap=neonEnv(renderer);dress(mt,rim,name==='volt'?VOLT:'');}for(const t of[mt.map,mt.normalMap])if(t)t.anisotropy=4;bound(skin);b.head.scale.setScalar(head);
+  const mt=skin.material;if(!mt.envMap){mt.envMap=neonEnv(renderer);dress(mt,rim,name==='volt'?VOLT:'');}for(const t of[mt.map,mt.normalMap])if(t)t.anisotropy=4;bound(skin);b.head.scale.setScalar(head);if(name==='volt')b.head.add(eyes(mt));
   root.updateMatrixWorld(true);const at={},rest={};for(const k in b)at[k]=b[k].getWorldPosition(new THREE.Vector3());const hip0=b.hips.position.clone();
   // the model was made with its arms held out; this turns them to hang, which is where every move starts from
   const len={};for(const s of['L','R']){const d=at['fore'+s].clone().sub(at['arm'+s]);rest[s]=new THREE.Quaternion().setFromAxisAngle(Z,(-Math.PI/2-Math.atan2(d.y,d.x))*hang);rest['i'+s]=rest[s].clone().invert();len['a'+s]=d.length();len['f'+s]=at['hand'+s].distanceTo(at['fore'+s]);}
