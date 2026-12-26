@@ -5,8 +5,8 @@ import {notice} from './signs.js';
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const ID=4,TITLE='THE CONTROL ROOM',BLURB='Chapter 4. Whatever you do, stay awake.',CALL=['g1','xp','cust','xh','g2','g3','g4','xw','xv'],GOAL='Stopped the lullaby',INTRO=['o1','o2'];
 export const WINGS=!/[?&]control\b/.test(location.search); // product testing in, the roof out: wings4.js
-export const FLOOR=WINGS?{cx:-28.3,w:97,d:25}:undefined;
-export const START=WINGS?{x:-72,z:0}:{x:-14.4,z:0},CASE=null,SPARE=[-17.6,2.7,10.2];
+export const FLOOR=WINGS?{cx:-40.8,w:122,d:25}:undefined;
+export const START=WINGS?{x:-98,z:0}:{x:-14.4,z:0},CASE=null,SPARE=[-17.6,2.7,10.2];
 export const CHIPS=WINGS?4:3;
 export const BARRELS=[[18.9,-10.6],[5.6,9]];
 export const LOCKS=[{x:0,z:-10.9},{x:17.9,z:5.4},WINGS?{x:59.6,z:0}:{x:0,z:10.9}]; // the switches, in order. The third is out on the roof, at the foot of the mast
@@ -32,7 +32,7 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
     for(let L=0;L<4;L++)for(let i=-20;i<w;){const bw=22+r()*(26+L*16),bh=h*(.66-L*.13+(r()-.5)*(.34-L*.05));x.fillStyle=['#33447a','#1f2d58','#131c3a','#0a0f22'][L];x.fillRect(i,h-bh,bw,bh);if(r()<.2)x.fillRect(i+bw/2-1,h-bh-24,2,24);const c=['#ffcf8a','#ffe2b0','#9fd0ff'][r()*3|0];x.fillStyle=c;for(let a=i+5;a<i+bw-6;a+=9)for(let b=h-bh+8;b<h;b+=12)if(r()<.17+L*.05){x.globalAlpha=.4+r()*.6;x.fillRect(a,b,5,6);}x.globalAlpha=1;i+=bw+1+r()*5;}
     for(let i=0;i<9;i++){const X=r()*w,Y=h*(.5+r()*.4);x.fillStyle=['#ff5a8a','#4fc8ff','#ffb050'][i%3];x.globalAlpha=.75;x.fillRect(X,Y,8+r()*10,26+r()*30);}x.globalAlpha=1;};
   const seen=[];let turn=0;const far=(w,x,z,ry)=>{let t=seen[turn++%2];if(!t){const c=document.createElement('canvas');c.width=2048;c.height=768;city(c.getContext('2d'),2048,768);t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;seen.push(t);}const o=mesh(new THREE.PlaneGeometry(w,w*.375),new THREE.MeshBasicMaterial({map:t,fog:false,transparent:true,depthWrite:false}),x,-1.5,z);o.rotation.y=ry;o.renderOrder=-3;};
-  far(92,0,-30,0);far(92,0,30,N);if(!WINGS)far(74,-42,0,E);else{for(const x of[-91.8,91.8]){far(92,x,-30,0);far(92,x,30,N);}far(92,104,0,W);far(120,-79,0,E); // and all the way round, for the roof
+  far(92,0,-30,0);far(92,0,30,N);if(!WINGS)far(74,-42,0,E);else{for(const x of[-91.8,91.8]){far(92,x,-30,0);far(92,x,30,N);}far(92,104,0,W);far(120,-108,0,E); // and all the way round, for the roof
     const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.fillStyle='#070a16';x.fillRect(0,0,1024,512);for(let i=0;i<260;i++){x.fillStyle=['#101a38','#0c142c','#16224a'][i%3];x.fillRect(r()*1024,r()*512,20+r()*50,16+r()*40);}for(let i=0;i<14;i++){x.fillStyle='rgba(255,170,80,.5)';if(i<9)x.fillRect(i*120+10,0,5,512);else x.fillRect(0,(i-9)*110+30,1024,5);}for(let i=0;i<700;i++){x.fillStyle=['#ffcf8a','#ff6a5a','#dfeaff'][i%3];x.globalAlpha=.3+r()*.7;const v=i%2;x.fillRect(v?((r()*9|0)*120+8+r()*8):r()*1024,v?r()*512:((r()*5|0)*110+28+r()*8),3,3);}x.globalAlpha=1;
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=mesh(new THREE.PlaneGeometry(130,64),new THREE.MeshBasicMaterial({map:t,fog:false,transparent:true,depthWrite:false}),84,-18,0);o.rotation.x=-E;o.renderOrder=-4;}
   // rain running past the windows

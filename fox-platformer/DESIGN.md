@@ -489,3 +489,11 @@ Real balls with lid shells, on her head bone. Don't paint them on her face: the 
 
 ## Good-news sound (`chill()` in `sound.js`, still called `ding`)
 Checkpoints are silent: the word on screen is enough (owner, Dec 26). A lock opening and the lift arriving in Chapter 2 play a slow, low electric piano phrase in the key of the music. The owner dislikes bells, high notes and repeats. The old doorbell recording is still inside fx.mp3 but nothing plays it.
+
+## Play-through list (Dec 26)
+- **Camera:** boxed in by a wall, it swings along the wall to where there is room, and it never looks straight down at Fox (`roomy`, `ahead` in `cam.js`). VIEW wins for a couple of seconds. Anything over a doorway goes away when it is between the camera and Fox, whichever way he faces (`over` in the wings files).
+- **Chapter 1:** the wall at the end of the lane belongs to the yard, not the lane, so it stays when the lane is switched off.
+- **Chapter 2:** the bay door rolls up all the way before Volt calls, and there is a street outside. Crates beside a wall touch the wall: no slot to be shoved into.
+- **Chapter 3:** LOCKS n OF 3 stays at the top until the elevator is called. The lobby blocks stand clear of the wall so bears can walk round them: they break the sentry's sight, but nowhere is safe to wait.
+- **Chapter 4, the hall:** 13.2 m wide, arms 7 m apart, 7 m of plain floor before the scanners, wider gaps.
+- **Chapter 4, the roof:** lightning hits the wet deck on a steady beat. The deck glows first; rubber mats are safe. Wait on a mat, run after the strike. It never aims at him. The second dish can't reach the spot where he waits and watches.

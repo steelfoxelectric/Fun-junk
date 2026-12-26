@@ -8,6 +8,13 @@ import {Kit,PAINT,METAL,DARK} from './props.js';
 import {posters,notice} from './signs.js';
 import {makeTurret} from './turret.js';
 import {D} from './hard.js';
+// the street behind the loading bay: wet road, towers, lit windows, his way out
+function outside(g){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),sky=x.createLinearGradient(0,0,0,400);sky.addColorStop(0,'#0c1030');sky.addColorStop(1,'#4a2c62');x.fillStyle=sky;x.fillRect(0,0,512,512);let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;
+  for(const[col,lo,n]of[['#1a1a3a',150,9],['#0d0f22',250,7]])for(let i=0;i<n;i++){const w=512/n+14,X=i*512/n-7,Y=lo+(r()-.5)*150;x.fillStyle=col;x.fillRect(X,Y,w,512-Y);for(let a=X+8;a<X+w-12;a+=13)for(let b=Y+10;b<400;b+=17)if(r()<.3){x.fillStyle=r()<.72?'#ffc070':'#6fd0ff';x.globalAlpha=.35+r()*.6;x.fillRect(a,b,6,8);x.globalAlpha=1;}}
+  const road=x.createLinearGradient(0,400,0,512);road.addColorStop(0,'#2a2444');road.addColorStop(1,'#10121f');x.fillStyle=road;x.fillRect(0,400,512,112);for(let i=0;i<26;i++){x.fillStyle=r()<.6?'#ffb060':'#5fc8ff';x.globalAlpha=.1+r()*.18;x.fillRect(r()*512,400,3+r()*7,30+r()*80);}x.globalAlpha=1;
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(17,17),new THREE.MeshBasicMaterial({map:t,fog:false}));m.position.set(X1+9,5.2,0);m.rotation.y=-Math.PI/2;g.add(m);
+  const d=document.createElement('canvas');d.width=d.height=256;const y=d.getContext('2d');y.fillStyle='#191a2c';y.fillRect(0,0,256,256);for(let i=0;i<34;i++){const h=60+r()*150,k=y.createLinearGradient(0,0,0,h),X=r()*256;k.addColorStop(0,r()<.6?'#c98440':'#4a9ac8');k.addColorStop(1,'#191a2c00');y.globalAlpha=.25+r()*.4;y.fillStyle=k;y.fillRect(X,0,2+r()*7,h);}y.globalAlpha=.8;y.fillStyle='#b9bdc8';for(let i=0;i<6;i++)y.fillRect(i*46+6,104,26,5);const u=new THREE.CanvasTexture(d);u.colorSpace=THREE.SRGBColorSpace;u.center.set(.5,.5);u.rotation=Math.PI/2; // the city lights in the wet
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(9.2,17).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:u}));f.position.set(X1+4.5,.005,0);g.add(f);}
 const N=Math.PI,E=N/2;
 export const HW=3.3,PW=7,X0=-90,DW=-20.2,DE=20.2,X1=78;           // half widths, west end, the office's two doors, east end
 export const CP=[[-87,0],[-70.6,0],[-49.4,0],[-33.2,-.8],[-17.6,0],[22.4,0],[51,0],[65.6,0]]; // where he starts again; from 5 on only with the plans
@@ -31,7 +38,7 @@ export function makeWings(o){
   const shell=(p,k,a,b,w,h,lamp)=>{const L=b-a,m=(a+b)/2;for(const s of[-1,1]){box(p,wall,L,h,.3,m,h/2,s*(w+.15));k.box(METAL,L,.5,.08,0x39434f,m,.25,s*(w-.03));k.box(DARK,L,.07,.1,0xc8921c,m,.55,s*(w-.04));k.box(METAL,L,.26,.26,0x4a5560,m,h-.5,s*(w-.25));k.box(METAL,L,.12,.12,0x7a4a34,m,h-.95,s*(w-.12));}
     box(p,wall,L,.3,w*2+.6,m,h+.15,0);for(let x=a+2.4;x<b-1;x+=5.4){k.box(METAL,.3,h,.22,0x2c343e,x,h/2,w-.08);k.box(METAL,.3,h,.22,0x2c343e,x,h/2,-w+.08);k.box(METAL,.3,.34,w*2,0x2c343e,x,h-.17,0);for(const z of w>4?[-3.4,3.4]:[0]){k.box(DARK,1.7,.1,.4,0x14181e,x+2.5,h-.32,z);box(p,lamp,1.5,.05,.24,x+2.5,h-.39,z);}}};
   shell(W,lk,X0+.4,DW-.2,HW,5.6,lampM);shell(P,pk,DE+.5,X1,PW,6.4,warm);
-  const back=box(W,wall,.4,5.6,5.6,X0+.5,2.8,0);add(new THREE.PlaneGeometry(8,7).rotateX(-E),new THREE.MeshBasicMaterial({color:0x05060b}),W,X0-3.6,-.02,0);box(P,wall,.4,6.4,14.4,X1-.1,3.2,0);
+  const back=box(W,wall,.4,5.6,5.6,X0+.5,2.8,0);add(new THREE.PlaneGeometry(8,7).rotateX(-E),new THREE.MeshBasicMaterial({color:0x05060b}),W,X0-3.6,-.02,0);for(const s of[-1,1])box(P,wall,.4,6.4,4.9,X1-.1,3.2,s*4.75);box(P,wall,.4,1.9,4.6,X1-.1,5.45,0);
   for(const[p,k,x,w,s]of[[W,lk,DW-.52,HW,-1],[P,pk,DE+.62,PW,1]])for(const q of[-1,1]){k.box(PAINT,.16,3.7,.24,0x2f6f86,x,1.85,q*1.62);}
   const tops=[];for(const[p,x,w,h]of[[W,DW-.45,HW,5.6],[P,DE+.45,PW,6.4]]){tops.push([box(p,wall,.12,h-3.7,3.2,x,(h+3.7)/2,0),x]);for(const s of[-1,1])box(p,wall,.12,h,w-1.5,x,h/2,s*(w+1.5)/2);}
   W.add(posters([[0,-85.6,2.4,-HW+.02,0,2],[4,-83.2,2.4,HW-.02,N,2],[3,-76.8,2.4,-HW+.02,0,2],[7,-69.6,2.4,HW-.02,N,2],[1,-49.4,2.4,-HW+.02,0,2],[5,-35.6,2.4,HW-.02,N,2],[6,-27.6,2.4,-HW+.02,0,2],[2,-25.2,2.4,HW-.02,N,2]],.3));
@@ -63,7 +70,7 @@ export function makeWings(o){
   /* ---- the way into the office, the way out of it ---- */
   const slab=(p,w,h,d,c)=>{const g=new THREE.Group(),k=new Kit();k.box(PAINT,w,h,d,c,0,h/2,0);const n=Math.max(1,Math.round(d/3));for(let i=0;i<n;i++)for(const s of[-1,1]){const z=(i+.5)*d/n-d/2;k.box(METAL,.04,h*.34,d/n*.72,0x6b7682,s*(w/2+.01),h*.68,z);k.box(METAL,.04,h*.34,d/n*.72,0x6b7682,s*(w/2+.01),h*.27,z);}k.box(DARK,w+.04,.24,d,0xc8921c,0,.12,0);k.build(g);p.add(g);return g;};
   const inD=slab(W,.24,3.6,3,0x3c4854);inD.position.set(DW-.1,0,0);const inS={x0:DW-.5,x1:DW+.3,z0:-1.5,z1:1.5,top:9},outS={x0:DE-.6,x1:DE+.6,z0:-1.5,z1:1.5,top:9};
-  const endD=slab(P,.26,4.2,4.4,0x44505c);endD.position.set(X1-.45,0,0);const endM=new THREE.MeshBasicMaterial({color:0x30ff80});box(P,endM,.1,4.1,4.3,X1-.29,2.05,0);
+  const endD=slab(P,.26,4.2,4.4,0x44505c);endD.position.set(X1-.45,0,0);const outG=new THREE.Group();P.add(outG);outside(outG);
   for(const s of[-1,1])pk.box(PAINT,.3,4.6,.4,0xc8921c,X1-.5,2.3,s*2.4);pk.box(PAINT,.3,.4,5.2,0xc8921c,X1-.5,4.5,0);plate(P,3.4,.9,X1-.7,5.3,0,-E,'LOADING BAY','Mind the city.');
   /* ---- the line, and the press that seals the boxes ---- */
   const chev=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#15181d';x.fillRect(0,0,128,128);x.strokeStyle='#59636f';x.lineWidth=9;x.beginPath();x.moveTo(34,14);x.lineTo(84,64);x.lineTo(34,114);x.stroke();x.fillStyle='#20252c';x.fillRect(0,0,4,128);return c;})();
@@ -81,13 +88,13 @@ export function makeWings(o){
   const gates=GATES.slice(0,1).map((x,i)=>{const g=slab(P,.34,4.5,14,0x4a5662);g.position.x=x;for(const s of[-1,1])pk.box(PAINT,.7,6.4,.3,0xc8921c,x,3.2,s*(PW-.12));const top=box(P,wall,.3,1.9,14,x,5.45,0);const led=new THREE.MeshBasicMaterial({color:0xffb040});pk.box(PAINT,.3,.9,.6,0x39434f,x-.55,1.3,5.9);box(P,led,.05,.2,.3,x-.72,1.5,5.9);pk.add(METAL,CY,0xc22a1c,x-.74,1.1,5.9,0,0,E,.09,.1,.09);return{g,top,x,led,y:4.4,k:0,lift:0,s:{x0:x-.3,x1:x+.3,z0:-PW,z1:PW,top:4.6}};});
   over.push([box(P,wall,.3,1.9,14,GATES[1],5.45,0),GATES[1]]);for(const s of[-1,1])pk.box(PAINT,.7,6.4,.3,0x6e7a8a,GATES[1],3.2,s*(PW-.12));
   // stacked stock, some of it cover from the sentry
-  const crate=(x,z,w,d,h)=>{block(x-w/2,x+w/2,z-d/2,z+d/2,h);const q=box(P,o.crateM,w,h,d,x,h/2,z);box(P,o.crateTop,w+.05,.06,d+.05,x,h,z);return q;};
+  const crate=(x,z,w,d,h)=>{const gap=PW-Math.abs(z)-d/2;if(gap<.8){d+=gap;z+=Math.sign(z)*gap/2;} /* beside a wall it reaches the wall: no slot for him to be shoved into */ block(x-w/2,x+w/2,z-d/2,z+d/2,h);const q=box(P,o.crateM,w,h,d,x,h/2,z);box(P,o.crateTop,w+.05,.06,d+.05,x,h,z);return q;};
   for(const a of[[52.6,-2,1.4,3.2,1.8],[56.2,1.6,1.4,3.6,2.2],[59.8,-1.8,1.4,3.6,3],[68.4,-2.6,1.4,6.4,1],[68.4,4.6,1.4,3,1],[72.4,2.4,1.4,6.6,1],[72.4,-5.2,1.4,2.6,1],[75.6,-5.4,2.4,2.4,1.9],[75.8,5.5,2.2,2.2,1.9],[31.4,5.7,2,1.8,1.4],[34.6,-5.6,1.8,2,1],[22.4,5.6,2,2,1.4],[22.4,-5.8,1.8,1.8,1]])crate(...a);
   const sentry=makeTurret({g:P,fox,solids,emit,sfx,camera,hurt:(x,z)=>hurt(fox.x-x,fox.z-z,'dart'),at:[GATES[1]-.7,4.6,0],dir:-1,lead:1,aim:.55,forget:.7});
   /* ---- the cage on the map table and its two switches ---- */
   const T=o.table,cageM=haze(0xff3050,.16),cage=new THREE.Group();O.add(cage);for(const s of[-1,1]){box(cage,cageM,T.w+.7,1.7,.02,T.x,.95,T.z+s*(T.d/2+.35));box(cage,cageM,.02,1.7,T.d+.7,T.x+s*(T.w/2+.35),.95,T.z);}cage.children.forEach(m=>m.layers.set(1));
   const keyM=KEYS.map(([x,z,y],i)=>{const k=new Kit(),s=z<0?1:-1,m=new THREE.MeshBasicMaterial({color:0xff4030});k.box(PAINT,.8,1.1,.16,0x39434f,x,y+1.4,z-s*.2);k.box(METAL,.86,.06,.24,0x8a95a2,x,y+1.98,z-s*.18);k.box(METAL,.12,.4,.1,0xc22a1c,x+.18,y+1.25,z-s*.06);k.build(O);box(O,m,.22,.22,.04,x-.18,y+1.55,z-s*.1);const h=add(new THREE.CylinderGeometry(.45,.45,3.2,18,1,true),haze(0xff5040,.13),O,x,y+1.6,z+s*.5);h.layers.set(1);return{m,h};});
-  const ends=o.sign;ends('SERVICE','#7fe4ff',2,.5,-19.86,4.2,0,E);
+  const ends=o.sign;{const m=ends('SERVICE','#7fe4ff',2,.5,-19.86,4.2,0,E);if(m&&m.isObject3D)over.push([m,-19.86]);}
   lk.build(W);pk.build(P);
   /* ---- state ---- */
   let t=0,cp=0,inOpen=false,inK=0,outOpen=false,wind=0,keys=[false,false],hold=-1,hk=0,away=false,endK=0,mine=false,got=0,windSnd=0,calm=0,pt=0,linger=0,shown=false;
@@ -129,18 +136,18 @@ export function makeWings(o){
   function curtain(){const per=1.5+1.4*D.gap,k=pt%per;return!o.power()?0:k<1.5?2:k>per-.45?1:0;}
   const v3=new THREE.Vector3();
   function draw(T0,f){const c=camera.position,w=c.x<DW+1||fox.x<DW+3,e=c.x>DE-6;W.visible=w||inK>0&&c.x<-6;P.visible=e||outOpen;O.visible=c.x>-24&&c.x<24;
-    for(const[m,x]of over)m.visible=!(c.x<x+.6&&fox.x>x-.3);for(const q of gates)q.s.thin=fox.x>q.x; // once he is through, the camera may stay on the other side of it
+    for(const[m,x]of over)m.visible=!(c.x<x+.6&&fox.x>x-.3||c.x>x-.6&&fox.x<x+.3);for(const q of gates)q.s.thin=fox.x>q.x; // once he is through, the camera may stay on the other side of it
    
-    inD.position.y=inK*3.65;inD.visible=!(inK>.5&&(c.x-DW)*(fox.x-DW)<.1);endD.position.y=endK*4.1;const live=o.power();
+    inD.position.y=inK*3.65;inD.visible=!(inK>.5&&(c.x-DW)*(fox.x-DW)<.1);endD.scale.y=Math.max(.02,1-endK);endD.position.y=endK*4.2;outG.visible=endK>0;const live=o.power();
     if(W.visible){const s=.75+.25*Math.sin(T0*13);for(const b of lows)b.visible=live;lowM.opacity=s;const q=curtain();for(const b of cur)b.visible=q===2||q===1&&Math.sin(T0*60)>.2;curM.opacity=q===2?1:.35;
       rolls.forEach((b,i)=>{b.position.x=between(ROLL[i],pt,3.6);b.children[0].visible=b.children[1].visible=live;});for(const g of fans)g.rotation.x+=(.02+.5*calm);
       gustM.opacity=.26*calm;gust.visible=calm>.02;if(gust.visible){gp.forEach(([k,y,z,l],i)=>{const u=((T0*1.25*l+k)%1);M.makeScale(1.1*l,.014,.014).setPosition(AIR[1]-u*11,y,z);gust.setMatrixAt(i,M);});gust.instanceMatrix.needsUpdate=true;}}
     if(P.visible){belts.forEach((x,i)=>{x.offset.x=-(pt*Math.abs(BELTS[i][1])/1.8)%1;});for(let i=0;i<CN;i++){const L=BELT[1]-BELT[0]-1.4,x=BELT[0]+.7+(i/CN*L+pt*BELTS[0][1])%L,z=.5*(i%3-1),done=x>PRESS[0],a=done?.2:.07;M.makeScale(1.25,a,1.25).setPosition(x,.04+a/2,z);cart.setMatrixAt(i,M);M.makeScale(done?1.27:.0001,a+.01,.3).setPosition(x,.04+a/2,z);tape.setMatrixAt(i,M);for(const q of toys){M.makeRotationX(-E);v3.setScalar(done||q.material===METAL?.0001:.62);M.scale(v3).setPosition(x,.2,z+.12);q.setMatrixAt(TN+i,M);}}cart.instanceMatrix.needsUpdate=tape.instanceMatrix.needsUpdate=true;panM.color.setHex(mine&&ready()?0x40ff90:0xff4030);panH.visible=live&&fox.x>PRESS[0]&&fox.x<GATES[0]&&!mine&&left();
-      for(const q of press){const k=q.k%PER||(mine?1.6:0);q.g.position.y=.12+pressY(k);q.g.visible=q.l.visible=!(c.x<q.x+1.4&&fox.x>q.x+.6);q.l.material.color.setHex(mine?(k<.75?0xff4020:0x40ff90):live&&k>PER-.8&&Math.sin(T0*40)>0?0xff4020:k<.75?0xff4020:0x401008);}
-      for(const g of gates){g.g.position.y=g.y;g.g.visible=g.top.visible=!(c.x<g.x+.5&&fox.x>g.x-.4); // out of the way once it is between the camera and Fox
+      for(const q of press){const k=q.k%PER||(mine?1.6:0);q.g.position.y=.12+pressY(k);q.g.visible=q.l.visible=!(c.x<q.x+1.4&&fox.x>q.x+.6||c.x>q.x-1.4&&fox.x<q.x-.6);q.l.material.color.setHex(mine?(k<.75?0xff4020:0x40ff90):live&&k>PER-.8&&Math.sin(T0*40)>0?0xff4020:k<.75?0xff4020:0x401008);}
+      for(const g of gates){g.g.position.y=g.y;g.g.visible=g.top.visible=!(c.x<g.x+.5&&fox.x>g.x-.4||g.y>1.7&&c.x>g.x-.5&&fox.x<g.x+.4); // out of the way once it is between the camera and Fox
         g.led.color.setHex(g.lift?0x30ff80:Math.sin(T0*6)>0?0xff4020:0x601408);}
       const L=X1-DE-2;for(let i=0;i<TN;i++){const s=i%2?1:-1,x=DE+1+(((i>>1)/(TN/2)*L+pt*.9)%L);M.makeRotationY(s>0?N+.5:-.5+Math.sin(T0+i)*.05).setPosition(x,4.35+Math.sin(T0*1.4+i)*.03,s*6.15);for(const q of toys)q.setMatrixAt(i,M);}for(const q of toys)q.instanceMatrix.needsUpdate=true;}
-    endM.color.setHex(endK>0?0x30ff80:0x0a2014);sentry.draw(P.visible&&c.x>45&&c.x<73&&!(c.x<GATES[1]&&fox.x>GATES[1]+.5),T0);
+    sentry.draw(P.visible&&c.x>45&&c.x<73&&!(c.x<GATES[1]&&fox.x>GATES[1]+.5),T0);
     cage.visible=live&&!keys.every(Boolean);cageM.opacity=.13+.05*Math.sin(T0*5);KEYS.forEach((_,i)=>{keyM[i].m.color.setHex(keys[i]?0x30ff80:0xff4030);keyM[i].h.visible=live&&!keys[i];});
     // the two room lights come along
     const[a,b]=lights,h=o.home;if(fox.x<DW-1.5){a.color.setHex(0x9fd0ff);a.position.set(fox.x+4.5,3.9,-1);b.color.setHex(0xff7a50);b.position.set(fox.x-6,3.6,1);}else if(fox.x>DE+1.5){a.color.setHex(0xffc890);a.position.set(fox.x+5,4.6,-2.5);b.color.setHex(0xff5040);b.position.set(fox.x-7,4.4,3);}else h();
