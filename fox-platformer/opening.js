@@ -1,5 +1,6 @@
 // How the game opens: Fox drives into the alley, parks, says what he is owed and walks off. Then the first job: a fence with nothing dangerous about it, and a breaker box that opens it.
-// The scene is a list of shots (SHOTS). A tap skips it. ?nocut and ?yard start without it. His lines are words on screen until they are recorded.
+// The scene is a list of shots (SHOTS). The SKIP button ends it early. ?nocut and ?yard start without it. His lines are words on screen until they are recorded.
+import {canSkip,noSkip} from './skip.js';
 import * as THREE from 'three';
 import {Kit,METAL,DARK,breakerBox,wagon} from './props.js';
 import {makeWagon,makeDriver,doorSign,parkSign} from './things.js';
@@ -34,7 +35,7 @@ export function makeOpening({scene,IN,fox,body,solids,emit,sfx,toast,camera,rend
   const shut=()=>{cut=false;open=0;if(!solids.includes(S))solids.push(S);};shut();
 
   /* ---- words ---- */
-  const sub=document.createElement('div');sub.id='sub';sub.innerHTML='<b>FOX</b><p></p>';document.body.append(sub);const dark=document.createElement('div');dark.id='dark';document.body.append(dark);const tip=document.createElement('small');tip.id='skip';tip.textContent='tap to skip';document.body.append(tip);
+  const sub=document.createElement('div');sub.id='sub';sub.innerHTML='<b>FOX</b><p></p>';document.body.append(sub);const dark=document.createElement('div');dark.id='dark';document.body.append(dark);
   let subT=0;const say=(s,n)=>{sub.lastChild.textContent=s;sub.style.opacity=1;subT=n;},quiet=()=>{subT=0;sub.style.opacity=0;};
 
   /* ---- the scene. p: camera, l: what it looks at (q, m: the same with the phone upright). f: what Fox does, k runs 0 to 1. line: his words, from `at` seconds ---- */
@@ -60,12 +61,12 @@ export function makeOpening({scene,IN,fox,body,solids,emit,sfx,toast,camera,rend
   const park=()=>{tk.rotation.set(0,0,0);if(car)car.roll(WAY);};
   let i=-1,t=0,age=0,wait=0,skipA=false,B=0,done=null,tock=-1,ratt=0;
   const shot=()=>SHOTS[i],cue=n=>{i=n;t=0;ratt=0;quiet();for(const s of SHOTS)s.a=s.b=false;};
-  const end=()=>{i=-1;quiet();act='';tk.position.set(C,0,Z);park();lights(0,false,false);hush(false);dark.style.opacity=0;tip.style.display='none';fox.x=IN.start;fox.z=3;fox.y=0;fox.vx=fox.vz=0;fox.ry=E;const f=done;done=null;if(f)f();};
-  const skip=()=>{if(i>=0&&age>.7&&!skipA){skipA=true;B=.3;dark.style.opacity=1;}};addEventListener('pointerdown',skip);addEventListener('keydown',e=>{if(!e.repeat)skip();});
+  const end=()=>{i=-1;quiet();act='';tk.position.set(C,0,Z);park();lights(0,false,false);hush(false);dark.style.opacity=0;noSkip(skip);fox.x=IN.start;fox.z=3;fox.y=0;fox.vx=fox.vz=0;fox.ry=E;const f=done;done=null;if(f)f();};
+  const skip=()=>{if(i>=0&&age>.2&&!skipA){noSkip(skip);skipA=true;B=.3;dark.style.opacity=1;}};
   const lights=(on,turn,stop)=>{for(const m of blink)m.material.opacity=turn?.95:0;for(const m of brake)m.material.opacity=stop?.9:on*.35;for(const m of head)m.material.opacity=on*.8;beam.material.opacity=on*.34;if(car)car.lights(on>0||!!turn);};
   const setBear=(turn,glow_)=>{bear.rotation.y=turn;eye.material.opacity=glow_;};
   function reset(all){if(i>=0){done=null;end();}if(all)shut();quiet();setBear(0,.12);tk.position.set(C,0,Z);park();lights(0,false,false);}
-  function play(then){done=then;age=0;skipA=false;wait=0;hush(true);dark.style.opacity=1;tip.style.display='block';cue(0);drive(0);}
+  function play(then){done=then;age=0;skipA=false;wait=0;hush(true);dark.style.opacity=1;canSkip(skip);cue(0);drive(0);}
   function update(dt){
     if(!ready&&wait<4){wait+=dt;drive(0);return;} // stay on black until his car is here
     age+=dt;t+=dt;if(B>0&&(B-=dt)<=0&&skipA){end();return;}if(!skipA)dark.style.opacity=i===0?1-ease(t/.9):i===SHOTS.length-1?ease((t-shot().s+.45)/.4):0;

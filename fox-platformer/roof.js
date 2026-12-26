@@ -2,7 +2,7 @@
 // Everyone moves with the game's own walk (motion.js), so feet stay where they are put. Hands go to real things with reach(). fall.js owns the camera and plays the shots.
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK,PROPS} from './props.js';
-import {neonEnv,dress} from './cast.js';
+import {neonEnv,dress,blink} from './cast.js';
 import {strideRate} from './motion.js';
 import {posters} from './signs.js';
 const N=Math.PI,E=N/2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=k=>{k=cl(k,0,1);return k*k*(3-2*k);},mix=(a,b,k)=>a+(b-a)*k,V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -97,8 +97,8 @@ export function makeRoof({scene,renderer,G,mesh,bx,tex,word,bearFace,flare,std,l
     s.t+=dt;s.anim+=go?v0/C*N*2*dt:0;g.m.bearPose(dt,s,{wakeLeft:0});steps(g,cl((t-t0)*v0,0,D+C*.5),D);g.p.head.rotation.x+=o.nod||0;g.p.head.rotation.z+=o.tilt||0;g.r.updateMatrixWorld(true);g.a.update();if(o.shush)g.a.reach('R',P1.set(.2,1.2,.5),o.shush);spots[i+1].visible=true;spots[i+1].position.set(s.x,.03,s.z);}
   const gone=()=>{for(const g of guards)if(g)g.r.visible=false;spots[1].visible=spots[2].visible=false;};
   /* her typing: when each key goes down (seconds on the scene's own clock), and which hand */
-  const TAP=[];{let t=1.5;[7,5,2,10,1,2,8,4,6,3,9,5].forEach((q,i)=>{TAP.push([t,q%11,1+(i*7)%2,q>5?'R':'L']);t+=i===3||i===8?.42:.2+(i%3)*.05;});TAP.push([t+.55,10,2,'R']);}const ENTER=TAP.at(-1)[0];let T=0;
-  const hand=(s,t)=>{let a=null,b=null;for(const q of TAP)if(q[3]===s){if(q[0]<=t)a=q;else{b=q;break;}}const home=V(cx+(s==='R'?-.16:.16)*-1,1.03,cz+.66),at=q=>{const p=KEY(q[1],q[2]);p.y+=.055;p.z+=.115;return p;},A=a?at(a):home,B=b?at(b):home,k=b?ease(1-(b[0]-t)/.16):a?ease((t-a[0]-.3)/.4):0,p=A.clone().lerp(B,k),up=Math.sin(k*N)*.03+.03*(a?ease((t-a[0])/.1):1)-.03*(b?ease(1-(b[0]-t)/.05):0);p.y+=Math.max(0,up);return p;};
+  const TAP=[];{let t=1.5;[7,5,2,10,1,2,8,4,6,3,9,5].forEach((q,i)=>{TAP.push([t,q%11,1+(i*7)%2,q>5?'L':'R']);t+=i===3||i===8?.42:.2+(i%3)*.05;});TAP.push([t+.55,10,2,'L']);}const ENTER=TAP.at(-1)[0];let T=0;
+  const hand=(s,t)=>{let a=null,b=null;for(const q of TAP)if(q[3]===s){if(q[0]<=t)a=q;else{b=q;break;}}const home=V(cx+(s==='L'?.16:-.16),1.03,cz+.66),at=q=>{const p=KEY(q[1],q[2]);p.y+=.055;p.z+=.115;return p;},A=a?at(a):home,B=b?at(b):home,k=b?ease(1-(b[0]-t)/.16):a?ease((t-a[0]-.3)/.4):0,p=A.clone().lerp(B,k),up=Math.sin(k*N)*.03+.03*(a?ease((t-a[0])/.1):1)-.03*(b?ease(1-(b[0]-t)/.05):0);p.y+=Math.max(0,up);return p;};
   const typing=(dt,t,o={})=>{for(let n=0;n<44;n++)press[n]=Math.max(0,press[n]-dt*7);let n=0;for(const[a,i,j]of TAP)if(a<=t){n++;if(a>t-dt)press[j*11+i]=1,sfx('tick',.35);}show(Math.min(n,ASK.length),t>ENTER+.45?(t>ENTER+.8?2:1):0,Math.floor(t*2.4)%2===0);const off=o.off||0;
     return[['R',hand('R',t),1-off],['L',hand('L',t),1-off]];};
   const HX=cx,HZ=cz+1.02; // where she stands at the desk
@@ -119,14 +119,16 @@ export function makeRoof({scene,renderer,G,mesh,bx,tex,word,bearFace,flare,std,l
     {s:3.8,fov:30,p:[-.3,1.5,-3.2],p2:[-.62,1.48,-3.36],l:[HX+.02,1.18,HZ],l2:[HX,1.22,HZ],q:[.1,1.55,-2.9],q2:[-.3,1.52,-3.1],m:[HX,1.05,HZ],m2:[HX,1.1,HZ],f(t,dt){gone();set({c:0xffdcc0,p:[HX+1.9,2.0,HZ-1],i:2.6});const a=ease((t-.15)/.5),b=ease((t-.7)/.9);her(dt,HX+.02*b,0,HZ,mix(N,1.95,b),{turn:mix(-.95*a,.12,b),nod:-.04,twist:-.25*a*(1-b),tilt:.06*b});},say:[[1.5,'VOLT','You already let me go.']]},
     // a paw to the mouth
     {s:3.9,fov:32,p:[-.7,1.5,-3.6],p2:[-.4,1.48,-3.95],l:[2.5,1.35,-6],l2:[2.4,1.42,-5.9],q:[-1.4,1.55,-3.0],q2:[-1.0,1.52,-3.4],m:[2.4,1.25,-6],m2:[2.3,1.35,-5.9],do(){for(const q of guards)if(q)q.fresh=true;},f(t,dt){set({c:0x9fc8ff,p:[.4,2.3,-3.6],i:12});him(0,dt,t,[3.5,-6.7],[2.3,-5.9],-.4,.85,[-1,-3.8],{shush:ease((t-1.35)/.6),tilt:.14*ease((t-1.5)/.7),nod:.05});him(1,dt,t,[4.9,-7.4],[3.9,-6.7],-.2,.85,[-1,-3.8],{});},say:[[1.6,'GUARD','You are being loud.']]},
-    // one per bear
-    {s:3.1,fov:36,p:[-6.55,1.62,-.75],p2:[-6.8,1.58,-.9],l:[-8.3,1.35,-2.5],l2:[-8.2,1.32,-2.3],q:[-6.7,1.8,.1],q2:[-6.9,1.7,-.1],m:[-8.3,1.45,-2.5],m2:[-8.1,1.35,-2.2],f(t,dt){gone();set({c:0xa8d4ff,p:[-6.8,2.5,-.9],i:3.4});const tk=taken,home=V(RX-1.12+4*.45,1.21,RZ+.06),g=ease((t-.25)/.5),o=ease((t-.95)/.75),z=ease((t-1.75)/.6);
-      const out=V(home.x+.06,1.12,RZ+.62),at=home.clone().lerp(out,o);if(z<1){tk.visible=true;pack.visible=false;tk.position.copy(at);tk.position.x+=.42*z;tk.position.y+=.16*z;tk.position.z+=.12*z;tk.rotation.set(0,z*2.2,0);}else hang(true);
-      const hr=home.clone().add(V(.17,.0,.13)).lerp(at.clone().add(V(.2,.02,.02)),o),hl=home.clone().add(V(-.17,.0,.13)).lerp(at.clone().add(V(-.2,.02,.02)),o);if(z>0){hr.x+=.3*z;hr.y+=.15*z;}her(dt,home.x,0,RZ+.95,N+.9*z,{nod:mix(.02,.1,o),turn:mix(0,-.3,z),hands:[['R',hr,g*(1-ease((t-2.4)/.4))],['L',hl,g*(1-z)]]});},do(){hang(false);}},
+    // one per bear: both hands on it, off the shelf and in to her chest
+    {s:1.9,fov:36,p:[-6.75,1.6,-.95],p2:[-6.95,1.56,-1.05],l:[-8.25,1.3,-2.4],l2:[-8.2,1.27,-2.2],q:[-6.7,1.8,.1],q2:[-6.9,1.7,-.1],m:[-8.3,1.4,-2.5],m2:[-8.1,1.3,-2.2],do(){hang(false);},f(t,dt){gone();set({c:0xa8d4ff,p:[-6.8,2.5,-.9],i:3.4});const tk=taken,home=V(RX-1.12+4*.45,1.21,RZ+.06),g=ease((t-.1)/.4),o=ease((t-.65)/.9),at=home.clone().lerp(V(home.x,1.13,RZ+.6),o);at.y+=.07*Math.sin(o*N);tk.position.copy(at);tk.rotation.set(.18*o,0,0);
+      her(dt,home.x,0,RZ+.98,N,{nod:mix(.04,.16,o),lean:.16*g*(1-o),hands:[['L',at.clone().add(V(.185,-.02,.04)),g],['R',at.clone().add(V(-.185,-.02,.04)),g]]});}},
+    // on, and pulled tight: a hand on each strap, one tug, chin up
+    {s:2.1,fov:30,p:[-7.72,1.42,.1],p2:[-7.82,1.4,-.08],l:[-8.02,1.26,-1.9],l2:[-8.02,1.27,-1.9],q:[-7.7,1.46,.1],q2:[-7.8,1.44,-.1],m:[-8.02,1.16,-1.9],m2:[-8.02,1.18,-1.9],do(){hang(true);taken.rotation.set(0,0,0);},f(t,dt){gone();set({c:0xa8d4ff,p:[-7.1,2.1,-.7],i:3.2});const x=-8.02,z=-1.95,h=.12,g=1-ease((t-1.45)/.5),y=1.08-.09*ease((t-.45)/.16)+.04*ease((t-.7)/.3),at=q=>V(x+q*.15*Math.cos(h)+.17*Math.sin(h),y,z-q*.15*Math.sin(h)+.17*Math.cos(h));
+      her(dt,x,0,z,h,{nod:mix(.2,-.03,ease((t-.85)/.45)),lean:-.05*ease((t-.45)/.16)*(1-ease((t-.7)/.3)),hands:[['R',at(1),g],['L',at(-1),g]]});}},
     // out
     {s:4.6,fov:38,p:[EX+2.3,1.15,2.9],p2:[EX+1.9,1.25,2.5],l:[EX+.3,1.15,-1.4],l2:[EX+.2,1.2,-1.1],q:[EX+1.7,1.3,3.9],q2:[EX+1.4,1.35,3.4],m:[EX+.1,1.2,-1.2],m2:[EX,1.15,-1],do(){hang(true);taken.rotation.y=0;for(const q of guards)if(q)q.fresh=true;},f(t,dt){set({c:0x7fd8ff,p:[EX+1.4,1.6,1.8],i:5});him(0,dt,t,[-2.4,-5.4],[-4.4,-3.2],0,.8,[EX,0],{tilt:.08});him(1,dt,t,[-1.2,-6.4],[-3.1,-4.0],0,.8,[EX,0]);const a=ease((t-.3)/.5)*(1-ease((t-2.5)/.5)),k=cl((t-3.6)/1,0,1);her(dt,EX,.36-4.4*k*k,-.32+k*1.25,.1,{turn:.85*a,twist:.22*a,nod:mix(-.02,.25,ease((t-2.7)/.5)),pitch:k*1.15,lean:.12*ease((t-3.2)/.4)});},say:[[.9,'VOLT','Then I\u2019ll see myself out.']]}];
   return{SHOTS,EX,start,
-    tick(dt,t){T+=dt;keys();const p=.5+.5*Math.sin(t*2.6);for(const b of beacons)b.material.opacity=.25+.65*p;L.red.intensity=9*p;leds.forEach((l,i)=>{l.visible=Math.sin(t*(2+i*1.3)+i)>-.4;});warmR.material.opacity=.3*open;doorGlow.material.opacity=.18+.2*open;beam.rotation.z=.35*Math.sin(t*.22);beam.rotation.x=.2*Math.sin(t*.17);
+    tick(dt,t){T+=dt;const bl=(t+.6)%3.4;blink(bl<.2?Math.sin(bl/.2*N):0);keys();const p=.5+.5*Math.sin(t*2.6);for(const b of beacons)b.material.opacity=.25+.65*p;L.red.intensity=9*p;leds.forEach((l,i)=>{l.visible=Math.sin(t*(2+i*1.3)+i)>-.4;});warmR.material.opacity=.3*open;doorGlow.material.opacity=.18+.2*open;beam.rotation.z=.35*Math.sin(t*.22);beam.rotation.x=.2*Math.sin(t*.17);
       if((spT-=dt)<0){spT=.05;const a=sp.attributes.position;for(let i=0;i<a.count;i++)a.setXYZ(i,-13+Math.random()*24,.03+Math.random()*.05,-.7-Math.random()*13);a.needsUpdate=true;}},
     end(){for(const s of spots)s.visible=false;L.door.intensity=0;L.red.intensity=0;pack.visible=true;gone();}};
 }
