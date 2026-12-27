@@ -43,12 +43,12 @@ const ready=Promise.all([F.ready,R.ready,makeActor('fox',{renderer,rim:{value:.6
 const S={mode:'title',paused:true,step:0,cp:0,t:0,dz:0,zz:0,fall:0,bed:true,on:'flat',hp:3,max:3,inv:0,shake:0,hits:0,naps:0,far:0};
 const fox={x:4,y:0,z:-3,vx:0,vy:0,vz:0,ry:0,grounded:true,coyote:0,anim:0,arm:0};
 // where he wakes up again: [x, y, z, facing, view]
-const CPS=[[4,0,-2.2,0,0],[9.4,0,1,E,E],[14.5,0,-6.9,E,E],[24.4,0,-6.95,E,E],[33.5,0,-8.9,E,E],[45.4,0,-9,N,-E]];
+const CPS=[[4,0,-1.9,0,0],[9.4,0,1,E,E],[14.5,0,-6.9,E,E],[24.4,0,-6.95,E,E],[33.5,0,-8.9,E,E],[45.4,0,-9,N,-E]];
 const eye=makeCam();$('bView').style.display='none';
 let toastT=0,objNow='',jumpBuf=0,useReq=false,yaw=0,pitch=.42,held=0,arm=1,gy=0,blend=1,clock=0,lids=0;const aim=new THREE.Vector3(),lk=new THREE.Vector3(),lead=[0,0];
 const toast=(s,n=1.8)=>{$('toast').textContent=s;$('toast').style.opacity=1;toastT=n;},obj=(a,b='')=>{if(objNow===a+b)return;objNow=a+b;$('obj').innerHTML=a+(b?'<small>'+b+'</small>':'');},say=(w,s)=>{$('sub').firstChild.textContent=w;$('sub').lastChild.textContent=s;$('sub').style.opacity=1;},quiet=()=>{$('sub').style.opacity=0;};
 const drawHP=()=>{$('hp').innerHTML=S.mode==='drive'?pips(S.hp,S.max):'';document.body.classList.toggle('low',S.mode==='drive'&&S.hp===1);};
-const GOALS=[['Check on the neighbour','Go out on the balcony'],['Check on the neighbour','Jump across to the other balcony'],['Get out of the building','Through the open front door'],['Get to the end of the hall','Stay out of the red light. The boxes hide you'],['Get down to the car','Take the fire escape'],['Get in the car','']];
+const GOALS=[['Check on the neighbor','Go out on the balcony'],['Check on the neighbor','Jump across to the other balcony'],['Get out of the building','Through the open front door'],['Get to the end of the hall','Stay out of the red signal. The boxes block it'],['Get down to the car','Take the fire escape'],['Get in the car','']];
 const goal=()=>obj(...GOALS[S.step]);
 
 /* ---------- walking ---------- */
@@ -82,7 +82,7 @@ function walk(dt){
   let seen=null;if(S.step===3&&!S.zz)for(const b of F.bears)if(F.sees(b,fox)){seen=b;break;}
   S.dz=cl(S.dz+(seen?dt*1.15*D.see:-dt*.8),0,1);if(seen&&!S.was)sfx('radioOff',.7);S.was=!!seen;S.saw=seen;
   if(S.dz>=1&&!S.zz){S.zz=.001;S.naps++;sfx('radioOff',.6);}
-  if(S.zz){S.zz+=dt;if(S.zz>1.5){begin(S.cp,true);S.dz=0;toast('You dozed off',1.8);return;}}
+  if(S.zz){S.zz+=dt;if(S.zz>1.5){begin(S.cp,true);S.dz=0;toast('The signal put you to sleep',2);return;}}
   // what comes next
   if(S.step===0&&fox.z>.35){S.step=1;goal();}
   if(S.step===1&&fox.x>8.5&&fox.z<-.9&&fox.grounded){play(RYKER,()=>{S.step=2;S.cp=1;Object.assign(fox,{x:12.6,z:-2.2,ry:2.6,vx:0,vz:0});yaw=2.45;after();});return;}
@@ -107,9 +107,9 @@ let hop=0,nag=0;
 function driving(dt){const[X,Y]=wish(),C=R.C;S.inv=Math.max(0,S.inv-dt);nag-=dt;if(S.lost){S.lost+=dt;$('dark').style.opacity=ease((S.lost-.7)/.5);R.step(dt*.4,0,1);if(S.lost>1.3)go(S.far);return;}
   if(S.done){S.done+=dt;R.step(dt,0,.8);$('dark').style.opacity=ease((S.done-.6)/.8);if(S.done>1.6&&S.mode==='drive'){S.mode='over';onward();}return;}
   const h=R.step(dt,S.zz?0:X,S.zz?1:Y);if(h==='bump'&&S.inv<=0){S.hp--;S.hits++;S.inv=1.6;S.shake=.5;hop=1;sfx('crash',.8);drawHP();if(S.hp<=0){S.lost=.001;toast('Too many knocks. Back to the last corner',2);}}else if(h==='rub'&&nag<=0){nag=.5;S.shake=Math.max(S.shake,.12);hop=Math.max(hop,.4);sfx('thud',.3);}
-  hop=Math.max(0,hop-dt*1.3);const inn=R.lit()&&!S.zz;S.dz=cl(S.dz+(inn?dt*3.4*D.see:-dt*.42),0,1);if(inn&&!S.was)sfx('radioOff',.7);S.was=inn;if(S.dz>=1&&!S.lost){S.lost=.001;S.naps++;toast('You dozed off',1.8);}
+  hop=Math.max(0,hop-dt*1.3);const inn=R.lit()&&!S.zz;S.dz=cl(S.dz+(inn?dt*3.4*D.see:-dt*.42),0,1);if(inn&&!S.was)sfx('radioOff',.7);S.was=inn;if(S.dz>=1&&!S.lost){S.lost=.001;S.naps++;toast('The signal put you to sleep',2);}
   S.far=Math.max(S.far,R.zone());S.hintT=(S.hintT||0)-dt;
-  obj('Drive to Fuzz Tech Tower',['Go around the vans','Pass them when the other side is clear','Stay out of the red lights'][R.zone()]);
+  obj('Drive to Fuzz Tech Tower',['Go around the vans','Pass them when the other side is clear','Stay out of the red signal'][R.zone()]);
   if(C.s>LONG)S.done=.001;motor(cl(C.v/14),1);}
 
 /* ---------- the scenes. p, l: camera and what it looks at (q, m: phone upright); a second pair in p2, l2 is where it ends up ---------- */
@@ -121,45 +121,47 @@ function stand(x,y,z,ry,dt,o={}){S.bed=false;foxG.rotation.set(0,foxG.rotation.y
 const beatAt=t=>{const q=(t/.448)%1;return Math.exp(-q*7);};
 const BX=STAND.x+.02,BZ=STAND.z;let tired=0,drumK=0;
 const OPEN=[
-  {s:4.2,p:[1.95,1.3,BZ+1.15],l:[.7,1.13,BZ-.1],q:[2.0,1.45,BZ+1.7],m:[.7,1.05,BZ-.1],p2:[1.72,1.27,BZ+.98],l2:[.68,1.15,BZ-.08],q2:[1.8,1.4,BZ+1.5],m2:[.68,1.08,BZ-.1],f(t){drumK=1;tired=0;lie(0,0,beatAt(t));clockG.position.y=.87+.012*beatAt(t);F.gift.look(0,.1);F.gift.eyes(0);}},
+  {s:4.2,p:[1.95,1.3,BZ+1.15],l:[.7,1.13,BZ-.1],q:[2.0,1.45,BZ+1.7],m:[.7,1.05,BZ-.1],p2:[1.72,1.27,BZ+.98],l2:[.68,1.15,BZ-.08],q2:[1.8,1.4,BZ+1.5],m2:[.68,1.08,BZ-.1],f(t){drumK=1;tired=0;lie(0,0,beatAt(t));clockG.position.y=.87+.012*beatAt(t);F.gift.look(0,.1);F.gift.eyes(0);F.gift.mast(0);on_=0;}},
   {s:4.4,p:[2.5,2.05,-3.05],l:[.95,.82,-4.75],q:[2.3,2.7,-2.6],m:[.95,.8,-4.75],p2:[2.3,1.95,-3.2],l2:[.9,.84,-4.75],q2:[2.15,2.55,-2.75],m2:[.9,.82,-4.75],f(t){drumK=1;lie(0,Math.sin(t*2.2)*.12,beatAt(t));},say:[[.5,'FOX','Every night.'],[2.5,'FOX','Nine o\u2019clock.']]},
-  {s:6.6,p:[1.42,1.22,BZ+.82],l:[BX,1.14,BZ],q:[1.5,1.25,BZ+1.05],m:[BX,1.1,BZ],p2:[1.24,1.26,BZ+.66],l2:[BX,1.22,BZ],q2:[1.32,1.26,BZ+.86],m2:[BX,1.18,BZ],f(t){lie(0,0,0);const on=ease((t-1.6)/.5);F.gift.eyes(on*(.8+.2*Math.sin(t*4)));F.gift.look(0,.1-.1*on);redOn=on;tired=ease((t-2.2)/2.6);drumK=t<5?1-.45*tired:0;if(t>1.6&&!this.b){this.b=1;sfx('radioOff',.8);}},do(){this.b=0;}},
-  {s:5.4,p:[2.35,1.75,-3.55],l:[.8,.95,-4.75],q:[2.2,2.4,-3.0],m:[.85,.9,-4.75],p2:[2.1,1.6,-3.7],l2:[.75,.95,-4.75],q2:[2.05,2.15,-3.1],m2:[.8,.92,-4.75],f(t){drumK=0;lie(cl((t-.7)/1.1),.1+.75*ease((t-3.4)/1.6),0);redOn=.8;F.gift.eyes(.9);F.gift.look(.25*ease((t-2.5)/1.5),0);lids=.8*ease((t-2.6)/2.4);},say:[[2,'FOX','Finally.']]},
+  {s:7.6,p:[1.75,1.3,BZ+1.1],l:[BX,1.27,BZ],q:[1.72,1.3,BZ+1.25],m:[BX,1.25,BZ],p2:[1.6,1.34,BZ+.98],l2:[BX,1.34,BZ],q2:[1.58,1.34,BZ+1.12],m2:[BX,1.33,BZ],f(t){lie(0,0,0);const on=ease((t-2.9)/.5);F.gift.mast(ease((t-.7)/.5));F.gift.take(t,ease((t-1.3)/.3)*(1-ease((t-3)/.4)));on_=on;F.gift.eyes(on*(.8+.2*Math.sin(t*4)));F.gift.look(0,.1-.1*on);redOn=on;tired=ease((t-3.3)/2.6);drumK=t<6.1?1-.45*tired:0;if(t>.75&&!this.a){this.a=1;sfx('tick',.8);}if(t>2.9&&!this.b){this.b=1;sfx('radioOff',.8);}},do(){this.a=this.b=0;}},
+  {s:5.4,p:[2.35,1.75,-3.55],l:[.8,.95,-4.75],q:[2.2,2.4,-3.0],m:[.85,.9,-4.75],p2:[2.1,1.6,-3.7],l2:[.75,.95,-4.75],q2:[2.05,2.15,-3.1],m2:[.8,.92,-4.75],f(t){drumK=0;lie(cl((t-.7)/1.1),.1+.75*ease((t-3.4)/1.6),0);redOn=.8;F.gift.eyes(.9);F.gift.look(.25*ease((t-2.5)/1.5),0);const n=(t-1.6)/.7,w=Math.floor(n);lids=n<0?0:Math.min(.8,.16*(w+ease((n-w)/.4)));},say:[[2,'FOX','Finally.']]},
   {s:2.8,p:[1.12,1.16,-4.3],l:[BX,1.24,BZ],q:[1.16,1.14,-4.5],m:[BX,1.22,BZ],f(t){lie(1,.85,0);redOn=1;F.gift.eyes(1);F.gift.look(1.45*ease((t-.3)/1.1),.02);lids=mix(.8,.62,ease(t/.6))-.62*ease((t-2)/.25);}},
-  {s:3.6,p:[2.7,1.6,-1.3],l:[4.5,1.2,-5.0],q:[3.1,1.7,-.7],m:[4.4,1.15,-5.0],f(t,dt){lids=0;redOn=0;pillow.position.set(BED.x-.45,.76,BED.z);stand(3.55,0,-4.15,2.05,dt,{arm:t<.55?mix(1.6,2.7,ease(t/.35)):mix(2.7,.7,ease((t-.55)/.16)),nod:-.05});const k=cl((t-.6)/.5);thrown.visible=t<1.15;thrown.position.set(mix(3.8,FIRE.x,k),mix(1.75,.3,k)+.75*4*k*(1-k)*.5,mix(-4.2,FIRE.z-.1,k));thrown.rotation.set(k*5,1,k*3);flash=t>1.1?Math.exp(-(t-1.1)*2.4):0;if(t>.55&&!this.a){this.a=1;sfx('throw');}if(t>1.1&&!this.b){this.b=1;sfx('steam',.6);sfx('thud',.35);}},say:[[1.9,'FOX','No, thank you.']],do(){this.a=this.b=0;if(F.gift.g&&!thrown.children.length){thrown.add(F.gift.g);F.gift.g.position.set(0,-.2,0);F.gift.g.rotation.set(0,0,0);}if(F.gift.g)F.gift.g.visible=true;}},
+  {s:3.6,p:[2.7,1.6,-1.3],l:[4.5,1.2,-5.0],q:[3.1,1.7,-.7],m:[4.4,1.15,-5.0],f(t,dt){lids=0;redOn=0;flash=0;pillow.position.set(BED.x-.45,.76,BED.z);stand(3.55,0,-4.15,2.05,dt,{arm:t<.55?mix(1.6,2.7,ease(t/.35)):mix(2.7,.7,ease((t-.55)/.16)),nod:-.05});const k=cl((t-.6)/.5);thrown.visible=t<1.15;on_=t<1.05?1:0;if(t<1.1)lids=.3*(1-ease(t/.4));thrown.position.set(mix(3.8,FIRE.x,k),mix(1.75,.3,k)+.75*4*k*(1-k)*.5,mix(-4.2,FIRE.z-.1,k));thrown.rotation.set(k*5,1,k*3);flash=t>1.1?Math.exp(-(t-1.1)*2.4):0;if(t>.55&&!this.a){this.a=1;sfx('throw');}if(t>1.1&&!this.b){this.b=1;sfx('steam',.6);sfx('thud',.35);}},say:[[1.9,'FOX','No, thank you.']],do(){this.a=this.b=0;if(F.gift.g&&!thrown.children.length){thrown.add(F.gift.g);F.gift.g.position.set(0,-.2,0);F.gift.g.rotation.set(0,0,0);}if(F.gift.g)F.gift.g.visible=true;}},
   {s:4.4,p:[5.3,1.5,-1.4],l:[4.0,1.2,-3.4],q:[5.0,1.55,-.7],m:[4.0,1.2,-3.4],f(t,dt){flash=0;thrown.visible=false;stand(4,0,-3.4,.55,dt,{head:.75*ease((t-.5)/.6)});},say:[[.7,'FOX','Ryker never stops before midnight.']]}];
-let redOn=0,flash=0;
+let redOn=0,flash=0,on_=0; // on_: the gift bear is sending
 const RX=F.DR.x,RZ=F.DR.z;
 const RYKER=[
   {s:3.2,p:[10.05,1.75,.1],l:[RX+.05,.85,RZ],q:[9.9,2.0,.9],m:[RX+.05,.95,RZ],f(t,dt){const k=ease(t/1.2);stand(mix(10.3,10.35,k),0,mix(-.9,-1.6,k),2.9,dt,{v:t<1.1?.7:0});},say:[[1.1,'FOX','Ryker?']]},
   {s:4,p:[RX+1.35,1.5,RZ-.75],l:[RX-.05,.98,RZ-.35],q:[RX+1.7,1.6,RZ-.8],m:[RX-.05,.95,RZ-.35],p2:[RX+1.15,1.42,RZ-.7],l2:[RX-.05,.98,RZ-.35],q2:[RX+1.5,1.5,RZ-.75],m2:[RX-.05,.95,RZ-.35],f(t,dt){stand(10.2,0,-1.9,2.9,dt);},say:[[.9,'FOX','You never sleep.']]},
-  {s:2.8,p:[12.75,1.25,-4.55],l:[13.5,1.32,-5.5],q:[12.6,1.25,-4.3],m:[13.5,1.3,-5.5],f(t,dt){stand(10.2,0,-1.9,2.9,dt);redOn=1;F.ryb.eyes(1);F.ryb.look(mix(.7,-.35,ease((t-.6)/1.3)),0);}},
+  {s:4.4,p:[12.6,1.35,-4.35],l:[13.5,1.42,-5.5],q:[12.45,1.35,-4.05],m:[13.5,1.42,-5.5],f(t,dt){stand(10.2,0,-1.9,2.9,dt);redOn=1;F.ryb.eyes(1);F.ryb.look(mix(.7,-.35,ease((t-.6)/1.3)),0);},say:[[1.8,'FOX','Toys don\u2019t need an antenna.']]},
   {s:3.6,p:[FIRE.x-.85,.75,-4.15],l:[FIRE.x+.05,.38,-5.4],q:[FIRE.x-.75,.8,-3.7],m:[FIRE.x+.05,.45,-5.4],f(t,dt){redOn=0;stand(10.2,0,-1.9,2.9,dt);const k=ease((t-.7)/1.1),d=ease((t-2)/.25);F.paw.visible=t>.5;F.paw.position.set(FIRE.x+.12,.2+.2*Math.sin(N*cl(k))*(1-d)+.0*k-.03*d,mix(-5.75,-5.02,k));F.paw.rotation.set(mix(-.5,.12,k)+.1*d,.12,0);if(t>2&&!this.a){this.a=1;sfx('thud',.3);}},do(){this.a=0;}}];
 const TW=F.tower.userData.at;
 const OUT=[
   {s:4.4,p:[60,-1.5,-9],l:[44,-2.6,-18],q:[66,-1.5,-10],m:[44,-2.6,-18],p2:[61.5,-.6,-10.5],l2:[44,-3,-20],q2:[68,-.6,-11],m2:[44,-3,-19],f(t,dt){stand(45.3,0,-8,E,dt);},say:[[1.3,'FOX','Every single one.']]},
-  {s:4.6,p:[43.2,2.5,-3.6],l:[90,14,-24],q:[42.6,2.4,-4.6],m:[90,17,-24],f(t,dt){stand(45.6,0,-8.1,1.95,dt,{head:-.05});},say:[[2,'FOX','Fuzz Tech.']]}];
+  {s:5.8,p:[43.2,2.5,-3.6],l:[90,14,-24],q:[42.6,2.4,-4.6],m:[90,17,-24],f(t,dt){stand(45.6,0,-8.1,1.95,dt,{head:-.05});},say:[[.7,'FOX','All on the same signal.'],[3.4,'FOX','Fuzz Tech.']]}];
 const LEAVE=[
   {s:2.4,p:[53.4,STREET+1.7,CARP.z-5.2],l:[48.4,STREET+1.0,CARP.z-.4],q:[54.2,STREET+1.8,CARP.z-7],m:[48.4,STREET+1.1,CARP.z-.4],f(t,dt){foxG.visible=t<.9;stand(CARP.x+1.35,STREET+.06,CARP.z-.5+.2*t,-E,dt);if(t>.9&&!this.a){this.a=1;sfx('cardoor');}},do(){this.a=0;}},
   {s:4.2,p:[50.9,STREET+2.6,CARP.z+5.6],l:[48.5,STREET+1.7,CARP.z+.6],q:[50.6,STREET+2.8,CARP.z+7],m:[48.5,STREET+1.6,CARP.z+.6],f(t,dt){foxG.visible=false;const k=ease(t/.8),u=ease((t-.9)/.55),w=ease((t-1.5)/.6),d=Math.max(0,t-2.7);burnt.visible=true;burnt.scale.setScalar(.8);burnt.rotation.set(0,E,0);const z=mix(CARP.z+3.4,CARP.z+2.2,u)-1.6*w-d*d*3.2;burnt.position.set(CARP.x+.1,STREET+mix(mix(-.4,1.45,k),2.53,u)+.1*Math.abs(Math.sin(w*N*2)),z);F.car.position.z=CARP.z-d*d*3.2;if(F.wagon){F.wagon.lights(t>.4);F.wagon.roll(d*d*3.2);}smoke.from(dt,burnt.position.x,burnt.position.y+.6,burnt.position.z);if(t>1&&!this.a){this.a=1;sfx('thud',.4);}if(t>.3)motor(cl(.12+d*.3),1);},do(){this.a=0;}}];
 function play(list,then){cut={list,i:-1,t:0,age:0,then,out:0,said:0};S.mode='cut';$('bUse').style.display='none';$('ammo').textContent='';document.body.classList.add('cine');canSkip(skip);shy=null;S.dz=0;burnt.visible=false;if(list===OPEN||list===OUT){hush(true,list===OPEN?0:.5);}mood(true,0);next();clear();}
 function next(){cut.i++;cut.t=0;cut.said=0;quiet();const s=cut.list[cut.i];if(s.do)s.do();}
-function over(){const f=cut.then;cut=null;redOn=flash=lids=0;drumK=0;quiet();noSkip(skip);hush(false);document.body.classList.remove('cine');foxG.visible=true;burnt.visible=false;F.car.position.z=CARP.z;F.paw.visible=false;$('dark').style.opacity=0;f();}
+function over(){const f=cut.then;cut=null;on_=redOn=flash=lids=0;drumK=0;quiet();noSkip(skip);hush(false);document.body.classList.remove('cine');foxG.visible=true;burnt.visible=false;F.car.position.z=CARP.z;F.paw.visible=false;$('dark').style.opacity=0;f();}
 const skip=()=>{if(cut&&cut.age>.2&&!cut.out&&!S.paused){noSkip(skip);cut.out=.3;$('dark').style.opacity=1;}};
 let loaded=false,wait=0;ready.then(()=>{loaded=true;});
 function runCut(dt){const c=cut;if(!loaded&&wait<8){wait+=dt;$('dark').style.opacity=1;return;}c.age+=dt;c.t+=dt;if(c.out){if((c.out-=dt)<=0)over();return;}const s=c.list[c.i];const last=c.i===c.list.length-1&&(c.list===LEAVE||c.list===OUT);$('dark').style.opacity=c.i===0&&c.list===OPEN?1-ease(c.t/1.1):last?ease((c.t-s.s+.5)/.45):0;s.f(c.t,dt);const w=s.say&&s.say[c.said];if(w&&c.t>w[0]){c.said++;say(w[1],w[2]);}if(c.t>=s.s){if(c.i+1<c.list.length)next();else over();}}
 
 /* ---------- the camera ---------- */
+// what it may not go through: the walls, and the pieces of wall above the doors. free(): how much of its arm fits, 0 to 1
+const SOLID=[...walls.filter(s=>(s.top>2.2||s.hide)&&!s.rail),{x0:13.95,x1:14.05,z0:-6,z1:-5.04,y0:0,top:2.1},{x0:7.45,x1:8,z0:-2.85,z1:-.35,y0:1.75,top:2.5},{x0:3,x1:5,z0:-.12,z1:.05,y0:2.4,top:3.4},{x0:9.6,x1:11.6,z0:-.12,z1:.05,y0:2.4,top:3.4},{x0:14,x1:15,z0:-6.2,z1:-6,y0:2.15,top:3.4},{x0:43.9,x1:44.05,z0:-8.7,z1:-7.1,y0:2.3,top:3.4}];
+function free(yaw,c,s){const n=Math.ceil(Math.hypot(c,s)/.12),dx=-Math.sin(yaw)*c/n,dz=-Math.cos(yaw)*c/n,dy=s/n,r=.2;for(let i=2;i<=n;i++){const x=aim.x+dx*i,y=aim.y+1.15+dy*i,z=aim.z+dz*i;for(const w of SOLID)if(x>w.x0-r&&x<w.x1+r&&z>w.z0-r&&z<w.z1+r&&y<w.top+r&&y>w.y0-r)return Math.max(.12,(i-1)/n);}return 1;}
 const tmp=new THREE.Vector3(),want=new THREE.Vector3(),wl=new THREE.Vector3();
 function film(dt){const up=innerWidth<innerHeight;let fov=up?64:52;
   if(cut&&cut.i>=0){const s=cut.list[cut.i],k=s.p2?cut.t/s.s:0;camera.position.set(...(up?s.q:s.p));lk.set(...(up?s.m:s.l));if(s.p2){camera.position.lerp(tmp.set(...(up?s.q2:s.p2)),k);lk.lerp(tmp.set(...(up?s.m2:s.l2)),k);}else camera.position.lerp(tmp.copy(lk),.025*cut.t/s.s);if(up)fov=60;else fov=46;}
   else if(S.mode==='drive'||S.mode==='over'){const C=R.C,b=up?9.4:7.4,h=up?4.3:3.2,a=C.h-C.a*.45;want.set(C.x-Math.cos(a)*b,h,C.z-Math.sin(a)*b);const f=R.at(Math.min(R.len-3,C.s+11));wl.set(mix(C.x+Math.cos(a)*9,f[0],.45),up?1.5:1.3,mix(C.z+Math.sin(a)*9,f[1],.45));if(blend){camera.position.copy(want);lk.copy(wl);blend=0;}else{const k=1-Math.exp(-9*dt);camera.position.lerp(want,k);lk.lerp(wl,k);}fov=(up?66:56)+cl(C.v/14)*5;}
   else{const st=onStairs()||S.step>=4,hall=S.step===3,sc=up?1.2:innerHeight<520?.78:.92;let dist=(st?fox.y<STREET+.4?8.4:9.2:hall?4.9:S.step===1?5.6:4.7)*sc,pt=st?.13:hall?.3:S.step===1?.3:.36;
     held=look!==null?1.2:Math.max(0,held-dt);const[ix,iy]=wish(),sp=Math.hypot(fox.vx,fox.vz);if(!held)pitch+=(pt-pitch)*(1-Math.exp(-2*dt));
-    yaw=eye.steer(dt,{yaw,fox,ry:fox.ry,inX:ix,inY:iy,sp,run:RUN,turn:1.6,held:held>0,axis:st?-E:hall||S.step===1&&fox.z>.2?E:undefined,flip:true,bears:[]});
+    yaw=eye.steer(dt,{yaw,fox,ry:fox.ry,inX:ix,inY:iy,sp,run:RUN,turn:1.6,held:held>0,axis:st?-E:hall||S.step===1&&fox.z>.2?E:undefined,flip:true,bears:[],clear:st?undefined:y=>free(y,Math.cos(pitch)*dist,Math.sin(pitch)*dist)});
     if(fox.grounded||fox.y<gy)gy=fox.y;const a=1-Math.exp(-11*dt);aim.x+=(fox.x-aim.x)*a;aim.z+=(fox.z-aim.z)*a;aim.y+=(gy-aim.y)*(1-Math.exp(-8*dt));const l=1-Math.exp(-3*dt);lead[0]+=(fox.vx*.22-lead[0])*l;lead[1]+=(fox.vz*.22-lead[1])*l;
-    const c=Math.cos(pitch)*dist,s=Math.sin(pitch)*dist,fx=Math.sin(yaw),fz=Math.cos(yaw);camera.position.set(aim.x-fx*c,aim.y+1.15+s,aim.z-fz*c);
-    if(!st&&fox.z<-.1&&fox.x<END)camera.position.y=Math.min(camera.position.y,2.85);if(hall)camera.position.x=Math.max(camera.position.x,HALL.x0+.15);
+    const low=!st&&fox.z<-.1&&fox.x<END,c0=Math.cos(pitch)*dist,s0=low?Math.min(Math.sin(pitch)*dist,2.75-aim.y-1.15):Math.sin(pitch)*dist,fit=st?1:free(yaw,c0,s0);arm=fit<arm||blend?fit:arm+(fit-arm)*(1-Math.exp(-4*dt));blend=0;const c=c0*arm,s=st?s0:mix(Math.min(1.55,2.72-aim.y-1.15),s0,arm),fx=Math.sin(yaw),fz=Math.cos(yaw);camera.position.set(aim.x-fx*c,aim.y+1.15+s,aim.z-fz*c);
     lk.set(aim.x+fx*1.4+lead[0],aim.y+(st?1.4:1.05),aim.z+fz*1.4+lead[1]);}
   if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
   if(S.shake>0){S.shake=Math.max(0,S.shake-dt*1.5);camera.position.y+=(Math.random()-.5)*S.shake*.3;camera.position.x+=(Math.random()-.5)*S.shake*.3;}
@@ -168,7 +170,7 @@ function film(dt){const up=innerWidth<innerHeight;let fov=up?64:52;
 /* ---------- each frame ---------- */
 const lamp=(l,x,y,z,c,i)=>{l.position.set(x,y,z);l.color.setHex(c);l.intensity=i;};
 function draw(dt){K.U.uT.value=clock;smoke.update(dt);
-  if(S.on==='flat'){F.update(dt,clock,fox);if(F.ryker){}if(F.gift.look&&S.mode==='title')F.gift.look(0,.1);
+  if(S.on==='flat'){F.update(dt,clock,fox);if(F.ryker){}if(S.mode==='title')F.gift.look(0,.1);if(!cut)on_=0;F.gift.send(clock,on_,1.5);F.ryb.send(clock,cut&&cut.list===RYKER?.9:fox.x>8.3&&fox.z<.2&&fox.z>-6?.45:0,cut&&cut.list===RYKER?1.6:.5);
     if(!cut&&S.mode!=='title'){if(S.zz){const k=ease(S.zz/.8);M.foxPose(dt,fox,RUN);parts.head.rotation.x+=.6*k;parts.body.rotation.x+=.35*k;foxG.position.y-=.12*k;}else M.foxPose(dt,fox,RUN);if(S.dz>.05)parts.head.rotation.x+=.45*S.dz;if(hero)hero.update();}
     if(!cut&&S.mode==='walk')follow(dt);
     const x=cut?lk.x:fox.x,z=cut?lk.z:fox.z,y=cut?lk.y:fox.y,inside=z<0&&x<END&&y>-1;hemi.intensity=inside?.95:1.35;moon.intensity=inside?.35:1.05;

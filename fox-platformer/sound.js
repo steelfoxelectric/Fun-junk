@@ -71,12 +71,23 @@ function tick(){if(!ac||ac.state!=='running')return;
   if(lbOn()){if(lbNext<ac.currentTime-.3)lbNext=ac.currentTime+.05;while(lbNext<ac.currentTime+.15){const i=lbI++%LB.length;if(!quiet){if(LB[i])boxNote(LB[i],lbNext,.1*LBV*lbV);if(i%6===0)boxNote(LBB[i/6],lbNext,.07*LBV*lbV);}if(lbM===2)lbNext+=.36+Math.min(.5,(lbS+=.06));else{lbS=0;lbNext+=.36;if(lbV<.15&&lbI%LB.length===0)lbNext+=9;}}}
   const idle=ac.currentTime-moodAt>1.5; // nobody is playing: the title, or the results
   score.run(ac.currentTime,ac.currentTime+.25,{danger:idle?0:dangerLevel,power:idle||pw,under:lbOn()&&lbV>.15,calm:idle,off:quiet});}
-// Ryker's drums, through a wall (Quiet Night). k: how loud, 0 to 1; tired: 0 awake, 1 nearly asleep (slower, softer, missing beats). Ask every frame; it stops by itself. Low and dull on purpose: it is a neighbour, not a song
-let drm=null;export function drums(k,tired=0){if(!ac||ac.state!=='running')return;const t=ac.currentTime;if(!drm){const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=520;f.Q.value=.6;g.gain.value=0;f.connect(g);g.connect(out);drm={f,g,i:0,next:t+.05};}
-  drm.g.gain.cancelScheduledValues(t);drm.g.gain.setTargetAtTime(k*1.5,t,.05);drm.g.gain.setTargetAtTime(0,t+.3,.08);if(drm.next<t-.3){drm.next=t+.05;drm.i=0;}
-  while(drm.next<t+.12){const i=drm.i++%32,b=i%16,n=drm.next,v=1-tired*.55,miss=Math.random()<tired*.45,to=drm.f,kick=b===0||b===6||b===8||b===11,sn=b===4||b===12,fill=i>=26;
-    if(!miss){if(fill){tone('sine',[190,170,150,132,118,104][i-26],70,n,.2,.55*v,to);noise(n,.05,.2*v,900,300,'lowpass',to);}else if(kick){tone('sine',120,44,n,.24,.85*v,to);}else if(sn){noise(n,.13,.6*v,1900,400,'lowpass',to);tone('triangle',190,120,n,.12,.4*v,to);}else if(b%2===0)noise(n,.04,.12*v,2600,900,'bandpass',to);}
-    drm.next+=.112*(1+tired*1.1+(tired>.3?Math.random()*tired*.5:0));}}
+// Ryker's drums, from the flat next door (Quiet Night). k: how loud, 0 to 1; tired: 0 awake, 1 nearly asleep (slower, softer, missing beats). Ask every frame; it stops by itself.
+// It has to be heard as a drum kit on a phone, which plays nothing much under 200 Hz: so every drum has a skin (a tone that drops) and a hit (a short noise), and the wall only takes the top off
+let drm=null;function kit(){const f=ac.createBiquadFilter(),low=ac.createBiquadFilter(),g=ac.createGain(),room=ac.createConvolver(),wet=ac.createGain(),n=Math.floor(ac.sampleRate*.55),ir=ac.createBuffer(1,n,ac.sampleRate),d=ir.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2);
+  f.type='lowpass';f.frequency.value=6500;f.Q.value=.3;low.type='peaking';low.frequency.value=190;low.gain.value=2.5;low.Q.value=.7;room.buffer=ir;wet.gain.value=.5;g.gain.value=0;f.connect(low);low.connect(g);low.connect(room);room.connect(wet);wet.connect(g);g.connect(out);return{f,g,i:0,next:ac.currentTime+.05};}
+const DR={kick:(t,v,o)=>{tone('sine',175,46,t,.3,.95*v,o);tone('triangle',420,95,t,.075,.7*v,o);noise(t,.02,1.3*v,3400,1400,'lowpass',o);},
+  snare:(t,v,o)=>{noise(t,.24,2.4*v,2400,1700,'bandpass',o);noise(t,.16,.9*v,3600,2800,'highpass',o);tone('triangle',255,170,t,.13,.6*v,o);tone('sine',390,300,t,.06,.25*v,o);},
+  hat:(t,v,o,l=.05)=>{noise(t,l,.75*v,5600,5000,'highpass',o);},
+  tom:(t,v,o,f)=>{tone('sine',f*1.5,f*.72,t,.34,.95*v,o);tone('triangle',f*2.6,f*1.4,t,.08,.3*v,o);noise(t,.03,1.1*v,2600,900,'lowpass',o);},
+  crash:(t,v,o)=>{noise(t,1,.8*v,4600,3400,'highpass',o);noise(t,.4,.5*v,3400,2600,'bandpass',o);}};
+// two bars, sixteen steps each: the beat, then the same beat into a roll down the toms
+const KICK=[0,7,10,16,23],SNARE=[4,12,20],ROLL={24:['snare'],25:['snare'],26:['tom',235],27:['tom',235],28:['tom',175],29:['tom',175],30:['tom',122],31:['tom',122]};
+export function drums(k,tired=0){if(!ac||ac.state!=='running')return;const t=ac.currentTime;if(!drm)drm=kit();
+  drm.g.gain.cancelScheduledValues(t);drm.g.gain.setTargetAtTime(k*.62,t,.05);drm.g.gain.setTargetAtTime(0,t+.3,.12);if(drm.next<t-.3){drm.next=t+.05;drm.i=0;}
+  while(drm.next<t+.12){const i=drm.i++%32,n=drm.next,o=drm.f,v=(1-tired*.55)*(.9+Math.random()*.15),miss=()=>Math.random()<tired*.5,r=ROLL[i];
+    if(r){if(!miss())r[0]==='tom'?DR.tom(n,.8*v+.02*(i-24),o,r[1]):DR.snare(n,(i%2?.55:.75)*v,o);}
+    else{if(KICK.includes(i)&&!miss())DR.kick(n,v,o);if(SNARE.includes(i)&&!miss())DR.snare(n,v,o);if(i===0&&tired<.3)DR.crash(n,v,o);else if(i%2===0&&!miss())DR.hat(n,(i%4?.6:.9)*v,o,i%16===14?.2:.05);}
+    drm.next+=.115*(1+tired*1.1+(tired>.3?Math.random()*tired*.5:0));}}
 const FX={
   jump:t=>tone('square',240,560,t,.13,.10),land:t=>noise(t,.09,.22,500,120),step:t=>noise(t,.035,.06,1400,500),
   throw:t=>noise(t,.18,.2,900,3400,'bandpass'),fuse:t=>{tone('square',880,880,t,.06,.09);tone('square',1320,1320,t+.06,.13,.09);},

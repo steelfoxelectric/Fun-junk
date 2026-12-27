@@ -46,17 +46,28 @@ export function makeNightKit(renderer,scene){
     const wm=lit(0xffffff,1.1,{map:wall,fog:false}),cy=lit(0x19c8ff,1.4,{fog:false}),dk=lit(0x1a2338,1,{fog:false}),nm=lit(0xffffff,1.35,{map:name,fog:false});bx(20,112,20,wm,0,56,0,g);bx(15,10,15,wm,0,117,0,g);for(const[h,w]of[[112.3,20.6],[122.3,15.6]])bx(w,.5,w,cy,0,h,0,g);for(const a of[-1,1])for(const b of[-1,1])bx(.35,112,.35,cy,a*10.1,56,b*10.1,g);
     for(const[a,b,r]of[[0,10.15,0],[0,-10.15,N],[10.15,0,E],[-10.15,0,-E]]){const q=mesh(new THREE.PlaneGeometry(9.6,57.6),nm,a,72,b,g);q.rotation.y=r;}
     bx(5,3,5,dk,0,124,0,g);for(const a of[-1,1])for(const b of[-1,1]){const q=bx(.35,24,.35,dk,a*1.1,136,b*1.1,g);q.rotation.set(-b*.075,0,a*.075);}for(const h of[129,134,139,144])bx(4.2-(h-129)*.16,.25,4.2-(h-129)*.16,dk,0,h,0,g);
-    const tip=flare(0x6fc4ff,10,0,150,0,g);mesh(SPH,lit(0xbfe6ff,3,{fog:false}),0,150,0,g).scale.setScalar(.6);g.userData={tip,at:new THREE.Vector3(x,y+150*k,z)};return g;}
+    const tip=flare(0x6fc4ff,10,0,150,0,g),air=waves(g,0,150,0,{c:0x4fb4ff,n:4,size:190,every:EVERY*2,over:false,op:.95});mesh(SPH,lit(0xbfe6ff,3,{fog:false}),0,150,0,g).scale.setScalar(.6);g.userData={tip,air,at:new THREE.Vector3(x,y+150*k,z)};return g;}
   const pulse=(t,d=0)=>{const s=t-d/62;return s<0?0:Math.exp(-(s%EVERY)*2.3);};
 
+  /* ---- the signal, always drawn the same way so it can be read without words: blue rings go out from the tower and in to a bear's antenna, red rings go out from the bear ---- */
+  const ringT=tex(256,256,x=>{const g=x.createRadialGradient(128,128,92,128,128,127);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.62,'rgba(255,255,255,.35)');g.addColorStop(.82,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);});
+  // set(t,k): k how strong. into: they close in on the point instead of leaving it
+  const waves=(p,x,y,z,{c=0xff3a2c,n=3,size=6,every=2.1,into=false,over=true,op=.8}={})=>{const L=[];for(let i=0;i<n;i++){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:ringT,color:c,transparent:true,opacity:0,depthWrite:false,depthTest:!over,blending:THREE.AdditiveBlending,fog:false}));q.position.set(x,y,z);q.visible=false;q.renderOrder=6;p.add(q);L.push(q);}
+    return{set(t,k,s=1){for(const[i,q]of L.entries()){let f=(t/every+i/n)%1;if(into)f=1-f;q.visible=k>.01;q.scale.setScalar(Math.max(.01,size*s*f));q.material.opacity=op*k*(into?Math.sin(N*f):Math.min(1,f*6)*(1-f)**1.4);}}};};
+  // the light a bear sweeps is the same signal: bands run out along it. d: which distance the bands follow, len: where it fades
+  const signalMat=(d,len,f,v,op,add)=>new THREE.ShaderMaterial({uniforms:{uT:U.uT},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,vertexShader:'varying vec3 vL;void main(){vL=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform float uT;varying vec3 vL;void main(){float d=${d};float b=smoothstep(.35,.95,.5+.5*sin(d*${f.toFixed(2)}-uT*${v.toFixed(2)}));gl_FragColor=vec4(mix(vec3(.62,.012,.03),vec3(1.7,.16,.12),b),${op.toFixed(2)}*(.5+.9*b)*(1.-.8*clamp(d/${len.toFixed(2)},0.,1.)));}`});
+
   /* ---- a gift bear, sitting. look(a): turns its head; eyes(k): how bright ---- */
-  const sitter=async(p,x,y,z,ry,k=.42)=>{const f=await loadModel('bear'),o=clone(f.scene),b={},at={},g=new THREE.Group();o.traverse(q=>{if(q.isMesh){q.material=q.material.clone();q.material.vertexColors=false;q.material.envMap=neonEnv(renderer);q.frustumCulled=false;dress(q.material,{value:.3});q.material.envMapIntensity=.55;}});o.updateMatrixWorld(true);o.traverse(q=>{if(q.isBone){b[q.name]=q;at[q.name]=q.getWorldPosition(new THREE.Vector3());}});
+  const sitter=async(p,x,y,z,ry,k=.42,over=false)=>{const f=await loadModel('bear'),o=clone(f.scene),b={},at={},g=new THREE.Group();o.traverse(q=>{if(q.isMesh){q.material=q.material.clone();q.material.vertexColors=false;q.material.envMap=neonEnv(renderer);q.frustumCulled=false;dress(q.material,{value:.3});q.material.envMapIntensity=.55;}});o.updateMatrixWorld(true);o.traverse(q=>{if(q.isBone){b[q.name]=q;at[q.name]=q.getWorldPosition(new THREE.Vector3());}});
     for(const s of['L','R']){const d=at['fore'+s].clone().sub(at['arm'+s]);b['arm'+s].quaternion.setFromAxisAngle(new THREE.Vector3(0,0,1),(-E-Math.atan2(d.y,d.x))*.8);b['leg'+s].rotation.set(-1.42,0,s==='L'?.2:-.2);b['shin'+s].rotation.x=.1;}
     o.position.y=-at.hips.y+.27;g.add(o);g.scale.setScalar(k);g.position.set(x,y,z);g.rotation.y=ry;p.add(g);
     const eyes=[-1,1].map(s=>{const e=flare(0xff2a18,.24,s*.165,.27,.5,b.head,0);return e;});
-    return{g,b,look(a,n=0){b.head.rotation.set(n,a,0);},eyes(v){for(const e of eyes)e.material.opacity=v;}};};
+    // the antenna in its cap: up when it is on the air
+    const mast=new THREE.Group(),out=.72;mast.position.set(-.3,.62,-.02);mast.rotation.z=.2;b.head.add(mast);const rod=std(0xaab2c0,{metalness:.7,roughness:.35});for(const[r,a,c]of[[.022,0,.4],[.014,.4,1]])mesh(new THREE.CylinderGeometry(r,r,(c-a)*out,8),rod,0,(a+c)/2*out,0,mast);const tip=new THREE.Group();tip.position.y=out;mast.add(tip);mesh(SPH,lit(0xff3a28,2.2),0,0,0,tip).scale.setScalar(.045);
+    const red=waves(tip,0,0,0,{size:5,over}),blue=waves(tip,0,0,0,{c:0x4fb4ff,size:5,into:true,every:1.3,op:1});
+    return{g,b,mast(k){mast.visible=k>.01;mast.scale.set(1,Math.max(.01,k),1);},send:red.set,take:blue.set,look(a,n=0){b.head.rotation.set(n,a,0);},eyes(v){for(const e of eyes)e.material.opacity=v;}};};
   // smoke that comes off him
   function smoke(p,n=9){const L=[];for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:0x6b7088,transparent:true,opacity:0,depthWrite:false}));s.visible=false;p.add(s);L.push({s,t:9,v:new THREE.Vector3()});}let next=0;
     return{puff(x,y,z,vx=0,vy=.5,vz=0){const q=L.find(q=>q.t>=1.5);if(!q)return;q.t=0;q.s.position.set(x,y,z);q.v.set(vx+(Math.random()-.5)*.2,vy,vz+(Math.random()-.5)*.2);q.s.visible=true;},
       from(dt,x,y,z,...v){if((next-=dt)<0){next=.17;this.puff(x,y,z,...v);}},update(dt){for(const q of L)if(q.t<1.5){q.t+=dt;q.s.position.addScaledVector(q.v,dt);q.s.scale.setScalar(.14+q.t*.4);q.s.material.opacity=.3*Math.sin(N*cl(q.t/1.5));if(q.t>=1.5)q.s.visible=false;}}};}
-  return{BOX,SPH,mesh,bx,tex,word,face,std,lit,soft,flare,pool,rnd,U,block,front,sky,tower,pulse,sitter,smoke};}
+  return{BOX,SPH,mesh,bx,tex,word,face,std,lit,soft,flare,pool,rnd,U,block,front,sky,tower,pulse,sitter,smoke,waves,signalMat};}

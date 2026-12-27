@@ -18,7 +18,7 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   q8:["How is it?",-1,0.9,0.7],
   q9:["Too quiet.",-1,1.1,1.1,'fox'],
   r1:["Your street isn\u2019t sleeping. It\u2019s being kept asleep.",-1,3.17,0.56],
-  r2:["By what?",-1,0.88,0.48,'fox'],
+  r2:["I saw the antennas.",-1,1.4,0.6,'fox'],
   r3:["Look up.",-1,1.1,5.6],
   r4:["It\u2019s a signal. You can\u2019t hear it. You\u2019re not supposed to.",-1,3.87,0.88],
   r5:["The tower sends it. The bears boost it.",-1,2.99,1.5],

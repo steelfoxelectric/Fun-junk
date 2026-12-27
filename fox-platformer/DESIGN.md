@@ -509,6 +509,9 @@ Checkpoints are silent: the word on screen is enough (owner, Dec 26). A lock ope
 `night.html` + `night.js`, with the building in `flat.js`, the road in `drive.js` and shared pieces in `nightkit.js`. It plays before Chapter 1 and nothing in it is told that can be shown. It replaced the speech Fox used to give in the alley, which sounded like a list of unrelated odd things.
 - Order: the drums next door stop at nine, the gift bear looks at him, he puts it in the fire. Balcony, Ryker asleep on his drums, the hall, the fire escape, the car, the drive. Then the alley scene in Chapter 1.
 - Every window with a bear pulses in time with the tower. That is how he knows where to go, so keep it in step (`EVERY`).
+- **The signal is always drawn the same way** (`waves`, `signalMat` in nightkit.js): blue rings leave the tower and close in on a bear's antenna, red rings leave the bear. The light the bears sweep has the same bands running out along it. On screen it is called the red signal.
+- The camera never goes through a wall: `free()` in night.js shortens and raises it. A test stands Fox all over every room, turned eight ways.
+- The drums have to work on a phone speaker, which plays little under 200 Hz: every drum needs a skin and a hit (`DR` in sound.js).
 - The bear he burned follows him the whole way (`SPOTS` in night.js, then the roof of the car). Nobody ever mentions it. In the alley it takes the passenger seat and buckles up. Fox never sees it.
 - No fighting and no score. The hall and the gantry lights make him drowsy; asleep means back to the last safe spot. Bumping the car costs a pip; out of pips means back to the last corner.
 - The road shows one kind of thing at a time: parked vans, moving vans, lights. No sleepwalkers here, they are the surprise of the later street chapter.
