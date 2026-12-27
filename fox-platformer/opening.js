@@ -1,4 +1,4 @@
-// How the game opens: Fox drives into the alley, parks, says what he is owed and walks off. Then the first job: a fence with nothing dangerous about it, and a breaker box that opens it.
+// How the game opens: Fox drives into the alley, parks, says why he is here and walks off. Then the first job: a fence with nothing dangerous about it, and a breaker box that opens it.
 // The scene is a list of shots (SHOTS). The SKIP button ends it early. ?nocut and ?yard start without it. His lines are words on screen until they are recorded.
 import {canSkip,noSkip} from './skip.js';
 import {car as car_} from './sound.js';
@@ -28,7 +28,7 @@ export function makeOpening({scene,IN,fox,body,solids,emit,sfx,toast,camera,rend
     const s=add(new THREE.PlaneGeometry(1.15,.86),new THREE.MeshBasicMaterial({map:parkSign(),color:0xb0b4bc}),CAR.x+4.35,2.3,IN.z1-.05);s.rotation.y=N;}
   /* ---- the fence and its box ---- */
   const led=new THREE.MeshBasicMaterial({color:0x30ff60}),box=breakerBox(led);box.position.set(IN.fbox,1.6,IN.z0+.29);g.add(box);
-  {const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.fillStyle='#e9dfc4';x.fillRect(0,0,256,96);x.strokeStyle='#ff6a20';x.lineWidth=8;x.strokeRect(6,6,244,84);x.fillStyle='#15181e';x.textAlign='center';x.font='bold 46px sans-serif';x.fillText('WIRED BY FOX',128,64,220);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  {const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.fillStyle='#e9dfc4';x.fillRect(0,0,256,96);x.strokeStyle='#ff6a20';x.lineWidth=8;x.strokeRect(6,6,244,84);x.fillStyle='#15181e';x.textAlign='center';x.font='bold 46px sans-serif';x.fillText('QUIET, PLEASE',128,64,220);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
     add(new THREE.PlaneGeometry(.92,.345),new THREE.MeshBasicMaterial({map:t,color:0xc4c4c4}),IN.fbox,3.17,IN.z0+.375);}
   const glow=add(beamG,softBeam(new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})),IN.fbox,3.5,IN.z0+1.1);
   const fence=gate.clone();fence.name='fence';fence.position.set(IN.fence,0,3);g.add(fence);const lamp=new THREE.MeshBasicMaterial({color:0xff3020});add(new THREE.BoxGeometry(.2,.12,.5),lamp,IN.fence-.02,3.56,3);
@@ -38,7 +38,11 @@ export function makeOpening({scene,IN,fox,body,solids,emit,sfx,toast,camera,rend
 
   /* ---- words ---- */
   const sub=document.createElement('div');sub.id='sub';sub.innerHTML='<b>FOX</b><p></p>';document.body.append(sub);const dark=document.createElement('div');dark.id='dark';document.body.append(dark);
-  let subT=0;const say=(s,n)=>{sub.lastChild.textContent=s;sub.style.opacity=1;subT=n;},quiet=()=>{subT=0;sub.style.opacity=0;};
+  let subT=0,next=[];const say=(s,n)=>{sub.lastChild.textContent=s;sub.style.opacity=1;subT=n;},quiet=()=>{subT=0;next=[];sub.style.opacity=0;};
+
+  // Fox to himself while you play: [words, seconds, seconds to wait first], ...
+  const tell=(...l)=>{quiet();next=l.map(a=>[...a]);};
+  const words=dt=>{if(subT>0){if((subT-=dt)<=0)sub.style.opacity=0;}else if(next.length&&(next[0][2]=(next[0][2]||0)-dt)<=0){const[w,n]=next.shift();say(w,n);}};
 
   /* ---- the scene. p: camera, l: what it looks at (q, m: the same with the phone upright). f: what Fox does, k runs 0 to 1. line: his words, from `at` seconds ---- */
   const C=CAR.x,Z=CAR.z,stand_=(x,z,ry)=>()=>put(x,z,ry);
@@ -51,18 +55,18 @@ export function makeOpening({scene,IN,fox,body,solids,emit,sfx,toast,camera,rend
     fox.x=tk.position.x-.02;fox.z=tk.position.z-.36;fox.y=.16;fox.vx=fox.vz=0;fox.ry=E-a;act='sit';};
   const SHOTS=[
     {s:5.7,p:[C-12.5,1.5,1.35],l:[C+3,2.5,3.2],q:[C-12.5,1.5,1.35],m:[C+3,3,3.2],f:drive,on:true},
-    {s:3.4,p:[C+.6,1.75,.95],l:[C+14,3.6,3.2],q:[C-.4,1.6,1.3],m:[C+14,4.4,3.1],f:stand_(C+4.1,2.7,E),line:'Six months I spent wiring that tower. Nightshift.',at:.5},
-    {s:4.1,p:[C+7.4,1.35,2],l:[C+3.6,1.15,2.9],q:[C+7.9,1.35,1.9],m:[C+3.6,1.2,2.9],f:(t)=>{put(C+4.1,2.7,E);act=t>2?'watch':'';},line:'Payment was due at five.',at:.2,then:'It\u2019s nine.',at2:2.4},
-    {s:2.5,p:[C-.2,1.5,1.7],l:[C+.3,1.38,4.6],q:[C-.1,1.5,1.3],m:[C+.25,1.38,4.6],f:stand_(C+4.1,2.2,-2.2),line:'They sent a bear.',at:.5},
-    {s:4.2,p:[C+7,1.5,1.6],l:[C+3.6,1.2,2.8],q:[C+7.5,1.5,1.4],m:[C+3.6,1.25,2.8],f:stand_(C+4.1,2.7,.9),line:'Whole street got one. They took them to bed. Nobody\u2019s been up since.',at:.3},
-    {s:3.2,p:[C+.05,1.48,2.6],l:[C+.3,1.34,4.6],q:[C+.02,1.5,2.35],m:[C+.3,1.34,4.6],f:stand_(C+4.1,2.2,-2.2),line:'I burned mine. It came back.',at:.4},
-    {s:2.9,p:[C+6.6,1.1,2],l:[C+3.9,1.25,2.7],q:[C+7,1.1,1.9],m:[C+3.9,1.25,2.7],f:stand_(C+4.1,2.7,E),line:'I\u2019m getting paid. One way or another.',at:.4},
+    {s:3.6,p:[C+.6,1.75,.95],l:[C+14,3.6,3.2],q:[C-.4,1.6,1.3],m:[C+14,4.4,3.1],f:stand_(C+4.1,2.7,E),line:'I retired to a nice, quiet street.',at:.5},
+    {s:7.2,p:[C+7.4,1.35,2],l:[C+3.6,1.15,2.9],q:[C+7.9,1.35,1.9],m:[C+3.6,1.2,2.9],f:(t)=>{put(C+4.1,2.7,E);act=t>2.2&&t<6.4?'watch':'';},line:'The guy next door plays the drums.',at:.2,then:'Nine o\u2019clock. Every night.',at2:2.6,dead:4.9}, // then nothing: no drums, no music
+    {s:3,p:[C-.2,1.5,1.7],l:[C+.3,1.38,4.6],q:[C-.1,1.5,1.3],m:[C+.25,1.38,4.6],f:stand_(C+4.1,2.2,-2.2),line:'Then every house got a free bear.',at:.4},
+    {s:3.8,p:[C+7,1.5,1.6],l:[C+3.6,1.2,2.8],q:[C+7.5,1.5,1.4],m:[C+3.6,1.25,2.8],f:stand_(C+4.1,2.7,.9),line:'They took them to bed. Nobody woke up.',at:.3},
+    {s:3.4,p:[C+.05,1.48,2.6],l:[C+.3,1.34,4.6],q:[C+.02,1.5,2.35],m:[C+.3,1.34,4.6],f:stand_(C+4.1,2.2,-2.2),line:'I put mine in the fire. He came back.',at:.4},
+    {s:6.4,p:[C+6.6,1.1,2],l:[C+3.9,1.25,2.7],q:[C+7,1.1,1.9],m:[C+3.9,1.25,2.7],f:stand_(C+4.1,2.7,E),line:'My old job let me go for making too much noise.',at:.3,then:'So. Quietly, this time.',at2:3.9},
     {s:2.2,p:[C+6.6,1.5,.95],l:[C+2.9,1.15,3.2],q:[C+7.2,1.5,.95],m:[C+3.1,1.15,3.1],f:t=>{put(C+4.1,2.7,-1.15);act=t>.4&&t<2?'point':'';},line:'Stay.',at:.7},
     {s:2.4,p:[C+1.6,1.5,2.2],l:[C+14,2.3,3],q:[C+1.2,1.5,2.4],m:[C+14,3.4,3.05],f:t=>walk(C+4.1,2.9,IN.start+7,3,2.3,t)},
     {s:4,p:[C+.22,1.5,Z-1.02],l:[C+.42,1.25,Z+.3],q:[C+.36,1.53,Z-1.72],m:[C+.43,1.22,Z+.3],f:()=>walk(C+4.1,2.9,IN.start+7,3,2.3,9)}];
   const park=()=>{tk.rotation.set(0,0,0);if(car)car.roll(WAY);};
   let i=-1,t=0,age=0,wait=0,skipA=false,B=0,done=null,tock=-1;
-  const shot=()=>SHOTS[i],cue=n=>{i=n;t=0;if(n===1)sfx('cardoor');quiet();for(const s of SHOTS)s.a=s.b=false;};
+  const shot=()=>SHOTS[i],cue=n=>{i=n;t=0;if(n===1)sfx('cardoor');quiet();for(const s of SHOTS)s.a=s.b=s.c=false;if(n===3)hush(true);};
   const end=()=>{i=-1;quiet();act='';tk.position.set(C,0,Z);park();lights(0,false,false);hush(false);dark.style.opacity=0;noSkip(skip);fox.x=IN.start;fox.z=3;fox.y=0;fox.vx=fox.vz=0;fox.ry=E;const f=done;done=null;if(f)f();};
   const skip=()=>{if(i>=0&&age>.2&&!skipA){noSkip(skip);skipA=true;B=.3;dark.style.opacity=1;}};
   const lights=(on,turn,stop)=>{for(const m of blink)m.material.opacity=turn?.95:0;for(const m of brake)m.material.opacity=stop?.9:on*.35;for(const m of head)m.material.opacity=on*.8;beam.material.opacity=on*.34;if(car)car.lights(on>0||!!turn);};
@@ -72,7 +76,7 @@ export function makeOpening({scene,IN,fox,body,solids,emit,sfx,toast,camera,rend
   function update(dt){
     if(!ready&&wait<4){wait+=dt;drive(0);return;} // stay on black until his car is here
     age+=dt;t+=dt;if(B>0&&(B-=dt)<=0&&skipA){end();return;}if(!skipA)dark.style.opacity=i===0?1-ease(t/.9):i===SHOTS.length-1?ease((t-shot().s+.45)/.4):0;
-    const s=shot();if(i>0){tk.position.set(C,0,Z);park();}s.f(t);if(s.line&&!s.a&&t>s.at){s.a=true;say(s.line,9);}if(s.then&&!s.b&&t>s.at2){s.b=true;say(s.then,9);}
+    const s=shot();if(i>0){tk.position.set(C,0,Z);park();}s.f(t);if(s.line&&!s.a&&t>s.at){s.a=true;say(s.line,9);}if(s.then&&!s.b&&t>s.at2){s.b=true;say(s.then,9);}if(s.dead&&!s.c&&t>s.dead){s.c=true;quiet();hush(true,0);}
     // the only car in town, and he signals
     const n=Math.floor(t/.36),turning=i===0&&t>.8&&t<5.1;if(i===0){lights(t<5.9?1:0,turning&&n%2===0,t>2.6&&t<5.6);if(turning&&n!==tock){tock=n;sfx('tick',n%2?.25:.4);}if(t<5.75)car_(Math.max(0,1-t/STOP),1);if(!s.th&&t>STOP+.05){s.th=true;sfx('settle');}}else{lights(0,false,false);s.th=false;}
     if(i===SHOTS.length-1)setBear(.95*ease((t-1.9)/1.6),.05+.5*ease((t-1)/.4));else setBear(0,.08);
@@ -88,13 +92,13 @@ export function makeOpening({scene,IN,fox,body,solids,emit,sfx,toast,camera,rend
   /* ---- the first job ---- */
   const near=()=>!cut&&i<0&&fox.y<1&&Math.hypot(fox.x-IN.fbox,fox.z-IN.z0)<2.5;
   function pull(){cut=true;sfx('down');shake(.3);for(let n=0;n<20;n++)emit('elec',IN.fbox+(Math.random()-.5),1.6,IN.z0+.6,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);
-    return[{p:[IN.fbox-1.2,1.9,4],l:[IN.fence,1.7,2.8],s:1.5,do(){sfx('door');const n=solids.indexOf(S);if(n>=0)solids.splice(n,1);open=.001;}},{p:[IN.fbox+1.1,2.7,2.9],l:[IN.fbox,2.5,IN.z0],s:2.1,do(){say('Nice work. Whoever did this.',2.6);}}];}
-  function fenceT(dt){if(open>0&&open<1)open=Math.min(1,open+dt/1.3);if(subT>0&&i<0&&(subT-=dt)<=0)quiet();}
+    return[{p:[IN.fbox-1.2,1.9,4],l:[IN.fence,1.7,2.8],s:1.5,do(){sfx('door');const n=solids.indexOf(S);if(n>=0)solids.splice(n,1);open=.001;}},{p:[IN.fbox+1.1,2.7,2.9],l:[IN.fbox,2.5,IN.z0],s:2.1,do(){tell(['See? Quiet.',2.2]);}}];}
+  function fenceT(dt){if(open>0&&open<1)open=Math.min(1,open+dt/1.3);if(i<0)words(dt);}
   function play_(dt){fenceT(dt);if(cut||fox.x<IN.fence-10||fox.x>IN.fence)return;nag-=dt;const d=IN.fence-fox.x;if(Math.random()<dt*14)emit('elec',IN.fence-.1,.2+Math.random()*2.8,IN.z0+.2+Math.random()*4.6,(Math.random()-.5)*3,(Math.random()-.3)*2.5,(Math.random()-.5)*2,.25,.08,8);if((bz-=dt)<0&&d<6){bz=1.1;sfx('buzz',.5);}
     if(d<.8){fox.vx=-7;fox.vy=2.5;fox.grounded=false;shake(.2);sfx('zap',.6);if(nag<=0){nag=2;toast('The fence is live. Cut the power at the box');}}} // it only pushes him off: nothing here can hurt him
   function draw(dt,T){const on=fox.x<IN.truck+6;g.visible=on;if(!on)return;const k=ease(open);fence.position.z=3+k*5.3;fence.visible=open<1;led.color.setHex(cut?0xff2020:0x30ff60);lamp.color.setHex(cut?0x30ff80:0xff3020);box.userData.set(!cut,dt);glow.visible=!cut&&i<0&&Math.abs(fox.x-IN.fbox)>3;glow.material.opacity=.1+.04*Math.sin(T*4);keys.visible=i>=0;
     tk.visible=!(i<0&&fox.x>CAR.x&&camera.position.x<CAR.x+2.9&&Math.abs(camera.position.z-CAR.z)<1.7);}
   const goal=()=>cut||fox.x>IN.fence?null:['fence','Walk to Fuzz Tech Tower','The fence is live. Cut the power at the breaker box'];
   reset(true);
-  return{reset,play,update,pose,film,near,pull,step:play_,idle:fenceT,draw,goal,get on(){return i>=0;},get cut(){return cut;},get open(){return open;},get ready(){return ready;},get shot(){return i;},get t(){return t;},seek(n,s=0){dark.style.opacity=0;cue(n);t=s;},SHOTS,bear,tk,fence};
+  return{reset,play,update,tell,quiet,pose,film,near,pull,step:play_,idle:fenceT,draw,goal,get on(){return i>=0;},get cut(){return cut;},get open(){return open;},get ready(){return ready;},get shot(){return i;},get t(){return t;},seek(n,s=0){dark.style.opacity=0;cue(n);t=s;},SHOTS,bear,tk,fence};
 }

@@ -504,3 +504,15 @@ Checkpoints are silent: the word on screen is enough (owner, Dec 26). A lock ope
 - Power off: it goes dull and the drums stop. While the lullaby plays over the speakers, only a soft bed stays under it. In scenes with their own sounds it steps back but doesn't stop. It ducks under every spoken line.
 - Nothing bright: no bells, no high notes. Mixed for a phone speaker, which can't play the lowest notes.
 - Checkpoints are silent everywhere, Volt's fall included.
+
+## The new story, Chapter 1 (Dec 27, owner's direction)
+The story is being rewritten chapter by chapter. **Chapter 1 has the new one; Chapters 2 to 6 still tell the old one.** Where this and older notes disagree, this wins.
+- **Fox is a retired spy who has never once left quietly.** His old job let him go for making too much noise. He is a good man from the first minute: nobody hired him, he is here for his neighbours. Not in it for money, and not about being an electrician. The Steel Fox car stays as his cover, an Easter egg nobody explains.
+- **Volt** was let go for raising her voice. She wrote the signal and has not said so: "How do you know all this?" gets a pause and a dodge.
+- **The loud neighbour** next door plays the drums. (Ryker, when we meet him.)
+- **In one line:** three people who have always been told to keep it down, against somebody who wants the world silent.
+- **The signal:** the tower sends out a radio wave nobody can hear, too weak on its own. The bears boost it, one in every bedroom. Fox burned his bear, so he woke up. It holds as long as nothing disturbs you. Under it is a lullaby, heard only right beside a bear or the machine.
+- **Nobody gives instructions in a conversation.** The text on screen does that; people just talk.
+- **`signal.js`, "Look up."** In the middle of the call the camera leaves for the tower: mast, roofs, a street of bedrooms, one bedroom. Blue is the tower, red is a bear passing it on. The music stops completely (`hush(true,0)`) and the lullaby is only heard in the last shot. Its own small world, built when the call starts, drawn only while it is on. `CUES` in index.html ties shots to lines; a long wait after a line clears the call box off the picture.
+- `OPEN.tell([words, seconds, wait first], ...)`: Fox to himself while you play. Three times in the chapter, no more.
+- Nothing in Chapter 1 is recorded yet (`data-voice="none"`); volt.mp3 holds the old lines.

@@ -10,7 +10,7 @@ export const isMuted=()=>muted,musicOff=()=>quiet;
 export function setMusicOff(q){quiet=q;try{localStorage.setItem('foxMusic',q?'0':'1');}catch(_){}if(musicG)musicG.gain.cancelScheduledValues(ac.currentTime);if(musicG)musicG.gain.setTargetAtTime(q?0:MV,ac.currentTime,.15);}
 export function setMuted(m){muted=m;try{localStorage.setItem('foxMute',m?'1':'0');}catch(_){}if(out)out.gain.setTargetAtTime(m?0:.8,ac.currentTime,.03);}
 // Volt's lines start downloading with the page, so they are ready when PLAY is tapped
-const getVoice=()=>fetch('./'+(document.documentElement.dataset.voice||'volt.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()),early=getVoice().catch(()=>null);
+const getVoice=()=>DOC.voice==='none'?Promise.reject():fetch('./'+(document.documentElement.dataset.voice||'volt.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject()),early=getVoice().catch(()=>null);
 const getFx=()=>fetch('./fx.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()),earlyFx=getFx().catch(()=>null);let fxB=null;
 // where each effect starts in fx.mp3 and how long it is (seconds); more than one = picked at random
 const FXT={jump:[[0.1,0.248]],land:[[0.438,0.175]],step:[[0.702,0.159],[0.952,0.147],[1.188,0.15],[1.428,0.153],[1.671,0.164]],stomp:[[1.925,0.815],[2.83,0.758],[3.678,0.901]],throw:[[4.669,0.25]],fuse:[[5.009,0.429]],pick:[[5.528,0.475]],boom:[[6.092,2.182],[8.364,2.441]],ring:[[10.895,1.435]],radio:[[12.421,0.507]],radioOff:[[13.017,0.229]],thud:[[13.337,1.104]],creak:[[14.53,1.449]],clang:[[16.07,1.5]],hurt:[[17.66,0.314]],zap:[[18.063,0.588]],buzz:[[18.742,0.156],[18.988,0.154],[19.232,0.156]],down:[[19.477,1.311]],up:[[20.878,1.685]],door:[[22.653,1.84]],deny:[[24.583,0.423]],alert:[[25.096,0.945]],talk:[[26.131,0.848],[27.068,0.874],[28.032,0.802],[28.924,0.846],[29.86,0.814]],beep:[[30.764,0.098]],shot:[[30.952,1.229]],smack:[[32.271,0.565],[32.926,0.51]],chime:[[33.526,2.0]],unlock:[[37.386,0.81]],pop:[[38.286,0.643]],alarm:[[39.019,2.6]],ko:[[41.709,1.496]],win:[[43.295,2.313]],peel:[[45.698,3.205]],ui:[[48.993,0.063]],go:[[49.146,1.455]]};
@@ -35,7 +35,7 @@ function start(){ // browsers only allow sound after a tap or key
   setInterval(tick,60);ac.resume().catch(()=>{});}
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,start,{passive:true});
 // a scene with its own sounds: the music steps back
-export function hush(on){if(musicG&&!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(on?MV*.4:MV,ac.currentTime,on?.3:1);}}
+let hk=1;export function hush(on,k=.4){hk=on?k:1;if(musicG&&!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(MV*hk,ac.currentTime,on?.3:1);}}
 export function setPlaying(p){playing=p;if(!ac)return;if(p)ac.resume().catch(()=>{});else ac.suspend().catch(()=>{});}
 export function mood(power,danger){pw=power?1:0;dangerLevel=danger;if(ac)moodAt=ac.currentTime;}
 function tone(type,f0,f1,t,len,vol,to=out){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+len);
@@ -111,12 +111,12 @@ const FX={
   win:t=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>{tone('square',f,f,t+i*.11,.18,.11);tone('triangle',f/2,f/2,t+i*.11,.2,.16);});}
 };
 export const voiceLoading=()=>!!ac&&!vb&&!vbad&&!muted;
-export function voiceStop(){if(vs){try{vs.stop();}catch(_){}vs=null;}if(musicG&&!quiet)musicG.gain.setTargetAtTime(MV,ac.currentTime,.5);}
+export function voiceStop(){if(vs){try{vs.stop();}catch(_){}vs=null;}if(musicG&&!quiet)musicG.gain.setTargetAtTime(MV*hk,ac.currentTime,.5);}
 export function voice(at,len){voiceStop();if(!ac||!vb||muted||ac.state!=='running')return false;const g=ac.createGain();vs=ac.createBufferSource();vs.buffer=vb;g.gain.value=.95;vs.connect(g);g.connect(out);vs.start(0,at,len);
   // the line is over: bears back to full, and the music too unless another line follows within a second or so
-  const me=vs;me.onended=()=>{if(vs!==me)return;vs=null;if(!quiet)musicG.gain.setTargetAtTime(MV,ac.currentTime+1.3,.5);};
+  const me=vs;me.onended=()=>{if(vs!==me)return;vs=null;if(!quiet)musicG.gain.setTargetAtTime(MV*hk,ac.currentTime+1.3,.5);};
   if(!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(MV*.3,ac.currentTime,.1);}return true;}
-export function sfx(n,v=1){if(!ac||muted||ac.state!=='running'||!FX[n]&&!(fxB&&FXT[n]))return;try{if(fxB&&FXT[n])clip(n,v);else FX[n](ac.currentTime+.002,v);}catch(_){}}
+export function sfx(n,v=1){if(n==='crash'){sfx('thud',v);setTimeout(()=>sfx('clang',v*.55),260);return;}if(!ac||muted||ac.state!=='running'||!FX[n]&&!(fxB&&FXT[n]))return;try{if(fxB&&FXT[n])clip(n,v);else FX[n](ac.currentTime+.002,v);}catch(_){}}
 // The bears' own voices (bears.mp3): where each line starts and how long it is, by the words on screen. * = Number One. A line that isn't here is mumbled
 const BEAR={"You are up late.":[0.1,0.83],"Hello, little one.":[1.05,0.983],"It is past your bedtime.":[2.153,1.34],"I know you are here.":[3.613,1.04],"There you are.":[4.773,0.75],"Shhh. Go to sleep.":[5.643,1.43],"That was not nice.":[7.193,0.94],"I can not see.":[8.253,0.93],"Is anybody there?":[9.303,0.82],"Good night.":[10.243,0.594],"*I was the first.":[10.958,2.341],"*Come here.":[13.419,1.693],"*Hold still.":[15.232,1.841],"*That was a wall.":[17.193,2.233],"*That is not you.":[19.546,2.301],"*There, there.":[21.967,2.017]};
 let bb=null,bs=null;const earlyBears=fetch('./bears.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);

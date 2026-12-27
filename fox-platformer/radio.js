@@ -3,12 +3,28 @@
 import {canSkip,noSkip} from './skip.js';
 import {sfx,voice,voiceStop,voiceLoading} from './sound.js';
 const LINES={ // words, start and length in the voice file (seconds), how long the next line waits, who (Volt if left out), a sound to play first
-  power:["You killed power to the whole block. Just to open one door.",0.20,3.56,1.1],
-  boom:["So much for the quiet way in.",3.96,1.81,1.1],
-  a:["Easy, Fox. If I wanted you caught, you'd be caught. Name's Volt.",5.97,4.86,0.7],
-  b:["I used to work for Fuzz Tech. Wrote the code inside those bears.",11.03,3.70,0.7],
-  c:["It's bigger than a paycheck. They're why your whole street won't wake up.",14.93,3.67,0.7],
-  d:["Not from out here. Right through that door. Start there.",18.80,3.66,0.7],
+  // Chapter 1 (rewritten Dec 27). Not recorded yet, so -1: the words show by themselves. A long wait clears the box off the picture
+  pa:["You blacked out an entire block to open one door.",-1,2.82,0.48],
+  pb:["Nobody heard me.",-1,1.32,0.96,'fox'],
+  la:["Was that the quiet way in?",-1,1.76,0.56],
+  lb:["It started quiet.",-1,1.32,0.96,'fox'],
+  q1:["Who is this?",-1,1.14,0.56,'fox'],
+  q2:["Volt. I used to work here. They let me go.",-1,2.99,0.56],
+  q3:["What for?",-1,0.88,0.48,'fox'],
+  q4:["Raising my voice.",-1,1.41,0.8],
+  q5:["Huh.",-1,0.8,0.96,'fox'],
+  r1:["Your street isn\u2019t sleeping. It\u2019s being kept asleep.",-1,3.17,0.56],
+  r2:["By what?",-1,0.88,0.48,'fox'],
+  r3:["Look up.",-1,1.1,5.6],
+  r4:["It\u2019s a signal. You can\u2019t hear it. You\u2019re not supposed to.",-1,3.87,0.88],
+  r5:["The tower sends it. The bears boost it.",-1,2.99,1.5],
+  r6:["One in every bedroom.",-1,1.7,3.6,'fox'],
+  r7:["Shut off the tower and they wake up.",-1,2.46,0.64],
+  r8:["How do you know all this?",-1,1.58,1.5,'fox'],
+  r9:["\u2026Like I said. I used to work here.",-1,2.64,0.88],
+  t1:["In and out, Fox. Nobody knows you were there.",-1,2.99,0.56],
+  t2:["Absolutely.",-1,1.14,0.72,'fox'],
+  t3:["They might know.",-1,1.5,0.8,'fox','crash'],
   i0:["Try not to scratch it.",26.91,1.21,0.7],
   i1:["One chip and he turns on whoever's closest. Not my proudest patch.",0.20,4.28,0.7],
   i2:["Plans are on the map table. Grab 'em.",4.68,2.14,0.7],
@@ -49,12 +65,6 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   yb:["That was my bear.",25.54,1.10,1.2,'fox'],
   yc:["He used his turn signal.",26.84,1.47,.9,'fox'],
   // Fox and his customer
-  n1:["I wired that tower. Six months of late nights.",22.66,2.96,.8,'fox'],
-  n2:["Instead of a check, they sent me a teddy bear.",25.82,2.58,.9,'fox'],
-  n3:["Turns out the whole street got one, free. They took theirs to bed. I burned mine.",28.60,5.33,1,'fox'],
-  n4:["Now I can't wake any of them up. And I still haven't been paid.",34.13,3.79,.9,'fox'],
-  xb:["Do they owe you money too?",38.12,1.40,.6,'fox'],
-  xc:["Can you shut it off?",39.72,1.04,.6,'fox'],
   xe:["I burned mine. Next morning it was sitting in my truck.",28.32,3.14,.9,'fox'],
   xf:["All right. Explain.",34.01,1.50,.7,'fox'],
   xg:["And how would you know that?",35.71,1.16,1.3,'fox'],
@@ -97,20 +107,21 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
 };
 // a line that starts at -1 has no recording yet: the words show by themselves
 const say=l=>l[1]<0?voiceStop():voice(l[1],l[2]);
-const $=i=>document.getElementById(i);let q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0,rung=false,held=0;
+const $=i=>document.getElementById(i);let onLine=null,q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0,rung=false,held=0;
 const WHO={volt:['VOLT//9','volt.jpg'],fox:['FOX','fox.jpg'],cust:['CUSTOMER',''],ryker:['RYKER','ryker.jpg']};
 function face(l){const w=l&&l[4]||'volt',r=$('radio'),i=r.querySelector('img');r.classList.toggle('fox',w==='fox');r.classList.toggle('cust',w==='cust');r.querySelector('b').textContent=WHO[w][0];if(WHO[w][1])i.src='./'+WHO[w][1];i.alt=WHO[w][0];}
 new Image().src='./fox.jpg';
 export const calling=()=>!!done;
-export function call(keys,then){q=keys.map(k=>LINES[k]);cur=null;wait=.9;age=0;rung=false;held=0;done=then;$('rdW').textContent='';face(q[0]);$('radio').style.display='flex';canSkip(hangUp);document.body.classList.add('call');$('radio').classList.remove('talk');sfx('radio');}
+// cue(key, sound): told as each line starts, and as the sound in front of one plays
+export function call(keys,then,cue=null){onLine=cue;$('radio').classList.remove('gap');q=keys.map(k=>LINES[k]);cur=null;wait=.9;age=0;rung=false;held=0;done=then;$('rdW').textContent='';face(q[0]);$('radio').style.display='flex';canSkip(hangUp);document.body.classList.add('call');$('radio').classList.remove('talk');sfx('radio');}
 export function endCall(){if(!done)return;const f=done;done=null;q=[];cur=null;voiceStop();sfx('radioOff');$('radio').style.display='none';noSkip(hangUp);document.body.classList.remove('call');f();}
 export function updCall(dt){if(!done)return;age+=dt;
   if(!cur){if((wait-=dt)>0)return;if(!q.length){endCall();return;}
-    if(q[0][5]&&!rung){rung=true;sfx(q[0][5]);wait=1.5;return;} // let the phone ring first
+    if(q[0][5]&&!rung){rung=true;sfx(q[0][5]);if(onLine)onLine(nameOf(q[0]),true);wait=1.5;return;} // let the phone ring first
     if(voiceLoading()&&(held+=dt)<2.5)return; // the very first call can beat the download
-    rung=false;cur=q.shift();t=0;shown=-1;face(cur);say(cur);$('radio').classList.add('talk');}
+    rung=false;cur=q.shift();t=0;shown=-1;$('radio').classList.remove('gap');face(cur);say(cur);if(onLine)onLine(nameOf(cur),false);$('radio').classList.add('talk');}
   t+=dt;const w=cur[0].split(' '),n=Math.min(w.length,Math.ceil(t/(cur[2]*.92)*w.length));if(n!==shown){shown=n;$('rdW').textContent=w.slice(0,n).join(' ');}
-  if(t>=cur[2]){wait=q.length?cur[3]||.7:1.3;cur=null;$('radio').classList.remove('talk');}}
+  if(t>=cur[2]){wait=q.length?cur[3]||.7:1.3;if(q.length&&wait>2)$('radio').classList.add('gap');cur=null;$('radio').classList.remove('talk');}}
 // a short message in a small box; the game keeps running
 let cq=[],cc=null,ct=0,cw=0;
 export function chat(...keys){cq=keys.map(k=>LINES[k]);cc=null;cw=.25;voiceStop();}
@@ -118,4 +129,5 @@ export const chatNow=()=>cc?Object.keys(LINES).find(k=>LINES[k]===cc):cq.length?
 export function endChat(){cq=[];if(cc)voiceStop();cc=null;const m=$('mini');if(m)m.style.display='none';}
 export function updChat(dt){const m=$('mini');if(!cc){if(!cq.length||(cw-=dt)>0)return;cc=cq.shift();ct=0;$('miniT').textContent=cc[0];$('miniT').dataset.who=WHO[cc[4]||'volt'][0];m.style.display='flex';const w=cc[4]||'volt',im=m.querySelector('img');m.classList.toggle('cust',w==='cust');if(WHO[w][1]){im.src='./'+WHO[w][1];im.alt=WHO[w][0];}if(w==='volt')sfx('beep');say(cc);}
   ct+=dt;if(ct>cc[2]+.7){cc=null;cw=.1;if(!cq.length)m.style.display='none';}}
+const nameOf=l=>Object.keys(LINES).find(k=>LINES[k]===l);
 const hangUp=()=>{if(age>.2)endCall();};

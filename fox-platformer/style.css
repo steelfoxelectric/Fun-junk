@@ -141,3 +141,5 @@ body:has(#toast[style*="opacity: 1"]) #hint{visibility:hidden}
 @media (max-width:759px) and (min-height:481px){body:not(.cine) #mini{top:calc(122px + env(safe-area-inset-top))}#hint{top:calc(134px + env(safe-area-inset-top))}}
 @media (max-height:480px){#hint{top:44px}#mini{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%)}#toast{top:64px}}
 #fuses .lk{display:flex;align-items:center;gap:4px;margin-top:6px;color:#dfe9ff}#fuses .lk i{width:12px;height:12px;border:1.5px solid #ff4b3e;border-radius:2px}#fuses .lk i.on{background:#30ff80;border-color:#30ff80}#fuses .lk i:last-of-type{margin-right:4px}
+#radio{transition:opacity .35s}#radio.gap{opacity:0} /* a long wait in a call: the picture has the screen to itself */
+body:not(.cine) #sub{bottom:calc(27vh + env(safe-area-inset-bottom))} /* Fox talking to himself while you play: clear of the buttons */
