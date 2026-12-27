@@ -184,7 +184,7 @@ function partGeo([n,ix,p,c,mt]){const I=new Uint16Array(bytes(ix).buffer),q0=new
 
 export function initVisuals(o){
   if(/[?&]plain\b/.test(location.search))return null;
-  const {renderer,scene,camera,fox,mats,lights,solids,getPower}=o,bears=o.bears||[{...o.bear,bend:o.bend}],inside=o.place==='inside',street=o.place==='street',alley=o.place==='alley',sunny=street||alley,look=o.look||{};
+  const {renderer,scene,camera,fox,mats,lights,solids,getPower}=o,bears=o.bears||[{...o.bear,bend:o.bend}],inside=o.place==='inside',street=o.place==='street',alley=o.place==='alley',sunny=street||alley,look=o.look||{},cast=sunny||inside;
   if(alley)Object.assign(ROOM,{cx:-84,w:214});if(o.room)Object.assign(ROOM,o.room);STREET=street;
   const U={t:{value:0},f:{value:1},rim:{value:1},mir:{value:1},fogC:{value:col(0x0b1024)},boom:{value:0},boomP:{value:new THREE.Vector3()}};
   const own=new THREE.Group();scene.add(own);
@@ -336,7 +336,7 @@ export function initVisuals(o){
   if(o.crowd)o.crowd(renderer,street);
   let hero=null,ready=null;if(o.motion)ready=makeActor(o.hero||'fox',{renderer,rim:U.rim,parts:fox,M:o.motion,...(o.hero?{hang:.93}:{head:1.14})}).then(a=>{if(o.onHero)o.onHero(a);for(const m of was)m.removeFromParent();for(const m of was){const i=furs.indexOf(m);if(i>=0)furs.splice(i,1);}
     const top=new THREE.Group();top.position.set(0,.11,-.03);top.scale.setScalar(.62);a.bones.head.add(top);for(const c of[...fox.head.children])if(c.visible)top.add(c); // earmuffs, if this chapter gave him some
-    fox.body.parent.add(a.root);hero=a;if(sunny)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('fox model:',e));
+    fox.body.parent.add(a.root);hero=a;if(cast)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('fox model:',e));
   const troop=[],geoSet=new Set(Object.values(geos).flat());
   for(const bear of bears){const old=new Set();for(const k of['root','head','armL','armR','legL','legR'])for(const c of bear[k].children)old.add(c);
   hide(bear.root,m=>m.material.transparent);hang(bear.root,'bbody',glowB,bear.bend,bears.length>1?9:15);
@@ -350,13 +350,13 @@ export function initVisuals(o){
       for(const c of[...bear.head.children]){if(c.material===bear.eyeM){if(first||!c.visible)c.visible=false;else{b.head.add(c);c.position.set(.158,.272,.352);c.scale.set(.056,.056,.024);c.rotation.set(0,.3,0);}}else if(old.has(c)&&!c.visible)continue;else if(bear.model==='guard'||c.isGroup)top.add(c);else c.visible=false;}
       if(first)for(const c of bear.root.children)if(c.isMesh&&!c.material.transparent)c.visible=false; // he has his own bow tie and medal
       if(bear.baton){if(first)bear.baton.visible=false;bear.motion.soft=false;b.handR.add(bear.baton);bear.baton.position.set(0,-.09,.2);bear.baton.rotation.set(0,0,0);}
-      bear.root.add(a.root);troop.push(a);a.up=()=>{if(bear.root.visible)a.update();};if(sunny)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('bear model:',e));}
+      bear.root.add(a.root);troop.push(a);a.up=()=>{if(bear.root.visible)a.update();};if(cast)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('bear model:',e));}
 
-  /* ---- real shadows, outdoors: one light that follows Fox ---- */
-  const sun=lights.sun,SR=15,sunD=new THREE.Vector3(-5,13,8.5).normalize(),sR=new THREE.Vector3(0,1,0).cross(sunD).normalize(),sU=sunD.clone().cross(sR);let shOn=false;
-  if(sunny){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;const c=sun.shadow.camera;c.left=c.bottom=-SR;c.right=c.top=SR;c.near=1;c.far=70;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun.target);
-    scene.traverse(m=>{if(!m.isMesh||!(m.material.isMeshLambertMaterial||m.userData.alley)||floorOld.includes(m)||furs.includes(m))return;m.receiveShadow=true;const t=m.material;m.castShadow=!t.transparent&&!t.userData.far&&!(t.emissive&&t.emissive.getHex()||t.emissiveMap&&t.map);});}
-  for(const m of PROPS){if(!m.envMap){m.envMap=neonEnv(renderer);if(!m.transparent)dress(m,{value:.55});m.needsUpdate=true;}}scene.traverse(m=>{if(m.isMesh&&m.userData.prop&&sunny){m.receiveShadow=true;m.castShadow=PROPS.includes(m.material)&&!m.material.transparent;}});
+  /* ---- real shadows: one light that follows Fox. Indoors it hangs almost straight above him, and whatever is up near the ceiling lets it through ---- */
+  const sun=lights.sun,SR=15,sunD=(sunny?new THREE.Vector3(-5,13,8.5):new THREE.Vector3(-4.2,13,3.4)).normalize(),high=m=>{if(sunny)return false;const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();m.updateWorldMatrix(true,false);if(m.isInstancedMesh)m.computeBoundingBox();const b=(m.isInstancedMesh?m:g).boundingBox.clone().applyMatrix4(m.matrixWorld);return b.min.y>2.6||Math.max(b.max.x-b.min.x,b.max.z-b.min.z)>7&&b.max.y>2.7||Math.max(Math.abs(b.min.z),Math.abs(b.max.z))>12.4;},sR=new THREE.Vector3(0,1,0).cross(sunD).normalize(),sU=sunD.clone().cross(sR);let shOn=false;
+  if(cast){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;const c=sun.shadow.camera;c.left=c.bottom=-SR;c.right=c.top=SR;c.near=1;c.far=70;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun.target);
+    scene.traverse(m=>{if(!m.isMesh||!(m.material.isMeshLambertMaterial||m.userData.alley)||floorOld.includes(m)||furs.includes(m))return;m.receiveShadow=true;const t=m.material;m.castShadow=!high(m)&&!t.transparent&&!t.userData.far&&!(t.emissive&&t.emissive.getHex()||t.emissiveMap&&t.map);});}
+  for(const m of PROPS){if(!m.envMap){m.envMap=neonEnv(renderer);if(!m.transparent)dress(m,{value:.55});m.needsUpdate=true;}}scene.traverse(m=>{if(m.isMesh&&m.userData.prop&&cast){m.receiveShadow=true;m.castShadow=!high(m)&&PROPS.includes(m.material)&&!m.material.transparent;}});
   function shadows(on){shOn=sun.castShadow=on;floor.material.uniforms.uShK.value=on?1:0;if(o.shadowM)o.shadowM.opacity=on?.17:.45;} // a faint spot stays under everyone, so a jump is still easy to judge
   function aimSun(){const f=o.follow||fox;camera.getWorldDirection(dir);dir.y=0;dir.normalize();tgt.set(f.x+dir.x*7,0,f.z+dir.z*7);
     const px=SR*2/1024,a=tgt.dot(sR),b=tgt.dot(sU);tgt.addScaledVector(sR,Math.round(a/px)*px-a).addScaledVector(sU,Math.round(b/px)*px-b); // whole steps, so edges don't crawl
@@ -378,9 +378,9 @@ export function initVisuals(o){
 
   /* ---- quality steps down by itself if the phone can't keep up ---- */
   let level=+(new URLSearchParams(location.search).get('q')||0),sz=new THREE.Vector2(),slow=0,lastT=0,n=0,w=0,h=0;const baseDPR=renderer.getPixelRatio();
-  function applyLevel(){renderer.setPixelRatio(Math.min(baseDPR,[2,1.5,1.2,1][level]));renderer.setSize(innerWidth,innerHeight,false);if(level>=2&&main.samples){main.dispose();main=RT(0,true);}w=0;if(sunny)shadows(level<2);}
+  function applyLevel(){renderer.setPixelRatio(Math.min(baseDPR,[2,1.5,1.2,1][level]));renderer.setSize(innerWidth,innerHeight,false);if(level>=2&&main.samples){main.dispose();main=RT(0,true);}w=0;if(cast)shadows(level<2);}
   function size(){renderer.getDrawingBufferSize(sz);if(sz.x===w&&sz.y===h)return;w=sz.x;h=sz.y;main.setSize(w,h);const s=(t,k)=>t.setSize(Math.max(2,w/k|0),Math.max(2,h/k|0));s(b1,4);s(b2,4);s(c1,12);s(c2,12);s(refl,level?3:2);}
-  if(level)applyLevel();else if(sunny)shadows(true);
+  if(level)applyLevel();else if(cast)shadows(true);
 
   const dir=new THREE.Vector3(),tgt=new THREE.Vector3(),bias=new THREE.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
   function mirror(){camera.updateMatrixWorld();camera.getWorldDirection(dir);const p=camera.position;vcam.position.set(p.x,-p.y,p.z);tgt.set(p.x+dir.x,-(p.y+dir.y),p.z+dir.z);vcam.up.set(0,1,0);vcam.lookAt(tgt);
@@ -396,7 +396,7 @@ export function initVisuals(o){
     if(n>90&&el<250){slow=el>24?slow+1:Math.max(0,slow-.5);if(slow>70&&level<3){level++;slow=0;n=0;lighten();applyLevel();}}
     if(n>(sharp.force?5:300)&&(sharp.force||!level&&slow<4))sharpen(); // running smoothly: bring in the sharp characters
     U.t.value=now/1000%3600;const f=lights.pL1.intensity/60;U.f.value=f; // 1 = power on, 0 = cut, flickers in between
-    lights.hemi.intensity=.75+(shOn?.75:1.1)*f;lights.sun.intensity=.75+(shOn?1.9:.9)*f;lights.pL1.intensity=130*f;lights.pL2.intensity=120*f; // the game resets these every frame
+    lights.hemi.intensity=.75+(shOn?.75:1.1)*f;lights.sun.intensity=.75+(shOn?(sunny?1.9:1.1):.9)*f;lights.pL1.intensity=130*f;lights.pL2.intensity=120*f; // the game resets these every frame
     U.fogC.value.set(getPower()?0x100d26:0x080b1c);scene.fog.color.copy(U.fogC.value);
     U.boom.value=lights.boomL.intensity/260;U.boomP.value.copy(lights.boomL.position);U.rim.value=.55+.35*f;
     for(const b of bulbs)(b.material||b).color.copy(b.userData.c).multiplyScalar(.04+.96*f);

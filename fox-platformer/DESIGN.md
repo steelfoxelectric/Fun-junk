@@ -530,3 +530,9 @@ The story is being rewritten chapter by chapter. **Chapter 1 has the new one; Ch
 - **`signal.js`, "Look up."** In the middle of the call the camera leaves for the tower: mast, roofs, a street of bedrooms, one bedroom. Blue is the tower, red is a bear passing it on. The music stops completely (`hush(true,0)`) and the lullaby is only heard in the last shot. Its own small world, built when the call starts, drawn only while it is on. `CUES` in index.html ties shots to lines; a long wait after a line clears the call box off the picture.
 - `OPEN.tell([words, seconds, wait first], ...)`: Fox to himself while you play. Three times in the chapter, no more.
 - Nothing in Chapter 1 is recorded yet (`data-voice="none"`); volt.mp3 holds the old lines.
+
+## The finish (nightfx.js, visuals.js)
+- Quiet Night's rain, wet-road smears, sparks, curtains, steam, neon and its one shadow lamp live in `nightfx.js`. All of it is look only. The shadow lamp dims before it moves to the next room, so the light never jumps; on the road no shadows are redrawn at all.
+- The smear under a lamp is placed where a flat wet road would really show it (the mirror point), and stretched towards the camera. Keep them faint: they are not signals.
+- Indoors (Chapters 2 to 4) a light nearly overhead now throws real shadows. Anything long or up by the ceiling is left out (`high()`), or it paints black bars on the floor that look like something to avoid.
+- Slow phones drop the shadows first, by themselves.

@@ -4,10 +4,11 @@
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK,GLASS} from './props.js';
 import {posters} from './signs.js';
+import {softShadow} from './soft.js';
 import {N,E,cl,ease,mix} from './nightkit.js';
 export const STARTS=[0,232,424],LONG=612,EDGE=5.3,CRUISE=11.5;
 const BENDS=[[70,0],[46,.0125],[40,0],[52,-.0165],[70,0],[44,.015],[60,0],[50,-.012],[60,0],[40,.0085],[190,0]];
-export function makeDrive(renderer,scene,K){
+export function makeDrive(renderer,scene,K,X){
   const g=new THREE.Group();g.name='drive';g.visible=false;scene.add(g);const{mesh,bx,tex,word,face,std,lit,flare,pool,rnd}=K;
   /* ---- the line of the road, a point every metre ---- */
   const P=[];{let x=0,z=0,h=0;for(const[l,c]of BENDS)for(let i=0;i<l;i++){P.push([x,z,h,c]);h+=c;x+=Math.cos(h);z+=Math.sin(h);}}
@@ -21,8 +22,8 @@ export function makeDrive(renderer,scene,K){
   /* ---- buildings, lamps, signs ---- */
   const L=[];for(const s of[-1,1])for(let d=-24;d<P.length-60;){const w=12+rnd()*8,h=13+rnd()*22+(rnd()<.15?18:0),q=13+rnd()*5,[x,z,a]=spot(Math.max(0,d+w/2),s*(9.8+q/2));L.push([d<0?x+d+w/2:x,z,w,h,q,-a,0]);d+=w+(rnd()<.12?4:.4);}
   for(let i=0;i<46;i++){const d=rnd()*P.length,s=rnd()<.5?-1:1,[x,z]=spot(d,s*(44+rnd()*60));let ok=true;for(let k=0;k<P.length;k+=12)if(Math.hypot(P[k][0]-x,P[k][1]-z)<34)ok=false;if(ok)L.push([x,z,18,26+rnd()*44,18,0,0]);}
-  K.block(L,g,{ground:0,bears:.6});
-  const k=new Kit(),lampM=lit(0xffd8a0,2);for(let s=14,i=0;s<P.length-90;s+=30,i++){const q=i%2?1:-1,[x,z,h]=spot(s,q*6.9),m=new THREE.Matrix4().makeRotationY(-h).setPosition(x,0,z);k.m=m;k.box(METAL,.14,6.4,.14,0x2a3040,0,3.2,0);k.box(METAL,.12,.1,2,0x2a3040,0,6.35,-q*.95);k.m=null;const[a,b,c]=spot(s,q*5.1),t=bx(.24,.07,.7,lampM,a,6.28,b,g);t.rotation.y=-c;flare(0xffc080,2.6,a,6.2,b,g,.5);pool(0xffb468,13,13,...((u)=>[u[0],.03,u[1]])(spot(s,q*3.2)),g,.36);}
+  K.block(L,g,{ground:0,bears:.6,shops:1});
+  const k=new Kit(),lampM=lit(0xffd8a0,2);for(let s=14,i=0;s<P.length-90;s+=30,i++){const q=i%2?1:-1,[x,z,h]=spot(s,q*6.9),m=new THREE.Matrix4().makeRotationY(-h).setPosition(x,0,z);k.m=m;k.box(METAL,.14,6.4,.14,0x2a3040,0,3.2,0);k.box(METAL,.12,.1,2,0x2a3040,0,6.35,-q*.95);k.m=null;const[a,b,c]=spot(s,q*5.1),t=bx(.24,.07,.7,lampM,a,6.28,b,g);t.rotation.y=-c;flare(0xffc080,2.6,a,6.2,b,g,.5);X.shine(g,[a,6.2,b],0xffb468,.62,1.3);pool(0xffb468,13,13,...((u)=>[u[0],.03,u[1]])(spot(s,q*3.2)),g,.36);}
   {const M=[];for(let s=40,i=0;s<580;s+=47,i++){const q=i%2?1:-1,[x,z,h]=spot(s,q*9.74);M.push([i%8,x,2.6,z,-h+(q>0?N:0),2.2]);}g.add(posters(M,.5));}
   /* ---- the vans ---- */
   const side=tex(512,256,(x,w,h)=>{x.fillStyle='#dfe7f2';x.fillRect(0,0,w,h);x.fillStyle='#1f5fae';x.fillRect(0,196,w,60);face(x,104,108,60,'#1f5fae','#dfe7f2');word(x,'FUZZ TECH',330,78,'900 62px "Arial Narrow",sans-serif','#1f5fae',310);word(x,'delivering a good night',330,136,'italic 30px sans-serif','#40597c',320);word(x,'NOBODY SIGNED FOR IT',256,228,'bold 27px sans-serif','#dfe7f2',480);}),back=tex(256,256,(x,w,h)=>{x.fillStyle='#d5deea';x.fillRect(0,0,w,h);x.fillStyle='rgba(20,30,50,.5)';x.fillRect(126,0,4,h);face(x,128,100,52,'#1f5fae','#d5deea');word(x,'DO NOT WAKE',128,206,'900 30px "Arial Narrow",sans-serif','#1f5fae',210);});
@@ -30,10 +31,14 @@ export function makeDrive(renderer,scene,K){
     vanK.box(DARK,.6,.12,1.2,0x15181f,-.4,2.66,0);vanK.build(vanG);const sm=std(0xffffff,{map:side,roughness:.4,emissive:0xffffff,emissiveMap:side,emissiveIntensity:.16});for(const s of[-1,1]){const q=mesh(new THREE.PlaneGeometry(3.9,1.95),sm,-.55,1.6,s*1.062,vanG);q.rotation.y=s>0?0:N;}const q=mesh(new THREE.PlaneGeometry(1.95,1.95),std(0xffffff,{map:back,emissive:0xffffff,emissiveMap:back,emissiveIntensity:.16}),-2.61,1.6,0,vanG);q.rotation.y=-E;}
   // [s, o, speed (0: parked, minus: coming at you)]
   const VANS=[[62,2.7,0],[104,-2.7,0],[140,2.7,0],[172,2.7,0],[206,-2.7,0], [292,2.6,4.2],[330,-2.6,-5],[356,2.6,4.2],[392,-2.6,-5]];
-  const vans=VANS.map(([s,o,v],i)=>{const q=vanG.clone();q.traverse(m=>{m.matrixAutoUpdate=true;});g.add(q);const back_=v>=0,am=[-1,1].map(m=>flare(0xffa020,.8,back_?-2.66:2.86,.95,m*.88,q,0)),hd=[-1,1].map(m=>flare(v<0?0xfff0d0:0xff2030,v<0?1.5:.7,v<0?2.9:-2.66,v<0?.75:.7,m*.72,q,v?.9:0));if(v<0)pool(0xffe0b0,8,4,6.2,.06,0,q,.4);return{s0:s,s,o,v,g:q,am,hd,zone:v?1:0};});
+  const w3=new THREE.Vector3(),at_=(q,x,y,z)=>{w3.set(x,y,z).applyAxisAngle(up_,q.rotation.y).add(q.position);return[w3.x,w3.y,w3.z];},up_=new THREE.Vector3(0,1,0);
+  const vans=VANS.map(([s,o,v],i)=>{const q=vanG.clone();q.traverse(m=>{m.matrixAutoUpdate=true;});g.add(q);const back_=v>=0,am=[-1,1].map(m=>flare(0xffa020,.8,back_?-2.66:2.86,.95,m*.88,q,0)),hd=[-1,1].map(m=>flare(v<0?0xfff0d0:0xff2030,v<0?1.5:.7,v<0?2.9:-2.66,v<0?.75:.7,m*.72,q,v?.9:0));if(v<0)pool(0xffe0b0,8,4,6.2,.06,0,q,.4);const sh=mesh(new THREE.PlaneGeometry(7,3.6).rotateX(-E),softShadow(),0,.03,0,q);sh.renderOrder=1;const V_={s0:s,s,o,v,g:q,am,hd,zone:v?1:0};if(v)for(const m of[-1,1])X.shine(g,()=>q.visible&&at_(q,v<0?2.9:-2.66,.8,m*.72),v<0?0xfff0d0:0xff2030,v<0?.2:.5,.7);return V_;});
   /* ---- the gantries: one bear on each, with a light ---- */
   const GAN=[[474,0,1.05],[518,2,1.25],[562,4,1.25]],gan=GAN.map(([s,p,w])=>{const q=new THREE.Group();put(q,s,0);g.add(q);const kk=new Kit();for(const m of[-1,1])kk.box(METAL,.3,6.4,.3,0x3a4458,0,3.2,m*6.9);kk.box(METAL,.4,.5,14.1,0x3a4458,0,6.4,0);kk.box(DARK,1.1,.12,1.6,0x20283a,-.2,6.7,0);kk.build(q);const m=mesh(new THREE.PlaneGeometry(6.6,.9),lit(0xffffff,1.15,{map:tex(720,98,(x,W,h)=>{x.fillStyle='#07140f';x.fillRect(0,0,W,h);word(x,'DRIVERS SHOULD BE ASLEEP',W/2,52,'900 48px "Arial Narrow",sans-serif','#ffb84a',680);})}),-.24,6.4,0,q);m.rotation.y=-E;
     const disc=mesh(new THREE.CircleGeometry(2.5,32).rotateX(-E),K.signalMat('length(vL.xz)',6,7,7,.62),-9,.05,0,q);disc.renderOrder=3;const c=new THREE.ConeGeometry(1,1,28,1,true).translate(0,-.5,0),cone=mesh(c,K.signalMat('-vL.y',1.6,34,8,.13,true),-.9,7.4,0,q);cone.frustumCulled=false;return{s,p,w,g:q,disc,cone,o:0,bear:null};});
+  for(let s=26,i=0;s<590;s+=41,i++){const q=i%2?-1:1,[x,z,h]=spot(s,q*8.7),n=X.neon(g,i,x,4.6+(i%3)*.9,z,-h-E,.82);k.box(METAL,.08,.08,.08,0x2a3040,x,4.6,z);X.shine(g,[n[1],n[2],n[3]],n[0],.42,1.7);}
+  for(const[s,o]of[[34,-1.4],[88,3.6],[160,-3.4],[222,1.2],[300,.3],[372,-.4],[446,3.8],[498,-3.9],[545,.4],[590,3]]){const[x,z]=spot(s,o);X.steam(g,x,0,z);}
+  for(let s=8,i=0;s<600;s+=13+rnd()*17,i++){const q=rnd()<.5?-1:1,[x,z,h]=spot(s,q*(7.4+rnd()*1.6)),m=new THREE.Matrix4().makeRotationY(-h+rnd()*.4).setPosition(x,.16,z);k.m=m;const t=i%4;if(t===0){k.box(DARK,.62,.95,.62,0x2f4a44,0,.48,0);k.box(DARK,.7,.08,.7,0x3c5a54,0,.99,0,0,0,.06);}else if(t===1){k.add(METAL,new THREE.CylinderGeometry(.13,.16,.62,10),0xa03428,0,.31,0);k.add(METAL,new THREE.SphereGeometry(.15,10,8),0xa03428,0,.64,0);k.box(METAL,.44,.12,.12,0xa03428,0,.42,0);}else if(t===2){for(const[a,b,c]of[[0,0,.34],[.5,.1,.28],[.2,.4,.3]])k.add(DARK,new THREE.SphereGeometry(c,10,8),0x181b24,a,c*.8,b,0,0,0,1,.85,1);}else{k.box(PAINT,.5,1.05,.4,0x24507e,0,.62,0);k.box(DARK,.4,.3,.02,0x0c1018,0,.8,.21);}k.m=null;}
   k.build(g);const end=at(P.length-1),tw=K.tower(g,end[0]+Math.cos(end[2])*170,0,end[1]+Math.sin(end[2])*170,2.2);
   const ready=Promise.all(gan.map(q=>K.sitter(q.g,-.3,6.78,0,-E,.62).then(b=>{q.bear=b;})));
   /* ---- the car ---- */
@@ -51,7 +56,7 @@ export function makeDrive(renderer,scene,K){
   // is he in one of the lights?
   const lit_=()=>{for(const q of gan){const ds=C.s-(q.s-9),d=C.o-q.o;if(Math.hypot(Math.max(0,Math.abs(ds)-1.6),Math.max(0,Math.abs(d)-.7))<2.35)return true;}return false;};
   const v3=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),q4=new THREE.Quaternion();
-  function draw(dt,t){const p=K.pulse(t,60);tw.userData.tip.scale.setScalar(8+17*p);tw.userData.air.set(t,1);for(const v of vans){v.g.visible=Math.abs(v.s-C.s)<150&&v.s>1&&v.s<P.length-2;if(!v.g.visible)continue;put(v.g,v.s,v.o,0,v.v<0?N:0);const on=!v.v&&(t*1.3+v.s0)%1<.5?1:0;for(const a of v.am)a.material.opacity=on;}
+  function draw(dt,t){const p=K.pulse(t,60);tw.userData.tip.scale.setScalar(8+17*p);tw.userData.air.set(t,1);for(const v of vans){v.g.visible=Math.abs(v.s-C.s)<150&&v.s>1&&v.s<P.length-2;if(!v.g.visible)continue;put(v.g,v.s,v.o,v.v?.012*Math.sin(t*9+v.s0):0,v.v<0?N:0);const on=!v.v&&(t*1.3+v.s0)%1<.5?1:0;for(const a of v.am)a.material.opacity=on;}
     for(const q of gan){q.o=2.75*Math.sin(t*q.w+q.p);q.disc.position.z=q.o;v3.set(-8.1,-7.35,q.o);const l=v3.length();q.cone.scale.set(2.5,l,2.5);q.cone.quaternion.copy(q4.setFromUnitVectors(up,v3.clone().normalize().negate()));if(q.bear){q.bear.look(-q.o*.16,.35);q.bear.eyes(1);q.bear.send(t,.7,.7);}}
     const[x,z,h]=at(C.s);C.x=x-Math.sin(h)*C.o;C.z=z+Math.cos(h)*C.o;C.h=h+C.a;}
   return{g,C,begin,step,lit:lit_,draw,zone,at,spot,vans,gan,ready,tower:tw,len:P.length};}

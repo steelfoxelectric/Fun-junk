@@ -19,15 +19,17 @@ export function makeNightKit(renderer,scene){
 
   /* ---- walls full of windows. U.uTow: where the tower's light is; the pulse runs out from it ---- */
   const U={uT:{value:0},uTow:{value:new THREE.Vector3(0,100,0)},uFog:{value:new THREE.Vector2(40,190)},uFc:{value:new THREE.Color(0x0b0d22)},uOn:{value:1}};
-  const facade=({cell=[2.6,3.4],along=null,base=0,bears=.5,ground=0}={})=>new THREE.ShaderMaterial({uniforms:U,
-    vertexShader:'varying vec3 vL,vN,vW;varying float vS;void main(){mat4 im=instanceMatrix;vec3 sc=vec3(length(im[0].xyz),length(im[1].xyz),length(im[2].xyz));vL=position*sc;vN=normal;vS=fract(im[3].x*.37+im[3].z*.71);vec4 w=modelMatrix*im*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:`uniform float uT,uOn;uniform vec3 uTow,uFc;uniform vec2 uFog;varying vec3 vL,vN,vW;varying float vS;
+  const facade=({cell=[2.6,3.4],along=null,base=0,bears=.5,ground=0,shops=0}={})=>new THREE.ShaderMaterial({uniforms:U,
+    vertexShader:'varying vec3 vL,vN,vW;varying float vS,vH;void main(){mat4 im=instanceMatrix;vec3 sc=vec3(length(im[0].xyz),length(im[1].xyz),length(im[2].xyz));vL=position*sc;vN=normal;vH=sc.y;vS=fract(im[3].x*.37+im[3].z*.71);vec4 w=modelMatrix*im*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:`uniform float uT,uOn;uniform vec3 uTow,uFc;uniform vec2 uFog;varying vec3 vL,vN,vW;varying float vS,vH;
       float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}
       void main(){vec2 S=vec2(${cell[0].toFixed(2)},${cell[1].toFixed(2)}),p=${along?`vec2(vW.${along},vW.y-(${(base).toFixed(2)}))`:'vec2(abs(vN.x)>.5?vL.z:vL.x,vL.y)'};float sd=${along?'.37':'vS'},side=step(abs(vN.y),.5);
         vec2 q=p/S+vec2(.5,0.),id=floor(q),f=fract(q);float r=h(id+floor(sd*90.)),far=distance(cameraPosition,vW),px=fwidth(q.x);
-        vec2 w=(f-vec2(.5,.52))*S;float win=step(abs(w.x),.62)*step(abs(w.y),.86)*side,fr=step(abs(w.x),.74)*step(abs(w.y),.98)*side-win,sill=step(abs(w.x),.84)*step(abs(w.y+1.04),.07)*side;
+        float kind=${along?'.1':'fract(sd*13.7)'},hw=kind<.34?.62:kind<.67?.48:.78,up=p.y;vec2 w=(f-vec2(.5,.52))*S;float win=step(abs(w.x),hw)*step(abs(w.y),.86)*side,fr=step(abs(w.x),hw+.12)*step(abs(w.y),.98)*side-win,sill=step(abs(w.x),hw+.22)*step(abs(w.y+1.04),.07)*side,shade=step(abs(w.x),hw+.22)*step(abs(w.y+1.2),.1)*side;
         vec2 bk=vec2(p.x/.42+step(1.,mod(p.y/.28,2.))*.5,p.y/.14);float br=mix(1.,.82+.3*h(floor(bk)+sd),1.-smoothstep(10.,34.,far));
         vec3 c=mix(vec3(.050,.058,.10),vec3(.088,.062,.082),fract(sd*7.3))*br;c*=.75+.7*exp(-max(0.,vW.y-(${ground.toFixed(2)}))*.16);c*=.8+.35*abs(vN.x);if(side<.5)c=vec3(.018,.022,.04);
+        c*=1.-.45*shade;float led=step(abs(f.y-.02),.016)*step(.5,fract(id.y*.5+sd))*side;c=mix(c,vec3(.12,.125,.17),led);
+        float ac=step(.86,fract(r*7.7))*step(abs(w.x-.18),.34)*step(abs(w.y+.62),.24)*side; // an air conditioner in the window
         c=mix(c,vec3(.13,.14,.19),max(fr,sill));vec3 g=mix(vec3(.018,.03,.07),vec3(.05,.085,.17),f.y);
         float cur=smoothstep(.02,.0,abs(abs(w.x)-.5)-.12)*(.75+.25*sin(w.x*60.));g=mix(g,vec3(.075,.06,.12)*(.7+.6*r),cur*.8);
         float b=step(r,${bears.toFixed(2)}),d=distance(vW,uTow),s=uT-d/62.,pu=s<0.?0.:exp(-mod(s,${EVERY})*2.3);pu=(.22+pu)*uOn;
@@ -35,12 +37,17 @@ export function makeNightKit(renderer,scene){
         float ey=smoothstep(.066,.03,length(vec2(abs(e.x)-.115,e.y-.02))),gl=exp(-dot(e,e)*5.);float sm=smoothstep(.05,.2,px);
         g+=b*(vec3(4.2,.42,.3)*ey*(1.-sm)*(.3+pu)+vec3(.55,.05,.05)*gl*pu+vec3(1.3,.13,.1)*sm*pu*.8);
         if(r>.985)g=vec3(.55,.34,.15)*(.7+.3*f.y);
-        c=mix(c,g,win);c=mix(c,uFc,smoothstep(uFog.x,uFog.y,far)*.92);gl_FragColor=vec4(c,1.);}`});
+        c=mix(c,g,win);c=mix(c,vec3(.17,.18,.22)*(.55+.45*step(.4,fract(w.y*16.))),ac);
+        ${along?'':'float top=step(vH-.55,up)*side;c=mix(c,vec3(.10,.105,.15)*(.7+.5*step(.5,fract(p.x*1.6))),top);c*=1.-.4*step(vH-.95,up)*(1.-top)*side;'}
+        ${shops?`{float W=5.2,sx=p.x/W+.5,si=floor(sx),fx=(fract(sx)-.5)*W,sr=h(vec2(si,floor(sd*53.+.5))),in_=step(up,3.45)*side;vec3 tint=sr<.3?vec3(.9,.42,.14):sr<.5?vec3(.12,.5,.85):sr<.66?vec3(.75,.14,.45):vec3(.16,.2,.3);float glass=step(abs(fx),2.1)*step(.55,up)*step(up,2.55);
+          vec3 q2=vec3(.055,.06,.085)*br;float shut=step(.5,sr);vec3 dim=tint*(.10+.12*exp(-pow(fx*.8,2.))*(1.-up*.2))*(.6+.4*step(.06,abs(fract(fx/1.4)-.5)*2.-.0));vec3 slat=vec3(.10,.11,.15)*(.55+.45*smoothstep(.0,.5,fract(up*7.)));q2=mix(q2,mix(dim,slat,shut),glass);
+          float fas=step(2.72,up)*step(up,3.3)*step(abs(fx),2.35);q2=mix(q2,tint*.22+vec3(.02),fas);q2+=tint*.9*step(abs(up-2.72),.035)*step(abs(fx),2.35)*(1.-shut*.8);
+          c=mix(c,q2,in_*(1.-smoothstep(120.,160.,far)));c*=1.-.35*step(abs(up-3.5),.07)*side;}`:''}c=mix(c,uFc,smoothstep(uFog.x,uFog.y,far)*.92);gl_FragColor=vec4(c,1.);}`});
   // boxes: [x, z, w, h, d, turn, foot]
   const block=(L,p,o)=>{const m=new THREE.Matrix4(),r=new THREE.Matrix4(),i=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),facade(o),L.length);L.forEach(([x,z,w,h,d,a=0,y=0],k)=>i.setMatrixAt(k,r.makeRotationY(a).scale(new THREE.Vector3(w,h,d)).setPosition(x,y,z)));i.frustumCulled=false;p.add(i);return i;};
   // flat pieces of one wall seen from outside only. L: [along, y, w, h]; ry: which way it faces
   const front=(L,at,ry,along,p,o)=>{const m=new THREE.Matrix4(),i=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),facade({...o,along}),L.length);L.forEach(([a,y,w,h],k)=>i.setMatrixAt(k,m.makeRotationY(ry).scale(new THREE.Vector3(w,h,1)).setPosition(along==='x'?a:at,y,along==='x'?at:a)));i.frustumCulled=false;p.add(i);return i;};
-  const sky=p=>{const q=mesh(new THREE.SphereGeometry(900,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 vD;void main(){vec3 n=normalize(vD);float h=n.y;vec3 c=mix(vec3(.055,.05,.14),vec3(.006,.009,.03),smoothstep(-.02,.5,h));c+=vec3(.16,.035,.14)*exp(-abs(h+.02)*11.);vec2 g=n.xz/max(.08,h)*26.;float s=fract(sin(dot(floor(g),vec2(12.99,78.23)))*43758.5);c+=step(.9975,s)*smoothstep(.12,.4,h)*.35;gl_FragColor=vec4(c,1.);}'}),0,0,0,p);q.renderOrder=-3;q.frustumCulled=false;return q;};
+  const sky=p=>{const q=mesh(new THREE.SphereGeometry(900,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 vD;void main(){vec3 n=normalize(vD);float h=n.y;vec3 c=mix(vec3(.055,.05,.14),vec3(.006,.009,.03),smoothstep(-.02,.5,h));c+=vec3(.16,.035,.14)*exp(-abs(h+.02)*11.);vec2 g=n.xz/max(.08,h)*22.;float s=fract(sin(dot(floor(g),vec2(12.99,78.23)))*43758.5);c+=step(.993,s)*smoothstep(.1,.35,h)*(.2+.6*fract(s*991.))*smoothstep(.16,.02,length(fract(g)-.5));vec2 w=n.xz/max(.1,h+.08)*1.6;float cl=.5+.25*sin(w.x*1.7+sin(w.y*2.3))+.25*sin(w.y*2.9+w.x*.8+1.3*sin(w.x*1.1));c=mix(c,vec3(.06,.045,.11),smoothstep(.45,.95,cl)*.75*smoothstep(.02,.2,h));gl_FragColor=vec4(c,1.);}'}),0,0,0,p);q.renderOrder=-3;q.frustumCulled=false;return q;};
   /* ---- the tower: the light at its tip is the pulse ---- */
   function tower(p,x,y,z,k=1){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(k);p.add(g);const wall=tex(256,1024,(c,w,h)=>{c.fillStyle='#0a1020';c.fillRect(0,0,w,h);for(let r=0;r<64;r++)for(let i=0;i<8;i++){const q=rnd();c.fillStyle=q<.06?'#d9964e':q<.28?'#27538f':'#15203a';c.fillRect(i*32+4,r*16+3,24,10);}}),name=tex(256,1536,(c,w,h)=>{c.fillStyle='#050d1d';c.fillRect(0,0,w,h);c.strokeStyle='#2f9bff';c.lineWidth=8;c.strokeRect(10,10,w-20,h-20);face(c,128,140,66,'#8fd6ff','#050d1d');[...'FUZZTECH'].forEach((q,i)=>word(c,q,128,300+i*150+(i>3?40:0),'900 150px sans-serif','#8fd6ff'));});
     const wm=lit(0xffffff,1.1,{map:wall,fog:false}),cy=lit(0x19c8ff,1.4,{fog:false}),dk=lit(0x1a2338,1,{fog:false}),nm=lit(0xffffff,1.35,{map:name,fog:false});bx(20,112,20,wm,0,56,0,g);bx(15,10,15,wm,0,117,0,g);for(const[h,w]of[[112.3,20.6],[122.3,15.6]])bx(w,.5,w,cy,0,h,0,g);for(const a of[-1,1])for(const b of[-1,1])bx(.35,112,.35,cy,a*10.1,56,b*10.1,g);
