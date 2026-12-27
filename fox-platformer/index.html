@@ -208,7 +208,7 @@ function cutLane(i){const b=laneBox[i];b.cut=true;sfx('down');shake=.3;toast(i?'
 // steam and live current throw you back and cost one health
 function jolt(dx,dz,snd='zap',still){if(fox.inv>0&&!still)return;fox.inv=1.1;sfx(snd==='dart'?'hurt':snd);if(fox.hp<=0)return;fox.hp--;lastHit=snd==='hurt'?'steam':snd==='dart'?'dart':'live';drawHP();if(fox.hp<=0){pendingReset=true;losses++;}
   const d=Math.hypot(dx,dz)||1;const J=snd==='dart'?4:9;fox.vx=dx/d*J;fox.vz=dz/d*J;fox.vy=snd==='dart'?2:4;fox.grounded=false;shake=.35;$('dmg').style.opacity=1;setTimeout(()=>$('dmg').style.opacity=0,120);}
-const OPEN=makeOpening({muffs:()=>muffs,scene,IN,fox:new Proxy({},{get:(_,k)=>fox[k],set:(_,k,v)=>(fox[k]=v,true)}),body:()=>({root:foxG,head,body,armL,armR,legL,legR,bend:MO.bend}),solids,emit:(...a)=>emit(...a),sfx,toast:s=>toast(s),camera,renderer,beamG,gate,shake:v=>{shake=v;},hush});
+const OPEN=makeOpening({fresh:()=>MO.reset(),hero:()=>vis&&vis.hero,muffs:()=>muffs,scene,IN,fox:new Proxy({},{get:(_,k)=>fox[k],set:(_,k,v)=>(fox[k]=v,true)}),body:()=>({root:foxG,head,body,armL,armR,legL,legR,bend:MO.bend}),solids,emit:(...a)=>emit(...a),sfx,toast:s=>toast(s),camera,renderer,beamG,gate,shake:v=>{shake=v;},hush});
 function updLane(dt){if(fox.x>-19&&crossed){OPEN.idle(dt);return;}OPEN.step(dt);checkpoint();WEST.update(dt);if(dropped&&glance<=0&&!WEST.alarm){WEST.lockdown();sfx('alarm');toast('LOCKDOWN. Get over the wall');OPEN.tell(['That wasn\u2019t me.',1.8,2.1],['That was a little bit me.',2.4,.9]);cine.play('lockdown',[{p:[IN.gate+5.4,3.3,1.9],l:[IN.gate+.5,4.2,3],s:1.3}]);}const[A,B]=laneBox,live=!B.cut&&wetT<WET.on,warn=!B.cut&&wetT>WET.on+WET.off-WET.warn,d=Math.hypot(fox.x-W2.x,fox.z-W2.z);
   wet2M.opacity=live?.5+.25*Math.sin(wetT*47):warn?(Math.sin(wetT*60)>0?.35:.08):B.cut?.03:.1;
   if(live&&Math.random()<dt*34){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*W2.r,ex=W2.x+Math.cos(a)*r,ez=W2.z+Math.sin(a)*r;if(ez>IN.z0+.1&&ez<IN.z1-.1&&(ez>MAT2.z||Math.abs(ex-W2.x)>MAT2.x))emit('elec',ex,.1,ez,(Math.random()-.5)*3,1.5+Math.random()*2.5,(Math.random()-.5)*3,.3,.1,8);}
@@ -740,7 +740,7 @@ function animate(dt,t){
   pick.rotation.y=t*2;pick.position.y=3.8+Math.sin(t*3)*.12;
   updAim(t);
   // fox
-  MO.foxPose(dt,fox,RUN);OPEN.pose(dt);
+  MO.hold=OPEN.on||cine.on;MO.foxPose(dt,fox,RUN);OPEN.pose(dt);
   foxG.visible=fox.inv<=0||cine.on||Math.sin(t*40)>0;
   const gy=Math.max(0,floorAt(fox.x,fox.z,fox.y+.1));foxSh.position.set(fox.x,gy+.03,fox.z);foxSh.scale.setScalar(Math.max(.4,1-(fox.y-gy)*.15));
   // chase camera: everything hangs off one smoothed point, so position and aim can't fight each other
@@ -795,7 +795,7 @@ paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ov
 window.__foxOK=true;$('err').style.display='none';
 if(vis)setTimeout(()=>ROOF.load(renderer),400);
 renderer.setAnimationLoop(frame);
-window.__fox={SIG,cine,OPEN,D,eye,set camYaw(v){camYaw=v},set camHold(v){camHold=v},CPS,get cp(){return cp},get glance(){return glance},win,scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
+window.__fox={get hero(){return vis&&vis.hero},SIG,cine,OPEN,D,eye,set camYaw(v){camYaw=v},set camHold(v){camHold=v},CPS,get cp(){return cp},get glance(){return glance},win,scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
   nades,solids,barrels,WEST,ROOF,WET,FUSES,get crossed(){return crossed},laneBox,W2,get gateK(){return gateK},get dropped(){return dropped},get wetLive(){return wetLive},get wetT(){return wetT},get fuseN(){return fuseN},get said(){return sayLast},say,basis:camBasis,get camPitch(){return camPitch},get camArm(){return camArm},reset};
 </script>
 </body>

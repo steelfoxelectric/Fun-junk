@@ -553,3 +553,11 @@ Fox breaks in to find the off switch, and finds out how the bears chose their fi
 - **The freight elevator** replaces the loading bay and the street behind it. He presses the top button and it stops at 2, at the showroom. That is why Chapter 3 is where it is. The chapter ends in the elevator; there is no call.
 - Gone: the three-day deadline, Operation Bedtime, the unpaid job. Running joke: Volt "used to work here", and goes quiet when he asks who built something.
 - No line is recorded yet.
+
+## How the scenes and the players move (Dec 27)
+- **Cut scenes** (`night.js`, `opening.js`): the camera always moves a little (a slow push plus hand sway). Each shot starts from a settled pose (`M.reset()` at the cut) and draws its own first frame, so nothing flashes or swings at a cut.
+- **Bedroom, each thing causes the next:** pillow off, "Finally.", eyes nearly shut, the gift turns its head, he sits bolt upright, grabs it (its note falls), throws it in the fire, the antenna melts and the signal dies. Next door later: the bear climbs out of the fire.
+- **Alley:** the earmuffs go on in his own hands, he steps out of the car, and the bear hops down off the roof, looks both ways and hops for the window.
+- **Playing** (`motion.js`): Fox leans back as he stops, steps round when he turns on the spot, folds when hit, shifts his weight, and after a while listens at an earmuff or taps a foot. He blinks (`lids` in `cast.js`). `M.hold` keeps the idle business out of scenes and aiming. Bears rock while they wait, bank into turns, and jump when they spot him.
+- No shadows on a slow phone: the room lamp is turned down (`cheap` in `nightfx.js`), or it shines through the walls.
+- **Volt's picture** (`volt.jpg`) is cut from the title art, so she looks the same in both places.

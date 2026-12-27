@@ -11,7 +11,7 @@ const N=Math.PI,E=N/2,ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);},
 const HEADP=[.08,1.36,-.36]; // where his head is at the wheel
 const SEAT=1.265; // high enough that he sits on the seat
 export const CAR={x:-171,z:4.18};
-export function makeOpening({muffs,scene,IN,fox,body,solids,emit,sfx,toast,camera,renderer,beamG,gate,shake,hush}){
+export function makeOpening({fresh,hero,muffs,scene,IN,fox,body,solids,emit,sfx,toast,camera,renderer,beamG,gate,shake,hush}){
   const g=new THREE.Group();g.name='opening';scene.add(g);const add=(geo,m,x,y,z,p=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;};
   /* ---- the car ---- */
   const tk=new THREE.Group(),simple=new THREE.Group();g.add(tk);tk.add(simple);wagon(simple);let car=null,ready=false,glass=null;
@@ -24,7 +24,9 @@ export function makeOpening({muffs,scene,IN,fox,body,solids,emit,sfx,toast,camer
   const eye=flare(0xff2a1c,.17,.15,.19,-.14,bear);
   // the earmuffs: on the bear as they drive in, then on the seat, then on Fox for good (`muffs`, on his head). The paw that hands them over comes in at the window
   const his=earmuffs();his.rotation.y=E;his.position.set(-.13,.19,0);his.scale.setScalar(.92);bear.add(his);
-  const spare=earmuffs();tk.add(spare);const paw=new THREE.Group();tk.add(paw);{const f=new THREE.MeshLambertMaterial({color:0x8a5c38}),c=new THREE.MeshLambertMaterial({color:0x1c130e}),a=add(new THREE.CapsuleGeometry(.085,.7,6,14),f,0,.42,0,paw);a.rotation.x=0;add(new THREE.SphereGeometry(.115,16,12),f,0,0,0,paw);add(new THREE.SphereGeometry(.09,14,10),c,.03,-.045,-.03,paw);add(new THREE.SphereGeometry(.1,14,10),c,.02,.4,.02,paw).scale.set(.9,1.3,.9);}
+  const spare=earmuffs();tk.add(spare);const paw=new THREE.Group();tk.add(paw);{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#7d5535';x.fillRect(0,0,256,256);for(const[n,l,o]of[[5200,9,.5],[900,14,.35]])for(let i=0;i<n;i++){const X=Math.random()*256,Y=Math.random()*256,b=Math.sin(X*.05)+Math.cos(Y*.06)>1;x.strokeStyle=b?`rgba(24,16,12,${o})`:i%2?`rgba(176,128,84,${o})`:`rgba(70,44,26,${o})`;x.beginPath();x.moveTo(X,Y);x.lineTo(X+(Math.random()-.5)*4,Y+l);x.stroke();}
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;const f=new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.1}),d=new THREE.MeshLambertMaterial({color:0x1c130e}),pts=[[0,-.13],[.07,-.115],[.112,-.06],[.118,0],[.1,.07],[.088,.13],[.098,.24],[.11,.42],[.116,.8]].map(p=>new THREE.Vector2(...p)),a=add(new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(28),22),f,0,0,0,paw),S=new THREE.SphereGeometry(1,14,10);a.scale.z=.86;
+    add(S,d,0,-.075,-.066,paw).scale.set(.055,.045,.04);for(const z of[-1,0,1])add(S,d,z*.055,-.125+.012*Math.abs(z),-.028,paw).scale.set(.022,.024,.03);add(S,d,.05,.3,-.05,paw).scale.set(.065,.13,.055);} // singed, with pads and three stubby toes
   // the tower's signal, closing in on his head; with the earmuffs on it cannot get in, and slides off over the top
   const ringT=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),q=x.createRadialGradient(128,128,96,128,128,127);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.7,'rgba(255,255,255,.45)');q.addColorStop(.85,'rgba(255,255,255,1)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(0,0,256,256);return new THREE.CanvasTexture(c);})();
   const rings=[0,1,2].map(()=>{const q=new THREE.Sprite(new THREE.SpriteMaterial({map:ringT,color:0xff3a2c,transparent:true,opacity:0,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,fog:false}));q.visible=false;q.renderOrder=6;tk.add(q);return q;});
@@ -63,52 +65,59 @@ export function makeOpening({muffs,scene,IN,fox,body,solids,emit,sfx,toast,camer
     const dip=s<0?.016*ease((t-.8)/1.2):.016*Math.exp(-s*5)*Math.cos(s*11);tk.rotation.set(-turn*.05,-a,-dip,'YXZ');if(car)car.roll(d,-turn*1.4);
     fox.x=tk.position.x-.02;fox.z=tk.position.z-.36;fox.y=.16;fox.vx=fox.vz=0;fox.ry=E-a;act='sit';};
   const at=()=>{tk.position.set(C,0,Z);park();fox.x=C-.02;fox.z=Z-.36;fox.y=.08;fox.vx=fox.vz=0;fox.ry=E;act='sit';};
+  // a head going down: faster and faster, then the small bounce of it landing
+  const drop=t=>t<=0?0:t<.36?(t/.36)**2:1-.1*Math.exp(-(t-.36)*8)*Math.abs(Math.sin((t-.36)*13));
   const SHOTS=[
-    {s:5.7,p:[C-12.5,1.5,1.35],l:[C+3,2.5,3.2],q:[C-12.5,1.5,1.35],m:[C+3,3,3.2],f:drive,on:true},
+    {s:5.7,p:[C-12.5,1.3,1.35],l:[C-4,1.4,3.0],q:[C-12.5,1.3,1.35],m:[C-4,1.7,3.0],p2:[C-10.2,1.6,1.2],l2:[C+3,2.5,3.2],q2:[C-10.8,1.6,1.2],m2:[C+3,3,3.2],f:drive,on:true},
     // right under the tower. His eyes go, and then the rest of him, on to the horn
-    {k:'nod',s:3.7,p:[C+1,1.42,Z-.1],l:[C+.05,1.24,Z-.36],q:[C+1.1,1.42,Z-.15],m:[C+.1,1.2,Z-.36],f(t){at();slump=ease((t-1.35)/.42);signal(t+1,1,false);}},
+    {k:'nod',s:3.7,p:[C+1,1.42,Z-.1],l:[C+.05,1.24,Z-.36],q:[C+1.1,1.42,Z-.15],m:[C+.1,1.2,Z-.36],p2:[C+.88,1.36,Z-.14],l2:[C+.12,1.17,Z-.36],q2:[C+1,1.36,Z-.18],m2:[C+.14,1.14,Z-.36],f(t){at();slump=drop(t-1.35);signal(t+1,1,false);}},
     // somebody reaches in at the window
-    {k:'paw',s:3.5,p:[C+.8,1.5,Z-.2],l:[C+.1,1.02,Z+.32],q:[C+1.12,1.6,Z+.02],m:[C+.05,1.08,Z+.16],f(t){at();slump=1;signal(t+1,0,false);}},
+    {k:'paw',s:3.5,p:[C+.86,1.5,Z-.1],l:[C+.1,1.1,Z+.42],q:[C+1.12,1.6,Z+.1],m:[C+.05,1.12,Z+.3],p2:[C+.86,1.46,Z-.16],l2:[C+.08,1.06,Z+.12],q2:[C+1.12,1.56,Z-.02],m2:[C+.05,1.08,Z+.06],f(t){at();slump=1;signal(t+1,0,false);}},
     // on they go. The rings slide off, and there is a voice in them
     {k:'on',s:5.6,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t){at();slump=1-ease((t-.35)/.5);signal(t+1,t<4.6?.9:.9*(5.6-t),t>.7);},who:'VOLT',line:'Staff wear those. Otherwise nobody would finish a shift.',at:1.9},
     {k:'whose',s:3,p:[C+.8,1.4,Z+.35],l:[C,1.28,Z-.32],q:[C+.9,1.4,Z+.4],m:[C,1.26,Z-.32],f(t){at();slump=0;look=-.95*ease((t-.1)/.4);},line:'Whose are they?',at:.6},
-    {s:3,p:[C+.6,1.75,.95],l:[C+14,3.6,3.2],q:[C-.4,1.6,1.3],m:[C+14,4.4,3.1],f:stand_(C+4.1,2.7,E)}, // the tower, over his shoulder
-    {s:4,p:[C+7.4,1.55,1.7],l:[C+2.6,1.65,3.1],q:[C+8.2,1.6,1.6],m:[C+2.9,1.6,3.1],f:stand_(C+4.1,2.7,E),line:'In and out. Nice and quiet.',at:.8}, // and who is on the roof behind him
-    {s:4.4,p:[C-4.4,1.9,.75],l:[C+1.6,1.6,3.5],q:[C-5.2,2,.75],m:[C+1.1,1.75,3.6],f:t=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,t)}, // he goes, and somebody climbs down
-    {s:5.2,p:[C+1,1.5,Z-.3],l:[C+.2,1.3,Z+.4],q:[C+1.12,1.5,Z-.28],m:[C+.2,1.2,Z+.4],f:()=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,9)}]; // and buckles up
-  let slump=0,look=0;const park=()=>{tk.rotation.set(0,0,0);if(car)car.roll(WAY);};
+    // his boots find the street
+    {n:'out',s:1.9,p:[C+2.5,.42,1.15],l:[C+.2,.42,2.75],q:[C+2.7,.5,.75],m:[C+.3,.6,2.75],p2:[C+2.7,.46,1.05],l2:[C+1,.5,2.7],q2:[C+2.9,.55,.7],m2:[C+1,.65,2.7],f(t){if(t<.75){put(C+.15,Z-1.38,N-.5*ease((t-.3)/.45));fox.y=.34*(1-ease(t/.24));fox.grounded=t>.2;}else walk(C+.15,Z-1.38,C+4.1,2.7,1.9*Math.min(1,(t-.75)*2.4),t-.75);}},
+    // the tower, over his shoulder. He comes up into the picture and looks all the way up it
+    {n:'tower',s:3.2,p:[C+.6,1.6,.95],l:[C+14,2.6,3.9],q:[C-.4,1.5,1.3],m:[C+14,3.2,3.1],p2:[C+.9,1.75,1.05],l2:[C+14,4.0,3.9],q2:[C-.1,1.65,1.4],m2:[C+14,5,3.1],f(t){t<1.05?walk(C+2.5,2.7,C+4.1,2.7,1.9*Math.min(1,(1.3-t)*2.2),t):put(C+4.1,2.7,E);up_=-.34*ease((t-.9)/.8);}},
+    // and who is on the roof behind him
+    {n:'say',s:4,p:[C+7.4,1.55,1.7],l:[C+2.6,1.65,3.1],q:[C+8.2,1.6,1.6],m:[C+2.9,1.6,3.1],p2:[C+6.5,1.5,1.95],l2:[C+2.6,1.65,3.1],q2:[C+7.3,1.55,1.85],m2:[C+2.9,1.6,3.1],f(t){put(C+4.1,2.7,E);up_=-.34*(1-ease(t/.5));look=.5*ease((t-.35)/.35)*(1-ease((t-2.5)/.4))-.3*ease((t-2.7)/.4);nod=t>.8&&t<2.5?.05*Math.sin(t*8.3)*ease((t-.8)*4)*ease((2.5-t)*4):0;},line:'In and out. Nice and quiet.',at:.8},
+    {n:'climb',s:4.6,p:[C-4.4,1.9,.75],l:[C+1.6,1.6,3.5],q:[C-5.2,2,.75],m:[C+1.1,1.75,3.6],p2:[C-4.1,1.5,.8],l2:[C+1.2,1.3,3.3],q2:[C-4.9,1.65,.8],m2:[C+.9,1.45,3.4],f:t=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,t)}, // he goes, and somebody comes down
+    {n:'belt',s:5.2,p:[C+1,1.5,Z-.3],l:[C+.2,1.3,Z+.4],q:[C+1.12,1.5,Z-.28],m:[C+.2,1.2,Z+.4],p2:[C+.92,1.46,Z-.24],l2:[C+.2,1.27,Z+.4],q2:[C+1.04,1.46,Z-.22],m2:[C+.2,1.18,Z+.4],f:()=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,9)}]; // and buckles up
+  const v=new THREE.Vector3(),v2=new THREE.Vector3();let slump=0,look=0,nod=0,up_=0;const park=()=>{tk.rotation.set(0,0,0);if(car)car.roll(WAY);};
   let i=-1,t=0,age=0,wait=0,skipA=false,B=0,done=null,tock=-1;
-  const LAST=SHOTS.length-1,shot=()=>SHOTS[i],cue=n=>{i=n;t=0;slump=look=0;const k=SHOTS[n].k;if(glass)glass.visible=!k&&n!==LAST;if(n===5)sfx('cardoor');for(const q of rings)q.visible=false;muffs().visible=n>=3;spare.visible=paw.visible=k==='paw';quiet();for(const s of SHOTS)s.a=s.b=s.d=s.e=s.g=false;};
+  const LAST=SHOTS.length-1,shot=()=>SHOTS[i],cue=n=>{if(fresh)fresh();i=n;t=0;slump=look=nod=up_=0;const k=SHOTS[n].k;if(glass)glass.visible=!k&&n!==LAST;if(SHOTS[n].n==='out')sfx('cardoor');for(const q of rings)q.visible=false;muffs().visible=n>=3;paw.visible=k==='paw';spare.visible=k==='paw'||k==='on';quiet();for(const s of SHOTS)s.a=s.b=s.d=s.e=s.g=false;};
   const end=()=>{i=-1;muffs().visible=true;spare.visible=paw.visible=false;for(const q of rings)q.visible=false;if(glass)glass.visible=true;setBear('seat',1,.12,1);quiet();act='';tk.position.set(C,0,Z);park();lights(0,false,false);hush(false);dark.style.opacity=0;noSkip(skip);fox.x=IN.start;fox.z=3;fox.y=0;fox.vx=fox.vz=0;fox.ry=E;const f=done;done=null;if(f)f();};
   const skip=()=>{if(i>=0&&age>.2&&!skipA){noSkip(skip);skipA=true;B=.3;dark.style.opacity=1;}};
   const lights=(on,turn,stop)=>{for(const m of blink)m.material.opacity=turn?.95:0;for(const m of brake)m.material.opacity=stop?.9:on*.35;for(const m of head)m.material.opacity=on*.8;beam.material.opacity=on*.34;if(car)car.lights(on>0||!!turn);};
   // where the bear is: on the ladder on the roof, on his way down past the window, or in the seat. on: how far the belt is pulled across him
   const ROOF=[-.75,2.45,.1],SIDE_=[-.55,1.2,-1.3],setBear=(where,k,glow_,on=0)=>{eye.material.opacity=glow_;bear.visible=true;bear.rotation.set(0,0,0);bear.scale.setScalar(1);strap.visible=clip.visible=on>0;strap.geometry.setDrawRange(0,Math.floor(strap.geometry.index.count/6*cl(on,0,1))*6);clip.position.set(...at_(cl(on,0,1)));
     if(where==='roof'){bear.position.set(...ROOF);bear.scale.setScalar(.8);bear.rotation.y=k;}
-    else if(where==='climb'){const a=ease(k/.35),b=ease((k-.4)/.6);bear.scale.setScalar(.8);bear.position.set(ROOF[0]+(SIDE_[0]-ROOF[0])*a,ROOF[1]-(ROOF[1]-SIDE_[1])*b-.9*Math.max(0,k-1),ROOF[2]+(SIDE_[2]-ROOF[2])*a);bear.rotation.set(0,1.57*a,0);bear.visible=k<1.6;}
-    else{const u=ease(k);bear.position.set(.2,SEAT-.75*(1-u),.38);bear.visible=k>0;bear.rotation.z=.14*Math.sin(Math.min(1,k)*N)*(k<1?1:0);}};
+    else if(where==='climb'){const T=k,G=[-.35,.36,-1.45],J=[-.2,1.15,-.95],hop=(t0,d,a,b,h)=>{const u=cl((T-t0)/d,0,1),e=T-t0-d;if(T>t0-.24)bear.position.set(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u+4*h*u*(1-u),a[2]+(b[2]-a[2])*u);return T<=t0?-.18*ease((T-t0+.24)/.24):T<t0+d?.13*Math.sin(N*u):-.24*Math.exp(-e*8)*Math.cos(e*19);};bear.position.set(...(T<2.9?ROOF:G));let q=T<2.9?hop(1.5,.55,ROOF,G,.25):hop(3.95,.42,G,J,.3);
+      bear.scale.set(.8*(1-q*.5),.8*(1+q),.8*(1-q*.5));bear.rotation.y=T<1.5?0:T<2.9?.25*ease((T-1.5)/.5)+.75*ease((T-2.45)/.2):1-2.3*ease((T-3)/.22)-.3*ease((T-3.55)/.3);bear.rotation.z=T>1.5&&T<2.05?-.3*Math.sin(N*(T-1.5)/.55):0;} // off the roof, on to his feet. Looks one way, then the other, and hops for the window
+    else{const u=k<=0?0:k>=3?1:1-Math.exp(-k*3.2)*Math.cos(k*5.2);bear.position.set(.2,SEAT-.75*(1-u),.38);bear.visible=k>0;bear.rotation.z=k<3?.12*Math.exp(-k*1.6)*Math.sin(k*5):0;bear.rotation.x=on>0&&on<1?.16*Math.sin(N*on):0;}};
   function reset(all){his.visible=false;if(i>=0){done=null;end();}if(all)shut();quiet();setBear('seat',1,.12,1);tk.position.set(C,0,Z);park();lights(0,false,false);}
   function play(then){done=then;age=0;skipA=false;wait=0;hush(true);dark.style.opacity=1;canSkip(skip);cue(0);drive(0);}
   function update(dt){
     if(!ready&&wait<4){wait+=dt;drive(0);return;} // stay on black until his car is here
     age+=dt;t+=dt;if(B>0&&(B-=dt)<=0&&skipA){end();return;}if(!skipA)dark.style.opacity=i===0?1-ease(t/.9):i===SHOTS.length-1?ease((t-shot().s+.45)/.4):0;
-    const s=shot();if(i>0){tk.position.set(C,0,Z);park();}s.f(t);if(s.line&&!s.a&&t>s.at){s.a=true;say(s.line,9,s.who);}if(s.then&&!s.b&&t>s.at2){s.b=true;say(s.then,9);}
+    const s=shot();if(i>0){tk.position.set(C,0,Z);park();}s.f(t);if(s.n==='out'&&t>.2&&!s.g){s.g=true;sfx('land',.6);}if(s.line&&!s.a&&t>s.at){s.a=true;say(s.line,9,s.who);}if(s.then&&!s.b&&t>s.at2){s.b=true;say(s.then,9);}
     // the only car in town, and he signals
     const n=Math.floor(t/.36),turning=i===0&&t>.8&&t<5.1;if(i===0){lights(t<5.9?1:0,turning&&n%2===0,t>2.6&&t<5.6);if(turning&&n!==tock){tock=n;sfx('tick',n%2?.25:.4);}if(t<5.75)car_(Math.max(0,1-t/STOP),1);if(!s.th&&t>STOP+.05){s.th=true;sfx('settle');}}else{lights(0,false,false);s.th=false;}
-    his.visible=i===0;if(i===0)setBear('roof',0,.2);else if(s.k){setBear('roof',0,.2);bear.visible=false;}else if(i<=6)setBear('roof',i===6?.5*Math.sin(cl((t-2.4)/1.2,0,1)*E):0,.3);
-    else if(i===7)setBear('climb',(t-1.4)/1.5,.3);else{setBear('seat',(t-1)/.5,.35,(t-2.5)/.75);if(t>.35&&!s.d){s.d=1;sfx('cardoor');}if(t>1.45&&!s.e){s.e=1;sfx('settle',.7);}if(t>3.22&&!s.g){s.g=1;sfx('tick',1);}}
-    if(s.k==='nod'){if(t>1.72&&!s.d){s.d=1;sfx('horn');}}
+    his.visible=i===0;if(i===0)setBear('roof',0,.2);else if(s.k){setBear('roof',0,.2);bear.visible=false;}else if(s.n!=='climb'&&s.n!=='belt')setBear('roof',s.n==='say'?.5*ease((t-2.4)/.5):0,.3);
+    else if(s.n==='climb'){setBear('climb',t,.3);if(t>2.05&&!s.d){s.d=1;sfx('thud',.3);}}else{setBear('seat',(t-.6)/.5,.35,(t-2.5)/.75);if(t>.12&&!s.d){s.d=1;sfx('cardoor');}if(t>.85&&!s.e){s.e=1;sfx('settle',.7);}if(t>3.22&&!s.g){s.g=1;sfx('tick',1);}}
+    if(s.k==='nod'){if(t>1.7&&!s.d){s.d=1;sfx('horn');}}
     if(s.k==='paw'){ // two nudges, and he lets go
-      const a=ease((t-.35)/.45),b=ease((t-1.35)/.4),z=.62-.26*a-.2*b,out=ease((t-2.15)/.6);spare.position.set(.12,1.02,z);spare.rotation.set(-.95,.5-.25*b,.12);paw.position.set(.1,1.13+.75*out,z+.19+.35*out);paw.rotation.set(.62,0,0);if(t>.8&&!s.d){s.d=1;sfx('settle',.6);}if(t>1.75&&!s.e){s.e=1;sfx('settle',.6);}}
-    if(s.k==='on'){muffs().visible=t>.62;if(t>.62&&!s.d){s.d=1;sfx('settle',.9);}if(t>1.5&&!s.e){s.e=1;sfx('radio',.5);}}
-    if(t>=s.s){if(i+1<SHOTS.length)cue(i+1);else end();}
+      const a=ease((t-.35)/.45),b=ease((t-1.35)/.4),z=.62-.26*a-.2*b,out=ease((t-2.15)/.6);spare.position.set(.12,1.02,z);spare.rotation.set(-.95,.5-.25*b,.12);paw.position.set(.1,1.13+.75*out,z+.19+.35*out);paw.rotation.set(.62+.1*Math.sin(N*cl((t-1.3)/.6,0,1)),0,.05*Math.sin(t*2.1));if(t>.8&&!s.d){s.d=1;sfx('settle',.6);}if(t>1.75&&!s.e){s.e=1;sfx('settle',.6);}}
+    if(s.k==='on'){spare.visible=t<.62;if(hero&&hero()&&t<.62){const b=hero().bones;b.handL.getWorldPosition(v);b.handR.getWorldPosition(v2);v.lerp(v2,.5);tk.worldToLocal(v);v.y+=.04;v.x=Math.min(v.x,HEADP[0]+.3);v2.set(HEADP[0],HEADP[1]+.03,HEADP[2]);spare.position.copy(v).lerp(v2,ease((t-.42)/.2));spare.rotation.set(-.5*(1-ease((t-.25)/.35)),E,0);}muffs().visible=t>.62;if(t>.62&&!s.d){s.d=1;sfx('settle',.9);}if(t>1.5&&!s.e){s.e=1;sfx('radio',.5);}}
+    if(t>=s.s){if(i+1<SHOTS.length){cue(i+1);update(0);}else end();}
   }
   // after motion.js has posed him: sitting at the wheel
-  // his eyelids, only for this: half shells that come down over the eyes painted on him
-  const LID=new THREE.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2),lidM=new THREE.MeshLambertMaterial({color:0x96622c}),lid=[-1,1].map(s=>{const q=new THREE.Mesh(LID,lidM);q.position.set(s*.1,.022,.262);q.scale.set(.05,.042,.034);q.rotation.order='YXZ';q.rotation.y=s*.45;q.visible=false;return q;}),lids=k=>{const p=muffs().parent;for(const q of lid){if(p&&q.parent!==p)p.add(q);q.visible=k>.03;q.rotation.x=-1.3+2.2*k;}};
-  let hand=-1,size;function pose(dt){const L=body(),{bend}=L;if(size===undefined)size=L.root.scale.x;if(i<0){if(hand>=0){hand=-1;lids(0);L.root.scale.setScalar(size);}return;}hand=Math.max(0,hand);if(act==='sit'){for(const q of[L.legL,L.legR])q.rotation.x=-1.45;bend.legL.value.x=bend.legR.value.x=1.2;L.armL.rotation.x=L.armR.rotation.x=-1.05;L.head.rotation.x+=.62*slump;L.body.rotation.x+=.42*slump;L.head.rotation.y+=look;const h=i===3?Math.sin(N*cl((t-.3)/.75,0,1)):0;if(h>0)L.armL.rotation.x=L.armR.rotation.x=-1.05-1.25*h;if(h>0)bend.armL.value.x=bend.armR.value.x=-1.3*h;lids(i===1?Math.min(1,.55*ease((t-.3)/.5)-.35*ease((t-.95)/.2)+.8*ease((t-1.15)/.35)):i===2?1:i===3?1-ease((t-.75)/.12):0);L.root.scale.setScalar(size*.84);return;}lids(0);L.root.scale.setScalar(size);}
-  const v=new THREE.Vector3();
-  function film(){if(i<0)return false;const s=shot(),up=innerWidth<innerHeight,p=up?s.q:s.p,l=up?s.m:s.l,k=t/s.s;camera.position.set(p[0]+(l[0]-p[0])*.02*k,p[1],p[2]+(l[2]-p[2])*.02*k);camera.lookAt(v.set(...l));return true;}
+  const lids=k=>{const h=hero&&hero();if(h&&h.lid)h.lid.close(k);};
+  let hand=-1,size;function pose(dt){const L=body(),{bend}=L;if(size===undefined)size=L.root.scale.x;if(i<0){if(hand>=0){hand=-1;lids(0);L.root.scale.setScalar(size);}return;}hand=Math.max(0,hand);if(act==='sit'){for(const q of[L.legL,L.legR])q.rotation.x=-1.45;bend.legL.value.x=bend.legR.value.x=1.2;L.armL.rotation.x=L.armR.rotation.x=-1.05;L.head.rotation.x+=.62*slump;L.body.rotation.x+=.42*slump;L.head.rotation.y+=look;const h=i===3?Math.sin(N*cl((t-.3)/.75,0,1)):0;if(h>0)L.armL.rotation.x=L.armR.rotation.x=-1.05-1.25*h;if(h>0)bend.armL.value.x=bend.armR.value.x=-1.3*h;lids(i===1?Math.min(1,.55*ease((t-.3)/.5)-.35*ease((t-.95)/.2)+.8*ease((t-1.15)/.35)):i===2?1:i===3?1-ease((t-.75)/.12):0);L.root.scale.setScalar(size*.84);return;}lids(0);L.root.scale.setScalar(size);L.head.rotation.y+=look;L.head.rotation.x+=nod+up_;L.body.rotation.y+=look*.25;L.body.rotation.x+=up_*.2;}
+  let clock=0;
+  function film(){if(i<0)return false;const s=shot(),up=innerWidth<innerHeight,p=up?s.q:s.p,l=up?s.m:s.l,k=t/s.s,e=k*.4+ease(k)*.6,to=s.p2?(up?s.q2:s.p2):l.map((a,n)=>p[n]+(a-p[n])*(n===1?0:.02)),lt=s.p2?(up?s.m2:s.l2):l,m=(a,b)=>a+(b-a)*e,a=.004,c=clock+=1/60; // it is always moving a little, like somebody holding it
+    camera.position.set(m(p[0],to[0]),m(p[1],to[1])+a*(Math.sin(c*1.1+2)+.5*Math.sin(c*2.7)),m(p[2],to[2])+a*(Math.sin(c*.9)+.6*Math.sin(c*2.3)));camera.lookAt(v.set(m(l[0],lt[0]),m(l[1],lt[1])+a*Math.sin(c*.7+4),m(l[2],lt[2])));return true;}
   /* ---- the first job ---- */
   const near=()=>!cut&&i<0&&fox.y<1&&Math.hypot(fox.x-IN.fbox,fox.z-IN.z0)<2.5;
   function pull(){cut=true;sfx('down');shake(.3);for(let n=0;n<20;n++)emit('elec',IN.fbox+(Math.random()-.5),1.6,IN.z0+.6,(Math.random()-.5)*4,Math.random()*3,Math.random()*3,.5,.12,9);

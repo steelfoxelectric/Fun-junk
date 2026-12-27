@@ -84,6 +84,9 @@ let eyeG,eyeM;function eyes(src){
 // the name on the back of her jacket. uRest takes a point of the model to where it sits from her chest bone, so the name is part of the jacket and folds with it
 const REST={value:new THREE.Matrix4()};let nameTex;const nameT=()=>{if(nameTex)return nameTex;const c=document.createElement('canvas');c.width=512;c.height=116;const x=c.getContext('2d');x.font='bold 104px "Arial Narrow",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('VOLT',168,62,300);x.fillText('9',468,62);x.lineWidth=13;x.strokeStyle='#fff';for(const X of[336,384]){x.beginPath();x.moveTo(X,98);x.lineTo(X+44,22);x.stroke();}nameTex=new THREE.CanvasTexture(c);nameTex.anisotropy=8;nameTex.generateMipmaps=true;nameTex.minFilter=THREE.LinearMipmapLinearFilter;return nameTex;};
 /* parts: the game's moving groups (body, head, armL...). M: what initMotion returned. */
+// Fox's eyes are painted on, so his lids are two half shells in front of them. He blinks by himself; close(k) shuts them for a scene
+function lids(head){const g=new THREE.Group();g.position.set(0,.11,-.03);g.scale.setScalar(.62);head.add(g);const G=new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),m=new THREE.MeshLambertMaterial({color:0x96622c}),L=[-1,1].map(s=>{const q=new THREE.Mesh(G,m);q.position.set(s*.1,.022,.262);q.scale.set(.05,.042,.034);q.rotation.order='YXZ';q.rotation.y=s*.45;q.visible=false;g.add(q);return q;});
+  let want=0,next=0,at=-1;return{close(k){want=k;},update(){const t=performance.now()/1000;if(t>next){at=t;next=t+(Math.random()<.18?.32:2.2+Math.random()*3.4);}const u=(t-at)/.17,b=u>0&&u<1?Math.sin(Math.PI*Math.min(1,u*1.15)):0,k=Math.max(want,b);for(const q of L){q.visible=k>.05;q.rotation.x=-1.3+2.2*k;}}};}
 export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.86}){
   const g=await load(name),root=clone(g.scene),b={};let skin;root.traverse(o=>{if(o.isBone)b[o.name]=o;if(o.isSkinnedMesh)skin=o;});
   const mt=skin.material;if(!mt.envMap){mt.envMap=neonEnv(renderer);dress(mt,rim,name==='volt'?VOLT:'');}for(const t of[mt.map,mt.normalMap])if(t)t.anisotropy=4;bound(skin);b.head.scale.setScalar(head);if(name==='volt')b.head.add(eyes(mt));
@@ -93,20 +96,24 @@ export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.8
   const thigh=at.legR.distanceTo(at.shinR),shin=at.shinR.distanceTo(at.footR);
   if(M.leg&&!pre){M.leg.L=(thigh+shin)/2;M.leg.H=(thigh+shin)*.992;}
   const tail=b.tail1&&{r:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.atan2(at.tail3.x-at.tail1.x,at.tail1.z-at.tail3.z)*.85)};
-  function update(){const P=parts,B=M.bend,body=P.body;if(name==='volt'){const k=skin.skeleton;REST.value.multiplyMatrices(k.boneInverses[k.bones.indexOf(b.chest)],skin.bindMatrix);HEAD.value.multiplyMatrices(k.boneInverses[k.bones.indexOf(b.head)],skin.bindMatrix);}
+  const earP=new THREE.Vector3(at.head.x+(at.armR.x<0?-.22:.22),at.head.y+.0,at.head.z+.12),earT=new THREE.Vector3(),lid=name==='fox'?lids(b.head):null;
+  function update(){if(lid)lid.update();const P=parts,B=M.bend,body=P.body;if(name==='volt'){const k=skin.skeleton;REST.value.multiplyMatrices(k.boneInverses[k.bones.indexOf(b.chest)],skin.bindMatrix);HEAD.value.multiplyMatrices(k.boneInverses[k.bones.indexOf(b.head)],skin.bindMatrix);}
     b.hips.position.set(hip0.x+(M.sway||0),hip0.y+(M.sink||0),hip0.z);if(body)root.scale.copy(body.scale);
     b.spine.quaternion.copy(ID);if(body)b.spine.quaternion.slerp(body.quaternion,.5);b.chest.quaternion.copy(b.spine.quaternion);b.head.quaternion.copy(P.head.quaternion);
     for(const s of['L','R']){b['arm'+s].quaternion.copy(P['arm'+s].quaternion).multiply(rest[s]);
       b['fore'+s].quaternion.copy(rest['i'+s]).multiply(q1.setFromEuler(e1.set(B[pre+'arm'+s].value.x,B[pre+'arm'+s].value.y,0))).multiply(rest[s]);
       const L=P['leg'+s],k=B[pre+'leg'+s].value.x;b['leg'+s].quaternion.copy(L.quaternion);b['shin'+s].rotation.set(k,0,0);const toe=M.toe?M.toe[s]:0;b['foot'+s].rotation.set(-(L.rotation.x+k)*.8*(1-Math.min(1,toe*1.4))+toe,0,-L.rotation.z);}
-    if(tail){const t=P.tail.rotation,v=B.tail.value;b.tail1.quaternion.setFromEuler(e1.set(t.x*.8-v.x*.25+.25,t.y+v.y*.3,0)).multiply(tail.r);for(const k of['tail2','tail3'])b[k].quaternion.copy(q1.copy(tail.r).invert()).multiply(q2.setFromEuler(e1.set(-v.x*.4+.16,v.y*.42,0))).multiply(tail.r);}}
+    if(tail){const t=P.tail.rotation,v=B.tail.value;b.tail1.quaternion.setFromEuler(e1.set(t.x*.8-v.x*.25+.25,t.y+v.y*.3,0)).multiply(tail.r);for(const k of['tail2','tail3'])b[k].quaternion.copy(q1.copy(tail.r).invert()).multiply(q2.setFromEuler(e1.set(-v.x*.4+.16,v.y*.42,0))).multiply(tail.r);}
+    if(!pre&&M.ear>.02&&name==='fox'){const e=Math.min(1,M.ear);root.updateMatrixWorld(true);root.worldToLocal(b.handR.getWorldPosition(earT));earT.lerp(earP,e);earT.z+=.16*Math.sin(Math.PI*e);reach('R',earT,Math.min(1,e*5));}}
   // put a hand on something (a point in the actor's own space): turn the shoulder, bend the elbow out to the side
   function reach(s,p,k){const A=b['arm'+s],F=b['fore'+s],a=len['a'+s],f=len['f'+s];root.updateMatrixWorld(true);A.getWorldPosition(v1);v2.copy(p);root.localToWorld(v2);b.chest.worldToLocal(v1);b.chest.worldToLocal(v2);v2.sub(v1);
     const d=Math.min(v2.length(),(a+f)*.995);v2.normalize();const ca=(a*a+d*d-f*f)/(2*a*d),sa=Math.sqrt(Math.max(0,1-ca*ca));
     v3.set(s==='L'?-.75:.75,-1,-.1).addScaledVector(v2,-v3.dot(v2)).normalize();v4.copy(v2).multiplyScalar(ca).addScaledVector(v3,sa); // upper arm direction
     const u=v1.copy(at['fore'+s]).sub(at['arm'+s]).normalize();q1.setFromUnitVectors(u,v4);A.quaternion.slerp(q1,k);
     v3.copy(v2).multiplyScalar(d).addScaledVector(v4,-a).normalize().applyQuaternion(q2.copy(q1).invert());u.copy(at['hand'+s]).sub(at['fore'+s]).normalize();F.quaternion.slerp(q2.setFromUnitVectors(u,v3),k);}
-  enlist(name,skin);update();return {root,skin,bones:b,update,reach,mat:mt};}
+
+  enlist(name,skin);update();return {root,skin,bones:b,update,reach,lid,mat:mt};
+}
 // Volt, standing. Turn her parts like the old model's, then call update().
 export async function makeVolt(renderer,own){const parts=own?own.parts:{},bend=own?own.M.bend:{};if(!own)for(const k of['body','head','armL','armR','legL','legR','tail']){parts[k]=new THREE.Group();bend[k]={value:new THREE.Vector2()};}
   bend.armL.value.x=-.35;bend.armR.value.x=-.35;const a=await makeActor('volt',{renderer,rim:{value:.9},parts,M:own?own.M:{bend},head:1.12});a.mat.emissive.set(0x5cc4ff);a.mat.emissiveIntensity=1.5;a.mat.envMapIntensity=.45;

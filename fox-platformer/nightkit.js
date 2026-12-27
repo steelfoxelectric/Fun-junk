@@ -72,7 +72,7 @@ export function makeNightKit(renderer,scene){
     // the antenna in its cap: up when it is on the air
     const mast=new THREE.Group(),out=.72;mast.position.set(-.3,.62,-.02);mast.rotation.z=.2;b.head.add(mast);const rod=std(0xaab2c0,{metalness:.7,roughness:.35});for(const[r,a,c]of[[.022,0,.4],[.014,.4,1]])mesh(new THREE.CylinderGeometry(r,r,(c-a)*out,8),rod,0,(a+c)/2*out,0,mast);const tip=new THREE.Group();tip.position.y=out;mast.add(tip);mesh(SPH,lit(0xff3a28,2.2),0,0,0,tip).scale.setScalar(.045);
     const red=waves(tip,0,0,0,{size:5,over}),blue=waves(tip,0,0,0,{c:0x4fb4ff,size:5,into:true,every:1.3,op:1});
-    return{g,b,mast(k){mast.visible=k>.01;mast.scale.set(1,Math.max(.01,k),1);},send:red.set,take:blue.set,look(a,n=0){b.head.rotation.set(n,a,0);},eyes(v){for(const e of eyes)e.material.opacity=v;}};};
+    return{g,b,mast(k){mast.visible=k>.01;mast.scale.set(1,Math.max(.01,k),1);},droop(v){mast.rotation.z=v;mast.rotation.x=v*.35;},send:red.set,take:blue.set,look(a,n=0){b.head.rotation.set(n,a,0);},eyes(v){for(const e of eyes)e.material.opacity=v;}};};
   // smoke that comes off him
   function smoke(p,n=9){const L=[];for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:0x6b7088,transparent:true,opacity:0,depthWrite:false}));s.visible=false;p.add(s);L.push({s,t:9,v:new THREE.Vector3()});}let next=0;
     return{puff(x,y,z,vx=0,vy=.5,vz=0){const q=L.find(q=>q.t>=1.5);if(!q)return;q.t=0;q.s.position.set(x,y,z);q.v.set(vx+(Math.random()-.5)*.2,vy,vz+(Math.random()-.5)*.2);q.s.visible=true;},

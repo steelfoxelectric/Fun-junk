@@ -730,7 +730,7 @@ function animate(dt,t){
   caseB.visible=!!CASE&&caseRifle.visible;if(caseRifle.visible){caseRifle.position.y=.82+Math.sin(t*2)*.05;}spare.rotation.y=t*2;spare.position.y=SPARE[1]+.05+Math.sin(t*3)*.1;
   updAim(t);
   // fox
-  MO.foxPose(dt,fox,RUN);
+  MO.hold=aiming||aimK>.05||holdT>0||cine.on;MO.foxPose(dt,fox,RUN);
   if(RU)RU.animate(dt,t);
   holdRifle(dt);
   document.body.classList.toggle('cine',state==='play'&&(cine.on||!!RU&&RU.frozen()));foxG.visible=!(RU&&RU.hidden&&RU.hidden())&&(fox.inv<=0||cine.on||!!RU&&RU.frozen()||Math.sin(t*40)>0);foxSh.visible=!(RU&&RU.hidden&&RU.hidden());
