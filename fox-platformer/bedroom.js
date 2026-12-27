@@ -3,26 +3,29 @@ import * as THREE from 'three';
 import {neonEnv} from './cast.js';
 const N=Math.PI,E=N/2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=k=>{k=cl(k);return k*k*(3-2*k);};
 /* ---- shapes. rb: a box with round edges. m: extra rows across the flat part, b: how far the top is stuffed ---- */
-export function rb(w,h,d,r=.015,s=2,m=1,b=0){r=Math.min(r,w/2-1e-4,h/2-1e-4,d/2-1e-4);const k=2*s+m,g=new THREE.BoxGeometry(1,1,1,k,k,k),p=g.attributes.position,n=g.attributes.normal,H=[w/2,h/2,d/2],v=[0,0,0],q=[0,0,0];
+export function rb(w,h,d,r=.015,s=2,m=1,b=0){r=Math.min(r,w/2-1e-4,h/2-1e-4,d/2-1e-4);if(!b&&m===1){if(r<=.0045)return new THREE.BoxGeometry(w,h,d);if(r<=.0165)s=1;}const k=2*s+m,g=new THREE.BoxGeometry(1,1,1,k,k,k),p=g.attributes.position,n=g.attributes.normal,H=[w/2,h/2,d/2],v=[0,0,0],q=[0,0,0];
   const at=(c,l)=>{const i=Math.round((c+.5)*k),f=l-r;return i<=s?-l+r*i/s:i>=s+m?l-r*(k-i)/s:-f+2*f*(i-s)/m;};
   for(let i=0;i<p.count;i++){let L=0;for(let a=0;a<3;a++){const c=at(p.getComponent(i,a),H[a]),f=H[a]-r;v[a]=cl(c,-f,f);q[a]=c-v[a];L+=q[a]*q[a];}L=Math.sqrt(L)||1;for(let a=0;a<3;a++){n.setComponent(i,a,q[a]/L);p.setComponent(i,a,v[a]+q[a]/L*r);}
     if(b){const X=p.getX(i)/H[0],Z=p.getZ(i)/H[2];p.setY(i,p.getY(i)+Math.sign(p.getY(i))*b*(1-X*X)*(1-Z*Z));}}
   if(b)g.computeVertexNormals();return g;}
-const lathe=(L,n=24)=>new THREE.LatheGeometry(L.map(a=>new THREE.Vector2(...a)),n),cyl=(a,b,h,n=18)=>new THREE.CylinderGeometry(a,b,h,n),ball=(r,n=16)=>new THREE.SphereGeometry(r,n,n*.75|0);
+export const lathe=(L,n=24)=>new THREE.LatheGeometry(L.map(a=>new THREE.Vector2(...a)),n),cyl=(a,b,h,n=18)=>new THREE.CylinderGeometry(a,b,h,n),ball=(r,n=16)=>new THREE.SphereGeometry(r,n,n*.75|0);
 const e3=new THREE.Euler(),q4=new THREE.Quaternion(),m4=new THREE.Matrix4(),one=new THREE.Vector3(1,1,1),v3=new THREE.Vector3(),col=new THREE.Color();
 // collects pieces by material and joins them, so the whole room is a handful of things to draw. The picture on a piece runs along its longest side, like grain does; `world` lays it in the room instead (brick)
-class Set_{constructor(){this.b=new Map();this.i=0;}
-  add(mat,g,c,x=0,y=0,z=0,rx=0,ry=0,rz=0){g=g.index?g.toNonIndexed():g.clone();const u=mat.userData,p=g.attributes.position,n=p.count,uv=new Float32Array(n*2),C=new Float32Array(n*3);m4.compose(v3.set(x,y,z),q4.setFromEuler(e3.set(rx,ry,rz)),one);if(u.world)g.applyMatrix4(m4);
+// `M` (a Matrix4) moves everything added after it, for a thing built upright and then tilted
+export class Set_{constructor(){this.b=new Map();this.i=0;this.M=null;}
+  add(mat,g,c,x=0,y=0,z=0,rx=0,ry=0,rz=0){g=g.index?g.toNonIndexed():g.clone();const u=mat.userData,p=g.attributes.position,n=p.count,uv=new Float32Array(n*2),C=new Float32Array(n*3);m4.compose(v3.set(x,y,z),q4.setFromEuler(e3.set(rx,ry,rz)),one);if(this.M)m4.premultiply(this.M);if(u.world)g.applyMatrix4(m4);
     g.computeBoundingBox();const S=g.boundingBox.getSize(v3).toArray(),L=u.world?1:S.indexOf(Math.max(...S)),s=u.size||1,o=u.world?0:(this.i++*.37)%1,P=p.array;
     for(let i=0;i<n;i+=3){const a=i*3,U=[0,1,2].map(k=>P[a+3+k]-P[a+k]),V=[0,1,2].map(k=>P[a+6+k]-P[a+k]),F=[Math.abs(U[1]*V[2]-U[2]*V[1]),Math.abs(U[2]*V[0]-U[0]*V[2]),Math.abs(U[0]*V[1]-U[1]*V[0])],D=F.indexOf(Math.max(...F));let A,B;if(D===L){A=(L+1)%3;B=(L+2)%3;}else{B=L;A=3-L-D;}for(let k=0;k<3;k++){uv[(i+k)*2]=P[a+k*3+A]/s+o;uv[(i+k)*2+1]=P[a+k*3+B]/s+o*.7;}}
     if(!u.world)g.applyMatrix4(m4);col.set(c??0xffffff);for(let i=0;i<n;i++){C[i*3]=col.r;C[i*3+1]=col.g;C[i*3+2]=col.b;}let k=this.b.get(mat);if(!k)this.b.set(mat,k={p:[],n:[],u:[],c:[]});k.p.push(g.attributes.position.array);k.n.push(g.attributes.normal.array);k.u.push(uv);k.c.push(C);return this;}
   build(to){for(const[mat,k]of this.b){const g=new THREE.BufferGeometry(),j=(L,n)=>{const o=new Float32Array(L.reduce((s,a)=>s+a.length,0));let i=0;for(const a of L){o.set(a,i);i+=a.length;}return new THREE.BufferAttribute(o,n);};g.setAttribute('position',j(k.p,3));g.setAttribute('normal',j(k.n,3));g.setAttribute('uv',j(k.u,2));g.setAttribute('color',j(k.c,3));to.add(new THREE.Mesh(g,mat));}}}
 
 // fine grain seen edge-on can give one absurdly bright dot, and the glow turns that into a flash. No surface may be brighter than this
-const calm=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=min(max(outgoingLight,vec3(0.)),vec3(3.));\n#include <opaque_fragment>');};m.customProgramCacheKey=()=>'calm';return m;};
-let MATS;
-export function roomMats(renderer,K){if(MATS)return MATS;const env=neonEnv(renderer),{tex,rnd}=K,T=new THREE.TextureLoader(),pic=(n,srgb)=>{const t=T.load(new URL(`./assets/tex/${n}.jpg`,import.meta.url).href);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t;};
-  const flat=t=>{const c=t.clone();c.colorSpace=THREE.NoColorSpace;c.needsUpdate=true;return c;},M=(o,size,world)=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,...o});m.userData={size,world};return calm(m);};
+export const calm=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=min(max(outgoingLight,vec3(0.)),vec3(3.));\n#include <opaque_fragment>');};m.customProgramCacheKey=()=>'calm';return m;};
+// copies of one shape (or part of it: which face groups) joined into one thing to draw. L: [geometry, Matrix4]
+export function fuse(L,mat,groups){const P=[],Q=[],U=[];for(const[g,m]of L){const G=g.toNonIndexed().applyMatrix4(m),R=groups?g.groups.filter((_,i)=>groups.includes(i)):[{start:0,count:G.attributes.position.count}];for(const{start:s,count:c}of R){P.push(...G.attributes.position.array.subarray(s*3,(s+c)*3));Q.push(...G.attributes.normal.array.subarray(s*3,(s+c)*3));U.push(...G.attributes.uv.array.subarray(s*2,(s+c)*2));}}
+  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(P,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));o.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));return new THREE.Mesh(o,mat);}
+let MATS;export function roomMats(renderer,K){if(MATS)return MATS;const env=neonEnv(renderer),{tex,rnd}=K,T=new THREE.TextureLoader(),pic=(n,srgb)=>{const t=T.load(new URL(`./assets/tex/${n}.jpg`,import.meta.url).href);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t;};
+  const flat=t=>{const c=t.clone();c.colorSpace=THREE.NoColorSpace;c.needsUpdate=true;return c;},M=(o,size,world)=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,...o});m.userData={size,world};return calm(m);},still=(...L)=>{for(const m of L)m.userData.noShadow=true;};
   // grain, upright: long wandering lines, a few eyes
   const grain=tex(512,512,(x,w,h)=>{x.fillStyle='#d6cec6';x.fillRect(0,0,w,h);for(let i=0;i<420;i++){const X=rnd()*w,a=rnd()*.17,d=rnd()<.72;x.strokeStyle=d?`rgba(40,22,12,${a})`:`rgba(255,248,236,${a})`;x.lineWidth=.6+rnd()*2.2;const f=1+(rnd()*2|0),s=2+rnd()*7,q=rnd()*7;for(const o of[-w,0,w]){x.beginPath();for(let y=0;y<=h;y+=16)x.lineTo(X+o+Math.sin(y/h*2*N*f+q)*s,y);x.stroke();}}
     for(let i=0;i<5;i++){const X=60+rnd()*390,Y=60+rnd()*390;for(let r=1;r<8;r++){x.strokeStyle=`rgba(36,18,10,${.3-r*.03})`;x.lineWidth=1.4;x.beginPath();x.ellipse(X,Y,r*2.1,r*6.5,0,0,7);x.stroke();}}},true);
@@ -31,23 +34,35 @@ export function roomMats(renderer,K){if(MATS)return MATS;const env=neonEnv(rende
   const linen=tex(512,512,(x,w,h)=>{x.fillStyle='#e6e6e6';x.fillRect(0,0,w,h);for(let i=0;i<90;i++){const X=rnd()*w,Y=rnd()*h,a=rnd()*N,l=40+rnd()*130;for(const[o,c]of[[0,'rgba(0,0,0,.045)'],[3,'rgba(255,255,255,.3)']]){x.strokeStyle=c;x.lineWidth=2+rnd()*3;for(const ox of[-w,0,w])for(const oy of[-h,0,h]){x.beginPath();x.moveTo(X+ox+o,Y+oy+o);x.quadraticCurveTo(X+ox+Math.cos(a)*l*.5+rnd()*2,Y+oy+Math.sin(a)*l*.5+14,X+ox+Math.cos(a)*l,Y+oy+Math.sin(a)*l);x.stroke();}}}},true);
   const bark=tex(256,512,(x,w,h)=>{x.fillStyle='#241510';x.fillRect(0,0,w,h);for(let i=0;i<620;i++){x.fillStyle=rnd()<.5?`rgba(0,0,0,${rnd()*.6})`:`rgba(120,82,58,${rnd()*.4})`;x.fillRect(rnd()*w,rnd()*h,2+rnd()*5,12+rnd()*46);}},true),glowT=tex(256,512,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);for(let i=0;i<70;i++){let X=rnd()*w,Y=rnd()*h;x.strokeStyle=['#ff4a08','#ff7a18','#c02a04'][i%3];x.lineWidth=1+rnd()*3;x.beginPath();x.moveTo(X,Y);for(let k=0;k<5;k++)x.lineTo(X+=(rnd()-.5)*26,Y+=8+rnd()*22);x.stroke();}},true);
   const stoneN=pic('concrete_n');
-  return MATS={env,grain,linen,weave,
+  const spark=tex(512,512,(x,w,h)=>{x.fillStyle='#8f8f8f';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=rnd();x.fillStyle=v<.5?`rgba(0,0,0,${rnd()*.5})`:`rgba(255,255,255,${rnd()*.9})`;x.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2);}},true);
+  MATS={env,grain,linen,weave,
+    lacquer:M({map:spark,roughness:.2,envMap:env,envMapIntensity:1.1},.4),chrome:M({roughness:.14,metalness:1,envMap:env,envMapIntensity:1.5}),
     wood:M({map:grain,bumpMap:flat(grain),bumpScale:.6,roughness:.42,envMap:env,envMapIntensity:.45},.9),
     wood1:calm(new THREE.MeshStandardMaterial({color:0x3a2418,map:grain,roughness:.4,envMap:env,envMapIntensity:.45})),
     paint:M({roughness:.86,envMap:env,envMapIntensity:.18},.9),
     cloth:M({map:weave,bumpMap:flat(weave),bumpScale:1.2,roughness:1},.16),
     cotton:M({map:linen,bumpMap:flat(linen),bumpScale:2,roughness:.95},1.1),
+    bronze:M({roughness:.36,metalness:.55,envMap:env,envMapIntensity:1}),
     brass:M({roughness:.28,metalness:.95,envMap:env,envMapIntensity:1.3}),iron:M({roughness:.55,metalness:.7,envMap:env,envMapIntensity:.6}),
     glaze:M({roughness:.16,envMap:env,envMapIntensity:.8}),
     brick:M({map:pic('brick',true),normalMap:pic('brick_n'),roughness:.85},3,true),
     stone:M({map:pic('concrete',true),normalMap:stoneN,normalScale:new THREE.Vector2(.6,.6),roughness:.75,envMap:env,envMapIntensity:.25},1.2),
     log:M({map:bark,bumpMap:flat(bark),bumpScale:3,roughness:1,emissive:0xffffff,emissiveMap:glowT,emissiveIntensity:1.5},.42),bark:M({map:bark,bumpMap:flat(bark),bumpScale:3,roughness:1},.42),
     coal:new THREE.MeshBasicMaterial({vertexColors:true}),
-    floor:calm(new THREE.MeshStandardMaterial({color:0xb49a90,map:pic('plank',true),normalMap:pic('plank_n'),normalScale:new THREE.Vector2(.5,.5),roughness:.4,envMap:env,envMapIntensity:.4}))};}
+    floor:calm(new THREE.MeshStandardMaterial({color:0xb49a90,map:pic('plank',true),normalMap:pic('plank_n'),normalScale:new THREE.Vector2(.5,.5),roughness:.4,envMap:env,envMapIntensity:.4}))};
+  still(MATS.brass,MATS.chrome,MATS.paint,MATS.bronze,MATS.glaze,MATS.brick,MATS.coal);return MATS;}
 
+// skirting, raised panels and a rail along a wall (run), a molding under the ceiling (crown). out: which way the room is
+export function trims(mat,S,trim,panel,top,fine=2,up=3.2){
+  // len along the wall, centre c; put(set, geometry(len,h,d), offset along, height, depth out)
+  const run=(axis,at,a,b,out,set=S)=>{const put=(w,h,d,r,c,u,y,o,s=fine)=>axis==='x'?set.add(mat,rb(w,h,d,r,s),c,u,y,at+out*o):set.add(mat,rb(d,h,w,r,s),c,at+out*o,y,u),L=b-a,m=(a+b)/2,n=Math.max(1,Math.round(L/.78)),w=L/n;
+    put(L,.17,.036,.012,trim,m,.085,.018);put(L,.03,.05,.012,trim,m,.018,.022);put(L,.055,.07,.02,trim,m,1.03,.035);put(L,.07,.026,.008,trim,m,.965,.013);put(L,.06,.022,.006,trim,m,.2,.011);
+    for(let i=0;i<=n;i++)put(.075,.76,.022,.006,trim,cl(a+i*w,a+.0375,b-.0375),.585,.011);if(w>.3)for(let i=0;i<n;i++)put(w-.17,.62,.03,.02,panel,a+(i+.5)*w,.585,.004);};
+  const crown=(axis,at,a,b,out,set=S)=>{const L=b-a,m=(a+b)/2;for(const[h,d,y]of[[.05,.13,up-.025],[.06,.085,up-.07],[.035,.04,up-.125]])axis==='x'?set.add(mat,rb(L,h,d,.015,fine),top,m,y,at+out*d/2):set.add(mat,rb(d,h,L,.015,fine),top,at+out*d/2,y,m);};
+  return{run,crown};}
 /* wallpaper over a dark band (the panels cover it): stripes with a printed leaf in every other one */
-export const wallpaper=K=>new THREE.MeshStandardMaterial({roughness:.88,map:K.tex(1024,1365,(x,w,h)=>{x.fillStyle='#33466c';x.fillRect(0,0,w,h);const n=8,s=w/n;for(let i=0;i<n;i++){const X=i*s;x.fillStyle=i%2?'#3a4f79':'#2f4165';x.fillRect(X,0,s,h);x.fillStyle='rgba(160,184,224,.22)';x.fillRect(X+3,0,1.5,h);x.fillRect(X+s-5,0,1.5,h);
-    for(let Y=(i%2?0:85);Y<h;Y+=170){x.save();x.translate(X+s/2,Y);x.strokeStyle=x.fillStyle=i%2?'rgba(140,168,214,.30)':'rgba(120,148,198,.24)';x.lineWidth=2;x.beginPath();x.moveTo(0,-58);x.quadraticCurveTo(8,-22,26,0);x.quadraticCurveTo(8,22,0,58);x.quadraticCurveTo(-8,22,-26,0);x.quadraticCurveTo(-8,-22,0,-58);x.stroke();x.beginPath();x.moveTo(0,-30);x.lineTo(9,0);x.lineTo(0,30);x.lineTo(-9,0);x.fill();for(const m of[-1,1]){x.beginPath();x.arc(m*33,-12,8,0,5);x.stroke();x.beginPath();x.arc(m*33,12,8,1.3,6.2);x.stroke();x.beginPath();x.arc(0,m*68,4,0,7);x.fill();}x.restore();}}
+export const wallpaper=(K,P=['#33466c','#3a4f79','#2f4165','160,184,224','140,168,214','120,148,198'])=>new THREE.MeshStandardMaterial({roughness:.88,map:K.tex(1024,1365,(x,w,h)=>{x.fillStyle=P[0];x.fillRect(0,0,w,h);const n=8,s=w/n;for(let i=0;i<n;i++){const X=i*s;x.fillStyle=i%2?P[1]:P[2];x.fillRect(X,0,s,h);x.fillStyle=`rgba(${P[3]},.22)`;x.fillRect(X+3,0,1.5,h);x.fillRect(X+s-5,0,1.5,h);
+    for(let Y=(i%2?0:85);Y<h;Y+=170){x.save();x.translate(X+s/2,Y);x.strokeStyle=x.fillStyle=i%2?`rgba(${P[4]},.30)`:`rgba(${P[5]},.24)`;x.lineWidth=2;x.beginPath();x.moveTo(0,-58);x.quadraticCurveTo(8,-22,26,0);x.quadraticCurveTo(8,22,0,58);x.quadraticCurveTo(-8,22,-26,0);x.quadraticCurveTo(-8,-22,0,-58);x.stroke();x.beginPath();x.moveTo(0,-30);x.lineTo(9,0);x.lineTo(0,30);x.lineTo(-9,0);x.fill();for(const m of[-1,1]){x.beginPath();x.arc(m*33,-12,8,0,5);x.stroke();x.beginPath();x.arc(m*33,12,8,1.3,6.2);x.stroke();x.beginPath();x.arc(0,m*68,4,0,7);x.fill();}x.restore();}}
   for(let i=0;i<2600;i++){x.fillStyle=`rgba(${K.rnd()<.5?'0,0,0':'255,255,255'},${K.rnd()*.045})`;x.fillRect(K.rnd()*w,K.rnd()*h,1,3+K.rnd()*9);}
   const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(4,6,16,.55)');q.addColorStop(.16,'rgba(4,6,16,.1)');q.addColorStop(.5,'rgba(4,6,16,0)');q.addColorStop(.68,'rgba(4,6,16,.28)');x.fillStyle=q;x.fillRect(0,0,w,h);},true)});
 
@@ -63,11 +78,7 @@ export function makeBedroom(renderer,g,K,{BED,FIRE,STAND,solid,front}){
   const R=roomMats(renderer,K),{wood,paint,cloth,cotton,brass,iron,glaze,brick,stone,log,coal}=R,{tex,word,mesh,flare,pool,lit,std,rnd}=K,S=new Set_(),F=new Set_();
   const OAK=0x8a5636,DARKW=0x5c3724,TRIM=0x33456a,BR=0xe0b060,IR=0x2a2c33;
   /* ---- walls: skirting, raised panels, a rail, a molding round the ceiling ---- */
-  // len along the wall, centre c; put(set, geometry(len,h,d), offset along, height, depth out)
-  const run=(axis,at,a,b,out,set=S)=>{const put=(w,h,d,r,c,u,y,o,s=2)=>axis==='x'?set.add(paint,rb(w,h,d,r,s),c,u,y,at+out*o):set.add(paint,rb(d,h,w,r,s),c,at+out*o,y,u),L=b-a,m=(a+b)/2,n=Math.max(1,Math.round(L/.78)),w=L/n;
-    put(L,.17,.036,.012,TRIM,m,.085,.018);put(L,.03,.05,.012,TRIM,m,.018,.022);put(L,.055,.07,.02,TRIM,m,1.03,.035);put(L,.07,.026,.008,TRIM,m,.965,.013);put(L,.06,.022,.006,TRIM,m,.2,.011);
-    for(let i=0;i<=n;i++)put(.075,.76,.022,.006,TRIM,cl(a+i*w,a+.0375,b-.0375),.585,.011);if(w>.3)for(let i=0;i<n;i++)put(w-.17,.62,.03,.02,0x2c3d60,a+(i+.5)*w,.585,.004);};
-  const crown=(axis,at,a,b,out,set=S)=>{const L=b-a,m=(a+b)/2;for(const[h,d,y]of[[.05,.13,3.175],[.06,.085,3.13],[.035,.04,3.075]])axis==='x'?set.add(paint,rb(L,h,d,.015),0x46587c,m,y,at+out*d/2):set.add(paint,rb(d,h,L,.015),0x46587c,at+out*d/2,y,m);};
+  const{run,crown}=trims(paint,S,TRIM,0x2c3d60,0x46587c);
   run('z',0,-6,0,1);run('z',8,-6,0,-1);run('x',-6,0,4.32,1);run('x',0,0,2.86,-1,F);run('x',0,5.14,8,-1,F);crown('z',0,-6,0,1);crown('z',8,-6,0,-1);crown('x',-6,0,4.32,1);crown('x',-6,6.48,8,1);crown('x',0,0,8,-1,F);
   S.add(paint,lathe([[0,0],[.1,0],[.13,.012],[.2,.02],[.24,.045],[.26,.05]].reverse(),32),0x46587c,2.9,3.15,-2.6);
 

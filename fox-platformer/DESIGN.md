@@ -563,7 +563,10 @@ Fox breaks in to find the off switch, and finds out how the bears chose their fi
 - **Volt's picture** (`volt.jpg`) is cut from the title art, so she looks the same in both places.
 
 ## The look, one place at a time (Dec 27, owner: "start from the beginning, take it slow ... high end and detailed")
-Go in the order a player meets things and finish one place before the next: **bedroom (done)**, balcony, Ryker's place, hallway, fire escape and street, the drive, the alley, then chapters 2 to 6.
+Go in the order a player meets things and finish one place before the next: **bedroom, balconies, Ryker's place, hallway, fire escape and street (done)**, the drive, the alley, then chapters 2 to 6.
 - **Bedroom** (`bedroom.js`): `rb()` makes any box with round edges, `Set_` joins pieces by material, `roomMats()` holds the shared materials (grained wood, painted wood, woven cloth, cotton, brass, iron, brick, stone). Use them for the next rooms. The fire is a drawn flame (`FIRE_F`), not blobs.
 - Test for "done": stills from every corner, the scene watched in strips, both ways up, and the bot walks it.
 - Hallway: after waking at a restart point the bears cannot get him until he takes a step (`S.safe`). Two of those points sit inside a sweep and no spot nearby is always dark.
+- **Ryker's place and the balconies** are in `ryroom.js`; **hallway, fire escape, pavement and wet road** in `hall.js` (`asphalt()` is for the drive too). Building walls (`facade` in nightkit.js) have mortar, set-back windows and bears that sit inside the room.
+- Cost: rooms out of sight are switched off in `update` (flat.js: inA..inD), copies of one shape are joined with `fuse()`, small shiny parts throw no shadow (`noShadow`). Check triangles and draws per place before adding more.
+- The bears' cones stop at the hallway wall, both the picture and what they can see.
