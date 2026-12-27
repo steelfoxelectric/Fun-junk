@@ -561,3 +561,9 @@ Fox breaks in to find the off switch, and finds out how the bears chose their fi
 - **Playing** (`motion.js`): Fox leans back as he stops, steps round when he turns on the spot, folds when hit, shifts his weight, and after a while listens at an earmuff or taps a foot. He blinks (`lids` in `cast.js`). `M.hold` keeps the idle business out of scenes and aiming. Bears rock while they wait, bank into turns, and jump when they spot him.
 - No shadows on a slow phone: the room lamp is turned down (`cheap` in `nightfx.js`), or it shines through the walls.
 - **Volt's picture** (`volt.jpg`) is cut from the title art, so she looks the same in both places.
+
+## The look, one place at a time (Dec 27, owner: "start from the beginning, take it slow ... high end and detailed")
+Go in the order a player meets things and finish one place before the next: **bedroom (done)**, balcony, Ryker's place, hallway, fire escape and street, the drive, the alley, then chapters 2 to 6.
+- **Bedroom** (`bedroom.js`): `rb()` makes any box with round edges, `Set_` joins pieces by material, `roomMats()` holds the shared materials (grained wood, painted wood, woven cloth, cotton, brass, iron, brick, stone). Use them for the next rooms. The fire is a drawn flame (`FIRE_F`), not blobs.
+- Test for "done": stills from every corner, the scene watched in strips, both ways up, and the bot walks it.
+- Hallway: after waking at a restart point the bears cannot get him until he takes a step (`S.safe`). Two of those points sit inside a sweep and no spot nearby is always dark.
