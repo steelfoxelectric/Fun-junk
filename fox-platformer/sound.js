@@ -1,9 +1,11 @@
 // Sound effects are recordings, mixed together in fx.mp3 by tools/build_fx.py (all CC0); until it has loaded, or if it can't, the simple ones made in code play instead. The chapters call sfx(name, strength) and mood(power, danger).
-// Music is a slow, sparse late-night backdrop: soft chords, a few plucked bass notes, now and then a lone key. Nothing loops tightly.
-let vbad=false,vb=null,vs=null,quiet=false,echo=null,drive=null,ac=null,out=null,musicG=null,filt=null,muted=false,step=0,next=0,pw=1,dangerLevel=0,playing=true,nb=null;
+// The music is in score.js. mood() says how close the danger is; theme() picks another chapter's music.
+import {makeScore} from './score.js';
+let vbad=false,vb=null,vs=null,quiet=false,echo=null,drive=null,ac=null,out=null,musicG=null,filt=null,muted=false,pw=1,dangerLevel=0,playing=true,nb=null;
 try{muted=localStorage.getItem('foxMute')==='1';}catch(_){}
 try{quiet=localStorage.getItem('foxMusic')==='0';}catch(_){}
-const MV=.5;
+const MV=.85,DOC=typeof document==='undefined'?{}:document.documentElement.dataset;let score=null,moodAt=-9,themeN=null;const home=()=>/fall/.test(location.pathname)?'fall':DOC.level||1;
+export function theme(n){n=n||home();if(n!==themeN){themeN=n;if(score)score.style(n);}}
 export const isMuted=()=>muted,musicOff=()=>quiet;
 export function setMusicOff(q){quiet=q;try{localStorage.setItem('foxMusic',q?'0':'1');}catch(_){}if(musicG)musicG.gain.cancelScheduledValues(ac.currentTime);if(musicG)musicG.gain.setTargetAtTime(q?0:MV,ac.currentTime,.15);}
 export function setMuted(m){muted=m;try{localStorage.setItem('foxMute',m?'1':'0');}catch(_){}if(out)out.gain.setTargetAtTime(m?0:.8,ac.currentTime,.03);}
@@ -26,15 +28,16 @@ function start(){ // browsers only allow sound after a tap or key
   const dl=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter();dl.delayTime.value=.46;fb.gain.value=.38;lp.type='lowpass';lp.frequency.value=1500;echo=ac.createGain();echo.gain.value=.5;echo.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(musicG);
   drive=ac.createWaveShaper();{const k=new Float32Array(257);for(let i=0;i<257;i++)k[i]=Math.tanh((i/128-1)*2.6);drive.curve=k;}drive.connect(out);
   nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  score=makeScore(ac,musicG,nb);score.style(themeN||home());
   early.then(b=>b||getVoice()).then(b=>ac.decodeAudioData(b)).then(b=>{vb=b;}).catch(()=>{vbad=true;});
   earlyBears.then(b=>b&&ac.decodeAudioData(b)).then(b=>{bb=b||null;}).catch(()=>{});
   earlyFx.then(b=>b||getFx()).then(b=>ac.decodeAudioData(b)).then(b=>{fxB=b;}).catch(()=>{});
-  next=ac.currentTime+.1;setInterval(tick,60);ac.resume().catch(()=>{});}
+  setInterval(tick,60);ac.resume().catch(()=>{});}
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,start,{passive:true});
-// a scene without music: only what is in it can be heard
-export function hush(on){if(musicG&&!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(on?0:MV,ac.currentTime,on?.1:1);}}
+// a scene with its own sounds: the music steps back
+export function hush(on){if(musicG&&!quiet){musicG.gain.cancelScheduledValues(ac.currentTime);musicG.gain.setTargetAtTime(on?MV*.4:MV,ac.currentTime,on?.3:1);}}
 export function setPlaying(p){playing=p;if(!ac)return;if(p)ac.resume().catch(()=>{});else ac.suspend().catch(()=>{});}
-export function mood(power,danger){pw=power?1:0;dangerLevel=danger;}
+export function mood(power,danger){pw=power?1:0;dangerLevel=danger;if(ac)moodAt=ac.currentTime;}
 function tone(type,f0,f1,t,len,vol,to=out){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+len);
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g);g.connect(to);o.start(t);o.stop(t+len+.02);}
 function noise(t,len,vol,f0,f1,type='lowpass',to=out){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+len);
@@ -59,24 +62,15 @@ let lbF=null; // an octave down, soft at the front and dull on top, so it can go
 function boxNote(m,t,v){if(!lbF){lbF=ac.createBiquadFilter();lbF.type='lowpass';lbF.frequency.value=720;lbF.Q.value=.3;lbF.connect(out);lbF.connect(echo);}
   const f=hz(m>60?m-12:m);for(const[k,w,len]of[[1,1,1.9],[1.004,.55,1.7],[2,.1,.7]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*k;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*w,t+.07);g.gain.exponentialRampToValueAtTime(.0006,t+len);o.connect(g);g.connect(lbF);o.start(t);o.stop(t+len+.05);}}
 const lbOn=()=>lbM&&ac.currentTime<lbTill;
-const CH=[[33,57,60,64,71],[29,57,60,64,67],[26,53,57,60,64],[28,56,59,62,69]]; // bass note, then the chord
-function swell(m,t,len,vol){for(const d of[-4,5]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hz(m);o.detune.value=d;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+len*.4);g.gain.linearRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(filt);o.start(t);o.stop(t+len+.05);}}
-function pluck(m,t,vol){tone('triangle',hz(m),hz(m),t,.9,vol,filt);tone('sine',hz(m),hz(m),t,1.1,vol*.8,filt);}
-function key(m,t,vol){for(const to of[musicG,echo]){tone('sine',hz(m),hz(m),t,1.5,vol,to);tone('sine',hz(m)*2,hz(m)*2,t,.5,vol*.22,to);}}
 // Small good news (a lock opens, the lift arrives): a few slow, low electric piano notes that fit the chord the music is on. It was a doorbell, and it grated
-const CHILL=[[45,57,60,64,69,67,64],[41,57,60,64,67,69,64],[38,57,60,65,64,65,60],[40,56,59,64,62,64,59]];let chF=null; // bass, three for the chord, three for the tune
+const CHILL=[[45,57,60,64,69,67,64],[41,57,60,64,67,69,64],[38,57,60,65,64,65,60],[40,56,59,64,62,64,59],[36,55,60,64,67,64,62],[43,55,59,62,64,62,59]],CHR=[33,41,38,40,36,43];let chF=null; // bass, three for the chord, three for the tune
 function ep(m,t,len,vol){const f=hz(m);for(const[k,w,l]of[[1,1,1],[1.003,.5,.9],[2,.16,.35]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*k;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol*w,t+.03);g.gain.exponentialRampToValueAtTime(.0005,t+len*l);o.connect(g);g.connect(chF);o.start(t);o.stop(t+len*l+.05);}}
 function chill(t,v){v*=.7;if(!chF){chF=ac.createBiquadFilter();chF.type='lowpass';chF.frequency.value=950;chF.Q.value=.3;chF.connect(out);chF.connect(echo);}
-  const c=CHILL[(Math.max(0,step-1)>>4)%4];ep(c[0],t,3,.17*v);c.slice(1,4).forEach((m,i)=>ep(m,t+i*.045,2.8,.085*v));c.slice(4).forEach((m,i)=>ep(m,t+[.63,1.05,1.68][i],[1.3,1.6,2.4][i],.1*v));}
-function tick(){if(!ac||ac.state!=='running')return;if(next<ac.currentTime-.3)next=ac.currentTime+.05;
-  filt.frequency.setTargetAtTime(pw?700+dangerLevel*500:320,ac.currentTime,.6);
+  const c=CHILL[Math.max(0,CHR.indexOf(score.root))];ep(c[0],t,3,.17*v);c.slice(1,4).forEach((m,i)=>ep(m,t+i*.045,2.8,.085*v));c.slice(4).forEach((m,i)=>ep(m,t+[.63,1.05,1.68][i],[1.3,1.6,2.4][i],.1*v));}
+function tick(){if(!ac||ac.state!=='running')return;
   if(lbOn()){if(lbNext<ac.currentTime-.3)lbNext=ac.currentTime+.05;while(lbNext<ac.currentTime+.15){const i=lbI++%LB.length;if(!quiet){if(LB[i])boxNote(LB[i],lbNext,.1*LBV*lbV);if(i%6===0)boxNote(LBB[i/6],lbNext,.07*LBV*lbV);}if(lbM===2)lbNext+=.36+Math.min(.5,(lbS+=.06));else{lbS=0;lbNext+=.36;if(lbV<.15&&lbI%LB.length===0)lbNext+=9;}}}
-  while(next<ac.currentTime+.2){const t=next,i=step%16,c=CH[(step>>4)%4];step++;next+=.42;if(quiet||lbOn())continue; // one chord every 6.7 s
-    if(i===0)for(const m of c.slice(1))swell(m-(pw?0:12),t,8,.035);
-    if(pw){if(i===0)pluck(c[0]+12,t,.17);else if((i===6||i===11)&&Math.random()<.6)pluck(c[0]+pick([12,19,24]),t,.1);
-      if(i%4===2&&Math.random()<.4)key(pick(c.slice(1))+12,t+Math.random()*.05,.045);
-      if(dangerLevel>.45&&i%2===0){tone('sine',58,44,t,.2,.2*dangerLevel,musicG);}}
-    else if(i%8===0)pluck(c[0]+12,t,.09);}}
+  const idle=ac.currentTime-moodAt>1.5; // nobody is playing: the title, or the results
+  score.run(ac.currentTime,ac.currentTime+.25,{danger:idle?0:dangerLevel,power:idle||pw,under:lbOn()&&lbV>.15,calm:idle,off:quiet});}
 const FX={
   jump:t=>tone('square',240,560,t,.13,.10),land:t=>noise(t,.09,.22,500,120),step:t=>noise(t,.035,.06,1400,500),
   throw:t=>noise(t,.18,.2,900,3400,'bandpass'),fuse:t=>{tone('square',880,880,t,.06,.09);tone('square',1320,1320,t+.06,.13,.09);},

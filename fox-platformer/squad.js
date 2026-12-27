@@ -13,7 +13,7 @@ import {initBooms} from './boom.js';
 import {makeCam} from './cam.js';
 import {D,pips} from './hard.js';
 import {makeScenes,lookFrom} from './scenes.js';
-import {sfx,bark,spoken,mood,lullaby,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
+import {sfx,bark,spoken,mood,theme,lullaby,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
@@ -615,7 +615,7 @@ function update(dt){
   // power is off: somebody awake has to go and fix it
   if(!power&&!bears.some(g=>g.state==='check'||g.state==='reset')){let b=null,bd=1e9;for(const g of bears)if((g.state==='patrol'||g.state==='home'||g.state==='search'&&!g.hunt)){const d=Math.hypot(g.x-PANEL.x,g.z-PANEL.z);if(d<bd){bd=d;b=g;}}if(b){b.state='check';b.way=null;}}
   updSay(dt);updBooms(dt);updChat(dt);
-  {let m=0;for(const g of bears){const s=g.state;if(gone(g)||dorm(g))continue;m=Math.max(m,s==='alert'||s==='chase'||s==='hug'?1:s==='ko'||s==='sleep'?0:clamp(1-(Math.hypot(fox.x-g.x,fox.z-g.z)-3)/11,0,.7));}mood(power,m);}
+  {let m=0;for(const g of bears){const s=g.state;if(gone(g)||dorm(g))continue;m=Math.max(m,s==='alert'||s==='chase'||s==='hug'?1:s==='ko'||s==='sleep'?0:clamp(1-(Math.hypot(fox.x-g.x,fox.z-g.z)-3)/11,0,.7));}mood(power,m);if(C4)theme(RU&&RU.V&&RU.V.boss&&!RU.V.broken?'boss':0);}
   if(!power)powerT+=dt;
   if(((W2?WG.end>=.98:doorOpen>=.5)&&fox.x>(W2?WX1-.9:20.1+DX)||awayT>4)&&state==='play')win();
   updObjective();

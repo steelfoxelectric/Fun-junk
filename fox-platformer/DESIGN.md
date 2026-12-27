@@ -31,7 +31,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `skip.js` | The one SKIP button for scenes and calls (Enter works too). A tap anywhere else does nothing: never make a tap on the screen skip something |
 | `rooftop.js` | The loose sign, the two roofs, and Volt on her ledge |
 | `radio.js`, `volt.jpg`, `volt.mp3`, `volt2.mp3`, `volt3.mp3`, `volt4.mp3` | Volt's calls at the end of each chapter and her short messages in Chapters 2 to 4: words, portrait and voice |
-| `sound.js`, `fx.mp3` | Sound effects: CC0 recordings mixed into one file by `tools/build_fx.py` (sources: the npm packages `game-sound-effects` and `@fastmotion/sfx`, both CC0; the bear mumble and the tire squeal are generated). Simple coded versions play until it loads. Music is still made in code |
+| `sound.js`, `fx.mp3` | Sound effects: CC0 recordings mixed into one file by `tools/build_fx.py` (sources: the npm packages `game-sound-effects` and `@fastmotion/sfx`, both CC0; the bear mumble and the tire squeal are generated). Simple coded versions play until it loads. The music is `score.js` |
 | `ryker.js` | The man at the truck (`assets/ryker.glb`, bones from `tools/rig_model.py`): asleep, waking, climbing in |
 | `crowd.js` | Chapter 5's sleepwalkers (`assets/rabbit.glb`, `beagle.glb`): each kind drawn in one go, legs swung on the graphics chip. The old simple shapes in `level5.js` show if the models don't load |
 | `tools/build_walkers.py` | Makes the three sleepwalker models from one sculpted dog and two pictures |
@@ -497,3 +497,10 @@ Checkpoints are silent: the word on screen is enough (owner, Dec 26). A lock ope
 - **Chapter 3:** LOCKS n OF 3 stays at the top until the elevator is called. The lobby blocks stand clear of the wall so bears can walk round them: they break the sentry's sight, but nowhere is safe to wait.
 - **Chapter 4, the hall:** 13.2 m wide, arms 7 m apart, 7 m of plain floor before the scanners, wider gaps.
 - **Chapter 4, the roof:** lightning hits the wet deck on a steady beat. The deck glows first; rubber mats are safe. Wait on a mat, run after the strike. It never aims at him. The second dish can't reach the spot where he waits and watches.
+
+## The soundtrack (Dec 27)
+`score.js`, played live in code: music on every page, from the title to the results. One key all night (A minor) and one hidden tune: **the lullaby, slowed down and dropped into the dark**. Each chapter wears it its own way (`STYLE`: 1 walking bass in the rain, 2 tiptoe, 3 too calm, 4 machinery, `boss` heavier, `fall` wide open, 5 neon and wet road, 6 turning wheels). Parts come and go eight bars at a time (`FORM`), so it never loops the same way twice.
+- When a bear is on to Fox (`mood`) drums and a low pulse come in; they fade out slowly after.
+- Power off: it goes dull and the drums stop. While the lullaby plays over the speakers, only a soft bed stays under it. In scenes with their own sounds it steps back but doesn't stop. It ducks under every spoken line.
+- Nothing bright: no bells, no high notes. Mixed for a phone speaker, which can't play the lowest notes.
+- Checkpoints are silent everywhere, Volt's fall included.

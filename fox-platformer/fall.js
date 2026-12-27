@@ -140,7 +140,7 @@ function update(dt){
     S.v+=(SPEED-S.v)*(1-Math.exp(-1.7*dt));const d0=S.d;S.d+=S.v*dt;
     for(const o of things){if(S.d+.5<o.d-.2||d0-.5>o.d+o.h)continue;for(const[x0,x1,z0,z1]of o.boxes())if(S.x>x0-.42&&S.x<x1+.42&&S.z>z0-.42&&S.z<z1+.42){hurt(S.x,-o.d,S.z);break;}if(S.mode!=='fall')return;}
     for(const o of things)if(!o.passed&&d0<o.d+1&&S.d>=o.d+1&&S.inv<=0)sfx('throw',.35);
-    const k=STEPS.findLastIndex(s=>S.d>=s-(s?18:0));if(k>S.cp){S.cp=k;toast('Checkpoint',1.2);sfx('pick',.6);}
+    const k=STEPS.findLastIndex(s=>S.d>=s-(s?18:0));if(k>S.cp){S.cp=k;toast('Checkpoint',1.2);}
     obj(S.cp===3?'Pull the parachute':'Get down to the street',GOALS[S.cp]);$('ammo').textContent=Math.max(0,Math.round(GROUND-S.d))+' m';
     const p=inPull();$('bUse').style.display=p?'flex':'none';$('bUse').classList.toggle('hot',p);$('bar').style.display=p?'block':'none';if(p){$('barI').style.width=100*(1-(S.d-PULL[0])/(PULL[1]-PULL[0]))+'%';if(!S.near){S.near=1;sfx('beep');toast('Pull it',1.4);}}else S.near=0;
     if(S.d>=PULL[1])lose('Too late for the parachute');
