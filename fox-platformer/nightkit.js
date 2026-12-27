@@ -1,0 +1,62 @@
+// What the two halves of "Quiet Night" (flat.js, drive.js) share: the sleeping city's walls, the tower, the bears that sit and watch, and the burnt one who follows Fox.
+// Every window with a bear in it pulses in time with the light on the tower. That is how Fox knows where to go, so it must always hold.
+import * as THREE from 'three';
+import {clone} from './vendor/utils/SkeletonUtils.js';
+import {loadModel,neonEnv,dress} from './cast.js';
+export const N=Math.PI,E=N/2,EVERY=2.1; // seconds between two pulses
+export const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=k=>{k=cl(k);return k*k*(3-2*k);},mix=(a,b,k)=>a+(b-a)*k;
+export function makeNightKit(renderer,scene){
+  const BOX=new THREE.BoxGeometry(1,1,1),SPH=new THREE.SphereGeometry(1,16,12);
+  const mesh=(g,m,x=0,y=0,z=0,p=scene)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o;},bx=(w,h,d,m,x,y,z,p)=>{const o=mesh(BOX,m,x,y,z,p);o.scale.set(w,h,d);return o;};
+  const tex=(w,h,f,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
+  const word=(x,t,X,Y,f,c,w)=>{x.font=f;x.fillStyle=c;x.textAlign='center';x.textBaseline='middle';x.fillText(t,X,Y,w);};
+  const face=(x,X,Y,s,c,e)=>{x.fillStyle=c;for(const m of[-1,1]){x.beginPath();x.arc(X+m*.74*s,Y-.72*s,.36*s,0,7);x.fill();}x.beginPath();x.ellipse(X,Y,s,.92*s,0,0,7);x.fill();x.fillStyle=e;x.beginPath();x.ellipse(X,Y+.36*s,.42*s,.32*s,0,0,7);x.fill();for(const m of[-1,1]){x.beginPath();x.arc(X+m*.36*s,Y-.12*s,.12*s,0,7);x.fill();}x.fillStyle=c;x.beginPath();x.ellipse(X,Y+.24*s,.15*s,.1*s,0,0,7);x.fill();};
+  const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.85,metalness:0,...o}),lit=(c,k=1,o={})=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),...o});
+  const soft=tex(64,64,x=>{const g=x.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);});
+  const flare=(c,s,x,y,z,p=scene,o=.9)=>{const q=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:c,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));q.position.set(x,y,z);q.scale.setScalar(s);p.add(q);return q;};
+  const pool=(c,w,d,x,y,z,p=scene,o=.4)=>{const q=mesh(new THREE.PlaneGeometry(w,d).rotateX(-E),new THREE.MeshBasicMaterial({map:soft,color:c,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending}),x,y,z,p);q.renderOrder=2;return q;};
+  let seed=41;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+
+  /* ---- walls full of windows. U.uTow: where the tower's light is; the pulse runs out from it ---- */
+  const U={uT:{value:0},uTow:{value:new THREE.Vector3(0,100,0)},uFog:{value:new THREE.Vector2(40,190)},uFc:{value:new THREE.Color(0x0b0d22)},uOn:{value:1}};
+  const facade=({cell=[2.6,3.4],along=null,base=0,bears=.5,ground=0}={})=>new THREE.ShaderMaterial({uniforms:U,
+    vertexShader:'varying vec3 vL,vN,vW;varying float vS;void main(){mat4 im=instanceMatrix;vec3 sc=vec3(length(im[0].xyz),length(im[1].xyz),length(im[2].xyz));vL=position*sc;vN=normal;vS=fract(im[3].x*.37+im[3].z*.71);vec4 w=modelMatrix*im*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:`uniform float uT,uOn;uniform vec3 uTow,uFc;uniform vec2 uFog;varying vec3 vL,vN,vW;varying float vS;
+      float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}
+      void main(){vec2 S=vec2(${cell[0].toFixed(2)},${cell[1].toFixed(2)}),p=${along?`vec2(vW.${along},vW.y-(${(base).toFixed(2)}))`:'vec2(abs(vN.x)>.5?vL.z:vL.x,vL.y)'};float sd=${along?'.37':'vS'},side=step(abs(vN.y),.5);
+        vec2 q=p/S+vec2(.5,0.),id=floor(q),f=fract(q);float r=h(id+floor(sd*90.)),far=distance(cameraPosition,vW),px=fwidth(q.x);
+        vec2 w=(f-vec2(.5,.52))*S;float win=step(abs(w.x),.62)*step(abs(w.y),.86)*side,fr=step(abs(w.x),.74)*step(abs(w.y),.98)*side-win,sill=step(abs(w.x),.84)*step(abs(w.y+1.04),.07)*side;
+        vec2 bk=vec2(p.x/.42+step(1.,mod(p.y/.28,2.))*.5,p.y/.14);float br=mix(1.,.82+.3*h(floor(bk)+sd),1.-smoothstep(10.,34.,far));
+        vec3 c=mix(vec3(.050,.058,.10),vec3(.088,.062,.082),fract(sd*7.3))*br;c*=.75+.7*exp(-max(0.,vW.y-(${ground.toFixed(2)}))*.16);c*=.8+.35*abs(vN.x);if(side<.5)c=vec3(.018,.022,.04);
+        c=mix(c,vec3(.13,.14,.19),max(fr,sill));vec3 g=mix(vec3(.018,.03,.07),vec3(.05,.085,.17),f.y);
+        float cur=smoothstep(.02,.0,abs(abs(w.x)-.5)-.12)*(.75+.25*sin(w.x*60.));g=mix(g,vec3(.075,.06,.12)*(.7+.6*r),cur*.8);
+        float b=step(r,${bears.toFixed(2)}),d=distance(vW,uTow),s=uT-d/62.,pu=s<0.?0.:exp(-mod(s,${EVERY})*2.3);pu=(.22+pu)*uOn;
+        vec2 e=w+vec2(0.,.12);float head=step(length(e*vec2(1.,1.08)),.3)+step(length(vec2(abs(e.x)-.21,e.y-.23)),.11)+step(length((e+vec2(0.,.62))*vec2(1.,.9)),.36);g=mix(g,vec3(.008,.01,.02),b*min(1.,head));
+        float ey=smoothstep(.066,.03,length(vec2(abs(e.x)-.115,e.y-.02))),gl=exp(-dot(e,e)*5.);float sm=smoothstep(.05,.2,px);
+        g+=b*(vec3(4.2,.42,.3)*ey*(1.-sm)*(.3+pu)+vec3(.55,.05,.05)*gl*pu+vec3(1.3,.13,.1)*sm*pu*.8);
+        if(r>.985)g=vec3(.55,.34,.15)*(.7+.3*f.y);
+        c=mix(c,g,win);c=mix(c,uFc,smoothstep(uFog.x,uFog.y,far)*.92);gl_FragColor=vec4(c,1.);}`});
+  // boxes: [x, z, w, h, d, turn, foot]
+  const block=(L,p,o)=>{const m=new THREE.Matrix4(),r=new THREE.Matrix4(),i=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),facade(o),L.length);L.forEach(([x,z,w,h,d,a=0,y=0],k)=>i.setMatrixAt(k,r.makeRotationY(a).scale(new THREE.Vector3(w,h,d)).setPosition(x,y,z)));i.frustumCulled=false;p.add(i);return i;};
+  // flat pieces of one wall seen from outside only. L: [along, y, w, h]; ry: which way it faces
+  const front=(L,at,ry,along,p,o)=>{const m=new THREE.Matrix4(),i=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),facade({...o,along}),L.length);L.forEach(([a,y,w,h],k)=>i.setMatrixAt(k,m.makeRotationY(ry).scale(new THREE.Vector3(w,h,1)).setPosition(along==='x'?a:at,y,along==='x'?at:a)));i.frustumCulled=false;p.add(i);return i;};
+  const sky=p=>{const q=mesh(new THREE.SphereGeometry(900,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 vD;void main(){vec3 n=normalize(vD);float h=n.y;vec3 c=mix(vec3(.055,.05,.14),vec3(.006,.009,.03),smoothstep(-.02,.5,h));c+=vec3(.16,.035,.14)*exp(-abs(h+.02)*11.);vec2 g=n.xz/max(.08,h)*26.;float s=fract(sin(dot(floor(g),vec2(12.99,78.23)))*43758.5);c+=step(.9975,s)*smoothstep(.12,.4,h)*.35;gl_FragColor=vec4(c,1.);}'}),0,0,0,p);q.renderOrder=-3;q.frustumCulled=false;return q;};
+  /* ---- the tower: the light at its tip is the pulse ---- */
+  function tower(p,x,y,z,k=1){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(k);p.add(g);const wall=tex(256,1024,(c,w,h)=>{c.fillStyle='#0a1020';c.fillRect(0,0,w,h);for(let r=0;r<64;r++)for(let i=0;i<8;i++){const q=rnd();c.fillStyle=q<.06?'#d9964e':q<.28?'#27538f':'#15203a';c.fillRect(i*32+4,r*16+3,24,10);}}),name=tex(256,1536,(c,w,h)=>{c.fillStyle='#050d1d';c.fillRect(0,0,w,h);c.strokeStyle='#2f9bff';c.lineWidth=8;c.strokeRect(10,10,w-20,h-20);face(c,128,140,66,'#8fd6ff','#050d1d');[...'FUZZTECH'].forEach((q,i)=>word(c,q,128,300+i*150+(i>3?40:0),'900 150px sans-serif','#8fd6ff'));});
+    const wm=lit(0xffffff,1.1,{map:wall,fog:false}),cy=lit(0x19c8ff,1.4,{fog:false}),dk=lit(0x1a2338,1,{fog:false}),nm=lit(0xffffff,1.35,{map:name,fog:false});bx(20,112,20,wm,0,56,0,g);bx(15,10,15,wm,0,117,0,g);for(const[h,w]of[[112.3,20.6],[122.3,15.6]])bx(w,.5,w,cy,0,h,0,g);for(const a of[-1,1])for(const b of[-1,1])bx(.35,112,.35,cy,a*10.1,56,b*10.1,g);
+    for(const[a,b,r]of[[0,10.15,0],[0,-10.15,N],[10.15,0,E],[-10.15,0,-E]]){const q=mesh(new THREE.PlaneGeometry(9.6,57.6),nm,a,72,b,g);q.rotation.y=r;}
+    bx(5,3,5,dk,0,124,0,g);for(const a of[-1,1])for(const b of[-1,1]){const q=bx(.35,24,.35,dk,a*1.1,136,b*1.1,g);q.rotation.set(-b*.075,0,a*.075);}for(const h of[129,134,139,144])bx(4.2-(h-129)*.16,.25,4.2-(h-129)*.16,dk,0,h,0,g);
+    const tip=flare(0x6fc4ff,10,0,150,0,g);mesh(SPH,lit(0xbfe6ff,3,{fog:false}),0,150,0,g).scale.setScalar(.6);g.userData={tip,at:new THREE.Vector3(x,y+150*k,z)};return g;}
+  const pulse=(t,d=0)=>{const s=t-d/62;return s<0?0:Math.exp(-(s%EVERY)*2.3);};
+
+  /* ---- a gift bear, sitting. look(a): turns its head; eyes(k): how bright ---- */
+  const sitter=async(p,x,y,z,ry,k=.42)=>{const f=await loadModel('bear'),o=clone(f.scene),b={},at={},g=new THREE.Group();o.traverse(q=>{if(q.isMesh){q.material=q.material.clone();q.material.vertexColors=false;q.material.envMap=neonEnv(renderer);q.frustumCulled=false;dress(q.material,{value:.3});q.material.envMapIntensity=.55;}});o.updateMatrixWorld(true);o.traverse(q=>{if(q.isBone){b[q.name]=q;at[q.name]=q.getWorldPosition(new THREE.Vector3());}});
+    for(const s of['L','R']){const d=at['fore'+s].clone().sub(at['arm'+s]);b['arm'+s].quaternion.setFromAxisAngle(new THREE.Vector3(0,0,1),(-E-Math.atan2(d.y,d.x))*.8);b['leg'+s].rotation.set(-1.42,0,s==='L'?.2:-.2);b['shin'+s].rotation.x=.1;}
+    o.position.y=-at.hips.y+.27;g.add(o);g.scale.setScalar(k);g.position.set(x,y,z);g.rotation.y=ry;p.add(g);
+    const eyes=[-1,1].map(s=>{const e=flare(0xff2a18,.24,s*.165,.27,.5,b.head,0);return e;});
+    return{g,b,look(a,n=0){b.head.rotation.set(n,a,0);},eyes(v){for(const e of eyes)e.material.opacity=v;}};};
+  // smoke that comes off him
+  function smoke(p,n=9){const L=[];for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:0x6b7088,transparent:true,opacity:0,depthWrite:false}));s.visible=false;p.add(s);L.push({s,t:9,v:new THREE.Vector3()});}let next=0;
+    return{puff(x,y,z,vx=0,vy=.5,vz=0){const q=L.find(q=>q.t>=1.5);if(!q)return;q.t=0;q.s.position.set(x,y,z);q.v.set(vx+(Math.random()-.5)*.2,vy,vz+(Math.random()-.5)*.2);q.s.visible=true;},
+      from(dt,x,y,z,...v){if((next-=dt)<0){next=.17;this.puff(x,y,z,...v);}},update(dt){for(const q of L)if(q.t<1.5){q.t+=dt;q.s.position.addScaledVector(q.v,dt);q.s.scale.setScalar(.14+q.t*.4);q.s.material.opacity=.3*Math.sin(N*cl(q.t/1.5));if(q.t>=1.5)q.s.visible=false;}}};}
+  return{BOX,SPH,mesh,bx,tex,word,face,std,lit,soft,flare,pool,rnd,U,block,front,sky,tower,pulse,sitter,smoke};}

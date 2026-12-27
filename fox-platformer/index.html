@@ -8,7 +8,9 @@
 <meta name="theme-color" content="#07060d">
 <title>CYBERFOX: Neon Alley</title>
 <link rel="preload" as="image" href="title.jpg" media="(max-aspect-ratio:1/1)"><link rel="preload" as="image" href="title-wide.jpg" media="(min-aspect-ratio:1/1)">
-<script>try{if(sessionStorage.foxGo){sessionStorage.removeItem("foxGo");document.documentElement.classList.add("go");}}catch(e){}</script>
+<script>try{if(sessionStorage.foxGo){sessionStorage.removeItem("foxGo");document.documentElement.classList.add("go");}
+/* somebody who has never played starts with Quiet Night. Anybody with any progress, or a link with options in it, stays here */
+else if(!location.search&&!localStorage.foxNight&&!Object.keys(localStorage).some(function(k){return/^fox(Best|Time|Tips)/.test(k)}))location.replace("./night.html");}catch(e){}</script>
 <link rel="stylesheet" href="./style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
@@ -433,7 +435,7 @@ function reset(died){cine.stop();
 // the tower scene follows Volt's words: which line starts which shot, and how long after
 const SIG=makeSignal({renderer,sfx,hush,lullaby}),CUES=(k,snd)=>{if(k==='r3')SIG.cue(0,1.4);else if(k==='r4')SIG.cue(1);else if(k==='r5')SIG.cue(2);else if(k==='r6')SIG.cue(3);else if(k==='r7')SIG.stop();else if(k==='t3'&&snd)shake=Math.max(shake,.7);};
 function win(){
-  state='win';clearInput();winMenu(1);OPEN.quiet();SIG.prep();call([...(pathUsed==='power'?['pa','pb']:['la','lb']),'q1','q2','q3','q4','q5','r1','r2','r3','r4','r5','r6','r7','r8','r9','t1','t2','t3'],()=>{SIG.stop();$('ov').style.display='flex';sfx('win');},CUES); // Volt calls first, then the score
+  state='win';clearInput();winMenu(1);OPEN.quiet();SIG.prep();call([...(pathUsed==='power'?['pa','pb']:['la','lb']),'q1','q2','q3','q4','q5','q6','q7','q8','q9','r1','r2','r3','r4','r5','r6','r7','r8','r9','t1','t2','t3'],()=>{SIG.stop();$('ov').style.display='flex';sfx('win');},CUES); // Volt calls first, then the score
   $('ovT').textContent='LEVEL COMPLETE';$('ovT').style.color='';
   const stars=1+(fuseN===FUSES.length?1:0)+(fox.hp===maxHp?1:0),route=pathUsed==='power'?'power':'boom';let best=0;
   try{localStorage.setItem('foxPath',route);best=+localStorage.getItem('foxTime2_'+route)||0;if(!best||gameT<best){localStorage.setItem('foxTime2_'+route,gameT.toFixed(2));localStorage.setItem('foxBest_'+route,gameT.toFixed(2));}}catch(_){}

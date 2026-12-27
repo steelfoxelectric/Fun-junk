@@ -10,6 +10,8 @@ export const STYLE={
   4:{bpm:100,swing:0,prog:[A,A,D,E],bass:[[0,0,2],[4,0,1],[6,0,1],[8,0,2],[12,10,2]],kick:[0,8],snare:[12],shake:[2,6,10,14],lead:'keys',arp:1,pad:.7},              // the control room: machinery
   boss:{bpm:112,swing:0,prog:[A,A,F,E],bass:[[0,0,1],[2,0,1],[4,12,1],[6,0,1],[8,0,1],[10,0,1],[12,10,1],[14,7,1]],kick:[0,6,8,14],snare:[4,12],shake:[2,6,10,14],lead:'twang',arp:1,pad:.6,floor:.45},
   fall:{bpm:86,swing:0,prog:[F,G,A,C],bass:[[0,0,7],[8,0,3],[12,7,3]],kick:[0,10],snare:[8],shake:[4,12],lead:'keys',arp:1,pad:1.3},                                   // Volt, falling: wide open
+  night:{bpm:64,swing:0,prog:[A,F,A,E],bass:[[0,0,7],[10,7,3]],kick:[],snare:[],shake:[],lead:'keys',pad:.8},                                                        // Quiet Night: a building with nobody awake in it
+  drive:{bpm:78,swing:.05,prog:[A,F,D,E],bass:[[0,0,3],[6,0,2],[8,12,2],[14,10,2]],kick:[0,10],snare:[],shake:[4,12],lead:'keys',pad:1},                                  // and the road out
   5:{bpm:82,swing:.05,prog:[A,G,F,E],bass:[[0,0,4],[6,0,2],[10,7,2],[14,10,2]],kick:[0,7,10],snare:[4,12],shake:[0,2,4,6,8,10,12,14],lead:'keys',arp:1,pad:1},       // the street: neon and wet road
   6:{bpm:104,swing:0,prog:[A,C,D,F],bass:[[0,0,1],[2,0,1],[4,0,1],[6,7,1],[8,0,1],[10,0,1],[12,12,1],[14,10,1]],kick:[0,8],snare:[4,12],shake:[2,6,10,14],lead:'twang',pad:.6}}; // the truck: wheels turning
 const CHORD={[A]:[57,60,64,67],[C]:[55,60,64,67],[D]:[57,60,62,65],[E]:[55,59,62,64],[F]:[57,60,64,65],[G]:[55,59,62,65]};

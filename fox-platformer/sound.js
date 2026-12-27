@@ -71,6 +71,12 @@ function tick(){if(!ac||ac.state!=='running')return;
   if(lbOn()){if(lbNext<ac.currentTime-.3)lbNext=ac.currentTime+.05;while(lbNext<ac.currentTime+.15){const i=lbI++%LB.length;if(!quiet){if(LB[i])boxNote(LB[i],lbNext,.1*LBV*lbV);if(i%6===0)boxNote(LBB[i/6],lbNext,.07*LBV*lbV);}if(lbM===2)lbNext+=.36+Math.min(.5,(lbS+=.06));else{lbS=0;lbNext+=.36;if(lbV<.15&&lbI%LB.length===0)lbNext+=9;}}}
   const idle=ac.currentTime-moodAt>1.5; // nobody is playing: the title, or the results
   score.run(ac.currentTime,ac.currentTime+.25,{danger:idle?0:dangerLevel,power:idle||pw,under:lbOn()&&lbV>.15,calm:idle,off:quiet});}
+// Ryker's drums, through a wall (Quiet Night). k: how loud, 0 to 1; tired: 0 awake, 1 nearly asleep (slower, softer, missing beats). Ask every frame; it stops by itself. Low and dull on purpose: it is a neighbour, not a song
+let drm=null;export function drums(k,tired=0){if(!ac||ac.state!=='running')return;const t=ac.currentTime;if(!drm){const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=520;f.Q.value=.6;g.gain.value=0;f.connect(g);g.connect(out);drm={f,g,i:0,next:t+.05};}
+  drm.g.gain.cancelScheduledValues(t);drm.g.gain.setTargetAtTime(k*1.5,t,.05);drm.g.gain.setTargetAtTime(0,t+.3,.08);if(drm.next<t-.3){drm.next=t+.05;drm.i=0;}
+  while(drm.next<t+.12){const i=drm.i++%32,b=i%16,n=drm.next,v=1-tired*.55,miss=Math.random()<tired*.45,to=drm.f,kick=b===0||b===6||b===8||b===11,sn=b===4||b===12,fill=i>=26;
+    if(!miss){if(fill){tone('sine',[190,170,150,132,118,104][i-26],70,n,.2,.55*v,to);noise(n,.05,.2*v,900,300,'lowpass',to);}else if(kick){tone('sine',120,44,n,.24,.85*v,to);}else if(sn){noise(n,.13,.6*v,1900,400,'lowpass',to);tone('triangle',190,120,n,.12,.4*v,to);}else if(b%2===0)noise(n,.04,.12*v,2600,900,'bandpass',to);}
+    drm.next+=.112*(1+tired*1.1+(tired>.3?Math.random()*tired*.5:0));}}
 const FX={
   jump:t=>tone('square',240,560,t,.13,.10),land:t=>noise(t,.09,.22,500,120),step:t=>noise(t,.035,.06,1400,500),
   throw:t=>noise(t,.18,.2,900,3400,'bandpass'),fuse:t=>{tone('square',880,880,t,.06,.09);tone('square',1320,1320,t+.06,.13,.09);},

@@ -505,6 +505,17 @@ Checkpoints are silent: the word on screen is enough (owner, Dec 26). A lock ope
 - Nothing bright: no bells, no high notes. Mixed for a phone speaker, which can't play the lowest notes.
 - Checkpoints are silent everywhere, Volt's fall included.
 
+## Quiet Night, the playable beginning (Dec 27, owner's direction)
+`night.html` + `night.js`, with the building in `flat.js`, the road in `drive.js` and shared pieces in `nightkit.js`. It plays before Chapter 1 and nothing in it is told that can be shown. It replaced the speech Fox used to give in the alley, which sounded like a list of unrelated odd things.
+- Order: the drums next door stop at nine, the gift bear looks at him, he puts it in the fire. Balcony, Ryker asleep on his drums, the hall, the fire escape, the car, the drive. Then the alley scene in Chapter 1.
+- Every window with a bear pulses in time with the tower. That is how he knows where to go, so keep it in step (`EVERY`).
+- The bear he burned follows him the whole way (`SPOTS` in night.js, then the roof of the car). Nobody ever mentions it. In the alley it takes the passenger seat and buckles up. Fox never sees it.
+- No fighting and no score. The hall and the gantry lights make him drowsy; asleep means back to the last safe spot. Bumping the car costs a pip; out of pips means back to the last corner.
+- The road shows one kind of thing at a time: parked vans, moving vans, lights. No sleepwalkers here, they are the surprise of the later street chapter.
+- A player with nothing saved who opens the plain address starts here (`foxNight` in localStorage, set when they finish or skip it). Everybody else stays on Chapter 1 and finds it as 0 in the row of chapters.
+- The hall was measured: from every box, at least two out of three starting moments get you to the next one awake.
+- There is one car model on the page; it moves between the building and the road (`carTo`), because the loader hands out the same one twice.
+
 ## The new story, Chapter 1 (Dec 27, owner's direction)
 The story is being rewritten chapter by chapter. **Chapter 1 has the new one; Chapters 2 to 6 still tell the old one.** Where this and older notes disagree, this wins.
 - **Fox is a retired spy who has never once left quietly.** His old job let him go for making too much noise. He is a good man from the first minute: nobody hired him, he is here for his neighbours. Not in it for money, and not about being an electrician. The Steel Fox car stays as his cover, an Easter egg nobody explains.
