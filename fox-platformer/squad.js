@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import {softBeam,softShadow} from './soft.js';
 import {initVisuals,wireBear} from './visuals.js';
 import {call,endCall,updCall,calling,chat,chatNow,endChat,updChat} from './radio.js';
+import {earmuffs} from './earmuffs.js';
 import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
 import {chipper,breakerBox} from './props.js';
 import {dressRifle} from './things.js';
@@ -126,7 +127,7 @@ const body=new THREE.Group();foxG.add(body);
 bx(.5,.52,.36,russet,0,.66,0,body);
 bx(.58,.4,.42,vestM,0,.7,0,body);bx(.16,.14,.1,olive,-.15,.56,.24,body);bx(.16,.14,.1,olive,.15,.56,.24,body);
 bx(.08,.4,.44,neonMat(0x19e0ff,1.2),.2,.7,0,body);
-const head=new THREE.Group();head.position.set(0,1.1,.02);body.add(head);
+const head=new THREE.Group();head.position.set(0,1.1,.02);body.add(head);if(!LV.HERO)head.add(earmuffs());
 bx(.5,.42,.44,russet,0,0,0,head);bx(.24,.17,.3,cream,0,-.07,.33,head);bx(.08,.07,.06,dark,0,0,.5,head);
 bx(.52,.1,.47,dark,0,.1,0,head);
 [-.13,.13].forEach(x=>{const l=mesh(new THREE.CylinderGeometry(.1,.1,.1,10),gogM,x,.1,.24,head);l.rotation.x=Math.PI/2;
@@ -276,7 +277,7 @@ function updSong(dt){if(!C3)return;
   }else{lullaby(0);if(lift>0){const a=Math.ceil(lift);lift=Math.max(0,lift-dt);if(Math.ceil(lift)!==a&&a<=6)sfx('beep',.8);if(!lift){doorOpening=true;sfx('ding');toast('Get in');}}}
   const n=lift>0?Math.ceil(lift):Math.ceil(songOn()?SONG-songT:SONG+AWAKE-songT),h=lift>=0?'<span style="color:#ffe45e">\u25B2 '+(lift>0?'ELEVATOR '+n:'ELEVATOR HERE')+'</span>':songOn()?'\u263E ASLEEP '+n:'<span style="color:#ff7a8a">\u25C9 AWAKE '+n+'</span>';const k=open_(),q=h+(lift<0?'<div class="lk">'+[0,1,2].map(i=>'<i'+(i<k?' class="on"':'')+'></i>').join('')+'LOCKS '+k+' OF 3</div>':'');if(q!==songHud){songHud=q;$('fuses').innerHTML=q;}}
 function nearLock(){if(!C3)return -1;for(let i=0;i<3;i++){const L=LV.LOCKS[i];if(!locks[i]&&Math.hypot(fox.x-L.x,fox.z-L.z)<1.9)return i;}return -1;}
-const cine=makeScenes(camera),DOORSHOT=[14.3,3.1,1.5],seeBear=(g,s,f)=>({p:lookFrom(camClip,g.x,g.z,camYaw),l:[g.x,1.1,g.z],s,do:f});let lockShown=true;
+const cine=makeScenes(camera),DOORSHOT=[14.3,3.1,1.5],seeBear=(g,s,f)=>({p:lookFrom(camClip,g.x,g.z,camYaw),l:[g.x,1.1,g.z],s,do:f});let lockShown=true,rode=false;
 function unlock(){const i=ci;copying=false;copy=0;sfx('unlock');cine.play('lock'+open_(),[{p:DOORSHOT,l:[19.6,3.1,0],s:1.1,do(){locks[i]=true;unlocked();}}]);}
 function unlocked(){shake=Math.max(shake,.2);sfx('ding',.6);const n=open_();toast(n===3?'ALL LOCKS OPEN':'LOCK '+n+' OF 3');if(n===1)chat('k1');if(n===3)chat('k3');}
 function callLift(){copying=false;const g=bears.filter(b=>b.state==='sleep').sort((a,b)=>Math.hypot(a.x-fox.x,a.z-fox.z)-Math.hypot(b.x-fox.x,b.z-fox.z))[0];const DS=[DOORSHOT[0]+DX,3.1,1.5],DL=[19.6+DX,3.6,0];cine.play('lift',[{p:DS,l:DL,s:1.1,do(){lift=LIFT;chat('lift');sfx('ding');}},...(g?[seeBear(g,1.2,wakeAll)]:[{p:DS,l:DL,s:.1,do:wakeAll}])]);}
@@ -293,16 +294,16 @@ function updObjective(){
   if(C3){updObjective3();return;}
   const hug=bears.some(g=>g.state==='hug'),ch=bears.some(g=>g.state==='chase'),c=bears.find(g=>g.chip>0&&!gone(g));
   if(hug)setObj('hug','He\u2019s got you','');
-  else if(away)setObj('out','You\u2019re out','');
+  else if(away)setObj('out',W2?'Going up':'You\u2019re out','');
   else if(W2&&(!ch||plans&&fox.x>20.6)&&!aiming&&!copying&&!(c&&!plans)&&WG.goal())setObj(...WG.goal());
   else if(plans)setObj('run'+(left()?1:0),left()?'RUN! Get to the exit':'Room clear. Walk out the exit',left()?'The whole squad is awake. The breaker still puts them down':'');
   else if(ch)setObj('chase','Run','Get out of sight, or climb up high');
   else if(aiming)setObj(lock?(lockHead?'lockh':'lock'):'aim',lock?(lockHead?'Head shot: let go':'Let go to fire'):'Put the beam on a bear',lock?(lockHead?'':'Aim for the head and it goes off sooner'):'Miss, and you have to go get the chip');
-  else if(copying)setObj('c'+(copy*20|0),'Copying the plans \u2014 '+(copy*100|0)+'%',power?(nearTable()?'Stay by the table':'Go back to the table'):'The table is dead. Turn the power back on');
+  else if(copying)setObj('c'+(copy*20|0),'Reading the map \u2014 '+(copy*100|0)+'%',power?(nearTable()?'Stay by the table':'Go back to the table'):'The table is dead. Turn the power back on');
   else if(c)setObj('chip'+Math.ceil(c.chip),'Chip goes off in '+Math.ceil(c.chip)+'s','He hugs whoever is nearest');
   else if(!hasRifle)setObj('rifle','Pick up the Micro Chip Rifle','In the lit case. One chip and a bear turns on his friends');
   else if(!power)setObj('dark','The squad is asleep, not for long','The map table is dead without power');
-  else setObj('plans'+(chips?1:0),'Get the plans off the map table',chips?'Hold CHIP, drag to aim, let go to fire':'Sneak round behind them');
+  else setObj('plans'+(chips?1:0),'Find the off switch on the map table',chips?'Hold CHIP, drag to aim, let go to fire':'Sneak round behind them');
 }
 function updObjective3(){
   const c=bears.find(g=>g.chip>0&&!gone(g));
@@ -326,7 +327,7 @@ function reset(keep){cine.stop();const kept=(WIDE||LV.WINGS)&&keep?keepSquad():n
   for(const m of loose)scene.remove(m);loose.length=0;for(const g of bears)g.jolt=0;holdT=0;flashT=0;traceT=0;
   rifleCd=0;booms.length=0;for(const b of barrels){b.live=true;for(const m of b.m)m.visible=true;if(!solids.includes(b.s))solids.push(b.s);}
   slowT=0;sayFor=0;sayNext=2.5;sayS.visible=false;endCall();endChat();
-  ammo=2+D.ammo;chips=0;hasRifle=false;caseRifle.visible=true;spare.visible=true;copy=0;copying=plans=false;popped=0;power=true;powerT=0;doorOpen=0;doorOpening=away=false;awayT=0;objKey='';
+  ammo=2+D.ammo;chips=0;hasRifle=false;caseRifle.visible=true;spare.visible=true;copy=0;copying=plans=false;popped=0;power=true;powerT=0;doorOpen=0;doorOpening=away=rode=false;awayT=0;objKey='';
   hitsBefore=keep?hitsBefore+(stats.hits||0):0;if(!keep||!(C3||RU||WIDE)){gameT=0;hitsBefore=0;}stats={thrown:0,shots:0,hits:0};
   // Chapter 3: he already has the rifle, and after a knockout the locks he opened stay open
   if(RU){hasRifle=!UNARMED;chips=LV.CHIPS||0;caseRifle.visible=false;if(!keep)introT=1.2;RU.reset(keep);if(!WIDE&&kept)restore(kept);}
@@ -350,7 +351,7 @@ function restore(s){hasRifle=s.hasRifle;caseRifle.visible=!hasRifle;spare.visibl
 const camTop=x=>{if(!WIDE)return ROOM.y1;const h=W4?(x>20?8.5:6):W3?6:4.7;if(WG.hall())return h;const k=clamp(Math.min(x+20.4,W4?9:20.3-x)/2,0,1);return h+(ROOM.y1-h)*k;};
 const dorm=g=>WIDE?WG.dorm(g):!!(RU&&RU.dorm)&&RU.dorm(g); // nobody we could meet yet: not drawn, not moving
 function win(){
-  state='win';winMenu(LV.ID);endAim(false);endChat();clearInput();call(LV.CALL.map(k=>k==='cust'?wayIn():k),()=>{$('ov').style.display='flex';sfx('win');});
+  state='win';winMenu(LV.ID);endAim(false);endChat();clearInput();{const f=()=>{$('ov').style.display='flex';sfx('win');};LV.CALL.length?call(LV.CALL.map(k=>k==='cust'?wayIn():k),f):f();}
   $('ovT').textContent='CHAPTER '+LV.ID+' COMPLETE';$('ovT').style.color='';const more=RU&&RU.bonus?RU.bonus():['Took out the whole squad',popped,bears.length],all=more[1]>=more[2],ok=!(stats.hits||hitsBefore),n=1+all+ok;let best=0;
   try{best=+localStorage.getItem(timeKey)||0;if(!best||gameT<best)localStorage.setItem(timeKey,gameT.toFixed(2));if(!localStorage.getItem('foxBest_ch'+LV.ID))localStorage.setItem('foxBest_ch'+LV.ID,gameT.toFixed(2));}catch(_){}
   $('ovS').innerHTML=[0,1,2].map(i=>'<span class="'+(i<n?'':'no')+'" style="animation-delay:'+(.15+i*.22)+'s">'+(i<n?'\u2605':'\u2606')+'</span>').join('');
@@ -515,7 +516,7 @@ function updRifle(dt){rifleCd=Math.max(0,rifleCd-dt);recoil*=Math.exp(-9*dt);
   if(aiming){if(held())endAim(false);else{const n=trace();if(n&&n!==lock)sfx('beep');lock=n;document.body.classList.toggle('hot',!!n);document.body.classList.toggle('head',!!n&&lockHead);fox.ry+=angDiff(fox.ry,camYaw)*Math.min(1,18*dt);}}
   holdT=held()?0:Math.max(0,holdT-dt);aimK+=((aiming||holdT>0?1:0)-aimK)*(1-Math.exp(-(aiming?11:8)*dt));if((traceT-=dt)<=0)tracer.visible=false;else{const k=traceT/TRACE,w=.015+.13*k*k;tracer.scale.x=tracer.scale.y=w;tracer.material.opacity=.95*k;}
   flash.visible=(flashT-=dt)>0;if(flash.visible){flash.position.copy(muzzle);foxRifle.getWorldQuaternion(flash.quaternion);flash.scale.setScalar(.22+flashT*5);}
-  if(!hasRifle&&CASE&&Math.hypot(fox.x-CASE.x,fox.z-CASE.z)<1.9){hasRifle=true;chips=CHIPS;caseRifle.visible=false;drawAmmo();sfx('pick');chat('i0','i1','i2');}
+  if(!hasRifle&&CASE&&Math.hypot(fox.x-CASE.x,fox.z-CASE.z)<1.9){hasRifle=true;chips=CHIPS;caseRifle.visible=false;drawAmmo();sfx('pick');chat('i1','i2','i3');}
   if(spare.visible&&hasRifle&&Math.hypot(fox.x-spare.position.x,fox.z-spare.position.z)<1.1&&fox.y>SPARE[1]-1.3){spare.visible=false;chips++;drawAmmo();sfx('pick');toast('+1 chip');}}
 
 /* ---------- power, plans, door ---------- */
@@ -536,10 +537,10 @@ function interact(){
     if(nearDoor()&&lift<0){if(open_()===3)callLift();else{toast(open_()+' of 3 locks open');sfx('deny');}}return;}
   if(nearBreaker()){power?cutPower():restorePower(true);return;}
   if(nearTable()&&!plans){if(W2&&WG.caged()){toast('Locked. Two switches open it');sfx('deny');}else if(!power){toast('No power');sfx('deny');}else if(!copying){copying=true;sfx('fuse');}return;}
-  if(nearDoor()&&doorOpen<=0&&!doorOpening){if(plans){doorOpening=true;away=!W2;sfx('door');doorSnd=.8;toast('DOOR OPENING');}else{toast('Not without the plans');sfx('deny');}}
+  if(nearDoor()&&doorOpen<=0&&!doorOpening){if(plans){doorOpening=true;away=!W2;sfx('door');doorSnd=.8;toast('DOOR OPENING');}else{toast('Read the map table first');sfx('deny');}}
 }
-function gotPlans(){plans=true;copying=false;lockShown=false;const g=bears.filter(b=>!busy(b)).sort((a,b)=>Math.hypot(a.x-fox.x,a.z-fox.z)-Math.hypot(b.x-fox.x,b.z-fox.z))[0];cine.play('plans',[{p:[14.4,3,1.7],l:[19.9,1.9,0],s:1.2,do(){lockShown=true;sfx('unlock');toast('DOOR UNLOCKED');chat('got');}},g?seeBear(g,1.1,wakeAll):{p:[14.4,3,1.7],l:[19.9,1.9,0],s:.1,do:wakeAll}]);}
-function wakeAll(){sfx('alarm');shake=.3;let k=0;const near=[...bears].sort((a,b)=>Math.hypot(a.x-fox.x,a.z-fox.z)-Math.hypot(b.x-fox.x,b.z-fox.z));
+function gotPlans(){plans=true;copying=false;lockShown=false;const g=bears.filter(b=>!busy(b)).sort((a,b)=>Math.hypot(a.x-fox.x,a.z-fox.z)-Math.hypot(b.x-fox.x,b.z-fox.z))[0];cine.play('plans',[...(LV.FOUND?LV.FOUND(chat,sfx):[]),{p:[14.4,3,1.7],l:[19.9,1.9,0],s:1.9,do(){lockShown=true;sfx('unlock');toast('DOOR UNLOCKED');chat('got');}},g?seeBear(g,1.1,wakeAll):{p:[14.4,3,1.7],l:[19.9,1.9,0],s:.1,do:wakeAll}]);}
+function wakeAll(){sfx('alarm');if(W2)chat('got2');shake=.3;let k=0;const near=[...bears].sort((a,b)=>Math.hypot(a.x-fox.x,a.z-fox.z)-Math.hypot(b.x-fox.x,b.z-fox.z));
   for(const g of near){if(busy(g)||g.state==='hug')continue;g.hunt=true;const t=1.2+k++*(C3?1.1:.7);if(g.state==='ko'||g.state==='sleep'){g.state='wake';g.timer=t+.6;g.downT=0;g.woke=true;}else if(g.state!=='chase'){g.state='alert';g.timer=t;g.prev='chase';g.vx=g.vz=0;}}
   const b=near.find(g=>g.boss&&!gone(g))||near.find(g=>!gone(g));if(b){b.said=b.state;say(b,C3?'lift':'alarm',3);}}
 
@@ -617,7 +618,7 @@ function update(dt){
   updSay(dt);updBooms(dt);updChat(dt);
   {let m=0;for(const g of bears){const s=g.state;if(gone(g)||dorm(g))continue;m=Math.max(m,s==='alert'||s==='chase'||s==='hug'?1:s==='ko'||s==='sleep'?0:clamp(1-(Math.hypot(fox.x-g.x,fox.z-g.z)-3)/11,0,.7));}mood(power,m);if(C4)theme(RU&&RU.V&&RU.V.boss&&!RU.V.broken?'boss':0);}
   if(!power)powerT+=dt;
-  if(((W2?WG.end>=.98:doorOpen>=.5)&&fox.x>(W2?WX1-.9:20.1+DX)||awayT>4)&&state==='play')win();
+  if(((W2?WG.end>=.98:doorOpen>=.5)&&fox.x>(W2?WX1-.9:20.1+DX)||awayT>4)&&state==='play'){if(W2&&!rode){rode=true;cine.play('ride',WG.ride());}else win();}
   updObjective();
   // grenades
   for(let i=nades.length-1;i>=0;i--){const n=nades[i],p=n.p;n.t+=dt;n.fuse-=dt;n.vy-=G*dt;p.x+=n.vx*dt;p.y+=n.vy*dt;p.z+=n.vz*dt;
@@ -758,9 +759,9 @@ function animate(dt,t){
   else if(WIDE&&WG.prompt())[pr,act]=WG.prompt();
   else if(C3){if(nearLock()>=0&&lift<0&&!(copying&&ci===nearLock())){pr='USE: open the lock';act=true;}else if(nearDoor()&&lift<0){pr=open_()===3?'USE: call the elevator':open_()+' of 3 locks open';act=open_()===3;}}
   else if(nearBreaker()){pr=power?'USE: cut the power':'USE: power back on';act=true;}
-  else if(nearTable()&&!plans&&!copying){pr=!power?'No power':W2&&WG.caged()?'Locked. Find the two switches':'USE: copy the plans';act=power&&!(W2&&WG.caged());}
+  else if(nearTable()&&!plans&&!copying){pr=!power?'No power':W2&&WG.caged()?'Locked. Find the two switches':'USE: read the map';act=power&&!(W2&&WG.caged());}
   else if(nearDoor()&&doorOpen<=0&&!doorOpening&&!plans&&W2&&WG.hall()){}
-  else if(nearDoor()&&doorOpen<=0&&!doorOpening){pr=plans?'USE: open the door':'Not without the plans';act=plans;}
+  else if(nearDoor()&&doorOpen<=0&&!doorOpening){pr=plans?'USE: open the door':'Read the map table first';act=plans;}
   const pe=$('prompt');pe.style.display=pr&&state==='play'&&!aiming?'block':'none';pe.textContent=pr;
   $('bUse').style.display=state==='play'&&act&&!aiming?'flex':'none';$('bUse').classList.toggle('hot',act);
   const br=RU?RU.bar():copying?copy:WIDE?WG.bar:-1;$('bar').style.display=br>=0&&state==='play'?'block':'none';$('barI').style.width=br*100+'%';
@@ -804,7 +805,7 @@ if(LV.play){RU=LV.play({wing:()=>WG,THREE,scene,room,show:(k,shots,o)=>cine.play
   sparks:(x,y,z,n)=>{for(let i=0;i<n;i++)emit(i%2?'spark':'elec',x,y,z,(Math.random()-.5)*9,1+Math.random()*6,(Math.random()-.5)*9,.7,.09,10);},
   fx:o=>{shake=Math.max(shake,o.shake||0);kick=Math.max(kick,o.kick||0);if(o.stop)stopT=o.stop;if(o.slow)slowT=o.slow;if(o.stop)Object.assign(shock,{x:o.x,y:o.y,z:o.z,t:0,flash:.08});}});
   if(big)big.cone.visible=false;}
-if(WIDE)WG=WM.makeWings({room,song:songOn,songT:()=>songT,locks:open_,lift:()=>lift,scene,solids,fox,bears,pop,gone,release,emit,sfx,toast,hurt:hurtFox,camera,board,cine,sign,wallM,crateM,crateTop,lights:[pL1,pL2],table:TABLE,resolid:()=>{walkN=-1;},power:()=>power,plans:()=>plans,rifle:()=>hasRifle,away:()=>away||cine.on,rules:()=>RU,leave:()=>{away=true;},
+if(WIDE)WG=WM.makeWings({room,song:songOn,songT:()=>songT,locks:open_,lift:()=>lift,scene,solids,fox,bears,pop,gone,release,emit,sfx,toast,hurt:hurtFox,camera,board,cine,chat,sign,wallM,crateM,crateTop,lights:[pL1,pL2],table:TABLE,resolid:()=>{walkN=-1;},power:()=>power,plans:()=>plans,rifle:()=>hasRifle,away:()=>away||cine.on,rules:()=>RU,leave:()=>{away=true;},
   home:()=>[pL1,pL2].forEach((l,i)=>{const[c,x,y,z]=LV.LIGHTS[i];l.color.setHex(c);l.position.set(x,y,z);}),fx:o=>{shake=Math.max(shake,o.shake||0);}});
 let last=performance.now(),clock=0;
 let fpsN=0;

@@ -172,8 +172,6 @@ for(const s of[-1,1]){const q=mesh(new THREE.PlaneGeometry(1.9,.515),new THREE.M
 export function play(a){
   const{fox,bears,solids,sfx,lullaby,toast,chat,say,setObj,win,doze:el,armL,armR,room,LINES,THREE,sph,mesh,mat,noRoom}=a,who=room.who;
   Object.assign(LINES,{walk:['Five more minutes.','Where are my shoes?'],pass:['Good. Keep walking.','Sleep well.','This one is doing it right.'],bump:['Mmf.','Sorry, Mom.']});
-  // guards' earmuffs, borrowed
-  {const y=mat(0xffb020);for(const s of[-1,1])sph(.07,.13,.13,y,s*.29,.05,0,fox.head);mesh(new THREE.TorusGeometry(.3,.026,6,16,N),mat(0x20242e),0,.07,0,fox.head);}
   LINES.door=['It\u2019s stuck.','Hello?','Mmf.','Who locked this?'];
   const WG=room.west;
   LINES.drone=['Are you awake?','Please close your eyes.','It is past curfew.'];

@@ -177,7 +177,7 @@ Finishing the door shows **Level Complete** (route used, time, grenades thrown, 
 
 ## Chapter 2: The Back Office (built Dec 23)
 
-**Made bigger Dec 25 (`wings.js`).** Order: service corridor, office, packing floor, loading bay. Every stretch is a checkpoint; every hazard costs one health.
+**Made bigger Dec 25 (`wings.js`).** Order: service corridor, office, packing floor, freight elevator. Every stretch is a checkpoint; every hazard costs one health.
 1. Low laser (jump), four tall beams that blink (wait), two scanners that roll along the floor (jump), two fans that blow him back (shelter behind the two crates, move in the calm).
 2. The rifle on its own, with two door guards to try it on. One chip takes both and opens the door. Out of chips with the door still shut: the case has one more. A grenade works too.
 3. Office: the map table is caged. Two switches (behind the server racks, up on the gallery), each held 1.6 s. The office bears do not move until the door opens.
@@ -210,7 +210,7 @@ Where Fuzz Tech Industries does its planning. Four bears, one of them the captai
 
 **Stars:** got the plans, popped the whole squad, no damage.
 
-**Story:** the wall map says OPERATION BEDTIME, one bear in every home, three days. A staff photo of a gray fox is marked REMOVED. Volt reads the plans out at the end, which sets up Chapter 3.
+**Story:** see "The new story, Chapter 2" below. A staff photo of a gray fox is marked REMOVED.
 
 ## Chapter 3: The Showroom (built Dec 23)
 
@@ -520,7 +520,7 @@ Checkpoints are silent: the word on screen is enough (owner, Dec 26). A lock ope
 - There is one car model on the page; it moves between the building and the road (`carTo`), because the loader hands out the same one twice.
 
 ## The new story, Chapter 1 (Dec 27, owner's direction)
-The story is being rewritten chapter by chapter. **Chapter 1 has the new one; Chapters 2 to 6 still tell the old one.** Where this and older notes disagree, this wins.
+The story is being rewritten chapter by chapter. **Chapters 1 and 2 have the new one; Chapters 3 to 6 still tell the old one.** Where this and older notes disagree, this wins.
 - **Fox is a retired spy who has never once left quietly.** His old job let him go for making too much noise. He is a good man from the first minute: nobody hired him, he is here for his neighbours. Not in it for money, and not about being an electrician. The Steel Fox car stays as his cover, an Easter egg nobody explains.
 - **Volt** was let go for raising her voice. She wrote the signal and has not said so: "How do you know all this?" gets a pause and a dodge.
 - **The loud neighbour** next door plays the drums. (Ryker, when we meet him.)
@@ -536,3 +536,20 @@ The story is being rewritten chapter by chapter. **Chapter 1 has the new one; Ch
 - The smear under a lamp is placed where a flat wet road would really show it (the mirror point), and stretched towards the camera. Keep them faint: they are not signals.
 - Indoors (Chapters 2 to 4) a light nearly overhead now throws real shadows. Anything long or up by the ceiling is left out (`high()`), or it paints black bars on the floor that look like something to avoid.
 - Slow phones drop the shadows first, by themselves.
+
+## The earmuffs (Dec 27, owner's idea) (`earmuffs.js`, `opening.js`)
+Why isn't Fox asleep, with bears everywhere? He wears the staff's yellow earmuffs.
+- He parks right under the tower, nods off and lands on the horn. A paw comes in at the window with a pair of earmuffs. He puts them on, the red rings slide off him, and Volt is on them: they are a staff headset. That is how she reaches him from then on.
+- **The rule:** the signal is radio, not sound, so ordinary headphones would do nothing. With the earmuffs on, small bears are no danger to him; the big ones still grab. Before the alley (Quiet Night) he has none, and dozes off. Right beside a transmitter they are not enough.
+- He wears them in every chapter after that. Volt and the loud neighbour are drawn elsewhere and have their own.
+- **The bear he burned gave them to him.** The bear wears them from the hall to the alley, and has bare ears once he is in the car. The fire melted his antenna (`things.js`): he is the one bear nobody controls. It is there to be seen. Nobody ever says it, and Fox never finds out here.
+- Volt speaks in the car without saying who she is. At the end of Chapter 1 he asks.
+
+## The new story, Chapter 2 (Dec 27)
+Fox breaks in to find the off switch, and finds out how the bears chose their first homes.
+- **The map table** shows the control room at the top of the tower, then a sheet of paper: the noise complaints from his own street. They started with the loud ones. `FOUND` in `level2.js`; the sheet is `#list` in `style.css`. The rows are read, never spoken.
+- **"Leave quietly." "I'm on the list, Volt."** Then the alarm goes and they all get up.
+- **The board over the line** says whose bears are being packed: his street, every other street, everywhere.
+- **The freight elevator** replaces the loading bay and the street behind it. He presses the top button and it stops at 2, at the showroom. That is why Chapter 3 is where it is. The chapter ends in the elevator; there is no call.
+- Gone: the three-day deadline, Operation Bedtime, the unpaid job. Running joke: Volt "used to work here", and goes quiet when he asks who built something.
+- No line is recorded yet.

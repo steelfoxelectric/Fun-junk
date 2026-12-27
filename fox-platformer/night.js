@@ -11,6 +11,7 @@ import {makeFlat,STREET,END,CARP,HALL,FIRE,BED,STAND} from './flat.js';
 import {makeDrive,LONG} from './drive.js';
 import {makeNightFx} from './nightfx.js';
 import {makeDriver} from './things.js';
+import {earmuffs} from './earmuffs.js';
 import {softShadow} from './soft.js';
 import {canSkip,noSkip} from './skip.js';
 import {sfx,mood,hush,theme,drums,wind,car as motor,isMuted,setMuted,musicOff,setMusicOff,setPlaying} from './sound.js';
@@ -28,7 +29,7 @@ const vis=makeGlow(renderer,scene,camera);
 const parts={};for(const k of['body','head','armL','armR','legL','legR','tail'])parts[k]=new THREE.Group();const limbs=()=>Object.fromEntries(['head','armL','armR','legL','legR'].map(k=>[k,new THREE.Group()]));
 const foxG=new THREE.Group();scene.add(foxG);const M=initMotion({foxG,fox:parts,gg:new THREE.Group(),bear:limbs()});let hero=null;
 const shade=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.15).rotateX(-E),softShadow());scene.add(shade);
-const burnt=new THREE.Group();scene.add(burnt);burnt.visible=false;const smoke=K.smoke(scene);let ash=null;
+const burnt=new THREE.Group();scene.add(burnt);burnt.visible=false;const smoke=K.smoke(scene);let ash=null;const ears=earmuffs(); // he picked them up in the hall, where the night staff wear them. In the alley he gives them to Fox
 const tails=[],ride=new THREE.Group();R.g.add(ride);let roadCar=null;const carShade=ride.add(new THREE.Mesh(new THREE.PlaneGeometry(6.4,3.2).rotateX(-E),softShadow())).children.at(-1),beam=K.pool(0xffe0b0,13,5.4,8.4,.07,0,ride,.42);
 const pillow=new THREE.Group();scene.add(pillow);{const q=new THREE.SphereGeometry(1,24,16),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=Math.pow(Math.abs(x),.6)*Math.sign(x),g=Math.pow(Math.abs(z),.6)*Math.sign(z);p.setXYZ(i,f*.44,y*.15,g*.33);}q.computeVertexNormals();mesh(q,K.std(0xd9dfec),0,0,0,pillow);}
 const thrown=new THREE.Group();scene.add(thrown);thrown.visible=false;
@@ -39,7 +40,7 @@ const tag=new THREE.Group();{const t=K.tex(384,232,(x,w,h)=>{x.fillStyle='#e9dfc
 for(const s of[-1,1]){flare(0xffe8c0,1,2.5,.82,s*.66,ride,.8);tails.push(flare(0xff2030,.6,-2.6,.95,s*.78,ride,.5));}
 carShade.position.y=.03;carShade.renderOrder=1;FX.beams(ride);const tail=s=>()=>{V.set(-2.6,.95,s*.78).applyAxisAngle(T3.set(0,1,0),-R.C.h);return[R.C.x+V.x,.95,R.C.z+V.z];};for(const s of[-1,1])FX.shine(R.g,tail(s),0xff2a30,.55,.6);
 const ready=Promise.all([F.ready,R.ready,makeActor('fox',{renderer,rim:{value:.65},parts,M,head:1.14}).then(a=>{hero=a;foxG.add(a.root);a.skin.frustumCulled=false;a.mat.envMapIntensity=.6;}),
-  makeDriver(renderer,false,K.soft).then(b=>{ash=b;burnt.add(b);for(const m of b.userData.mats)m.envMapIntensity=.7;})]).then(()=>{F.gift.g.add(tag);tag.position.set(.05,.62,.8);tag.rotation.set(-.16,-.05,.07);FX.shadows(F.g);FX.shadows(foxG);FX.shadows(burnt);FX.shadows(pillow);sharpen();}).catch(e=>console.warn('night models:',e));
+  makeDriver(renderer,false,K.soft).then(b=>{ash=b;burnt.add(b);ears.rotation.y=E;ears.position.set(-.13,.19,0);ears.scale.setScalar(.92);burnt.add(ears);for(const m of b.userData.mats)m.envMapIntensity=.7;})]).then(()=>{F.gift.g.add(tag);tag.position.set(.05,.62,.8);tag.rotation.set(-.16,-.05,.07);FX.shadows(F.g);FX.shadows(foxG);FX.shadows(burnt);FX.shadows(pillow);sharpen();}).catch(e=>console.warn('night models:',e));
 
 /* ---------- state ---------- */
 const S={mode:'title',paused:true,step:0,cp:0,t:0,dz:0,zz:0,fall:0,bed:true,on:'flat',hp:3,max:3,inv:0,shake:0,hits:0,naps:0,far:0};
@@ -99,7 +100,7 @@ const after=()=>{S.mode='walk';eye.reset();arm=1;gy=fox.y;aim.set(fox.x,fox.y,fo
 // [when, x, y, z, facing, which way he ducks (x, z)]
 const SPOTS=[[()=>S.step===2,8.95,1.0,1.6,-.6,0,.9],[()=>S.step===3&&fox.x<22,1.75,0,-6.9,E,0,-1.6],[()=>S.step===3&&fox.x>27&&fox.x<34,17.1,0,-7.6,E,.9,.6],[()=>S.step===4&&fox.y<-3.5,45.3,0,-7.1,2.4,-1.4,0],[()=>S.step===5,45.9,STREET+.06,-14.4,2.6,-1.3,0]];
 let shy=null;const gone=new Set(),V=new THREE.Vector3(),V2=new THREE.Vector3(),Q=new THREE.Quaternion();
-function follow(dt){if(!ash)return;let i=SPOTS.findIndex((s,i)=>!gone.has(i)&&s[0]());if(shy&&shy.i!==i&&!shy.out)shy=null;if(!shy&&i>=0)shy={i,seen:0,out:0};if(!shy){burnt.visible=false;return;}const[,x,y,z,r,a,b]=SPOTS[shy.i],k=ease(shy.out/.45);burnt.visible=true;burnt.position.set(x+a*k,y+.51,z+b*k);burnt.rotation.set(0,r-E,0);burnt.scale.setScalar(.8);V.set(x,y+.6,z);const d=V.distanceTo(camera.position),dir=V2.copy(V).sub(camera.position).normalize(),c=dir.dot(camera.getWorldDirection(T3));if(!shy.out&&c>.9&&d<24)shy.seen+=dt;if((shy.seen>.75||Math.hypot(fox.x-x,fox.z-z)<4&&Math.abs(fox.y-y)<2)&&!shy.out)shy.out=.001;smoke.from(dt,burnt.position.x,y+1.05,burnt.position.z);if(shy.out&&(shy.out+=dt)>.5){gone.add(shy.i);shy=null;burnt.visible=false;}}
+function follow(dt){if(!ash)return;ears.visible=S.step>2;let i=SPOTS.findIndex((s,i)=>!gone.has(i)&&s[0]());if(shy&&shy.i!==i&&!shy.out)shy=null;if(!shy&&i>=0)shy={i,seen:0,out:0};if(!shy){burnt.visible=false;return;}const[,x,y,z,r,a,b]=SPOTS[shy.i],k=ease(shy.out/.45);burnt.visible=true;burnt.position.set(x+a*k,y+.51,z+b*k);burnt.rotation.set(0,r-E,0);burnt.scale.setScalar(.8);V.set(x,y+.6,z);const d=V.distanceTo(camera.position),dir=V2.copy(V).sub(camera.position).normalize(),c=dir.dot(camera.getWorldDirection(T3));if(!shy.out&&c>.9&&d<24)shy.seen+=dt;if((shy.seen>.75||Math.hypot(fox.x-x,fox.z-z)<4&&Math.abs(fox.y-y)<2)&&!shy.out)shy.out=.001;smoke.from(dt,burnt.position.x,y+1.05,burnt.position.z);if(shy.out&&(shy.out+=dt)>.5){gone.add(shy.i);shy=null;burnt.visible=false;}}
 const T3=new THREE.Vector3();
 
 /* ---------- driving ---------- */
