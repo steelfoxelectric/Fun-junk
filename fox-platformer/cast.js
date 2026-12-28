@@ -106,9 +106,9 @@ export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.8
     if(tail){const t=P.tail.rotation,v=B.tail.value;b.tail1.quaternion.setFromEuler(e1.set(t.x*.8-v.x*.25+.25,t.y+v.y*.3,0)).multiply(tail.r);for(const k of['tail2','tail3'])b[k].quaternion.copy(q1.copy(tail.r).invert()).multiply(q2.setFromEuler(e1.set(-v.x*.4+.16,v.y*.42,0))).multiply(tail.r);}
     if(!pre&&M.ear>.02&&name==='fox'){const e=Math.min(1,M.ear);root.updateMatrixWorld(true);root.worldToLocal(b.handR.getWorldPosition(earT));earT.lerp(earP,e);earT.z+=.16*Math.sin(Math.PI*e);reach('R',earT,Math.min(1,e*5));}}
   // put a hand on something (a point in the actor's own space): turn the shoulder, bend the elbow out to the side
-  function reach(s,p,k){const A=b['arm'+s],F=b['fore'+s],a=len['a'+s],f=len['f'+s];root.updateMatrixWorld(true);A.getWorldPosition(v1);v2.copy(p);root.localToWorld(v2);b.chest.worldToLocal(v1);b.chest.worldToLocal(v2);v2.sub(v1);
+  function reach(s,p,k,pole){const A=b['arm'+s],F=b['fore'+s],a=len['a'+s],f=len['f'+s];root.updateMatrixWorld(true);A.getWorldPosition(v1);v2.copy(p);root.localToWorld(v2);b.chest.worldToLocal(v1);b.chest.worldToLocal(v2);v2.sub(v1);
     const d=Math.min(v2.length(),(a+f)*.995);v2.normalize();const ca=(a*a+d*d-f*f)/(2*a*d),sa=Math.sqrt(Math.max(0,1-ca*ca));
-    v3.set(s==='L'?-.75:.75,-1,-.1).addScaledVector(v2,-v3.dot(v2)).normalize();v4.copy(v2).multiplyScalar(ca).addScaledVector(v3,sa); // upper arm direction
+    (pole?v3.set(...pole):v3.set(s==='L'?-.75:.75,-1,-.1)).addScaledVector(v2,-v3.dot(v2)).normalize();v4.copy(v2).multiplyScalar(ca).addScaledVector(v3,sa); // upper arm direction
     const u=v1.copy(at['fore'+s]).sub(at['arm'+s]).normalize();q1.setFromUnitVectors(u,v4);A.quaternion.slerp(q1,k);
     v3.copy(v2).multiplyScalar(d).addScaledVector(v4,-a).normalize().applyQuaternion(q2.copy(q1).invert());u.copy(at['hand'+s]).sub(at['fore'+s]).normalize();F.quaternion.slerp(q2.setFromUnitVectors(u,v3),k);}
 

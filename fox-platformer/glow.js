@@ -13,10 +13,10 @@ export function makeGlow(renderer,scene,camera){
       c+=texture2D(a,vUv).rgb*.55+texture2D(b,vUv).rgb*.75;c*=1.-r*.75;c=aces(c*1.25);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.1);
       c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(sin(dot(gl_FragCoord.xy+fract(uT)*61.,vec2(12.99,78.23)))*43758.5)-.5)*.022;gl_FragColor=vec4(c,1.);}`);
   const draw=(m,t)=>{Q.material=m;renderer.setRenderTarget(t);renderer.render(S,C);},base=renderer.getPixelRatio(),sz=new THREE.Vector2();
-  let level=Math.min(3,Math.max(0,+(new URLSearchParams(location.search).get('q')||0))),w=0,h=0,slow=0,n=0,last=0;
+  let level=Math.min(3,Math.max(0,+(new URLSearchParams(location.search).get('q')||0))),w=0,h=0,slow=12,n=0,last=0;
   const apply=()=>{renderer.setPixelRatio(Math.min(base,[2,1.5,1.2,1][level]));renderer.setSize(innerWidth,innerHeight,false);if(level>=2&&main.samples){main.dispose();main=RT(0,true);}w=0;};if(level)apply();
   const blur=(a,b)=>{blurM.uniforms.t.value=a.texture;blurM.uniforms.d.value.set(1/a.width,0);draw(blurM,b);blurM.uniforms.t.value=b.texture;blurM.uniforms.d.value.set(0,1/a.height);draw(blurM,a);};
-  return{get level(){return level;},render(){const now=performance.now(),el=now-last;last=now;n++;if(n>90&&el<250){slow=el>24?slow+1:Math.max(0,slow-.5);if(slow>70&&level<3){level++;slow=0;n=0;apply();}}
+  return{get level(){return level;},render(){const now=performance.now(),el=now-last;last=now;n++;if(n>90&&el<250){slow+=(Math.min(el,50)-slow)*.03;if(slow>19.5&&level<3){level++;slow=12;n=20;apply();}}
     renderer.getDrawingBufferSize(sz);if(sz.x!==w||sz.y!==h){w=sz.x;h=sz.y;main.setSize(w,h);const s=(t,k)=>t.setSize(Math.max(2,w/k|0),Math.max(2,h/k|0));s(b1,4);s(b2,4);s(c1,12);s(c2,12);}
     renderer.setRenderTarget(main);renderer.render(scene,camera);bright.uniforms.t.value=main.texture;bright.uniforms.px.value.set(1/w,1/h);draw(bright,b1);blur(b1,b2);blurM.uniforms.t.value=b1.texture;blurM.uniforms.d.value.set(1/w,1/h);draw(blurM,c1);blur(c1,c2);blur(c1,c2);
     out.uniforms.uT.value=now/1000%3600;out.uniforms.t.value=main.texture;draw(out,null);}};}
