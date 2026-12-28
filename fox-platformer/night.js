@@ -14,7 +14,7 @@ import {makeDriver} from './things.js';
 import {earmuffs,headRings} from './earmuffs.js';
 import {softShadow} from './soft.js';
 import {canSkip,noSkip} from './skip.js';
-import {sfx,mood,hush,theme,drums,wind,car as motor,isMuted,setMuted,musicOff,setMusicOff,setPlaying} from './sound.js';
+import {sfx,mood,hush,theme,drums,drumHit,wind,car as motor,isMuted,setMuted,musicOff,setMusicOff,setPlaying} from './sound.js';
 import {titleMenu,pauseMenu,againMenu,arrive,onward} from './menu.js';
 import {D,pips} from './hard.js';
 const $=i=>document.getElementById(i),NOCUT=/[?&]nocut\b/.test(location.search),turnTo=(a,b)=>{let d=(b-a)%(2*N);if(d>N)d-=2*N;if(d<-N)d+=2*N;return d;};
@@ -137,13 +137,21 @@ const reachTo=(side,p,k,pole)=>{if(k<.01||!hero)return;foxG.updateMatrixWorld(tr
 // sitting up in bed. k: 0 flat on his back, 1 upright; he turns about his hips and his legs stay under the blanket
 function sit(k,turn,nod=0){rest();S.bed=true;const a=E*k;foxG.quaternion.copy(lieQ).multiply(SQ.setFromAxisAngle(T3.set(1,0,0),a));V.set(0,.46,0).applyQuaternion(foxG.quaternion);foxG.position.set(BED.x+.76-V.x,.78+.06*k-V.y,BED.z);for(const s of['L','R']){const m=s==='L'?-1:1;parts['leg'+s].rotation.set(-.03-a*.98,0,m*.05);parts['arm'+s].rotation.set(mix(-.2,.35,k),0,m*mix(.2,.3,k));M.bend['arm'+s].value.x=mix(-.3,-.35,k);}parts.head.rotation.set(.12*(1-k)+nod,turn,0);parts.body.rotation.y=turn*.3;parts.tail.rotation.set(-.5,0,0);if(hero){hero.update();hero.root.updateMatrixWorld(true);hero.bones.hips.getWorldPosition(V);foxG.position.x+=BED.x+.5-V.x;foxG.position.y+=.8-V.y;}}
 const SQ=new THREE.Quaternion();let talk=0;
-const beatAt=t=>{const q=(t/.448)%1;return Math.exp(-q*7);};
+const beatAt=t=>{const h=drumHit();if(h>=0)return h;const q=(t/.448)%1;return Math.exp(-q*7);}; // the drum you hear; with the sound off, a steady beat
 const wind_=t=>{tired=cl((t-3.5)/6)**1.25;drumK=t<9.8?1-.5*tired:0;}; // the drummer next door runs down
+// the scene before anybody is awake: Fox under his pillow, the bear just a toy
+let reach=1e4,air=1;const quiet_=t=>{air=0;lie(0,0,beatAt(t));clockG.position.y=.87+.012*beatAt(t);F.gift.look(0,.1);F.gift.eyes(0);F.gift.mast(0);F.gift.droop(0);F.spread(0);on_=0;};
 const BX=STAND.x+.02,BZ=STAND.z;let tired=0,drumK=0;
 const OPEN=[
-  {s:4.2,p:[1.95,1.3,BZ+1.15],l:[.7,1.13,BZ-.1],q:[2.0,1.45,BZ+1.7],m:[.7,1.05,BZ-.1],p2:[1.72,1.27,BZ+.98],l2:[.68,1.15,BZ-.08],q2:[1.8,1.4,BZ+1.5],m2:[.68,1.08,BZ-.1],f(t){drumK=1;tired=0;lie(0,0,beatAt(t));clockG.position.y=.87+.012*beatAt(t);F.gift.look(0,.1);F.gift.eyes(0);F.gift.mast(0);F.gift.droop(0);F.spread(0);on_=0;}},
-  {s:3.6,p:[2.5,2.05,-3.05],l:[.95,.82,-4.75],q:[2.3,2.7,-2.6],m:[.95,.8,-4.75],p2:[2.3,1.95,-3.2],l2:[.9,.84,-4.75],q2:[2.15,2.55,-2.75],m2:[.9,.82,-4.75],f(t){drumK=1;lie(0,Math.sin(t*2.2)*.12,beatAt(t));},say:[[.7,'FOX','Every night.']]},
-  {s:6.6,p:[1.75,1.3,BZ+1.1],l:[BX,1.27,BZ],q:[1.72,1.3,BZ+1.25],m:[BX,1.25,BZ],p2:[1.5,1.34,BZ+.84],l2:[BX,1.34,BZ],q2:[1.5,1.34,BZ+.98],m2:[BX,1.33,BZ],f(t){lie(0,0,0);const on=ease((t-2.9)/.5);F.gift.mast(ease((t-.7)/.5));F.gift.take(t,ease((t-1.3)/.3)*(1-ease((t-3)/.4)));on_=on;F.gift.eyes(on*(.8+.2*Math.sin(t*4)));F.gift.look(0,.1-.1*on);redOn=on;wind_(t);if(t>.75&&!this.a){this.a=1;sfx('tick',.8);}if(t>2.9&&!this.b){this.b=1;sfx('radioOff',.8);}},do(){this.a=this.b=0;}},
+  // the whole room. The far wall is Ryker's, and everything on it jumps
+  {s:5.4,ez:1,p:[2.2,2.35,-.34],l:[3.15,.75,-4.4],q:[2.2,2.35,-.34],m:[1.6,.75,-4.7],p2:[2.4,2.25,-.5],l2:[5.4,1.05,-3.0],q2:[2.4,2.2,-.5],m2:[7.4,1.05,-2.9],f(t){drumK=.85;tired=reach=0;quiet_(t);}},
+  {s:3,p:[4.9,1.62,-2.5],l:[7.8,1.5,-1.75],q:[4.4,1.65,-2.3],m:[7.8,1.5,-1.85],p2:[5.6,1.58,-2.35],l2:[7.8,1.5,-1.75],q2:[5.1,1.6,-2.2],m2:[7.8,1.5,-1.85],f(t){drumK=1;quiet_(t);const h=beatAt(t);if(h>.7&&t-this.d>.3){this.d=t;for(let i=0;i<4;i++)FX.burst(7.45,2.7,-2.7+Math.random()*2.3,2,.35,0x8088a8);sfx('rattle',.25);}},do(){this.d=-1;}},
+  {s:3.6,p:[2.5,2.05,-3.05],l:[.95,.82,-4.75],q:[2.3,2.7,-2.6],m:[.95,.8,-4.75],p2:[2.3,1.95,-3.2],l2:[.9,.84,-4.75],q2:[2.15,2.55,-2.75],m2:[.9,.82,-4.75],f(t){drumK=.9;lie(0,Math.sin(t*2.2)*.12,beatAt(t));},say:[[.7,'FOX','Every night, Ryker.']]},
+  // Fuzz Tech Tower, on the hour: the first wave of the night
+  {s:3.6,p:[60,14,-6],l:[300,84,-96],q:[60,14,-6],m:[300,80,-96],p2:[66,16,-8.5],l2:[300,96,-96],q2:[66,16,-8.5],m2:[300,92,-96],f(t){drumK=.35;quiet_(t);air=ease((t-.7)/.5);reach=cl((t-.8)/2.6)*190;if(t>.75&&!this.a){this.a=1;sfx('radioOff',.8);}},do(){this.a=0;}},
+  // it goes down the street, and in window after window an antenna comes up
+  {s:3.8,p:[58.4,-1.6,-17.5],l:[66.4,-.6,-30],q:[57.4,-1.6,-17],m:[66,-.4,-30.5],p2:[59,-1.2,-19],l2:[66.4,-.2,-31],q2:[58,-1.2,-18.6],m2:[66,0,-31.5],f(t){drumK=.35;quiet_(t);air=1;reach=222+46*cl((t-.3)/3);}},
+  {s:6.6,p:[1.75,1.3,BZ+1.1],l:[BX,1.27,BZ],q:[1.72,1.3,BZ+1.25],m:[BX,1.25,BZ],p2:[1.5,1.34,BZ+.84],l2:[BX,1.34,BZ],q2:[1.5,1.34,BZ+.98],m2:[BX,1.33,BZ],f(t){air=1;reach=1e4;lie(0,0,0);const on=ease((t-2.9)/.5);F.gift.mast(ease((t-.7)/.5));F.gift.take(t,ease((t-1.3)/.3)*(1-ease((t-3)/.4)));on_=on;F.gift.eyes(on*(.8+.2*Math.sin(t*4)));F.gift.look(0,.1-.1*on);redOn=on;wind_(t);if(t>.75&&!this.a){this.a=1;sfx('tick',.8);}if(t>2.9&&!this.b){this.b=1;sfx('radioOff',.8);}},do(){this.a=this.b=0;}},
   // the hum gets as far as his earmuffs and slides off them. The drums run down and stop
   {s:5,p:[1.75,1.62,-3.62],l:[.62,.98,-4.72],q:[1.8,2.0,-3.4],m:[.68,.95,-4.72],p2:[1.62,1.55,-3.74],l2:[.6,.99,-4.72],q2:[1.68,1.9,-3.52],m2:[.66,.96,-4.72],f(t){wind_(t+6.6);lie(0,.1*Math.sin(t*1.7)*(1-ease((t-2.9)/.4)),drumK?beatAt(t)*(1-.6*tired):0);redOn=.8;F.gift.eyes(.9);hum(t+1.5,.9,true);}},
   // pillow off, one side lifted to listen. That lets the hum in, and his eyes go. It slips back on, and he is wide awake
@@ -220,6 +228,7 @@ function film(dt){const up=innerWidth<innerHeight;let fov=up?64:52;
 /* ---------- each frame ---------- */
 const lamp=(l,x,y,z,c,i)=>{l.position.set(x,y,z);l.color.setHex(c);l.intensity=i;};
 function draw(dt){K.U.uT.value=clock;smoke.update(dt);M.hold=!!cut;if(hero&&hero.lid)hero.lid.close(cut?cl(lids*1.25):cl(S.zz?1:S.dz*S.dz*.7));
+  {const o=cut&&cut.list===OPEN&&cut.i>=0;K.U.uReach.value=o?reach:1e4;F.air=o?air:1;const k=o&&drumK>0?1-.7*tired:0;if(k||S.shook)F.knock(clock,k?beatAt(cut.t):0,k);S.shook=k>0;}
   if(S.on==='flat'){F.update(dt,clock,fox);if(F.ryker){}if(S.mode==='title')F.gift.look(0,.1);if(!cut)on_=0;F.gift.send(clock,on_,1.5);F.ryb.send(clock,cut&&cut.list===RYKER?.9:fox.x>8.3&&fox.z<.2&&fox.z>-6?.45:0,cut&&cut.list===RYKER?1.6:.5);
     if(!cut&&S.mode!=='title'){if(S.zz){const k=ease(S.zz/.8);M.foxPose(dt,fox,RUN);parts.head.rotation.x+=.6*k;parts.body.rotation.x+=.35*k;foxG.position.y-=.12*k;}else M.foxPose(dt,fox,RUN);if(S.dz>.05)parts.head.rotation.x+=.45*S.dz;if(hero)hero.update();}
     if(!cut&&S.mode==='walk')follow(dt);
@@ -247,7 +256,7 @@ function draw(dt){K.U.uT.value=clock;smoke.update(dt);M.hold=!!cut;if(hero&&hero
   F.blanket.scale.y=1+.022*Math.sin(clock*1.9);
   FX.rain.visible=S.on==='road'||fox.z>-6||fox.x>END-1.5||!!cut;FX.update(dt,clock,camera.position,S.on==='flat'?1:0,vis.level);
   const L=S.zz?mix(.32,.56,ease(S.zz/.7)):Math.max(lids*.5,S.dz*S.dz*.3),el=$('doze').style;el.setProperty('--d',Math.max(lids,S.dz).toFixed(3));el.setProperty('--l',L.toFixed(3));
-  if(drumK>0)drums(drumK*(cut&&cut.i>1?1:.9),tired);mood(true,S.mode==='walk'&&S.step===3?.25+.5*S.dz:0);if(S.mode==='walk')wind(fox.z>.1||fox.x>END?.14:0);
+  if(drumK>0)drums(drumK,tired);mood(true,S.mode==='walk'&&S.step===3?.25+.5*S.dz:0);if(S.mode==='walk')wind(fox.z>.1||fox.x>END?.14:0);
   if(toastT>0&&(toastT-=dt)<=0)$('toast').style.opacity=0;}
 const tip=()=>{const h=$('hint');let s='';if(S.mode==='walk'&&!S.moved)s='Push the stick to move';else if(S.mode==='walk'&&S.step===1&&!S.hopped)s='Tap JUMP to get across';else if(S.mode==='drive'&&S.hintT>0)s='Steer with the stick. Pull it back to slow down';if(s){h.textContent=s;h.style.opacity=1;}else h.style.opacity=0;};
 function update(dt){if(S.mode==='walk'){if(Math.hypot(fox.vx,fox.vz)>1)S.mv=(S.mv||0)+dt;if(S.mv>.8)S.moved=true;if(!fox.grounded&&fox.vy>2)S.hopped=true;walk(dt);}else if(S.mode==='drive')driving(dt);tip();}

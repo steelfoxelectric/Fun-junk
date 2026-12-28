@@ -89,6 +89,6 @@ export function makeFlat(renderer,scene,K,X){
   function sees(b,f){const dx=f.x-b.x,dz=f.z-b.z,d=Math.hypot(dx,dz);if(d>CONE.L||f.y>1||f.z>HALL.z1+.1)return false;let a=Math.atan2(dx,dz)-b.yaw;a=((a+N)%(2*N)+2*N)%(2*N)-N;if(Math.abs(a)>CONE.half)return false;for(const s of solids)if(s.hide)for(let i=1;i<14;i++){const x=b.x+dx*i/14,z=b.z+dz*i/14;if(x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1)return false;}return true;}
   function update(dt,t,f,lit_=1){inA.visible=f.x<17&&f.y>-3;inB.visible=f.x<30&&f.y>-3;inC.visible=f.x>8.3&&f.y>-9;inD.visible=f.x>16; // rooms he has left behind cost nothing
     if(inA.visible)room.update(t,lit_);
-    const p=K.pulse(t,300);tower.userData.tip.scale.setScalar(7+15*p);tower.userData.air.set(t,1);
+    const p=K.pulse(t,300);tower.userData.tip.scale.setScalar(7+15*p);tower.userData.air.set(t,this.air??1);
     for(const b of bears){const a=turn(t+b.o)*1.3*(b.z<-8?1:-1);b.yaw=b.ry+a;b.c.rotation.y=b.yaw;if(b.s){b.s.look(a*.92,.06);b.s.eyes(.75+.25*Math.sin(t*3));b.s.send(t+b.o,.55,.42);}}if(bears.own){bears.own.look(.5*Math.sin(t*.4));bears.own.eyes(.4);bears.own.send(t,.4,.4);}ryb.eyes(.3+.6*p);}
-  return{g,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,blanket:g.getObjectByName('blanket')};}
+  return{g,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,knock:room.knock,blanket:g.getObjectByName('blanket')};}

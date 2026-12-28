@@ -18,10 +18,10 @@ export function makeNightKit(renderer,scene){
   let seed=41;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 
   /* ---- walls full of windows. U.uTow: where the tower's light is; the pulse runs out from it ---- */
-  const U={uT:{value:0},uTow:{value:new THREE.Vector3(0,100,0)},uFog:{value:new THREE.Vector2(40,190)},uFc:{value:new THREE.Color(0x0b0d22)},uOn:{value:1}};
+  const U={uT:{value:0},uTow:{value:new THREE.Vector3(0,100,0)},uFog:{value:new THREE.Vector2(40,190)},uFc:{value:new THREE.Color(0x0b0d22)},uOn:{value:1},uReach:{value:1e4}}; // uReach: how far from the tower the first wave has got. Bears beyond it are still asleep, antennas down
   const facade=({cell=[2.6,3.4],along=null,base=0,bears=.5,ground=0,shops=0}={})=>new THREE.ShaderMaterial({uniforms:U,
     vertexShader:'varying vec3 vL,vN,vW;varying float vS,vH;void main(){mat4 im=instanceMatrix;vec3 sc=vec3(length(im[0].xyz),length(im[1].xyz),length(im[2].xyz));vL=position*sc;vN=normal;vH=sc.y;vS=fract(im[3].x*.37+im[3].z*.71);vec4 w=modelMatrix*im*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:`uniform float uT,uOn;uniform vec3 uTow,uFc;uniform vec2 uFog;varying vec3 vL,vN,vW;varying float vS,vH;
+    fragmentShader:`uniform float uT,uOn,uReach;uniform vec3 uTow,uFc;uniform vec2 uFog;varying vec3 vL,vN,vW;varying float vS,vH;
       float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);} float bx(float v,float a,float k){return 1.-smoothstep(a-k,a+k,abs(v));}
       void main(){vec2 S=vec2(${cell[0].toFixed(2)},${cell[1].toFixed(2)}),p=${along?`vec2(vW.${along},vW.y-(${(base).toFixed(2)}))`:'vec2(abs(vN.x)>.5?vL.z:vL.x,vL.y)'};float sd=${along?'.37':'vS'},side=step(abs(vN.y),.5);
         vec2 q=p/S+vec2(.5,0.),id=floor(q),f=fract(q);float r=h(id+floor(sd*90.)),far=distance(cameraPosition,vW),px=fwidth(q.x);
@@ -42,6 +42,7 @@ export function makeNightKit(renderer,scene){
         float b=step(r,${bears.toFixed(2)}),d=distance(vW,uTow),s=uT-d/62.,pu=s<0.?0.:exp(-mod(s,${EVERY})*2.3);pu=(.22+pu)*uOn;
         vec2 e=mix(w,wb,.55)+vec2(0.,.12);float head=step(length(e*vec2(1.,1.08)),.3)+step(length(vec2(abs(e.x)-.21,e.y-.23)),.11)+step(length((e+vec2(0.,.62))*vec2(1.,.9)),.36);g=mix(g,vec3(.008,.01,.02),b*min(1.,head));
         float ey=smoothstep(.066,.03,length(vec2(abs(e.x)-.115,e.y-.02))),gl=exp(-dot(e,e)*5.);float sm=smoothstep(.05,.2,px);
+        float rh=uReach-distance(vW.xz,uTow.xz),aw=smoothstep(0.,2.,rh),rise=smoothstep(1.,7.,rh),ax=e.x+.13;b*=aw;g+=b*(1.-sm)*(vec3(.30,.33,.4)*bx(ax,.017,aa.x)*step(.26,e.y)*step(e.y,.26+.36*rise)+vec3(3.4,.4,.3)*smoothstep(.07,.03,length(vec2(ax,e.y-.26-.36*rise))));
         g+=b*(vec3(4.2,.42,.3)*ey*(1.-sm)*(.3+pu)+vec3(.55,.05,.05)*gl*pu+vec3(1.3,.13,.1)*sm*pu*.8);
         // the glass: sash bars, and the sky in it when you look along the wall
         float bar=max(bx(wi.y-.12,.028,aa.y),bx(wi.x,.02,aa.x)*step(.12,wi.y));g=mix(g,vec3(.10,.105,.145),bar*(1.-sm));g+=vec3(.13,.09,.24)*(pow(1.-clamp(dot(V,n),0.,1.),3.)*.9+.10*smoothstep(.12,.0,abs(fract((wi.x+wi.y*.7)*.42+r)-.5)-.10));
@@ -51,7 +52,7 @@ export function makeNightKit(renderer,scene){
         ${shops?`{float W=5.2,sx=p.x/W+.5,si=floor(sx),fx=(fract(sx)-.5)*W,sr=h(vec2(si,floor(sd*53.+.5))),in_=step(up,3.45)*side;vec3 tint=sr<.3?vec3(.9,.42,.14):sr<.5?vec3(.12,.5,.85):sr<.66?vec3(.75,.14,.45):vec3(.16,.2,.3);float glass=step(abs(fx),2.1)*step(.55,up)*step(up,2.55);
           vec3 q2=vec3(.055,.06,.085)*br;float shut=step(.5,sr);vec3 dim=tint*(.10+.12*exp(-pow(fx*.8,2.))*(1.-up*.2))*(.6+.4*step(.06,abs(fract(fx/1.4)-.5)*2.-.0));vec3 slat=vec3(.10,.11,.15)*(.55+.45*smoothstep(.0,.5,fract(up*7.)));q2=mix(q2,mix(dim,slat,shut),glass);
           float fas=step(2.72,up)*step(up,3.3)*step(abs(fx),2.35);q2=mix(q2,tint*.22+vec3(.02),fas);q2+=tint*.9*step(abs(up-2.72),.035)*step(abs(fx),2.35)*(1.-shut*.8);
-          c=mix(c,q2,in_*(1.-smoothstep(120.,160.,far)));c*=1.-.35*step(abs(up-3.5),.07)*side;}`:''}c=mix(c,uFc,smoothstep(uFog.x,uFog.y,far)*.92);gl_FragColor=vec4(c,1.);}`});
+          c=mix(c,q2,in_*(1.-smoothstep(120.,160.,far)));c*=1.-.35*step(abs(up-3.5),.07)*side;}`:''}{float wv=uReach-distance(vW.xz,uTow.xz);c+=vec3(.10,.42,1.)*step(uReach,5e3)*exp(-wv*wv*(wv>0.?.05:.5))*(.14+.4*win);}c=mix(c,uFc,smoothstep(uFog.x,uFog.y,far)*.92);gl_FragColor=vec4(c,1.);}`});
   // boxes: [x, z, w, h, d, turn, foot]
   const block=(L,p,o)=>{const m=new THREE.Matrix4(),r=new THREE.Matrix4(),i=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),facade(o),L.length);L.forEach(([x,z,w,h,d,a=0,y=0],k)=>i.setMatrixAt(k,r.makeRotationY(a).scale(new THREE.Vector3(w,h,d)).setPosition(x,y,z)));i.frustumCulled=false;p.add(i);return i;};
   // flat pieces of one wall seen from outside only. L: [along, y, w, h]; ry: which way it faces
