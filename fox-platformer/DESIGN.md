@@ -537,13 +537,14 @@ The story is being rewritten chapter by chapter. **Chapters 1 and 2 have the new
 - Indoors (Chapters 2 to 4) a light nearly overhead now throws real shadows. Anything long or up by the ceiling is left out (`high()`), or it paints black bars on the floor that look like something to avoid.
 - Slow phones drop the shadows first, by themselves.
 
-## The earmuffs (Dec 27, owner's idea) (`earmuffs.js`, `opening.js`)
-Why isn't Fox asleep, with bears everywhere? He wears the staff's yellow earmuffs.
-- He parks right under the tower, nods off and lands on the horn. A paw comes in at the window with a pair of earmuffs. He puts them on, the red rings slide off him, and Volt is on them: they are a staff headset. That is how she reaches him from then on.
-- **The rule:** the signal is radio, not sound, so ordinary headphones would do nothing. With the earmuffs on, small bears are no danger to him; the big ones still grab. Before the alley (Quiet Night) he has none, and dozes off. Right beside a transmitter they are not enough.
-- He wears them in every chapter after that. Volt and the loud neighbour are drawn elsewhere and have their own.
-- **The bear he burned gave them to him.** The bear wears them from the hall to the alley, and has bare ears once he is in the car. The fire melted his antenna (`things.js`): he is the one bear nobody controls. It is there to be seen. Nobody ever says it, and Fox never finds out here.
-- Volt speaks in the car without saying who she is. At the end of Chapter 1 he asks.
+## The earmuffs (Dec 28, owner's idea) (`earmuffs.js`, `night.js`, `opening.js`)
+Why isn't Fox asleep, with bears everywhere? He already had earmuffs on, because of the drums next door.
+- **The rule:** the tower sends by radio and the bears play it as a hum, too low to notice. Anything louder drowns it out, and earmuffs keep it out. So the loud people are the first on Fuzz Tech's list, and being loud is how it can be beaten.
+- **In bed:** the red rings slide off them. He lifts one side to listen ("Finally, he stopped."), the hum gets in and his eyes close; it slips back on and he is wide awake. Then he looks at the bear with its antenna up: "What in the world?" and it goes in the fire.
+- They are enough through a wall or across a street. Standing in a bear's red light, they are not.
+- He wears them from the first shot to the last chapter. In the car under the tower Volt comes on in them, without saying who she is: "Nice earmuffs. They're the only reason you're awake." At the end of Chapter 1 he asks.
+- The gift bears have bare ears (`guard.glb`), so nobody thinks he took theirs.
+- **The bear he burned:** the fire melted his antenna (`things.js`), so he is the one bear nobody controls. It is there to be seen. Nobody ever says it, and Fox never finds out here.
 
 ## The new story, Chapter 2 (Dec 27)
 Fox breaks in to find the off switch, and finds out how the bears chose their first homes.
@@ -556,8 +557,8 @@ Fox breaks in to find the off switch, and finds out how the bears chose their fi
 
 ## How the scenes and the players move (Dec 27)
 - **Cut scenes** (`night.js`, `opening.js`): the camera always moves a little (a slow push plus hand sway). Each shot starts from a settled pose (`M.reset()` at the cut) and draws its own first frame, so nothing flashes or swings at a cut.
-- **Bedroom, each thing causes the next:** pillow off, "Finally.", eyes nearly shut, the gift turns its head, he sits bolt upright, grabs it (its note falls), throws it in the fire, the antenna melts and the signal dies. Next door later: the bear climbs out of the fire.
-- **Alley:** the earmuffs go on in his own hands, he steps out of the car, and the bear hops down off the roof, looks both ways and hops for the window.
+- **Bedroom, each thing causes the next:** the drums run down and stop, pillow off, one earmuff lifted, "Finally, he stopped.", eyes nearly shut, the earmuff slips back, the gift turns its head, he sits bolt upright, "What in the world?", grabs it (its note falls), throws it in the fire, the antenna melts and the signal dies. Next door later: the bear climbs out of the fire.
+- **Alley:** the hum slides off his earmuffs, Volt speaks, he steps out of the car, and the bear hops down off the roof, looks both ways and hops for the window.
 - **Playing** (`motion.js`): Fox leans back as he stops, steps round when he turns on the spot, folds when hit, shifts his weight, and after a while listens at an earmuff or taps a foot. He blinks (`lids` in `cast.js`). `M.hold` keeps the idle business out of scenes and aiming. Bears rock while they wait, bank into turns, and jump when they spot him.
 - No shadows on a slow phone: the room lamp is turned down (`cheap` in `nightfx.js`), or it shines through the walls.
 - **Volt's picture** (`volt.jpg`) is cut from the title art, so she looks the same in both places.
