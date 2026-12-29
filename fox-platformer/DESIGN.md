@@ -521,7 +521,7 @@ Checkpoints are silent: the word on screen is enough (owner, Dec 26). A lock ope
 
 ## How people talk (Dec 29, owner's direction; wins over every older note about lines)
 Clever comebacks sounded fake. **What happens is the joke; nobody comments on it.** Fox is a normal guy having a very odd night, and he gets stuck on the wrong part of it. If you wouldn't say it out loud, cut it. If a scene works without a line, it gets none. The owner's own lines are the measure:
-- "Yard sale. Lady was kinda annoying, but I got a good deal." / "What in the world..." / "Burn, weirdo bear!" / "Uh oh." "Ryker, you back on the sauce?" "Wait a minute." (all in the game)
+- "Yard sale. Lady was kinda annoying, but I got a good deal." / "Ahh, that adds up. Want them back?" / "What in the world..." / "Burn, weirdo bear!" / "Uh oh." "Ryker, you back on the sauce?" "Wait a minute." (all in the game)
 - Later, Chapter 2, the complaints were his: "Oops. I guess that's one way to turn down the volume."
 - Later, Chapter 5, the bear drives off in his car: "Hey! Get back here!" A long pause. "He doesn't even have a license."
 - Later, Chapter 5, the neighbor wakes up: "You're back!" Then Fox tries to explain the night.
