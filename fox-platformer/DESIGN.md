@@ -521,12 +521,12 @@ Checkpoints are silent: the word on screen is enough (owner, Dec 26). A lock ope
 
 ## How people talk (Dec 29, owner's direction; wins over every older note about lines)
 Clever comebacks sounded fake. **What happens is the joke; nobody comments on it.** Fox is a normal guy having a very odd night, and he gets stuck on the wrong part of it. If you wouldn't say it out loud, cut it. If a scene works without a line, it gets none. The owner's own lines are the measure:
-- "Yard sale. Lady was kinda annoying, but I got a good deal." / "Ahh, that adds up. Want them back?" / "What in the world..." / "Burn, weirdo bear!" / "Uh oh." "Ryker, you back on the sauce?" "Wait a minute." (all in the game)
+- "Yard sale. Lady was kinda annoying, but I got a good deal." / "Ahh, that adds up. Want them back?" / "What in the world..." / "Burn, weirdo bear!" / "Uh oh." "Ryker, you back on the sauce?" "Wait a minute, it's another one of those weirdo bears." (all in the game)
 - Later, Chapter 2, the complaints were his: "Oops. I guess that's one way to turn down the volume."
 - Later, Chapter 5, the bear drives off in his car: "Hey! Get back here!" A long pause. "He doesn't even have a license."
 - Later, Chapter 5, the neighbor wakes up: "You're back!" Then Fox tries to explain the night.
 
-Ryker's bear goes in **Fox's** fire: he is seen taking it, then in his own bedroom with the same shot and the same throw as before, or it looks as if the fire is Ryker's. It changes nothing (he is still asleep, there is red light in the hall), and that is why Fox goes to the tower. The earmuffs were Volt's: he bought them at her yard sale, which is why there is a radio in them.
+**One apartment at a time** (owner: "how does that make sense?"). Fox burns his bear in his own fire and heads out; behind his back it climbs out of that same fire, before we ever go next door. Next door there is no fire: Ryker's bear goes off Ryker's balcony. Never cut back to Fox's place, or it looks as if his bear came out of Ryker's. Getting rid of the second bear changes nothing (Ryker is still asleep, there is red light in the hall), and that is why Fox goes to the tower. The earmuffs were Volt's: he bought them at her yard sale, which is why there is a radio in them.
 
 ## The new story, Chapter 1 (Dec 27, owner's direction)
 The story is being rewritten chapter by chapter. **Chapters 1 and 2 have the new one; Chapters 3 to 6 still tell the old one.** Where this and older notes disagree, this wins.

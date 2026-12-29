@@ -144,26 +144,35 @@ let reach=1e4,air=1;const quiet_=t=>{air=0;lie(0,0,beatAt(t));clockG.position.y=
 const BX=STAND.x+.02,BZ=STAND.z;let tired=0,drumK=0;
 // over his shoulder and into the fire. He does it twice tonight, the same way both times
 // how each one ends up sitting in the fire: the close-up after the throw starts from exactly this
-const LAND=[FIRE.x+.02,.34,FIRE.z-.08,-.12,-.25,.1],LAND2=[FIRE.x+.24,.3,FIRE.z-.02,-.1,-.35,-.35];
+const LAND=[FIRE.x+.02,.34,FIRE.z-.08,-.12,-.25,.1];
 const TOSS={p:[6.95,1.42,-1.95],l:[4.9,.98,-4.3],q:[7.45,1.6,-1.0],m:[4.4,1.05,-3.6]};
 // Both hands on him, out in front, eye to eye. Then back past the hip, a step into it, and let go. The numbers are where the bear is, seen from Fox: across, up, ahead
 const HELD=[[0,0,1.1,.46],[.42,0,1.13,.46],[.86,-.5,.86,-.16],[.96,-.46,.8,.02],[1.12,.02,1.24,.6]],REL=1.12,FLY=.46,BACK=.8; // seconds; BACK: when he starts to come forward
-const TY=2.745,TOL=new THREE.Vector3(),fromFox=(x,y,z,v)=>v.set(fox.x+x*Math.cos(TY)+z*Math.sin(TY),y,fox.z-x*Math.sin(TY)+z*Math.cos(TY));
+let ty=2.745;const TY=2.745,TOL=new THREE.Vector3(),fromFox=(x,y,z,v)=>v.set(fox.x+x*Math.cos(ty)+z*Math.sin(ty),y,fox.z-x*Math.sin(ty)+z*Math.cos(ty));
 function path(t,v){let i=0;while(i<HELD.length-2&&t>HELD[i+1][0])i++;const a=HELD[i],b=HELD[i+1],k0=cl((t-a[0])/(b[0]-a[0])),k=i===1?ease(k0):i===2?k0*k0:i===3?k0*(2-k0)*.5+k0*.5:k0;return fromFox(mix(a[1],b[1],k),mix(a[2],b[2],k),mix(a[3],b[3],k),v);}
-function toss(t,dt,o,g,mine){lids=0;redOn=0;tag.visible=false;pillow.position.set(BED.x-.47,.8,BED.z-.62);const HIT=REL+FLY,fire_=t>HIT;
+const DROP=1.95; // from Ryker's balcony to the street
+function toss(t,dt,o,g,mine){ty=mine?TY:0;const X0=mine?4.4:10.6,Z0=mine?-3.06:.96;lids=0;redOn=0;tag.visible=false;pillow.position.set(BED.x-.47,.8,BED.z-.62);const HIT=REL+(mine?FLY:DROP),fire_=t>HIT;
   const wind=ease((t-.42)/.42)*(1-ease((t-BACK)/.26)),go=ease((t-BACK-.04)/.3),out=ease((t-1.35)/.5),fl=fire_?ease((t-HIT)/.09)*(1-ease((t-HIT-.3)/.5)):0,st=ease((t-BACK+.02)/.36),step=t>BACK-.02&&t<BACK+.34?1.05*Math.sin(N*cl((t-BACK+.02)/.36)):0,d=.34*st-.08*wind-.1*ease((t-HIT)/.35);
   fox.arm=0;const arms=t<REL?1:1-ease((t-REL-.16)/.42);
   if(t<REL)hold(-1,g);
-  stand(4.4+Math.sin(TY)*d,0,-3.06+Math.cos(TY)*d,TY,dt,{v:step,nod:.1*wind-.16*fl+.05*(1-ease((t-.4)/.2)),head:.55*wind-.1*go*(1-out),
+  stand(X0+Math.sin(ty)*d,0,Z0+Math.cos(ty)*d,ty,dt,{v:step,nod:.1*wind-.16*fl+.05*(1-ease((t-.4)/.2)),head:.55*wind-.1*go*(1-out),
     body(){parts.body.rotation.y+=-.75*wind+.42*go*(1-out);parts.body.rotation.x+=-.12*wind+.3*go*(1-out)-.2*fl;for(const[q,m]of[['legL',1],['legR',-1]]){parts[q].rotation.x+=-.16*m*wind-.24*m*go*(1-ease((t-1.75)/.4));M.bend[q].value.x+=.22*wind+.2*go*(1-out);}parts.tail.rotation.y+=.5*wind-.6*go*(1-out);},
     after(){if(t<REL){path(t,thrown.position);TOL.copy(thrown.position);}else{const u=ease((t-REL)/.2);fromFox(mix(.02,.1,u),mix(1.24,1.5,u),mix(.6,.5,u),TOL);}
-      const sx=.15*Math.cos(TY),sz=-.15*Math.sin(TY);if(arms>.02){reachTo('R',[TOL.x+sx,TOL.y,TOL.z+sz],arms);reachTo('L',[TOL.x-sx,TOL.y,TOL.z-sz],arms);}}});
-  if(mine)on_=t<HIT?1:0;else ry_=t<HIT?1:0;const L=mine?LAND:LAND2;
-  if(t<REL){const w=wind;thrown.rotation.set(-.9*w,TY+N-.9*w,.5*w);TH.copy(thrown.position);TR.copy(thrown.rotation);}
+      const sx=.15*Math.cos(ty),sz=-.15*Math.sin(ty);if(arms>.02){reachTo('R',[TOL.x+sx,TOL.y,TOL.z+sz],arms);reachTo('L',[TOL.x-sx,TOL.y,TOL.z-sz],arms);}}});
+  if(mine)on_=t<HIT?1:0;else ry_=t<HIT?1:0;const L=LAND;
+  if(t<REL){const w=wind;thrown.rotation.set(-.9*w,ty+N-.9*w,.5*w);TH.copy(thrown.position);TR.copy(thrown.rotation);}
+  else if(!mine){const e=Math.min(t,HIT)-REL;thrown.position.set(TH.x,TH.y+2.7*e-4.9*e*e,TH.z+2.9*e);thrown.rotation.set(TR.x+5*e,TR.y,TR.z+1.4*e);if(fire_)thrown.position.y=STREET+.3;}
   else{const k=cl((t-REL)/FLY),e=Math.max(0,t-HIT),b=e>0?.07*Math.exp(-e*9)*Math.abs(Math.sin(e*15)):0;thrown.position.set(mix(TH.x,L[0],k),mix(TH.y,L[1],k)+.4*4*k*(1-k)+b,mix(TH.z,L[2],k));thrown.rotation.set(mix(TR.x,L[3]+2*N,k),mix(TR.y,L[4]+2*N,k),mix(TR.z,L[5],k)+b*1.5);}
   // the picture goes with him to the fire
-  {const k=ease((t-REL+.1)/.6);TOSS.m[0]=mix(4.4,4.95,k);TOSS.m[1]=mix(1.1,.8,k);TOSS.m[2]=mix(-3.5,-4.9,k);TOSS.l[0]=mix(4.7,4.85,k);TOSS.l[2]=mix(-4.0,-4.6,k);}
+  if(mine){const k=ease((t-REL+.1)/.6);TOSS.m[0]=mix(4.4,4.95,k);TOSS.m[1]=mix(1.1,.8,k);TOSS.m[2]=mix(-3.5,-4.9,k);TOSS.l[0]=mix(4.7,4.85,k);TOSS.l[2]=mix(-4.0,-4.6,k);}
+  if(!mine){if(t>1&&!o.a){o.a=1;sfx('throw');}if(fire_&&!o.b){o.b=1;sfx('thud',.4);FX.dust(TH.x,STREET+.1,TH.z+2.9*DROP,10,0x7088b8);}return;}
   flash=fire_?Math.exp(-(t-HIT)*2.2):0;if(t>1&&!o.a){o.a=1;sfx('throw');}if(fire_&&!o.b){o.b=1;FX.burst(FIRE.x,.45,-5.35,30,2.6,0xffa040);sfx('steam',.6);sfx('thud',.35);}}
+// A: where he sits. from: which way he faced
+function pickUp(t,dt,g,A,from,fx,fz,ry){ty=ry;const c=ease((t-.05)/.38),u=ease((t-.62)/.55),tug=.035*Math.sin(N*cl((t-.42)/.22)),sw=t>.62?Math.exp(-(t-.62)*2.6)*Math.sin((t-.62)*9):0;fox.x=fx;fox.z=fz;fromFox(0,1.1,.46,TOL);
+  const x=mix(A[0],TOL.x,u),y=mix(A[1]+.2,TOL.y,u)+.1*Math.sin(N*u)-tug,z=mix(A[2],TOL.z,u);let d=ry+N-from;d=((d+N)%(2*N)+2*N)%(2*N)-N;
+  stand(fx,0,fz,ry,dt,{nod:.2*c*(1-u),body(){parts.body.rotation.x+=.3*c*(1-u)-.06*Math.sin(N*u);for(const[q,m]of[['legL',1],['legR',-1]])parts[q].rotation.x-=.1*m*c;},
+    after(){const w=.15+.1*(1-c),X=w*Math.cos(ry),Z=-w*Math.sin(ry);reachTo('R',[x+X,y,z+Z],c);reachTo('L',[x-X,y,z-Z],c);}});
+  if(t>.42){hold(-1,g);thrown.position.set(x,y,z);thrown.rotation.set(0,from+d*u,.22*sw);}return u;}
 const OPEN=[
   // the whole room. The far wall is Ryker's, and everything on it jumps
   {s:5.4,ez:1,p:[2.2,2.35,-.34],l:[3.15,.75,-4.4],q:[2.2,2.35,-.34],m:[1.6,.75,-4.7],p2:[2.4,2.25,-.5],l2:[5.4,1.05,-3.0],q2:[2.4,2.2,-.5],m2:[7.4,1.05,-2.9],f(t){drumK=.85;tired=reach=0;quiet_(t);}},
@@ -185,12 +194,16 @@ const OPEN=[
   // bolt upright. They look at each other
   {s:3.7,p:[.42,1.72,BZ+1.25],l:[1.15,1.2,-4.6],q:[.4,1.75,BZ+1.6],m:[1.1,1.2,-4.5],p2:[.48,1.68,BZ+1.12],l2:[1.15,1.2,-4.6],q2:[.46,1.7,BZ+1.45],m2:[1.1,1.2,-4.5],f(t){lids=0;F.gift.eyes(1);F.gift.look(1.45,.02);const k=ease(t/.42),o=.1*Math.exp(-Math.max(0,t-.42)*6)*Math.sin(Math.max(0,t-.42)*17);F.spread(.3*k);sit(k+o,-1.5*ease((t-.35)/.35),.06-.1*ease((t-.9)/.25)+.13*ease((t-2.5)/.35)+.02*Math.sin(t*9)*(talk>0));pillow.position.set(BED.x-.47,.8,BED.z-.62);pillow.scale.set(1,1,1);if(t>.05&&!this.a){this.a=1;sfx('settle',.8);}},do(){this.a=0;},say:[[1.25,'FOX','What in the world\u2026']]},
   // and that is enough of that
-  {s:1.15,p:[1.75,1.3,BZ+1.1],l:[BX+.1,1.24,BZ],q:[1.95,1.36,BZ+1.5],m:[BX+.38,1.26,BZ],f(t,dt){F.spread(1);const c=ease((t-.12)/.2),u=ease((t-.5)/.38);GP.set(BX,1.27+.55*u,BZ).x+=.5*u;stand(1.42,0,BZ-.08,-E,dt,{reach:[GP.x,GP.y+.16,GP.z],k:c,nod:.12});F.gift.look(mix(1.45,.2,c),.1*c);if(u>0){if(tag.parent!==scene){scene.attach(tag);this.y=tag.position.y;}const e=t-.5;tag.position.y=Math.max(.03,this.y-1.7*e*e);tag.position.z+=dt*.25;tag.rotation.x=-.16-1.1*ease(e*2);tag.rotation.z=.25*Math.sin(e*9);hold(u*.5);}if(t>.3&&!this.a){this.a=1;sfx('smack',.35);}},do(){this.a=0;}},
+  {s:1.55,p:[2.5,1.42,BZ+1.5],l:[1.0,1.16,BZ-.1],q:[2.7,1.5,BZ+2.0],m:[1.05,1.16,BZ-.1],f(t,dt){F.spread(1);const u=pickUp(t,dt,F.gift.g,[BX,.78,BZ],.95,1.34,BZ-.08,-E);F.gift.look(1.45*(1-ease((t-.6)/.5)),0);if(t>.62){if(tag.parent!==scene){scene.attach(tag);this.y=tag.position.y;}const e=t-.62;tag.position.y=Math.max(.03,this.y-1.7*e*e);tag.position.z+=dt*.25;tag.rotation.x=-.16-1.1*ease(e*2);tag.rotation.z=.25*Math.sin(e*9);}if(t>.4&&!this.a){this.a=1;sfx('settle',.6);}},do(){this.a=0;}},
   // over his shoulder and into the fire
   {s:2.75,...TOSS,f(t,dt){toss(t,dt,this,F.gift.g,true);},do(){this.a=this.b=0;},say:[[.2,'FOX','Burn, weirdo bear!']]},
   // it goes on sending for a moment. Then the antenna melts
   {s:2.9,p:[FIRE.x-.75,.85,-4.0],l:[FIRE.x,.5,-5.5],q:[FIRE.x-.6,.95,-3.6],m:[FIRE.x,.5,-5.5],p2:[FIRE.x-.62,.8,-4.2],l2:[FIRE.x,.5,-5.5],q2:[FIRE.x-.5,.9,-3.8],m2:[FIRE.x,.5,-5.5],f(t,dt){low=.3;flash=.1*Math.exp(-t*2);stand(4.5,0,-3.3,TY,dt);hold(-1);thrown.position.set(...LAND.slice(0,3));thrown.rotation.set(...LAND.slice(3));const d=ease((t-.8)/1.3);F.gift.droop(d*1.9);on_=t<1.7?(Math.sin(t*31)*Math.sin(t*13)>-.3-d?1-d:0):0;F.gift.eyes(on_*.9);F.gift.look(-.3*ease((t-.4)/.6),.3*d);if(Math.random()<dt*7)FX.burst(FIRE.x+(Math.random()-.5)*.5,.5,-5.4,1,1,0xffa040);if(t>.75&&!this.a){this.a=1;sfx('radioOff',.6);}},do(){this.a=0;}},
-  {s:6.3,p:[5.80,1.42,-1.88],l:[4.60,1.22,-3.18],q:[5.70,1.42,-1.53],m:[4.60,1.2,-3.18],p2:[5.95,1.42,-1.68],l2:[4.70,1.22,-3.08],q2:[5.85,1.42,-1.28],m2:[4.70,1.2,-3.08],f(t_,dt){const t=t_+1.5;flash=.12*Math.max(0,Math.sin(t*9));thrown.visible=false;const w=t>6.7?cl((t-6.7)*2.4)*1.1:0,x=this.x+=w*dt*Math.sin(1.25),a=ease((t-2)/.7),b=ease((t-6.2)/.5);stand(x,0,this.z+=w*dt*Math.cos(1.25),mix(TY,1.25,Math.max(a*.55,b)),dt,{v:w,head:.55*ease((t-2)/.4)*(1-b)-.0,tilt:-.1*ease((t-2.6)/.4)*(1-b),nod:-.04});},do(){this.x=4.5;this.z=-3.3;},say:[[1.4,'FOX','Ryker never stops before midnight.'],[3.5,'FOX','I better go over and check on him.']]}];
+  {s:6.3,p:[5.80,1.42,-1.88],l:[4.60,1.22,-3.18],q:[5.70,1.42,-1.53],m:[4.60,1.2,-3.18],p2:[5.95,1.42,-1.68],l2:[4.70,1.22,-3.08],q2:[5.85,1.42,-1.28],m2:[4.70,1.2,-3.08],f(t_,dt){const t=t_+1.5;flash=.12*Math.max(0,Math.sin(t*9));thrown.visible=false;const w=t>6.7?cl((t-6.7)*2.4)*1.1:0,x=this.x+=w*dt*Math.sin(.1),a=ease((t-2)/.7),b=ease((t-6.2)/.5);stand(x,0,this.z+=w*dt*Math.cos(.1),mix(mix(TY,1.25,a*.55),.1,b),dt,{v:w,head:.55*ease((t-2)/.4)*(1-b)-.0,tilt:-.1*ease((t-2.6)/.4)*(1-b),nod:-.04});},do(){this.x=4.5;this.z=-3.3;},say:[[1.4,'FOX','Ryker never stops before midnight.'],[3.5,'FOX','I better go over and check on him.']]},
+  // he is on his way out. Behind his back the bear slumps in the fire, and then somebody climbs out over the logs. All of it here, in his room, before we go next door
+  {s:6.3,p:[6.95,1.42,-1.95],l:[4.85,.98,-4.6],q:[7.45,1.6,-1.0],m:[4.95,.8,-4.9],p2:[6.3,1.12,-2.95],l2:[4.62,.6,-5.25],q2:[6.5,1.2,-2.4],m2:[4.9,.65,-5.3],f(t0,dt){const t=t0-2;low=.16;redOn=0;hold(-1);F.gift.eyes(0);{const d=ease((t0-1.3)/.6);thrown.position.set(LAND[0],LAND[1]-.5*d,LAND[2]);thrown.rotation.set(LAND[3]-.3*d,LAND[4],LAND[5]+.5*d);F.gift.g.visible=d<1;}this.z+=1.35*dt;foxG.visible=this.z<1.2;stand(this.x,0,Math.min(this.z,1.2),-.06,dt,{v:1.35});burnt.visible=t0>2.1;const u=ease((t-.4)/1.1),h=cl((t-2.35)/.5),d=t>2.85?Math.exp(-(t-2.85)*7)*Math.cos((t-2.85)*22):0,sq=t<2.35?.1*ease((t-2.05)/.3):-.12*Math.sin(N*h)+.16*d;
+      burnt.position.set(FIRE.x-.12,mix(-.16,.36,u)-.05*(t<2.35?ease((t-2.05)/.3):0)+.3*4*h*(1-h)*.8-.05*h-.06*d,mix(FIRE.z-.12,-4.93,h));burnt.rotation.set(-.16*Math.sin(N*h),-E-.3+.5*ease((t-3.1)/.4),.06*Math.sin(t*5)*u*(1-h));burnt.scale.set(.6*(1+sq*.6),.6*(1-sq),.6*(1+sq*.6));smoke.from(dt,burnt.position.x,burnt.position.y+.5,burnt.position.z);
+      if(t>.5&&!this.c){this.c=1;sfx('settle',.5);FX.burst(FIRE.x,.45,-5.35,10,1.6,0xffa040);}if(t>2.83&&!this.a){this.a=1;sfx('thud',.35);FX.burst(FIRE.x,.15,-4.95,8,1.4,0xff8030);}},do(){this.a=this.c=this.e=0;this.x=4.35;this.z=-3.1;}}];
 // the gift in his hand. k: how far it hangs from the hand rather than standing where it stood; -1 lets go
 const GP=new THREE.Vector3(),TH=new THREE.Vector3(),TR=new THREE.Euler();
 function hold(k,g=F.gift.g){if(!g)return;if(g.parent!==thrown){thrown.add(g);g.position.set(0,-.2,0);g.rotation.set(0,0,0);}g.visible=thrown.visible=true;if(k<0)return;if(hero)handAt('R',thrown.position);thrown.position.y-=.2;thrown.rotation.set(.2,foxG.rotation.y+.4,.15);}
@@ -203,8 +216,6 @@ let ryAt=null;const shakeR=(t,k)=>{if(!F.ryker)return;const b=F.ryker.bones;ryAt
   // Fox beside him with a hand on his shoulder and one on his back. k: how far he has reached, h: how hard he is shaking
   at_R={x:RX-.56,z:RZ-.9},onHim=(t,k,h)=>({body(){const a=h*Math.sin(t*17-.4);parts.body.rotation.x+=.34*k;parts.body.rotation.y+=.1*a;parts.head.rotation.x-=.08*k;for(const[q,m]of[['legL',1],['legR',-1]]){parts[q].rotation.x-=.13*m*k;M.bend[q].value.x+=.12*k;}},
     after(){if(k<.02||!F.ryker)return;const b=F.ryker.bones;F.rk.updateMatrixWorld(true);if(!ryAt.p){const q=b.chest;ryAt.p=[[-.14,.17,.13],[-.03,.21,-.1]].map(v=>q.worldToLocal(q.getWorldPosition(new THREE.Vector3()).add(V.set(...v))));}reachTo('L',b.chest.localToWorld(P1.copy(ryAt.p[0])),k,[-1,-.3,-.2]);reachTo('R',b.chest.localToWorld(P2.copy(ryAt.p[1])),k,[1,-.3,-.2]);}}),P1=new THREE.Vector3(),P2=new THREE.Vector3();
-// his bear, on its way into the same fire
-const second=t=>{const g=F.ryb.g;if(!g)return;hold(-1,g);if(F.gift.g)F.gift.g.visible=false;thrown.position.set(...LAND2.slice(0,3));thrown.rotation.set(...LAND2.slice(3));const d=ease((t-.5)/1.6);F.ryb.droop(.2+1.7*d);ry_=t<1.6?(Math.sin(t*31)*Math.sin(t*13)>-.3-d?1-d:0):0;};
 let ry_=1; // how strongly his bear sends
 const RYKER=[
   {s:3.4,p:[11.6,1.75,-.15],l:[RX-.15,.95,RZ],q:[11.3,2.0,.7],m:[RX-.62,1.0,RZ],p2:[11.45,1.68,-.4],l2:[RX-.15,.93,RZ],q2:[11.25,1.9,.45],m2:[RX-.6,1.0,RZ],f(t,dt){const w=t<1.5?1.1*Math.min(1,(1.5-t)*3):0;stand(this.x,0,this.z-=w*dt,mix(N,2.85,ease((t-1)/.5)),dt,{v:w,nod:.1*ease((t-1.5)/.5),tilt:.1*ease((t-1.6)/.4)});},do(){this.x=10.05;this.z=-.75;ry_=1;F.crash(0);},say:[[1.5,'FOX','Uh oh.']]},
@@ -212,15 +223,12 @@ const RYKER=[
   {s:6.4,p:[RX+1.95,1.72,RZ-1.05],l:[RX-.3,1.08,RZ-.42],q:[RX+2.5,1.9,RZ-1.0],m:[RX-.3,1.08,RZ-.42],p2:[RX+1.8,1.66,RZ-1.0],l2:[RX-.3,1.08,RZ-.42],q2:[RX+2.35,1.84,RZ-.95],m2:[RX-.3,1.08,RZ-.42],f(t,dt){const k=ease((t-1.5)/.4)*(1-ease((t-4.55)/.3)),h=k*(.55*ease((t-2)/.15)*(1-ease((t-2.75)/.2))+1.15*ease((t-3.25)/.15)*(1-ease((t-4.3)/.25)));shakeR(t,h);stand(at_R.x,0,at_R.z,1.25,dt,{nod:.14*(1-ease((t-4.45)/.2)),head:-1.0*ease((t-4.55)/.2)*(1-ease((t-5.8)/.3)),...onHim(t,k,h)});
       const c=cl((t-3.75)/.62);F.crash(t<4.37?c*c:1-.05*Math.exp(-(t-4.37)*7)*Math.abs(Math.sin((t-4.37)*13)));if(t>4.35&&!this.a){this.a=1;sfx('crash',.4);}},do(){this.a=0;},say:[[.4,'FOX','Ryker, you back on the sauce?']]},
   // and what is sitting on his amp
-  {s:4.2,p:[12.6,1.35,-4.15],l:[13.5,1.42,-5.5],q:[12.45,1.35,-3.9],m:[13.5,1.42,-5.5],p2:[12.72,1.36,-4.4],l2:[13.5,1.43,-5.5],q2:[12.55,1.36,-4.15],m2:[13.5,1.43,-5.5],f(t,dt){shakeR(0,0);F.crash(1);stand(at_R.x,0,at_R.z,1.25,dt);redOn=1;F.ryb.eyes(1);F.ryb.look(mix(.7,-.35,ease((t-.9)/1.2)),0);},say:[[.6,'FOX','Wait a minute.']]},
+  {s:5,p:[12.6,1.35,-4.15],l:[13.5,1.42,-5.5],q:[12.45,1.35,-3.9],m:[13.5,1.42,-5.5],p2:[12.72,1.36,-4.4],l2:[13.5,1.43,-5.5],q2:[12.55,1.36,-4.15],m2:[13.5,1.43,-5.5],f(t,dt){shakeR(0,0);F.crash(1);stand(at_R.x,0,at_R.z,1.25,dt);redOn=1;F.ryb.eyes(1);F.ryb.look(mix(.7,-.35,ease((t-.9)/1.2)),0);},say:[[.6,'FOX','Wait a minute, it\u2019s another one of those weirdo bears.']]},
   // off the amp
-  {s:1.5,p:[12.75,1.5,-3.55],l:[13.25,1.3,-5.5],q:[12.8,1.55,-2.9],m:[13.2,1.3,-5.5],f(t,dt){const c=ease((t-.15)/.2),u=ease((t-.6)/.4),g=F.ryb.g;redOn=1;GP.set(13.5,1.45+.5*u,-5.5).x-=.3*u;stand(12.62,0,-5.3,E+.15,dt,{reach:[GP.x-.05,GP.y+.1,GP.z],k:c,nod:.1});F.ryb.look(-1.2*c,0);if(u>0)hold(u*.5,g);if(t>.35&&!this.a){this.a=1;sfx('smack',.35);}},do(){this.a=0;}},
-  // his own bedroom, his own fire, the same throw as before
-  {s:2.45,...TOSS,f(t,dt){if(F.gift.g)F.gift.g.visible=false;toss(t,dt,this,F.ryb.g,false);},do(){this.a=this.b=0;}},
-  // the picture stays in his room, bed and all. He walks off, and behind his back the first one, still in there, climbs out over the logs
-  {s:6.3,p:[6.95,1.42,-1.95],l:[4.85,.98,-4.6],q:[7.45,1.6,-1.0],m:[4.95,.8,-4.9],p2:[6.3,1.12,-2.95],l2:[4.62,.6,-5.25],q2:[6.5,1.2,-2.4],m2:[4.9,.65,-5.3],f(t0,dt){const t=t0-2;low=.16;second(t0);redOn=0;{const w=t0>.45?1.35*Math.min(1,(t0-.45)*2.5):0,a=mix(TY,.25,ease((t0-.3)/.6));this.x+=w*dt*Math.sin(a);this.z+=w*dt*Math.cos(a);foxG.visible=this.z<-1;stand(this.x,0,Math.min(this.z,-1),a,dt,{v:w});}burnt.visible=t0>.9;const u=ease((t-.4)/1.1),h=cl((t-2.35)/.5),d=t>2.85?Math.exp(-(t-2.85)*7)*Math.cos((t-2.85)*22):0,sq=t<2.35?.1*ease((t-2.05)/.3):-.12*Math.sin(N*h)+.16*d;
-      burnt.position.set(FIRE.x-.12,mix(-.12+.16*ease((t0-.95)/.3),.36,u)-.05*(t<2.35?ease((t-2.05)/.3):0)+.3*4*h*(1-h)*.8-.05*h-.06*d,mix(FIRE.z-.12,-4.93,h));burnt.rotation.set(-.16*Math.sin(N*h),-E-.3+.5*ease((t-3.1)/.4),.06*Math.sin(t*5)*u*(1-h));burnt.scale.set(.6*(1+sq*.6),.6*(1-sq),.6*(1+sq*.6));smoke.from(dt,burnt.position.x,burnt.position.y+.5,burnt.position.z);
-      if(t>.5&&!this.c){this.c=1;sfx('settle',.5);FX.burst(FIRE.x,.45,-5.35,10,1.6,0xffa040);}if(t>2.83&&!this.a){this.a=1;sfx('thud',.35);FX.burst(FIRE.x,.15,-4.95,8,1.4,0xff8030);}},do(){this.a=this.c=this.e=0;this.x=4.5;this.z=-3.3;}},
+  {s:1.6,p:[12.2,1.55,-3.5],l:[13.1,1.2,-5.4],q:[12.3,1.65,-2.8],m:[13.1,1.2,-5.4],f(t,dt){redOn=1;pickUp(t,dt,F.ryb.g,[13.5,.96,-5.5],-.5,12.72,-5.46,E);F.ryb.look(-.35*(1-ease((t-.5)/.4)),0);if(t>.4&&!this.a){this.a=1;sfx('settle',.6);}},do(){this.a=0;}},
+  // off the balcony with it. Over the rail, and all the way down
+  {s:1.5,p:[8.3,1.62,3.35],l:[10.65,1.15,1.45],q:[8.0,1.9,4.4],m:[10.6,1.15,1.35],f(t,dt){redOn=0;toss(t,dt,this,F.ryb.g,false);},do(){this.a=this.b=0;}},
+  {s:2.5,p:[9.7,2.7,1.5],l:[10.75,-7,5.6],q:[9.8,3.0,1.5],m:[10.7,-7,5.6],f(t,dt){toss(t+1.5,dt,this,F.ryb.g,false);},do(){this.a=1;this.b=0;}},
   // back to Ryker. Still out: it was never only the one bear
   {s:3.6,p:[RX+1.95,1.72,RZ-1.05],l:[RX-.3,1.08,RZ-.42],q:[RX+2.5,1.9,RZ-1.0],m:[RX-.3,1.08,RZ-.42],p2:[RX+1.8,1.66,RZ-1.0],l2:[RX-.3,1.08,RZ-.42],q2:[RX+2.35,1.84,RZ-.95],m2:[RX-.3,1.08,RZ-.42],f(t,dt){ry_=0;low=1;burnt.visible=false;F.ryb.g.visible=false;foxG.visible=true;const k=ease((t-.4)/.3)*(1-ease((t-2.7)/.35)),h=.7*ease((t-.8)/.15)*(1-ease((t-2)/.25));shakeR(t,h);stand(at_R.x,0,at_R.z,1.25,dt,{nod:.12,...onHim(t,k,h)});redOn=0;},say:[[.35,'FOX','Ryker?']]},
   // and the light under it all is still coming in from the hall, through the open door
