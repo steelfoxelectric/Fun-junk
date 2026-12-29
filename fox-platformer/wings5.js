@@ -115,6 +115,6 @@ export function makeWest({scene,solids,trim}){
       const dark=V.sc>0||V.go>0;for(const q of drones){const s=Math.abs(q.X-x)<44&&!dark&&(q.on||q.down<1.2);q.g.visible=s;const l=s&&q.on;q.f.visible=q.r.visible=l;if(!s)continue;const L=q.mode==='lock',h=L&&Math.sin(T*30)>-.2?0xff3a28:L?0xff9a80:0xbfe4ff;q.m.color.setHex(h);q.dm.color.setHex(h);q.rm.color.setHex(h);q.em.color.setHex(h);q.m.opacity=q.on?(L?.16:.09):0;q.dm.opacity=L?.34:.18;
         q.g.position.set(q.x,q.on?q.y+.08*Math.sin(T*3+q.off):Math.max(.4,q.y-9*q.down*q.down),q.z);q.h.visible=q.m.visible=Math.hypot(q.x-c.x,q.y-c.y,q.z-c.z)>3.4;q.h.rotation.set(q.on?.25:q.down*3,Math.atan2(x-q.x,f.z-q.z),0);q.f.position.set(q.x,.07,q.z);q.r.position.set(q.x,.075,q.z);}},
     goal(){const x=o.fox.x;if(x<LANES[2][0]+1.6)return['g1','Cross the road','Go when the lane goes dark'];if(x<-76.4)return['g2','Get through the market','Stay under a roof, or walk asleep with the others'];if(x<T1)return o.V.box[3]?['g4','Get across','The water is live. Ride the crane']:['g3','Start the crane','The road is flooded. You wired the box beside it'];return null;},
-    WHY:{van:'The van did not stop',drone:'You were out past curfew',live:'The water is live',blast:'That was your own grenade'}};
+    WHY:{van:'The van did not stop',drone:'You were out past curfew',live:'The water is live',blast:'That was your own grenade',burn:'You caught fire'}};
   return api;
 }

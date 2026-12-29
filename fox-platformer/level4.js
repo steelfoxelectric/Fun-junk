@@ -8,6 +8,7 @@ export const WINGS=!/[?&]control\b/.test(location.search); // product testing in
 export const FLOOR=WINGS?{cx:-40.8,w:122,d:25}:undefined;
 export const START=WINGS?{x:-98,z:0}:{x:-14.4,z:0},CASE=null,SPARE=[-17.6,2.7,10.2];
 export const CHIPS=WINGS?4:3;
+export const CANDLES=[[-16.6,-6.2,1.57],[2.2,-9.4]];
 export const BARRELS=[[18.9,-10.6],[5.6,9]];
 export const LOCKS=[{x:0,z:-10.9},{x:17.9,z:5.4},WINGS?{x:59.6,z:0}:{x:0,z:10.9}]; // the switches, in order. The third is out on the roof, at the foot of the mast
 export const BOOTHS=[[-9.5,-1],[9.5,-1],[-9.5,1],[9.5,1]];

@@ -144,7 +144,7 @@ export function makeWings(o){
   return{reset,update,draw,goal,sentry,CP,wind:0,bar:0,rides,trains,spk,pops,ROWS,BEDS,TRAINS,ext,front,wave,cyc,get cp(){return cp;},set cp(q){cp=q;},get inOpen(){return true;},get outOpen(){return outOpen;},get gateOpen(){return gateOpen;},set gateOpen(q){gateOpen=q;gk=q?1:0;put(gateS,!q);},openOut,
     get bar(){return hold?hk:-1;},hall:()=>fox.x<DW-1||fox.x>DE+1,axis:()=>fox.x<DW-1||fox.x>DE+1?E:undefined,
     dorm:g=>g.i<4?fox.x<-40:!outOpen,blast(x,z){if(sentry.hit(x,z))toast('Sentry down');for(const q of spk)if(q.on&&Math.hypot(q.x-x,z)<2.8){q.on=false;toast('Speaker down');sfx('down');for(let i=0;i<20;i++)emit('elec',q.x,1.6,0,(Math.random()-.5)*6,Math.random()*4,(Math.random()-.5)*6,.6,.12,9);}},
-    WHY:{jack:'You woke the toys',ride:'The ride got you',train:'The train got you',wave:'You dozed off',dart:'You dozed off',blast:'That was your own grenade'},
+    WHY:{jack:'You woke the toys',ride:'The ride got you',train:'The train got you',wave:'You dozed off',dart:'You dozed off',blast:'That was your own grenade',burn:'You caught fire'},
     use(){if(nearLever()){if(!hold){hold=true;hk=0;sfx('fuse');}return true;}if(nearOut()){const n=o.locks();if(n===3)openOut();else{toast(n+' of 3 locks open');sfx('deny');}return true;}return false;},
     prompt(){if(hold)return['',false];if(nearLever())return['USE: open the lobby',true];if(nearOut()){const n=o.locks();return[n===3?'USE: open the door':n+' of 3 locks open',n===3];}return null;}};
 }

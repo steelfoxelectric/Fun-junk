@@ -167,5 +167,5 @@ export function makeWings(o){
     noBear:(x,z)=>[...NOOKS,TAKEN].some(([a,s])=>Math.abs(x-a)<1.75&&z*s>HW-2.7),
     dorm:g=>g.i<3?fox.x<-23:g.i<5?fox.x>-10&&g.x<DW-1:!outOpen,
     blast(x,z){for(const q of dishes)if(q.on&&Math.hypot(q.x-x,q.z-z)<3.4){q.on=false;toast('Dish down');sfx('down');for(let i=0;i<20;i++)emit('elec',q.x,2.4,q.s*6.2,(Math.random()-.5)*6,Math.random()*4,(Math.random()-.5)*6,.6,.12,9);}},
-    WHY:{song:'You passed out',beam:'You passed out',bolt:'Lightning',tick:'An inspector got you',bars:'You failed the employee scan',blast:'That was your own grenade'}};
+    WHY:{song:'You passed out',beam:'You passed out',bolt:'Lightning',tick:'An inspector got you',bars:'You failed the employee scan',blast:'That was your own grenade',burn:'You caught fire'}};
 }

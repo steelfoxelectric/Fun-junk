@@ -5,6 +5,7 @@ export const ID=3,TITLE='THE SHOWROOM',BLURB='Chapter 3. Keep quiet. They just w
 export const WINGS=!/[?&]room\b/.test(location.search); // the toy hall in, the sleep trial and the lobby out: wings3.js
 export const FLOOR=WINGS?{cx:-8.5,w:158,d:25}:undefined;
 export const START=WINGS?{x:-82,z:0}:{x:-14.6,z:0},CASE=null,SPARE=[-6.4,2.7,10.4];
+export const CANDLES=[[-16.9,-5.2,1.57],[26,4.4]];
 export const BARRELS=[[17.8,-9.9],[17,8.6],[-17.6,-9.4]];
 export const LOCKS=[{x:-2.1,z:-10.95},{x:13.9,z:-10.95},{x:4.9,z:10.95}]; // one night-light in each bedroom
 export const SQUAD=[

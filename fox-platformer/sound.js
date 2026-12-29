@@ -100,6 +100,10 @@ const FX={
   ring:t=>{for(const d of[0,.14,.28,.9,1.04,1.18])tone('sine',d%.28?1320:1100,d%.28?1320:1100,t+d,.11,.07);},
   radio:t=>{noise(t,.32,.16,2600,1500,'bandpass');tone('square',1180,1180,t+.3,.06,.05);tone('square',1570,1570,t+.38,.09,.05);},radioOff:t=>{noise(t,.14,.14,2200,1200,'bandpass');},
   horn:(t,v)=>{for(const f of[185,233])tone('sawtooth',f,f,t,.62,.09*v,drive);noise(t,.04,.12*v,500,200);},
+  // the Roman candle: a low cough out of the tube, a hiss, a soft crackle. Nothing in it whistles
+  candle:(t,v)=>{tone('sine',150,42,t,.2,.8*v,drive);noise(t,.13,.5*v,1700,260);noise(t+.03,.42,.09*v,2600,900,'bandpass');},candleFuse:(t,v)=>{noise(t,.62,.13*v,3600,2600,'bandpass');for(let i=0;i<6;i++)noise(t+.05+i*.09,.02,.09*v,2400,1500,'bandpass');},
+  candleHit:(t,v)=>{tone('sine',120,50,t,.14,.4*v,drive);noise(t,.1,.3*v,1500,300);for(let i=0;i<7;i++)noise(t+.05+Math.random()*.4,.02,.13*v,1500+Math.random()*1500,900,'bandpass');},candleBurn:(t,v)=>{noise(t,.7,.45*v,240,900);noise(t+.1,2.4,.16*v,700,300);for(let i=0;i<16;i++)noise(t+.3+Math.random()*2.6,.02,.1*v,1200+Math.random()*1400,800,'bandpass');},
+  candleOut:(t,v)=>{noise(t,.9,.12*v,2400,700,'bandpass');tone('sine',95,45,t,.18,.35*v,drive);},
   thud:t=>{tone('sine',95,38,t,.25,.55,drive);noise(t,.16,.3,700,120);},
   stomp:(t,v)=>{tone('sine',88,40,t,.13,.42*v);noise(t,.05,.12*v,500,140);},
   tick:(t,v)=>{noise(t,.018,.22*v,1500,700,'bandpass');tone('sine',210,150,t,.03,.1*v);},rattle:(t,v)=>{for(const d of[0,.07,.11])noise(t+d,.035,.16*v,2100,900,'bandpass');tone('triangle',185,150,t,.09,.07*v);},

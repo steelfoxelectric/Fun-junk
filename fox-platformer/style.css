@@ -149,3 +149,10 @@ body:not(.cine) #sub{bottom:calc(27vh + env(safe-area-inset-bottom))} /* Fox tal
 #list em{position:absolute;left:12px;right:-7px;bottom:-24px;height:24px;opacity:0;background:repeating-linear-gradient(#cfc6b0 0 2px,#8f8876 2px 3px)}#list.rows em{animation:row .3s 3.3s both}
 @media (max-height:480px){#list{top:39%;padding:9px 18px 8px}#list h3{font-size:18px}#list p{margin-bottom:4px}#list div{padding:3.5px 0;font-size:14px}}
 #sub.volt b{color:#5ad8ff}
+
+/* the Roman candle: the ring round the button fills while he lights it */
+.roman{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.2 17.4 12.6 9l2.6 2.6-8.4 8.4zM6.9 14.7l2.6 2.6M10 11.6l2.6 2.6M16.4 7.8l1.1-1.1M20.6 3.4v.1M17.2 3.2v.1M20.9 7.2v.1'/%3E%3C/svg%3E")}#ammo .roman{margin-left:16px}
+#bFire{display:none;right:calc(26px + env(safe-area-inset-right));bottom:calc(218px + env(safe-area-inset-bottom));width:66px;height:66px;--k:0}
+#bFire:after{content:'';position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(#ff8a3d calc(var(--k)*360deg),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+#bFire.lit{border-color:#ff8a3d;color:#ffb27a}
+@media (max-height:480px){#bFire{right:calc(200px + env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom))}}

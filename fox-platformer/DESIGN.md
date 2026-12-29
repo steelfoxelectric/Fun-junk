@@ -582,3 +582,12 @@ Go in the order a player meets things and finish one place before the next: **be
 - Cost: rooms out of sight are switched off in `update` (flat.js: inA..inD), copies of one shape are joined with `fuse()`, small shiny parts throw no shadow (`noShadow`). Check triangles and draws per place before adding more.
 - The bears' cones stop at the hallway wall, both the picture and what they can see.
 - **Smooth walking on Quiet Night** (night.js): the camera's wall check finds the exact spot, looks a moment ahead (`soon`) and moves on a spring; by the balcony doors it comes in close so it goes out by the door; `beat()` evens out the time between frames. glow.js lowers the picture quality sooner on a slow phone. A new wall or door frame: walk past it from every side and look for a jump in the camera's path.
+
+## The Roman candle (Dec 29, owner's idea: "a weapon that catches bears on fire")
+In `candle.js`, for Chapters 3, 4 and 5. One in his pocket at the start, one more in each of two bins marked CONFISCATED / LOUD ITEMS (`CANDLES` in the level files; keep them off the sleepwalkers' route).
+- The rifle is the careful weapon, this is the messy one. Hold LIGHT until it catches; then eight fireballs go wherever he is looking and it cannot be stopped.
+- A bear that is hit runs about on fire saying "Excuse me.", lights whoever he runs into, and burns Fox if they touch. Then he sits down smoking, sooty, with a melted antenna, for good. Fire kills the radio: that is also why the burnt bear is not like the others. Nobody says so.
+- The price is noise. Everybody near comes to look, and in Chapter 3 it drowns out the lullaby, so the whole room wakes.
+- It sets off barrels. Number One does not burn.
+- Sound: low cough, hiss, crackle. No whistle.
+- Lines to record with the rest: bears, "Excuse me." and "That is warm."

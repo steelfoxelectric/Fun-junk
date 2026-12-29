@@ -14,6 +14,7 @@ new Image().src='./ryker.jpg'; // his picture is ready before he speaks
 export const ID=5,TITLE='THE STREET',BLURB='Chapter 5. Get to your truck.',GOAL='Found the truck',INTRO=['w1','w2'],CALL=['ya','yb','yc','yr','w5','w6'],CHIPS=BIG?4:3,KEEP='They got you. Your fuses stay pulled';
 export const AREA={x0:BIG?WE.X0+.9:-50,x1:50,z0:-12,z1:12},FLOOR=BIG?{cx:-27,w:222,d:46}:{cx:14,w:140,d:46},NOBEAR=BIG?WE.NOBEAR:null;
 export const START=BIG?{x:WE.CP[0][0],z:0}:{x:-46,z:0},CASE=null,SPARE=[-1.2,2.9,10.7];
+export const CANDLES=[[-38,-9],[16,9]];
 export const BARRELS=[[-19.6,-10.6],[8.6,10.4],[31.5,-9.6],[-41,9.9]];
 export const SQUAD=[
   {round:[[-35,.4,E,1.4],[-25,-1.4,W,1.6],[-35,-1.6]]},
