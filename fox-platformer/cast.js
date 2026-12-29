@@ -10,7 +10,7 @@ export const loadModel=load;
 /* The sharp versions (assets/hd): same bones, 3 to 5 times the triangles, pictures twice as big. The light ones always load first and play right away.
    Once the game has run smoothly for a few seconds these take over, one character at a time; if it ever slows down the light ones come back. ?hd=1 forces them, ?hd=0 keeps them off. */
 const cast=[],MAPS=['map','normalMap','roughnessMap','metalnessMap','emissiveMap'],ask=new URLSearchParams(location.search).get('hd'),touch=matchMedia('(pointer:coarse)').matches,ios=touch&&/iP(hone|ad|od)|Mac/.test(navigator.userAgent);
-const SHARP=['fox','one','ryker','volt','burnt','rifle',...(touch&&ask!=='1'?[]:['guard','bear'])]; // a phone has less memory for pictures: its guards stay light
+const SHARP=['fox','one','ryker','volt','rifle',...(touch&&ask!=='1'?[]:['guard','bear'])]; // a phone has less memory for pictures: its guards stay light
 const strong=!navigator.connection?.saveData&&(!touch||(navigator.deviceMemory?navigator.deviceMemory>=6:ios&&devicePixelRatio>=3)),sharpFiles={};
 export const sharp={want:ask==='1'||ask!=='0'&&strong,force:ask==='1',on:false,done:[]};
 const bound=k=>{k.updateMatrix();k.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),1.9).applyMatrix4(m1.copy(k.matrix).invert());};
@@ -31,6 +31,16 @@ export function dress(m,rim,tone){m.envMapIntensity=1;m.onBeforeCompile=s=>{s.un
     outgoingLight+=diffuseColor.rgb*(.16+.16*max(normal.y,0.))+rm*uRim*(normal.x>0.?rA:rB)*(.35+diffuseColor.rgb);
     #include <opaque_fragment>`);if(tone){s.uniforms.uRest=REST;s.uniforms.uHead=HEAD;s.uniforms.uBlink=BLINK;s.uniforms.uName={value:nameT()};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 uRest,uHead;varying vec4 vRest;varying vec3 vHead;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHead=(uHead*vec4(position,1.)).xyz;vRest=vec4((uRest*vec4(position,1.)).xyz,normalize(mat3(uRest)*normal).z);');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uName;uniform float uBlink;varying vec4 vRest;varying vec3 vHead;\n'+CLOSE+GEAR).replace('#include <map_fragment>','#include <map_fragment>\n'+tone).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+WET).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=mix(totalEmissiveRadiance,eyeC*.5,eyeA);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.12,eyeA);');}};m.customProgramCacheKey=()=>'cast'+(tone?1:0);}
+// Been in a fire. Returns {value: 0..1}. Fur chars in patches that spread until they meet, the edges of them still glow a little, and what is left between is singed
+export function scorch(m){const burn={value:0},ember={value:.35},was=m.onBeforeCompile;m.userData={...m.userData,burn,ember};m.onBeforeCompile=(s,r)=>{was(s,r);s.uniforms.uBurn=burn;s.uniforms.uEmber=ember; // the models store their points as whole numbers up to 16383; key: or it would share the clean bear's shader
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBurn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBurn=position*(2./16383.);');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+uniform float uBurn,uEmber;varying vec3 vBurn;float bH(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5);}
+float bN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(bH(i),bH(i+vec3(1,0,0)),f.x),mix(bH(i+vec3(0,1,0)),bH(i+vec3(1,1,0)),f.x),f.y),mix(mix(bH(i+vec3(0,0,1)),bH(i+vec3(1,0,1)),f.x),mix(bH(i+vec3(0,1,1)),bH(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float bAmt(){vec3 p=vBurn;return bN(p*4.6)*.5+bN(p*13.)*.32+bN(p*41.)*.18;}`).replace('#include <map_fragment>',`#include <map_fragment>
+float bA=bAmt(),bC=smoothstep(-.04,.09,uBurn*.62-bA);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.55,.46,.42),uBurn);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.015,.016)+diffuseColor.rgb*.1,bC);`)
+  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+totalEmissiveRadiance+=vec3(1.,.2,.03)*uEmber*smoothstep(.035,.0,abs(uBurn*.62-bA-.01))*step(.01,uBurn);`);};m.customProgramCacheKey=()=>'castBurn';return burn;}
 // Volt's own colours: the pictures on her model are right, but bright light bleaches grey fur to white. This holds the greys down and leaves the pale muzzle and the blues
 const VOLT=`float vl=dot(diffuseColor.rgb,vec3(.3,.59,.11));if(diffuseColor.b<diffuseColor.r*1.25)diffuseColor.rgb=mix(diffuseColor.rgb,vl*vec3(.95,.99,1.08),.7);diffuseColor.rgb*=clamp(1.12*pow(max(vl,.001),.72),.3,.9);
   vec2 nu=vec2(.5-vRest.x/.23,(vRest.y-.088)/.054+.5);if(vRest.w<-.2&&vRest.z<0.&&nu.x>0.&&nu.x<1.&&nu.y>0.&&nu.y<1.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.46,.5),texture2D(uName,nu).a*.9);

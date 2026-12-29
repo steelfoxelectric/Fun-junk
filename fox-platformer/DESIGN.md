@@ -584,10 +584,13 @@ Go in the order a player meets things and finish one place before the next: **be
 - **Smooth walking on Quiet Night** (night.js): the camera's wall check finds the exact spot, looks a moment ahead (`soon`) and moves on a spring; by the balcony doors it comes in close so it goes out by the door; `beat()` evens out the time between frames. glow.js lowers the picture quality sooner on a slow phone. A new wall or door frame: walk past it from every side and look for a jump in the camera's path.
 
 ## The Roman candle (Dec 29, owner's idea: "a weapon that catches bears on fire")
-In `candle.js`, for Chapters 3, 4 and 5. One in his pocket at the start, one more in each of two bins marked CONFISCATED / LOUD ITEMS (`CANDLES` in the level files; keep them off the sleepwalkers' route).
-- The rifle is the careful weapon, this is the messy one. Hold LIGHT until it catches; then eight fireballs go wherever he is looking and it cannot be stopped.
+In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt sends him to the CONFISCATION AREA for "something that may help", and he finds it there (owner's idea; no cut scene). In 4 and 5 he starts with one. Two bins a chapter, marked CONFISCATED / LOUD ITEMS (`CANDLES` in the level files; keep them off the sleepwalkers' route).
+- The rifle is the careful weapon, this is the messy one. The button says ROMAN CANDLE; hold it until it catches; then eight fireballs go wherever he is looking and it cannot be stopped.
 - A bear that is hit runs about on fire saying "Excuse me.", lights whoever he runs into, and burns Fox if they touch. Then he sits down smoking, sooty, with a melted antenna, for good. Fire kills the radio: that is also why the burnt bear is not like the others. Nobody says so.
 - The price is noise. Everybody near comes to look, and in Chapter 3 it drowns out the lullaby, so the whole room wakes.
 - It sets off barrels. Number One does not burn.
-- Sound: low cough, hiss, crackle. No whistle.
-- Lines to record with the rest: bears, "Excuse me." and "That is warm."
+- Each ball is a real burning ball: white-hot middle, ragged orange edge, a tail, sparks that hang and drop.
+- Sound: a hollow phhoomph out of the tube, hiss, crackle. No whistle.
+- Lines to record with the rest: bears, "Excuse me." and "That is warm." Volt, "There's a confiscation area on your left. Something in there may help."
+
+**The burnt bear is the same bear** (Dec 29, owner): the one that goes in the fire and the one that climbs out are one model, `guard`, sat the same way. `scorch()` in cast.js burns it. The separate burnt sculpt (assets/burnt.glb) is no longer used; do not bring back a second model.

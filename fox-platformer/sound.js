@@ -40,6 +40,8 @@ export function setPlaying(p){playing=p;if(!ac)return;if(p)ac.resume().catch(()=
 export function mood(power,danger){pw=power?1:0;dangerLevel=danger;if(ac)moodAt=ac.currentTime;}
 function tone(type,f0,f1,t,len,vol,to=out){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+len);
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g);g.connect(to);o.start(t);o.stop(t+len+.02);}
+// like noise, but it swells in over `up` seconds instead of starting with a click
+function air_(t,up,len,vol,f0,f1){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type='lowpass';b.Q.value=1.1;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+up+len);g.gain.setValueAtTime(vol*.06,t);g.gain.exponentialRampToValueAtTime(vol,t+up);g.gain.exponentialRampToValueAtTime(.0008,t+up+len);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+up+len+.03);}
 function noise(t,len,vol,f0,f1,type='lowpass',to=out){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+len);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(b);b.connect(g);g.connect(to);s.start(t,Math.random()*.5);s.stop(t+len+.02);}
 // air rushing past, for a long fall (fall.js). k: 0 none, 1 full speed. It stops by itself if the game stops asking
@@ -101,7 +103,8 @@ const FX={
   radio:t=>{noise(t,.32,.16,2600,1500,'bandpass');tone('square',1180,1180,t+.3,.06,.05);tone('square',1570,1570,t+.38,.09,.05);},radioOff:t=>{noise(t,.14,.14,2200,1200,'bandpass');},
   horn:(t,v)=>{for(const f of[185,233])tone('sawtooth',f,f,t,.62,.09*v,drive);noise(t,.04,.12*v,500,200);},
   // the Roman candle: a low cough out of the tube, a hiss, a soft crackle. Nothing in it whistles
-  candle:(t,v)=>{tone('sine',150,42,t,.2,.8*v,drive);noise(t,.13,.5*v,1700,260);noise(t+.03,.42,.09*v,2600,900,'bandpass');},candleFuse:(t,v)=>{noise(t,.62,.13*v,3600,2600,'bandpass');for(let i=0;i<6;i++)noise(t+.05+i*.09,.02,.09*v,2400,1500,'bandpass');},
+  // phh - ooo - mph: breath that swells in the tube, the hollow push of the ball leaving, and the air closing behind it
+  candle:(t,v)=>{air_(t,.1,.14,.62*v,2000,500);tone('sine',118,44,t+.08,.62,.62*v,drive);tone('triangle',88,52,t+.085,.42,.26*v);air_(t+.075,.05,.6,.8*v,460,95);air_(t+.18,.1,.6,.13*v,1200,400);},candleFuse:(t,v)=>{noise(t,.62,.13*v,3600,2600,'bandpass');for(let i=0;i<6;i++)noise(t+.05+i*.09,.02,.09*v,2400,1500,'bandpass');},
   candleHit:(t,v)=>{tone('sine',120,50,t,.14,.4*v,drive);noise(t,.1,.3*v,1500,300);for(let i=0;i<7;i++)noise(t+.05+Math.random()*.4,.02,.13*v,1500+Math.random()*1500,900,'bandpass');},candleBurn:(t,v)=>{noise(t,.7,.45*v,240,900);noise(t+.1,2.4,.16*v,700,300);for(let i=0;i<16;i++)noise(t+.3+Math.random()*2.6,.02,.1*v,1200+Math.random()*1400,800,'bandpass');},
   candleOut:(t,v)=>{noise(t,.9,.12*v,2400,700,'bandpass');tone('sine',95,45,t,.18,.35*v,drive);},
   thud:t=>{tone('sine',95,38,t,.25,.55,drive);noise(t,.16,.3,700,120);},

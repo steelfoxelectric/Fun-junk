@@ -43,6 +43,7 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   z2:["No. That\u2019s the gift shop.",-1,1.9,0.6],
   s1:["Welcome to the showroom. Control room's at the top. Grab that elevator.",0.20,4.39,0.7],
   s2:["Lullaby plays, they sleep. Music stops, don't be standing in the open.",4.79,5.46,0.7],
+  cf:["There\u2019s a confiscation area on your left. Something in there may help.",-1,3.6,0.7],
   k1:["One lock down. Two left.",10.45,2.21,0.7],
   k3:["That's all three. Call the elevator, and heads up, it's loud.",12.86,3.86,0.7],
   lift:["Almost there. Try not to get hugged.",16.92,2.53,0.7],
