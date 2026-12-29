@@ -594,3 +594,5 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 - Lines to record with the rest: bears, "Excuse me." and "That is warm." Volt, "There's a confiscation area on your left. Something in there may help."
 
 **The burnt bear is the same bear** (Dec 29, owner): the one that goes in the fire and the one that climbs out are one model, `guard`, sat the same way. `scorch()` in cast.js burns it. The separate burnt sculpt (assets/burnt.glb) is no longer used; do not bring back a second model.
+
+**Ryker is seen drumming before the tower is seen** (Dec 29, owner): room, the wall that jumps, then next door to Ryker awake on his kit (his name is on the bass drum), "Every night, Ryker.", and only then the tower. The drums are silent over the tower and the street, so nobody thinks the tower plays them. `drummer()` in flat.js follows the real beat (`drumPos` in sound.js); his own bear sits behind him with its antenna down.

@@ -20,4 +20,4 @@ export async function makeRyker(renderer,shadow){
     parts.armL.rotation.set(L(-1.42+.04*s,-.12+s*.3*stride),0,L(.06,.1));parts.armR.rotation.set(L(-1.34-.04*s,-.12-s*.3*stride),0,L(-.06,-.1));bend.armL.value.x=L(-.1,-.25);bend.armR.value.x=L(-.18,-.25);
     for(const[k,q]of[['legL',s],['legR',-s]]){parts[k].rotation.x=-q*.42*stride;bend[k].value.x=Math.max(0,Math.cos(step+(k==='legL'?0:Math.PI)))*.7*stride;}
     parts.tail.rotation.set(.1,Math.sin(step*.5)*.12,0);const o=Math.max(0,Math.min(1,(awake-.25)*2))*(1-blink);for(const q of eyes){q.e.visible=o>.02;q.l.rotation.x=1.2-1.6*o;}muffs.visible=ears;a.update();}
-  pose({});return{root,pose,bones:a.bones};}
+  pose({});return{root,pose,bones:a.bones,reach:a.reach};}

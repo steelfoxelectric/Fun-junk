@@ -79,9 +79,23 @@ export function makeFlat(renderer,scene,K,X){
   solid(CARP.x-1,CARP.x+1,CARP.z-2.6,CARP.z+2.6,STREET+1.9,STREET,{car:1});
   const nobody=()=>({g:new THREE.Group(),look(){},eyes(){}}),gift=nobody(),ryb=nobody();
   const ready=Promise.all([makeWagon(renderer,false,doorSign(),-.36).then(c=>{wagon=c;c.lights(false);car.add(c.root);}),
-    makeRyker(renderer,false).then(r=>{ryker=r;rk.add(r.root);const b=r.bones,e=(o,x,y=0,z=0)=>o.quaternion.setFromEuler(new THREE.Euler(x,y,z));r.pose({awake:0});for(const s of['L','R']){const m=s==='L'?-1:1;e(b['leg'+s],-1.5,0,m*.26);e(b['shin'+s],1.45);e(b['foot'+s],0);}e(b.spine,.72);e(b.chest,.5);e(b.head,-.05,.95,.12);b.armL.rotation.x+=-.5;b.armR.rotation.x+=-.45;rk.position.set(DR.x,-.27,DR.z-.86);}),
+    makeRyker(renderer,false).then(r=>{ryker=r;rk.add(r.root);const b=r.bones,e=(o,x,y=0,z=0)=>o.quaternion.setFromEuler(new THREE.Euler(x,y,z));r.pose({awake:0});for(const s of['L','R']){const m=s==='L'?-1:1;e(b['leg'+s],-1.5,0,m*.26);e(b['shin'+s],1.45);e(b['foot'+s],0);}e(b.spine,.72);e(b.chest,.5);e(b.head,-.05,.95,.12);b.armL.rotation.x+=-.5;b.armR.rotation.x+=-.45;rk.position.set(DR.x,-.27,DR.z-.86);asleep=Object.values(b).map(o=>[o,o.quaternion.clone(),o.position.clone()]);}),
     K.sitter(g,STAND.x+.02,.78,STAND.z,.95,.36,true).then(b=>Object.assign(gift,b)),K.sitter(g,13.5,.96,-5.5,-.5,.36,true).then(b=>Object.assign(ryb,b)),
     ...bears.map(b=>K.sitter(g,b.x,.08,b.z,b.ry,.5).then(s=>{b.s=s;})),K.sitter(g,7.35,.04,HALL.z1-.5,N,.42).then(s=>{bears.own=s;})]).then(()=>g.updateMatrixWorld(true));
+  /* ---- Ryker, earlier the same night, still going. p: where he is in his two bars (drumPos in sound.js), hit: how hard the last drum is still ringing ---- */
+  let asleep=null,plays=false;const KX=DR.x,KZ=DR.z,SNARE=[KX-.42,.76,KZ-.27],T1=[KX-.2,.97,KZ+.06],T2=[KX+.22,.98,KZ+.06],FLOOR=[KX+.6,.65,KZ-.34],TIME=[KX+.56,.66,KZ-.28],
+    HITS=[[...[0,2,4,6,8,10,12,14,16,18,20,22].map(i=>[i,TIME]),[25,SNARE],[27,T1],[29,T2],[31,FLOOR]],[[0,[KX-.66,1.2,KZ+.04]],[4,SNARE],[8,[KX-.72,.88,KZ-.3]],[12,SNARE],[16,[KX-.72,.88,KZ-.3]],[20,SNARE],[24,SNARE],[26,T1],[28,T2],[30,FLOOR]]],
+    A3=new THREE.Vector3(),B3=new THREE.Vector3(),H3=new THREE.Vector3(),SH=new THREE.Vector3();
+  function drummer(on,p=0,hit=0){if(!ryker||!asleep)return;if(on!==plays){plays=on;ryk.playing(on);ryb.mast(on?0:1);if(!on){ryker.pose({awake:0});for(const[o,q,v]of asleep){o.quaternion.copy(q);o.position.copy(v);}return;}}if(!on)return;
+    const b=ryker.bones,sw=Math.sin(p/32*4*N);ryker.pose({awake:1,blink:p%32>14&&p%32<14.9?1:0});for(const s of['L','R']){const m=s==='L'?-1:1;b['leg'+s].quaternion.setFromEuler(EU.set(-1.5,0,m*.26));b['shin'+s].quaternion.setFromEuler(EU.set(1.45,0,0));b['foot'+s].quaternion.setFromEuler(EU.set(.18*(s==='R'?hit:Math.max(0,Math.cos(p*N/2))),0,0));}
+    b.spine.quaternion.setFromEuler(EU.set(.16+.05*hit,.1*sw,.03*sw));b.chest.quaternion.setFromEuler(EU.set(.1+.05*hit,.08*sw,0));b.head.quaternion.setFromEuler(EU.set(-.12+.26*hit,.22*sw,.07*sw));rk.updateMatrixWorld(true);
+    HITS.forEach((L,h)=>{let i=L.findIndex(q=>q[0]>p%32);const n=L[i<0?0:i],a=L[(i<0?L.length:i||L.length)-1],len=(n[0]-a[0]+32)%32||32,u=cl(((p%32-a[0]+32)%32)/len),s=h?'R':'L',far=Math.hypot(n[1][0]-a[1][0],n[1][2]-a[1][2]);
+      // the tip: off the skin at once, up, and down hard on the next one
+      const up=Math.min(.2,.05+.03*len+.08*far)*Math.sin(N*Math.min(1,u**.8));A3.set(...a[1]).lerp(B3.set(...n[1]),ease(u));A3.y+=up;
+      // the fist: back from the tip towards his shoulder, and it lags the tip a little
+      b['arm'+s].getWorldPosition(SH);H3.copy(SH).sub(A3);H3.y=0;H3.normalize().multiplyScalar(.3);H3.add(A3);H3.y+=.05+.25*up;ryker.reach(s,ryker.root.worldToLocal(B3.copy(H3)),1,[s==='L'?1:-1,-.5,-.4]);
+      const k=ryk.sticks[h];b['hand'+s].getWorldPosition(H3);k.position.copy(H3);k.lookAt(A3);});}
+  const EU=new THREE.Euler();
   // the paw that comes out of the fire
   const paw=new THREE.Group();g.add(paw);paw.visible=false;{const q=new Kit(),c=0x17100e;q.add(SOFT,new THREE.CapsuleGeometry(.085,.42,6,12),c,0,0,-.2,E);q.add(SOFT,new THREE.SphereGeometry(.12,16,12),0x1d1412,0,.01,.1,0,0,0,1,.8,1.1);for(let i=0;i<3;i++)q.add(SOFT,new THREE.SphereGeometry(.045,10,8),0x120c0b,-.07+i*.07,-.01,.21);q.build(paw);for(const[a,b,c]of[[.03,.07,-.1],[-.05,.06,.02],[.04,.07,-.3]])flare(0xff5a1c,.07,a,b,c,paw,.9);}
   const turn=t=>{t=((t%ROUND)+ROUND)%ROUND;return t<1.8?-1:t<3.6?mix(-1,1,ease((t-1.8)/1.8)):t<5.4?1:mix(1,-1,ease((t-5.4)/1.8));};
@@ -90,5 +104,5 @@ export function makeFlat(renderer,scene,K,X){
   function update(dt,t,f,lit_=1){inA.visible=f.x<17&&f.y>-3;inB.visible=f.x<30&&f.y>-3;inC.visible=f.x>8.3&&f.y>-9;inD.visible=f.x>16; // rooms he has left behind cost nothing
     if(inA.visible)room.update(t,lit_);
     const p=K.pulse(t,300);tower.userData.tip.scale.setScalar(7+15*p);tower.userData.air.set(t,this.air??1);
-    for(const b of bears){const a=turn(t+b.o)*1.3*(b.z<-8?1:-1);b.yaw=b.ry+a;b.c.rotation.y=b.yaw;if(b.s){b.s.look(a*.92,.06);b.s.eyes(.75+.25*Math.sin(t*3));b.s.send(t+b.o,.55,.42);}}if(bears.own){bears.own.look(.5*Math.sin(t*.4));bears.own.eyes(.4);bears.own.send(t,.4,.4);}ryb.eyes(.3+.6*p);}
-  return{g,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,knock:room.knock,crash:ryk.crash,blanket:g.getObjectByName('blanket')};}
+    for(const b of bears){const a=turn(t+b.o)*1.3*(b.z<-8?1:-1);b.yaw=b.ry+a;b.c.rotation.y=b.yaw;if(b.s){b.s.look(a*.92,.06);b.s.eyes(.75+.25*Math.sin(t*3));b.s.send(t+b.o,.55,.42);}}if(bears.own){bears.own.look(.5*Math.sin(t*.4));bears.own.eyes(.4);bears.own.send(t,.4,.4);}ryb.eyes(this.air===0?0:.3+.6*p);}
+  return{g,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,knock:room.knock,crash:ryk.crash,drummer,blanket:g.getObjectByName('blanket')};}

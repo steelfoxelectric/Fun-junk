@@ -86,8 +86,10 @@ const DR={kick:(t,v,o)=>{tone('sine',175,46,t,.3,.95*v,o);tone('triangle',420,95
 const KICK=[0,7,10,16,23],SNARE=[4,12,20],ROLL={24:['snare'],25:['snare'],26:['tom',235],27:['tom',235],28:['tom',175],29:['tom',175],30:['tom',122],31:['tom',122]};
 // how hard the last drum is still shaking things, 0 to 1, or -1 with the sound off
 const hits=[];export function drumHit(){if(!ac||ac.state!=='running'||!drm)return -1;const t=ac.currentTime;let v=0;while(hits.length&&hits[0][0]<t-1)hits.shift();for(const[n,k]of hits)if(n<=t)v=Math.max(v,k*Math.exp(-(t-n)*8));return v;}
-export function drums(k,tired=0){if(!ac||ac.state!=='running')return;const t=ac.currentTime;if(!drm)drm=kit();
-  drm.g.gain.cancelScheduledValues(t);drm.g.gain.setTargetAtTime(k*.62,t,.05);drm.g.gain.setTargetAtTime(0,t+.3,.12);if(drm.next<t-.3){drm.next=t+.05;drm.i=0;}
+// where the drummer is in his two bars, in sixteenths (0 to 32), or -1 with the sound off. Only true while he is wide awake
+export function drumPos(){if(!ac||ac.state!=='running'||!drm||drm.next<ac.currentTime-.3)return -1;return((drm.i-(drm.next-ac.currentTime)/.115)%32+32)%32;}
+export function drums(k,tired=0,open=false){if(!ac||ac.state!=='running')return;const t=ac.currentTime;if(!drm)drm=kit();
+  drm.f.frequency.setTargetAtTime(open?15000:4500,t,.02);drm.g.gain.cancelScheduledValues(t);drm.g.gain.setTargetAtTime(k*.62,t,.05);drm.g.gain.setTargetAtTime(0,t+.3,.12);if(drm.next<t-.3){drm.next=t+.05;drm.i=0;}
   while(drm.next<t+.12){const i=drm.i++%32,n=drm.next,o=drm.f,v=(1-tired*.55)*(.9+Math.random()*.15),miss=()=>Math.random()<tired*.5,r=ROLL[i];
     if(r){if(!miss()){hits.push([n,.8*v]);r[0]==='tom'?DR.tom(n,.8*v+.02*(i-24),o,r[1]):DR.snare(n,(i%2?.55:.75)*v,o);}}
     else{if(KICK.includes(i)&&!miss())DR.kick(n,v,o),hits.push([n,v]);if(SNARE.includes(i)&&!miss())DR.snare(n,v,o),hits.push([n,.75*v]);if(i===0&&tired<.3)DR.crash(n,v,o);else if(i%2===0&&!miss())DR.hat(n,(i%4?.6:.9)*v,o,i%16===14?.2:.05);}
