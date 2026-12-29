@@ -48,7 +48,9 @@ export function makeFlat(renderer,scene,K,X){
   /* ---- Ryker's: x 8.5 to 16.5 ---- */
   ceil(8.5,16.5,-6,0,3.2,0x241a20);wall('z',8.5,-6,0,3.2,E,rykW);wall('z',16.5,-6,0,3.2,-E,rykW);wall('x',-6,8.5,16.5,3.2,0,rykW,[[14,15,2.15]]);wall('x',0,8.5,16.5,3.2,N,rykW,[[9.6,11.6,2.4]]);frame(10.6,0,2,2.4,'x',0x5a4046);{const q=new THREE.PlaneGeometry(8,6).rotateX(-E),t=q.attributes.uv;for(let i=0;i<4;i++)t.setXY(i,(1-t.getY(i))*6/1.05+.3,t.getX(i)*8/1.7);mesh(q,roomMats(renderer,K).floor,12.5,.001,-3,g);}
   const DR={x:11,z:-3.55};solid(DR.x-1,DR.x+1,DR.z-1.05,DR.z+.55,1.1,0);const ryk=makeRykerRoom(renderer,inB,K,{DR,solid});
-  {const L=[];[[8.52,-3.4,E],[8.52,-1.7,E]].forEach(([x,z,r],i)=>L.push([i?7:2,x,1.75,z,r,1.25]));g.add(posters(L,.12));}
+  g.add(posters([[7,8.52,1.75,-2.4,E,1.25]],.12));
+  // the one the night opens on. It hangs from its top edge, so every drum shakes it
+  const loud=new THREE.Group();loud.position.set(16.47,2.4,-1.75);loud.rotation.y=-E;loud.add(posters([[2,0,-.55,0,0,1.1]],.2));g.add(loud);const poster=(t,h)=>{loud.rotation.set(-.05*h*Math.abs(Math.sin(t*41)),-E,.022*h*Math.sin(t*57));};
   /* ---- the hallway ---- */
   const H=HALL;ceil(H.x0,H.x1,H.z0,H.z1,3,0x2a2420);wall('x',H.z0,H.x0,H.x1,3,0,halW);wall('x',H.z1,H.x0,H.x1,3,N,halW,[[14,15,2.15]]);wall('z',H.x0,H.z0,H.z1,3,E,halW);wall('z',H.x1,H.z0,H.z1,3,-E,halW,[[-8.7,-7.1,2.3]]);
   makeHall(renderer,inC,K,{H,HIDE,SITS,solid});
@@ -105,4 +107,4 @@ export function makeFlat(renderer,scene,K,X){
     if(inA.visible)room.update(t,lit_);
     const p=K.pulse(t,300);tower.userData.tip.scale.setScalar(7+15*p);tower.userData.air.set(t,this.air??1);
     for(const b of bears){const a=turn(t+b.o)*1.3*(b.z<-8?1:-1);b.yaw=b.ry+a;b.c.rotation.y=b.yaw;if(b.s){b.s.look(a*.92,.06);b.s.eyes(.75+.25*Math.sin(t*3));b.s.send(t+b.o,.55,.42);}}if(bears.own){bears.own.look(.5*Math.sin(t*.4));bears.own.eyes(.4);bears.own.send(t,.4,.4);}ryb.eyes(this.air===0?0:.3+.6*p);}
-  return{g,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,knock:room.knock,crash:ryk.crash,drummer,blanket:g.getObjectByName('blanket')};}
+  return{g,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,knock:room.knock,crash:ryk.crash,drummer,poster,blanket:g.getObjectByName('blanket')};}
