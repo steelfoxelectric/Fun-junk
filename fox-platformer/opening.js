@@ -60,8 +60,9 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
   const SHOTS=[
     {s:5.7,p:[C-12.5,1.3,1.35],l:[C-4,1.4,3.0],q:[C-12.5,1.3,1.35],m:[C-4,1.7,3.0],p2:[C-10.2,1.6,1.2],l2:[C+3,2.5,3.2],q2:[C-10.8,1.6,1.2],m2:[C+3,3,3.2],f:drive,on:true},
     // right under the tower. It closes in on him and slides off his earmuffs, and somebody is talking in them
-    {k:'on',s:5.2,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t){at();signal(t+1,t<4.2?.9:.9*(5.2-t),true);look=.7*ease((t-1.35)/.25)*(1-ease((t-2)/.3))-.6*ease((t-2.3)/.3)*(1-ease((t-3.1)/.5));},who:'VOLT',line:'Nice earmuffs. They\u2019re the only reason you\u2019re awake.',at:1.5},
-    {k:'why',s:5.4,p:[C+.8,1.4,Z+.35],l:[C,1.28,Z-.32],q:[C+.9,1.4,Z+.4],m:[C,1.26,Z-.32],f(t){at();look=-.3*ease((t-.1)/.4);nod=.06*Math.sin(Math.PI*cl((t-4.2)/.7,0,1));},line:'My neighbor plays the drums.',at:.5,then:'Then thank your neighbor.',at2:2.7,who2:'VOLT'},
+    {k:'on',s:7.6,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t){at();signal(t+1,t<4.2?.9:Math.max(0,.9*(5.2-t)),true);look=.7*ease((t-1.5)/.2)*(1-ease((t-2.1)/.25))-.6*ease((t-2.35)/.25)*(1-ease((t-3.2)/.35));nod=.05*Math.sin(t*9)*ease((t-3.7)/.2)*(1-ease((t-6.4)/.3));},say:[[1.4,'Hello? Can you hear me?','VOLT'],[3.7,'What the\u2026 who is this? How are you in my earmuffs?']]},
+    {k:'why',s:7.6,p:[C+.8,1.4,Z+.35],l:[C,1.28,Z-.32],q:[C+.9,1.4,Z+.4],m:[C,1.26,Z-.32],f(t){at();look=-.3*ease((t-.1)/.4)+.3*ease((t-3.5)/.3);nod=.05*Math.sin(t*8)*ease((t-3.6)/.2)*(1-ease((t-6)/.3));},say:[[.4,'There\u2019s a radio in them. Where\u2019d you get those?','VOLT'],[3.6,'Yard sale. Lady was kinda annoying, but I got a good deal.']]},
+    {k:'mine',s:7,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t){at();look=-.25*ease((t-2.6)/.3)*(1-ease((t-4.8)/.12));nod=.14*ease((t-1.4)/.4)*(1-ease((t-2.6)/.3))-.12*ease((t-4.8)/.12)*(1-ease((t-5.9)/.5));},say:[[.9,'\u2026That was me.','VOLT'],[3,'You want them back?'],[4.8,'No! Leave them on!','VOLT']]},
     // his boots find the street
     {n:'out',s:1.9,p:[C+2.5,.42,1.15],l:[C+.2,.42,2.75],q:[C+2.7,.5,.75],m:[C+.3,.6,2.75],p2:[C+2.7,.46,1.05],l2:[C+1,.5,2.7],q2:[C+2.9,.55,.7],m2:[C+1,.65,2.7],f(t){if(t<.75){put(C+.15,Z-1.38,N-.5*ease((t-.3)/.45));fox.y=.34*(1-ease(t/.24));fox.grounded=t>.2;}else walk(C+.15,Z-1.38,C+4.1,2.7,1.9*Math.min(1,(t-.75)*2.4),t-.75);}},
     // the tower, over his shoulder. He comes up into the picture and looks all the way up it
@@ -72,7 +73,7 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
     {n:'belt',s:5.2,p:[C+1,1.5,Z-.3],l:[C+.2,1.3,Z+.4],q:[C+1.12,1.5,Z-.28],m:[C+.2,1.2,Z+.4],p2:[C+.92,1.46,Z-.24],l2:[C+.2,1.27,Z+.4],q2:[C+1.04,1.46,Z-.22],m2:[C+.2,1.18,Z+.4],f:()=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,9)}]; // and buckles up
   const v=new THREE.Vector3(),v2=new THREE.Vector3();let look=0,nod=0,up_=0;const park=()=>{tk.rotation.set(0,0,0);if(car)car.roll(WAY);};
   let i=-1,t=0,age=0,wait=0,skipA=false,B=0,done=null,tock=-1;
-  const LAST=SHOTS.length-1,shot=()=>SHOTS[i],cue=n=>{if(fresh)fresh();i=n;t=0;look=nod=up_=0;const k=SHOTS[n].k;if(glass)glass.visible=!k&&n!==LAST;if(SHOTS[n].n==='out')sfx('cardoor');rings.hide();quiet();for(const s of SHOTS)s.a=s.b=s.d=s.e=s.g=false;};
+  const LAST=SHOTS.length-1,shot=()=>SHOTS[i],cue=n=>{if(fresh)fresh();i=n;t=0;look=nod=up_=0;const k=SHOTS[n].k;if(glass)glass.visible=!k&&n!==LAST;if(SHOTS[n].n==='out')sfx('cardoor');rings.hide();quiet();for(const s of SHOTS){s.a=s.d=s.e=s.g=false;s.n_=0;}};
   const end=()=>{i=-1;rings.hide();if(glass)glass.visible=true;setBear('seat',1,.12,1);quiet();act='';tk.position.set(C,0,Z);park();lights(0,false,false);hush(false);dark.style.opacity=0;noSkip(skip);fox.x=IN.start;fox.z=3;fox.y=0;fox.vx=fox.vz=0;fox.ry=E;const f=done;done=null;if(f)f();};
   const skip=()=>{if(i>=0&&age>.2&&!skipA){noSkip(skip);skipA=true;B=.3;dark.style.opacity=1;}};
   const lights=(on,turn,stop)=>{for(const m of blink)m.material.opacity=turn?.95:0;for(const m of brake)m.material.opacity=stop?.9:on*.35;for(const m of head)m.material.opacity=on*.8;beam.material.opacity=on*.34;if(car)car.lights(on>0||!!turn);};
@@ -87,7 +88,7 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
   function update(dt){
     if(!ready&&wait<4){wait+=dt;drive(0);return;} // stay on black until his car is here
     age+=dt;t+=dt;if(B>0&&(B-=dt)<=0&&skipA){end();return;}if(!skipA)dark.style.opacity=i===0?1-ease(t/.9):i===SHOTS.length-1?ease((t-shot().s+.45)/.4):0;
-    const s=shot();if(i>0){tk.position.set(C,0,Z);park();}s.f(t);if(s.n==='out'&&t>.2&&!s.g){s.g=true;sfx('land',.6);}if(s.line&&!s.a&&t>s.at){s.a=true;say(s.line,9,s.who);}if(s.then&&!s.b&&t>s.at2){s.b=true;say(s.then,9,s.who2);}
+    const s=shot();if(i>0){tk.position.set(C,0,Z);park();}s.f(t);if(s.n==='out'&&t>.2&&!s.g){s.g=true;sfx('land',.6);}{const w=s.say&&s.say[s.n_|0];if(w&&t>w[0]){s.n_=(s.n_|0)+1;say(w[1],9,w[2]);}}if(s.line&&!s.a&&t>s.at){s.a=true;say(s.line,9,s.who);}
     // the only car in town, and he signals
     const n=Math.floor(t/.36),turning=i===0&&t>.8&&t<5.1;if(i===0){lights(t<5.9?1:0,turning&&n%2===0,t>2.6&&t<5.6);if(turning&&n!==tock){tock=n;sfx('tick',n%2?.25:.4);}if(t<5.75)car_(Math.max(0,1-t/STOP),1);if(!s.th&&t>STOP+.05){s.th=true;sfx('settle');}}else{lights(0,false,false);s.th=false;}
     if(i===0)setBear('roof',0,.2);else if(s.k){setBear('roof',0,.2);bear.visible=false;}else if(s.n!=='climb'&&s.n!=='belt')setBear('roof',s.n==='say'?.5*ease((t-2.4)/.5):0,.3);

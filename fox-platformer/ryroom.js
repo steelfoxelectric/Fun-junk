@@ -9,7 +9,7 @@ const BR=0xd8a850,IR=0x23252c,CH=0xd4dae2,DW=0x40241a,OAK=0x7a4a30;
 
 /* ================= Ryker's room: x 8.5 to 16.5, z -6 to 0 ================= */
 export function makeRykerRoom(renderer,g,K,{DR,solid}){
-  const R=roomMats(renderer,K),{wood,cloth,cotton,brass,iron,glaze,lacquer,chrome}=R,{tex,word,mesh,flare,pool,lit,std,rnd}=K,S=new Set_(),F=new Set_();
+  const R=roomMats(renderer,K),{wood,cloth,cotton,brass,iron,glaze,lacquer,chrome}=R,{tex,word,mesh,flare,pool,lit,std,rnd}=K,S=new Set_(),F=new Set_(),T=new Set_();
   const {run,crown}=trims(wood,S,0x5a3226,0x6e3e2c,0x4e2c24);
   run('z',8.5,-6,0,1);run('z',16.5,-6,0,-1);run('x',-6,8.5,13.9,1);run('x',-6,15.1,16.5,1);run('x',0,8.5,9.46,-1,F);run('x',0,11.74,16.5,-1,F);crown('z',8.5,-6,0,1);crown('z',16.5,-6,0,-1);crown('x',-6,8.5,16.5,1);crown('x',0,8.5,16.5,-1,F);
   for(const s of[-1,1])S.add(wood,rb(.13,2.2,.09,.02),DW,14.5+s*.56,1.1,-5.97);S.add(wood,rb(1.36,.14,.1,.025),DW,14.5,2.22,-5.97);
@@ -17,18 +17,19 @@ export function makeRykerRoom(renderer,g,K,{DR,solid}){
   // his door, standing open
   S.add(wood,rb(.05,2.1,.95,.008),0x5a2c22,14,1.06,-5.5);for(const s of[-1,1]){for(const[y,h]of[[1.62,.72],[.58,.76]])for(const u of[-.21,.21])S.add(wood,rb(.02,h,.32,.009),0x6e3a2c,14+s*.026,y,-5.5+u);S.add(brass,ball(.032),BR,14+s*.075,1.02,-5.12).add(brass,cyl(.03,.03,.01,16),BR,14+s*.03,1.02,-5.12,0,0,E);}
   /* ---- the kit ---- */
-  const {x,z}=DR,RED=0xb01c24;
+  const {x,z}=DR,RED=0xb01c24,S0=S;
   // a drum standing on its end at the middle of M: shell, two hoops, two skins, lugs and rods
   const drum=(M,r,h,n,o={})=>{S.M=M;const c=o.c||RED,hoop=o.wood?[lacquer,0x3a0c10,.02]:[chrome,CH,.011];S.add(o.metal?chrome:lacquer,cyl(r,r,h-.05,40),c);for(const s of[-1,1]){S.add(hoop[0],lathe([[r-.004,-.02],[r+hoop[2],-.02],[r+hoop[2]+.004,0],[r+hoop[2],.02],[r-.004,.02],[r-.004,-.02]],40),hoop[1],0,s*(h/2-.02),0).add(cotton,cyl(r-.004,r-.004,.006,36),o.skin||0xe9e4d8,0,s*(h/2-.012),0);}
     for(let i=0;i<n;i++){const a=(i+.5)/n*2*N,X=Math.sin(a),Z=Math.cos(a);for(const s of h>.24?[-1,1]:[0])S.add(chrome,rb(.022,h>.24?.07:h*.5,.024,.008,1),CH,X*(r+.01),s*(h/2-.1),Z*(r+.01),0,a);S.add(chrome,cyl(.004,.004,h-.03,5),CH,X*(r+.018),0,Z*(r+.018));for(const s of[-1,1])S.add(chrome,cyl(.007,.007,.03,6),CH,X*(r+.018),s*(h/2),Z*(r+.018));}S.M=null;};
   drum(mat(x,.38,z+.3,E),.36,.42,8,{wood:1,skin:0xe4dcc8});drum(mat(x-.42,.66,z-.28,-.08),.2,.15,8,{metal:1,c:CH});drum(mat(x-.2,.84,z+.1,.25),.17,.2,6);drum(mat(x+.22,.84,z+.1,.25),.18,.22,6);drum(mat(x+.62,.42,z-.32),.24,.4,8);
-  const legs=(X,Z,h,r=.2,t=.009)=>{for(const a of[.3,2.4,4.5]){const L=Math.hypot(h,r),X1=Math.sin(a),Z1=Math.cos(a);S.M=mat(X,h,Z,0,a);S.add(chrome,rb(.022,.006,L,.002,1),CH,0,-h/2,r/2,Math.atan2(h,r));S.add(iron,ball(.016,8),IR,0,-h+.014,r);S.add(chrome,rb(.014,.005,r*.55,.002,1),CH,0,-h*.72,r*.3,-.25);S.M=null;}},stand=(X,Z,y,h=.42)=>{S.add(chrome,cyl(.013,.013,y*.62,10),CH,X,y*.31+.03,Z).add(chrome,cyl(.009,.009,y*.45,10),CH,X,y*.775,Z);for(const k of[.62,.3])S.add(chrome,cyl(.02,.02,.045,12),CH,X,y*k+.03,Z).add(chrome,rb(.05,.018,.012,.005,1),CH,X+.03,y*k+.03,Z);legs(X,Z,h);};
+  const legs=(X,Z,h,r=.2,t=.009,S=S0)=>{for(const a of[.3,2.4,4.5]){const L=Math.hypot(h,r),X1=Math.sin(a),Z1=Math.cos(a);S.M=mat(X,h,Z,0,a);S.add(chrome,rb(.022,.006,L,.002,1),CH,0,-h/2,r/2,Math.atan2(h,r));S.add(iron,ball(.016,8),IR,0,-h+.014,r);S.add(chrome,rb(.014,.005,r*.55,.002,1),CH,0,-h*.72,r*.3,-.25);S.M=null;}},stand=(X,Z,y,h=.42,S=S0)=>{S.add(chrome,cyl(.013,.013,y*.62,10),CH,X,y*.31+.03,Z).add(chrome,cyl(.009,.009,y*.45,10),CH,X,y*.775,Z);for(const k of[.62,.3])S.add(chrome,cyl(.02,.02,.045,12),CH,X,y*k+.03,Z).add(chrome,rb(.05,.018,.012,.005,1),CH,X+.03,y*k+.03,Z);legs(X,Z,h,.2,.009,S);};
   legs(x-.42,z-.28,.42,.19);S.add(chrome,cyl(.014,.014,.42,10),CH,x-.42,.36,z-.28);for(const a of[0,2.1,4.2])S.add(chrome,rb(.012,.012,.21,.004,1),CH,x-.42+Math.sin(a)*.1,.575,z-.28+Math.cos(a)*.1,0,a);
   for(const a of[.6,2.7,4.8]){const X=x+.62+Math.sin(a)*.262,Z=z-.32+Math.cos(a)*.262;S.add(chrome,cyl(.008,.008,.44,8),CH,X,.24,Z).add(iron,ball(.016,8),IR,X,.018,Z).add(chrome,rb(.03,.05,.03,.008,1),CH,X,.34,Z);}
   for(const s of[-1,1])S.add(chrome,cyl(.009,.009,.36,8),CH,x+s*.38,.17,z+.4,.35,0,s*.42).add(chrome,cyl(.012,.012,.2,8),CH,x+s*.11,.78,z+.13,.2,0,-s*.35);S.add(chrome,cyl(.016,.016,.16,10),CH,x,.78,z+.15);
   // cymbals: turned, with grooves you can see
-  const cym=(X,Y,Z,r,a,o={})=>{const L=[[.006,.03],[.02,.03],[.04,.022],[.052,.006]];for(let i=1;i<=22;i++)L.push([.052+(r-.052)*i/22,.006-.022*(i/22)**1.6+(i%2?.0012:0)]);L.push([r,-.019],[.05,.002]);S.M=mat(X,Y,Z,a,0,a*.6);S.add(R.bronze,lathe(L.reverse(),44),0xe0a840);if(!o.flat){S.add(cloth,cyl(.014,.014,.012,10),0x5a2028,0,.038,0).add(chrome,cyl(.006,.006,.06,6),CH,0,.05,0).add(chrome,rb(.04,.012,.01,.004,1),CH,0,.062,0);}S.M=null;};
-  cym(x-.72,1.14,z+.12,.25,.18);stand(x-.72,z+.12,1.14);cym(x+.72,1.2,z+.12,.29,-.2);stand(x+.72,z+.12,1.2);cym(x-.82,.84,z-.3,.19,.02);cym(x-.82,.815,z-.3,.19,.02,{flat:1});S.add(chrome,cyl(.006,.006,1.02,8),CH,x-.82,.53,z-.3);stand(x-.82,z-.3,.8,.34);
+  const cym=(X,Y,Z,r,a,o={},S=S0)=>{const L=[[.006,.03],[.02,.03],[.04,.022],[.052,.006]];for(let i=1;i<=22;i++)L.push([.052+(r-.052)*i/22,.006-.022*(i/22)**1.6+(i%2?.0012:0)]);L.push([r,-.019],[.05,.002]);S.M=mat(X,Y,Z,a,0,a*.6);S.add(R.bronze,lathe(L.reverse(),44),0xe0a840);if(!o.flat){S.add(cloth,cyl(.014,.014,.012,10),0x5a2028,0,.038,0).add(chrome,cyl(.006,.006,.06,6),CH,0,.05,0).add(chrome,rb(.04,.012,.01,.004,1),CH,0,.062,0);}S.M=null;};
+  cym(0,1.14,0,.25,.18,{},T);stand(0,0,1.14,.42,T); // this one can be knocked over
+  cym(x+.72,1.2,z+.12,.29,-.2);stand(x+.72,z+.12,1.2);cym(x-.82,.84,z-.3,.19,.02);cym(x-.82,.815,z-.3,.19,.02,{flat:1});S.add(chrome,cyl(.006,.006,1.02,8),CH,x-.82,.53,z-.3);stand(x-.82,z-.3,.8,.34);
   for(const[X,Z,r]of[[x-.82,z-.52,.1],[x+.02,z-.1,0]]){S.add(chrome,rb(.1,.012,.28,.01,2),CH,X,.05,Z,-.22,r).add(iron,rb(.075,.006,.2,.003,1),IR,X,.058,Z,-.22,r).add(iron,rb(.11,.016,.32,.006,1),IR,X,.012,Z,0,r);}S.add(chrome,cyl(.006,.006,.24,6),CH,x+.02,.16,z+.04,-.2).add(cotton,ball(.032,12),0xe8e2d4,x+.02,.3,z+.05);
   S.add(cloth,rb(.4,.1,.4,.045,3,4,.012),0x2a2228,x,.462,z-.78).add(chrome,cyl(.19,.19,.02,30),CH,x,.41,z-.78).add(chrome,cyl(.018,.018,.34,12),CH,x,.24,z-.78);legs(x,z-.78,.3,.22);
   // the sticks, where they fell
@@ -83,7 +84,8 @@ export function makeRykerRoom(renderer,g,K,{DR,solid}){
   const pz=tex(256,256,(q,w,h)=>{q.fillStyle='#cbb48a';q.fillRect(0,0,w,h);q.strokeStyle='#8c2a24';q.lineWidth=8;q.strokeRect(14,14,w-28,h-28);word(q,'PIZZA',128,112,'900 72px "Arial Narrow",sans-serif','#8c2a24',200);word(q,'still hot when he stopped',128,166,'italic 18px serif','#5a4028',210);});
   {const m=std(0xffffff,{map:pz}),b=mesh(new THREE.BoxGeometry(.44,.045,.44),m,13.95,.024,-1.35,g);b.rotation.y=.4;for(const[X,Z,c,a]of[[14.18,-1.62,0xb03028,0],[13.62,-1.0,0x2f6a8a,1],[13.6,-1.56,0xb03028,0]])S.add(chrome,lathe([[0,0],[.026,0],[.032,.008],[.032,.105],[.027,.117],[.0,.116]],18),c,X,a?.032:0,Z,a?E:0,a*.8);}
   for(let i=0;i<4;i++)S.add(cotton,rb(.2,.003,.28,.001,1),0xe6dfcc,12.35+[0,.2,.08,.36][i],.018+i*.003,-3.0+[0,.12,.3,.36][i],0,[.3,-.5,1.1,.1][i]);
-  const inF=new THREE.Group();g.add(inF);S.build(g);F.build(inF);return{front(v){inF.visible=v;}};
+  const inF=new THREE.Group();g.add(inF);S.build(g);F.build(inF);const crash=new THREE.Group();crash.position.set(x-.72,0,z+.12);crash.rotation.order='YXZ';crash.rotation.y=-.9;g.add(crash);T.build(crash);
+  return{front(v){inF.visible=v;},crash(k){crash.rotation.x=k*1.36;crash.position.y=.02*k;}};
 }
 
 /* ================= the balconies: 2 to 6.2 and 8.4 to 12.6, z 0 to 2, three floors up ================= */

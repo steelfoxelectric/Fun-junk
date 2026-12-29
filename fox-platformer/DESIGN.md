@@ -519,10 +519,19 @@ Checkpoints are silent: the word on screen is enough (owner, Dec 26). A lock ope
 - The hall was measured: from every box, at least two out of three starting moments get you to the next one awake.
 - There is one car model on the page; it moves between the building and the road (`carTo`), because the loader hands out the same one twice.
 
+## How people talk (Dec 29, owner's direction; wins over every older note about lines)
+Clever comebacks sounded fake. **What happens is the joke; nobody comments on it.** Fox is a normal guy having a very odd night, and he gets stuck on the wrong part of it. If you wouldn't say it out loud, cut it. If a scene works without a line, it gets none. The owner's own lines are the measure:
+- "Yard sale. Lady was kinda annoying, but I got a good deal." / "What in the world..." / "Burn, weirdo bear!" / "Uh oh." "Ryker, you back on the sauce?" "Wait a minute." (all in the game)
+- Later, Chapter 2, the complaints were his: "Oops. I guess that's one way to turn down the volume."
+- Later, Chapter 5, the bear drives off in his car: "Hey! Get back here!" A long pause. "He doesn't even have a license."
+- Later, Chapter 5, the neighbor wakes up: "You're back!" Then Fox tries to explain the night.
+
+Ryker's bear goes in **Fox's** fire: he is seen taking it, then in his own bedroom with the same shot and the same throw as before, or it looks as if the fire is Ryker's. It changes nothing (he is still asleep, there is red light in the hall), and that is why Fox goes to the tower. The earmuffs were Volt's: he bought them at her yard sale, which is why there is a radio in them.
+
 ## The new story, Chapter 1 (Dec 27, owner's direction)
 The story is being rewritten chapter by chapter. **Chapters 1 and 2 have the new one; Chapters 3 to 6 still tell the old one.** Where this and older notes disagree, this wins.
 - **Fox is a retired spy who has never once left quietly.** His old job let him go for making too much noise. He is a good man from the first minute: nobody hired him, he is here for his neighbours. Not in it for money, and not about being an electrician. The Steel Fox car stays as his cover, an Easter egg nobody explains.
-- **Volt** was let go for raising her voice. She wrote the signal and has not said so: "How do you know all this?" gets a pause and a dodge.
+- **Volt** was let go for raising her voice. She wrote the signal and has not said so: nothing in Chapter 1 hints at it any more.
 - **The loud neighbour** next door plays the drums. (Ryker, when we meet him.)
 - **In one line:** three people who have always been told to keep it down, against somebody who wants the world silent.
 - **The signal:** the tower sends out a radio wave nobody can hear, too weak on its own. The bears boost it, one in every bedroom. Fox burned his bear, so he woke up. It holds as long as nothing disturbs you. Under it is a lullaby, heard only right beside a bear or the machine.
