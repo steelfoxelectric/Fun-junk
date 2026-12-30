@@ -17,7 +17,7 @@ export const FIRE={x:5.4,z:-5.45},BED={x:1.05,z:-4.75},STAND={x:.62,z:-3.45};
 // the bears in the hall: where, which wall (1: far side), and the boxes to hide behind
 // the first looks from side to side. The second never looks away: push the cart. The third sits in the way out: the empty box goes over him
 // o: where in his round he starts, amp: how far he turns, L and half: how far and how wide his light goes, rate: how hard it hits
-const SITS=[{x:20.5,z:-9.18,ry:0,o:.6,amp:1.3,L:5,half:.3,rate:1},{x:35.6,z:-7.9,ry:-E,o:0,amp:0,L:9.2,half:.32,rate:2},{x:43.1,z:-7.9,ry:-E,o:3,amp:.75,L:7,half:.3,rate:1.2}],HIDE=[[18,-1],[23.1,-1],[38.3,-1],[41,1]];
+const SITS=[{x:20.5,z:-9.18,ry:0,o:.6,amp:1.3,L:5,half:.3,rate:1},{x:35.6,z:-7.9,ry:-E,o:0,amp:0,L:9.2,half:.32,rate:2},{x:43.1,z:-7.9,ry:-E,o:3,amp:.75,L:7,half:.3,rate:2.4}],HIDE=[[18,-1],[23.1,-1],[38.3,-1],[41,1]];
 export const CART={from:27,to:32.8},EMPTY=[37.5,-6.78];
 const ROUND=7.2;
 export function makeFlat(renderer,scene,K,X){
