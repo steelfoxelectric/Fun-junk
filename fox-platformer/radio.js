@@ -1,23 +1,50 @@
 // The radio calls that open and close chapters, and Volt's short messages while you play. Everyone has a voice: one mp3 per chapter (volt.mp3, volt2.mp3 to volt5.mp3) holds every line of that chapter, and the numbers below say where each one starts. Pictures: fox.jpg and volt.jpg (cropped from the owner's concept art).
 // With sound off, or if the voice can't load, the words still play out on screen at the same pace.
+import {canSkip,noSkip} from './skip.js';
 import {sfx,voice,voiceStop,voiceLoading} from './sound.js';
 const LINES={ // words, start and length in the voice file (seconds), how long the next line waits, who (Volt if left out), a sound to play first
-  power:["You killed power to the whole block. Just to open one door.",0.20,3.56,1.1],
-  boom:["So much for the quiet way in.",3.96,1.81,1.1],
-  a:["Easy, Fox. If I wanted you caught, you'd be caught. Name's Volt.",5.97,4.86,0.7],
-  b:["I used to work for Fuzz Tech. Wrote the code inside those bears.",11.03,3.70,0.7],
-  c:["It's bigger than a paycheck. They're why your whole street won't wake up.",14.93,3.67,0.7],
-  d:["Not from out here. Right through that door. Start there.",18.80,3.66,0.7],
-  i0:["Try not to scratch it.",26.91,1.21,0.7],
-  i1:["One chip and he turns on whoever's closest. Not my proudest patch.",0.20,4.28,0.7],
-  i2:["Plans are on the map table. Grab 'em.",4.68,2.14,0.7],
-  pop:["Huh. That still works.",7.02,1.88,0.7],
-  got:["Got 'em. Now get out of there.",9.10,1.87,0.7],
-  e1:["I'm reading the plans now. Eleven hundred homes, and that was just the beta test.",11.17,4.85,0.7],
-  e2:["Three days from now, every house in the city gets a bear. They're calling it Operation Bedtime.",16.22,5.38,0.7],
-  e3:["Yeah, they do that. Get to Fuzz Tech Tower, Fox. I'll fill you in on the way up.",21.80,4.91,0.7],
+  // Chapter 1 (rewritten Dec 27). Not recorded yet, so -1: the words show by themselves. A long wait clears the box off the picture
+  pa:["You blacked out the whole block.",-1,1.9,0.5],
+  pb:["I just wanted the door open.",-1,1.7,0.96,'fox'],
+  la:["Was that explosion you?",-1,1.5,0.7],
+  lb:["Which one?",-1,1,1,'fox'],
+  q1:["So who are you?",-1,1.2,0.5,'fox'],
+  q2:["Volt. I used to work here.",-1,1.9,0.7],
+  q3:["What\u2019s with the bears?",-1,1.4,0.6,'fox'],
+  r3:["Look up.",-1,1.1,5.6],
+  r4:["The tower sends out a hum. You can\u2019t hear it.",-1,3.2,0.9],
+  r5:["The bears pass it on. It puts everybody to sleep.",-1,3.2,1.3],
+  r6:["What for?",-1,1,.7,'fox'],
+  r6b:["They wanted it quiet.",-1,1.7,1],
+  r7:["That\u2019s it?",-1,1,.6,'fox'],
+  r8:["That\u2019s it.",-1,1,1.1],
+  r9:["Shut off the tower and they wake up.",-1,2.4,0.7],
+  t1:["Okay. In and out.",-1,1.5,0.7,'fox'],
+  t3:["That wasn\u2019t me.",-1,1.5,0.9,'fox','crash'],
+  // Chapter 2 (rewritten Dec 27). Not recorded yet
+  v1:["You\u2019re in. Now find the off switch.",-1,2.4,0.6],
+  v2:["You worked here. Where is it?",-1,1.9,0.6,'fox'],
+  v3:["They move it. People kept looking for it.",-1,2.7,0.6],
+  i1:["One chip scrambles his signal. He\u2019ll hug whoever\u2019s closest.",-1,3.6,0.6],
+  i2:["Who builds that?",-1,1.2,0.9,'fox'],
+  i3:["\u2026Somebody who used to work here.",-1,2.4,0.6],
+  pop:["Huh. That still works.",-1,1.6,0.6],
+  m1:["There. The control room. Top floor.",-1,2.4,0.6],
+  m2:["This is my street.",-1,1.3,0.6,'fox'],
+  m3:["Noise complaints. They started with the loud ones.",-1,2.9,0.6],
+  m4:["Who complained?",-1,1.3,0.6,'fox'],
+  m5:["Big Brother.",-1,1.2,0.6],
+  m6:["About which one?",-1,1.4,0.6,'fox'],
+  m7:["All of them.",-1,1.3,0.6],
+  got:["Leave quietly.",-1,1.2,0.6],
+  got2:["I\u2019m on the list, Volt.",-1,1.6,0.6,'fox'],
+  n1:["How many are on the list now?",-1,1.9,0.6,'fox'],
+  n2:["Everybody.",-1,1.1,0.6],
+  z1:["This isn\u2019t the top.",-1,1.4,0.7,'fox'],
+  z2:["No. That\u2019s the gift shop.",-1,1.9,0.6],
   s1:["Welcome to the showroom. Control room's at the top. Grab that elevator.",0.20,4.39,0.7],
   s2:["Lullaby plays, they sleep. Music stops, don't be standing in the open.",4.79,5.46,0.7],
+  cf:["There\u2019s a confiscation area on your left. Something in there may help.",-1,3.6,0.7],
   k1:["One lock down. Two left.",10.45,2.21,0.7],
   k3:["That's all three. Call the elevator, and heads up, it's loud.",12.86,3.86,0.7],
   lift:["Almost there. Try not to get hugged.",16.92,2.53,0.7],
@@ -48,13 +75,6 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   yb:["That was my bear.",25.54,1.10,1.2,'fox'],
   yc:["He used his turn signal.",26.84,1.47,.9,'fox'],
   // Fox and his customer
-  n1:["I wired that tower. Six months of late nights.",22.66,2.96,.8,'fox'],
-  n2:["Instead of a check, they sent me a teddy bear.",25.82,2.58,.9,'fox'],
-  n3:["Turns out the whole street got one, free. They took theirs to bed. I burned mine.",28.60,5.33,1,'fox'],
-  n4:["Now I can't wake any of them up. And I still haven't been paid.",34.13,3.79,.9,'fox'],
-  xb:["Do they owe you money too?",38.12,1.40,.6,'fox'],
-  xc:["Can you shut it off?",39.72,1.04,.6,'fox'],
-  xe:["I burned mine. Next morning it was sitting in my truck.",28.32,3.14,.9,'fox'],
   xf:["All right. Explain.",34.01,1.50,.7,'fox'],
   xg:["And how would you know that?",35.71,1.16,1.3,'fox'],
   xp:["Hold on. My phone.",53.35,1.52,.6,'fox','ring'],
@@ -70,24 +90,47 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   xh:["Could be anything. I'll come take a look.",62.35,2.08,1,'fox'],
   xi:["I ran the power for that thing. Asked what needed that much juice. They said a night light.",37.07,4.87,.9,'fox'],
   xw:["My name's on all the wiring.",64.63,1.59,1.2,'fox'],
-  xv:["Volt. Was it you?",66.42,1.67,1.6,'fox']
+  xv:["Volt. Was it you?",66.42,1.67,1.6,'fox'],
+  // Chapter 6: Ryker in the truck. Not recorded yet
+  ta:["It's your customer. I'm in the back of your truck.",-1,2.9,0.8,'ryker'],
+  tb:["Who's driving?",-1,1.2,0.8,'fox'],
+  tc:["A teddy bear. He's been in a fire.",-1,2.6,1,'ryker'],
+  td:["That was me.",-1,1.1,0.9,'fox'],
+  te:["He's delivering. Every bear he leaves puts another house under.",-1,3.8,0.7],
+  tf:["I can be loud. I've had complaints.",-1,2.6,0.7,'ryker'],
+  tg:["Good. If it's on the step, kick it. If it's already inside, wake the house. They'll do the rest.",-1,5.4,0.7],
+  th:["Those guards listen for noise. From far off, they come and look. Right in the ear, they fall over.",-1,5.6,0.7],
+  ti:["Why can't the driver hear me?",-1,1.8,0.8,'ryker'],
+  tj:["I set fire to his ears.",-1,1.6,1,'fox'],
+  tk:["Three guards on this one. Holler at one end, work the other.",-1,3.6,0.7],
+  tl:["That's the depot. Every bear for this side of the city, and he's parked right above it.",-1,4.8,0.7],
+  tm:["Is the handbrake on?",-1,1.3,0.8,'ryker'],
+  tn:["It never worked. That's what the wedges are for.",-1,2.8,1,'fox'],
+  to:["He didn't even slow down.",-1,1.6,0.9,'ryker'],
+  tp:["We've stopped. There's a big gate.",-1,2.2,0.8,'ryker'],
+  tq:["What do you see?",-1,1.2,0.8],
+  tr:["My street. My whole street. They're building bears.",-1,3.6,1.2,'ryker'],
+  ts:["That's the night shift.",-1,1.6,1],
+  tt:["Stay in the truck.",-1,1.2,0.8,'fox'],
+  tu:["I'm not in the truck.",-1,1.5,0.6,'ryker']
 };
 // a line that starts at -1 has no recording yet: the words show by themselves
 const say=l=>l[1]<0?voiceStop():voice(l[1],l[2]);
-const $=i=>document.getElementById(i);let q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0,rung=false,held=0;
+const $=i=>document.getElementById(i);let onLine=null,q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0,rung=false,held=0;
 const WHO={volt:['VOLT//9','volt.jpg'],fox:['FOX','fox.jpg'],cust:['CUSTOMER',''],ryker:['RYKER','ryker.jpg']};
 function face(l){const w=l&&l[4]||'volt',r=$('radio'),i=r.querySelector('img');r.classList.toggle('fox',w==='fox');r.classList.toggle('cust',w==='cust');r.querySelector('b').textContent=WHO[w][0];if(WHO[w][1])i.src='./'+WHO[w][1];i.alt=WHO[w][0];}
 new Image().src='./fox.jpg';
 export const calling=()=>!!done;
-export function call(keys,then){q=keys.map(k=>LINES[k]);cur=null;wait=.9;age=0;rung=false;held=0;done=then;$('rdW').textContent='';face(q[0]);$('radio').style.display='flex';document.body.classList.add('call');$('radio').classList.remove('talk');sfx('radio');}
-export function endCall(){if(!done)return;const f=done;done=null;q=[];cur=null;voiceStop();sfx('radioOff');$('radio').style.display='none';document.body.classList.remove('call');f();}
+// cue(key, sound): told as each line starts, and as the sound in front of one plays
+export function call(keys,then,cue=null){onLine=cue;$('radio').classList.remove('gap');q=keys.map(k=>LINES[k]);cur=null;wait=.9;age=0;rung=false;held=0;done=then;$('rdW').textContent='';face(q[0]);$('radio').style.display='flex';canSkip(hangUp);document.body.classList.add('call');$('radio').classList.remove('talk');sfx('radio');}
+export function endCall(){if(!done)return;const f=done;done=null;q=[];cur=null;voiceStop();sfx('radioOff');$('radio').style.display='none';noSkip(hangUp);document.body.classList.remove('call');f();}
 export function updCall(dt){if(!done)return;age+=dt;
   if(!cur){if((wait-=dt)>0)return;if(!q.length){endCall();return;}
-    if(q[0][5]&&!rung){rung=true;sfx(q[0][5]);wait=1.5;return;} // let the phone ring first
+    if(q[0][5]&&!rung){rung=true;sfx(q[0][5]);if(onLine)onLine(nameOf(q[0]),true);wait=1.5;return;} // let the phone ring first
     if(voiceLoading()&&(held+=dt)<2.5)return; // the very first call can beat the download
-    rung=false;cur=q.shift();t=0;shown=-1;face(cur);say(cur);$('radio').classList.add('talk');}
+    rung=false;cur=q.shift();t=0;shown=-1;$('radio').classList.remove('gap');face(cur);say(cur);if(onLine)onLine(nameOf(cur),false);$('radio').classList.add('talk');}
   t+=dt;const w=cur[0].split(' '),n=Math.min(w.length,Math.ceil(t/(cur[2]*.92)*w.length));if(n!==shown){shown=n;$('rdW').textContent=w.slice(0,n).join(' ');}
-  if(t>=cur[2]){wait=q.length?cur[3]||.7:1.3;cur=null;$('radio').classList.remove('talk');}}
+  if(t>=cur[2]){wait=q.length?cur[3]||.7:1.3;if(q.length&&wait>2)$('radio').classList.add('gap');cur=null;$('radio').classList.remove('talk');}}
 // a short message in a small box; the game keeps running
 let cq=[],cc=null,ct=0,cw=0;
 export function chat(...keys){cq=keys.map(k=>LINES[k]);cc=null;cw=.25;voiceStop();}
@@ -95,4 +138,5 @@ export const chatNow=()=>cc?Object.keys(LINES).find(k=>LINES[k]===cc):cq.length?
 export function endChat(){cq=[];if(cc)voiceStop();cc=null;const m=$('mini');if(m)m.style.display='none';}
 export function updChat(dt){const m=$('mini');if(!cc){if(!cq.length||(cw-=dt)>0)return;cc=cq.shift();ct=0;$('miniT').textContent=cc[0];$('miniT').dataset.who=WHO[cc[4]||'volt'][0];m.style.display='flex';const w=cc[4]||'volt',im=m.querySelector('img');m.classList.toggle('cust',w==='cust');if(WHO[w][1]){im.src='./'+WHO[w][1];im.alt=WHO[w][0];}if(w==='volt')sfx('beep');say(cc);}
   ct+=dt;if(ct>cc[2]+.7){cc=null;cw=.1;if(!cq.length)m.style.display='none';}}
-$('radio').addEventListener('click',()=>{if(age>.8)endCall();});
+const nameOf=l=>Object.keys(LINES).find(k=>LINES[k]===l);
+const hangUp=()=>{if(age>.2)endCall();};

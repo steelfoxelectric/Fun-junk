@@ -1,0 +1,29 @@
+// The mouse in the wall between the two flats. He has a matchbox to sleep in and a bulb off somebody's string of lights, and he is not sleeping either. Seen once, as the opening goes past the end of the wall. Nobody mentions him.
+import * as THREE from 'three';
+const N=Math.PI,E=N/2;
+// x, y, z: the middle of the front edge of his floor. 23 cm wide, 30 high
+export function makeMouse(g,K,x,y,z){const G=new THREE.Group();G.position.set(x,y,z);g.add(G);const std=K.std,ball=new THREE.SphereGeometry(1,22,16),cap=(r,l)=>new THREE.CapsuleGeometry(r,l,5,12);
+  const add=(p,q,m,X,Y,Z,a=1,b=a,c=a,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(q,m);o.position.set(X,Y,Z);o.scale.set(a,b,c);o.rotation.set(rx,ry,rz);p.add(o);return o;};
+  const furT=K.tex(256,256,(c,w,h)=>{c.fillStyle='#9a8d84';c.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const q=Math.random();c.strokeStyle=q<.5?'rgba(70,58,54,.35)':'rgba(214,200,188,.35)';const X=Math.random()*w,Y=Math.random()*h;c.beginPath();c.moveTo(X,Y);c.lineTo(X+3*(q-.5),Y+5+4*q);c.stroke();}});
+  const glow=(c,k,o={})=>std(c,{roughness:.9,emissive:c,emissiveIntensity:k,...o}),fur=std(0xffffff,{map:furT,roughness:.95,emissive:0xffffff,emissiveMap:furT,emissiveIntensity:.3}),pale=glow(0xd8cabc,.25),pink=glow(0xe09a94,.3),dark=std(0x0b090c,{roughness:.12}),card=glow(0xc9a578,.2),white=new THREE.MeshBasicMaterial({color:0xffffff});
+  // matchbox: a tray, a pillow made of cotton wool, a blanket cut from the same quilt as Fox's
+  const lab=K.tex(256,80,(c,w,h)=>{c.fillStyle='#b8322a';c.fillRect(0,0,w,h);c.fillStyle='#f0dcae';c.fillRect(6,6,w-12,h-12);c.fillStyle='#b8322a';c.textAlign='center';c.textBaseline='middle';c.font='900 34px sans-serif';c.fillText('MATCHES',w/2,h/2+2);});
+  add(G,new THREE.BoxGeometry(.19,.008,.12),card,0,.004,-.075);for(const s of[-1,1])add(G,new THREE.BoxGeometry(.004,.042,.12),card,s*.095,.021,-.075);add(G,new THREE.BoxGeometry(.19,.042,.004),card,0,.021,-.135);
+  add(G,new THREE.BoxGeometry(.194,.044,.004),std(0xffffff,{map:lab,emissive:0xffffff,emissiveMap:lab,emissiveIntensity:.25,roughness:.8}),0,.022,-.014);
+  const quiltT=K.tex(256,256,(c,w,h)=>{for(let i=0;i<6;i++)for(let j=0;j<6;j++){c.fillStyle=(i+j)%2?'#3a66c4':'#5a86dc';c.fillRect(i*w/6,j*h/6,w/6,h/6);}c.strokeStyle='#c8d6f4';c.setLineDash([5,5]);for(let i=0;i<7;i++){c.beginPath();c.moveTo(i*w/6,0);c.lineTo(i*w/6,h);c.moveTo(0,i*h/6);c.lineTo(w,i*h/6);c.stroke();}});
+  const quilt=add(G,ball,std(0xffffff,{map:quiltT,emissive:0xffffff,emissiveMap:quiltT,emissiveIntensity:.22,roughness:.95}),0,.036,-.062,.088,.03,.05);
+  for(const[a,b,c]of[[-.05,.052,-.118],[-.015,.058,-.122],[.022,.056,-.12],[.054,.05,-.116]])add(G,ball,glow(0xe8e6ea,.25),a,b,c,.026,.02,.016);
+  // him. Sitting up, ears flat under his paws
+  const m=new THREE.Group();m.position.set(0,.045,-.078);G.add(m);add(m,ball,fur,0,.034,0,.038,.05,.034);add(m,ball,pale,0,.03,.013,.027,.037,.025);
+  const h=new THREE.Group();h.position.set(0,.092,.004);m.add(h);add(h,ball,fur,0,0,0,.036,.034,.036);add(h,ball,fur,0,-.008,.026,.021,.018,.026);add(h,ball,pale,0,-.014,.027,.017,.012,.022);add(h,ball,pink,0,-.003,.053,.0062,.005,.005);
+  for(const s of[-1,1]){add(h,ball,fur,s*.036,.013,-.006,.012,.032,.029,0,0,s*.42);add(h,ball,pink,s*.0405,.011,-.002,.0085,.024,.021,0,0,s*.42); // ears, pressed flat
+    add(h,ball,dark,s*.0155,.0095,.029,.0082,.0092,.0066);add(h,ball,white,s*.0155+.0025,.013,.0352,.0021);add(h,ball,pink,s*.0155,.0015,.0305,.0085,.0035,.0055); // tired underneath
+    for(const k of[-1,0,1])add(h,new THREE.CylinderGeometry(.0004,.0004,.036,4),white,s*.032,-.008+k*.004,.036,1,1,1,0,s*.35,E+s*k*.22).material=whisk;}
+  const lids=[-1,1].map(s=>add(h,ball,fur,s*.0155,.0125,.0292,.0094,.0066,.0075)),mouth=add(h,ball,dark,0,-.0215,.041,.0052,.0018,.003);
+  const arms=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.03,.056,.008);m.add(p);const L=new THREE.Vector3(s*.022,.043,-.002),u=new THREE.Vector3(0,1,0);const e=new THREE.Vector3(s*.03,.012,.012),seg=(A,B,r)=>{const d=B.clone().sub(A),o=add(p,cap(r,d.length()),fur,0,0,0);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(u,d.normalize());};seg(new THREE.Vector3(),e,.0085);seg(e,L,.0075);const q=add(p,ball,pink,L.x-s*.002,L.y+.004,L.z,.0085,.013,.013);for(let i=0;i<4;i++)add(p,cap(.0026,.008),pink,L.x-s*.003,L.y+.016,L.z-.009+i*.006,1,1,1,0,0,s*.25);return p;});
+  const tail=add(G,new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[.03,.055,-.06],[.075,.06,-.03],[.09,.045,.004],[.088,.0,.014],[.076,-.035,.012],[.084,-.06,.014]].map(q=>new THREE.Vector3(...q))),28,.0032,7),pink,0,0,0);
+  // his lamp
+  const L=new THREE.Group();L.position.set(-.07,.285,-.06);G.add(L);add(L,new THREE.CylinderGeometry(.0016,.0016,.075,6),std(0x1c3a26),0,-.036,0);add(L,new THREE.CylinderGeometry(.008,.008,.018,12),std(0x1c5a30),0,-.08,0);add(L,ball,new THREE.MeshBasicMaterial({color:new THREE.Color(0xffc060).multiplyScalar(1.7)}),0,-.103,0,.012,.019,.012);const fl=K.flare(0xffb050,.3,0,-.103,0,L,.42);
+  // t: seconds; b: how hard the drum has just hit; cx, cz: where the camera is. He looks at it
+  let yaw=0;return{g:G,update(t,b,cx,cz){const w=Math.atan2(cx-x,cz-z+.08);yaw=THREE.MathUtils.clamp(w,-1,1)*.85;const up=.016*b;m.position.y=.045+up;m.scale.set(1-.05*b,1+.07*b,1-.05*b);m.rotation.z=.05*Math.sin(t*61)*b;h.rotation.set(.1-.16*b,yaw,.04*Math.sin(t*1.3));m.rotation.y=yaw*.35;quilt.scale.y=.03+.006*b;const bl=t%3.1>2.95?1:Math.max(.34,b*.95);for(const l of lids){l.position.y=.0152-.0052*bl;l.scale.y=.0045+.0052*bl;}mouth.scale.y=.0018+.004*b;tail.rotation.z=.05*b*Math.sin(t*50);L.rotation.set(.12*Math.sin(t*2.7),0,.1*Math.sin(t*3.1)+.12*b);fl.material.opacity=.42-.12*b;}};}
+const whisk=new THREE.MeshBasicMaterial({color:0xd8d0cc,transparent:true,opacity:.55});

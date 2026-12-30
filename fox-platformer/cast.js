@@ -7,38 +7,124 @@ const Z=new THREE.Vector3(0,0,1),DOWN=new THREE.Vector3(0,-1,0),q1=new THREE.Qua
 let loader;const files={};
 const load=n=>files[n]||=(loader||=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)).loadAsync(new URL(`./assets/${n}.glb`,import.meta.url).href);
 export const loadModel=load;
+/* The sharp versions (assets/hd): same bones, 3 to 5 times the triangles, pictures twice as big. The light ones always load first and play right away.
+   Once the game has run smoothly for a few seconds these take over, one character at a time; if it ever slows down the light ones come back. ?hd=1 forces them, ?hd=0 keeps them off. */
+const cast=[],MAPS=['map','normalMap','roughnessMap','metalnessMap','emissiveMap'],ask=new URLSearchParams(location.search).get('hd'),touch=matchMedia('(pointer:coarse)').matches,ios=touch&&/iP(hone|ad|od)|Mac/.test(navigator.userAgent);
+const SHARP=['fox','one','ryker','volt','rifle',...(touch&&ask!=='1'?[]:['guard','bear'])]; // a phone has less memory for pictures: its guards stay light
+const strong=!navigator.connection?.saveData&&(!touch||(navigator.deviceMemory?navigator.deviceMemory>=6:ios&&devicePixelRatio>=3)),sharpFiles={};
+export const sharp={want:ask==='1'||ask!=='0'&&strong,force:ask==='1',on:false,done:[]};
+const bound=k=>{k.updateMatrix();k.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),1.9).applyMatrix4(m1.copy(k.matrix).invert());};
+const look=o=>({geo:o.geometry,p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone(),inv:o.isSkinnedMesh&&o.skeleton.boneInverses,names:o.isSkinnedMesh&&o.skeleton.bones.map(b=>b.name),maps:MAPS.map(k=>o.material[k])});
+function wear(o,L){o.geometry=L.geo;o.position.copy(L.p);o.quaternion.copy(L.q);o.scale.copy(L.s);if(o.isSkinnedMesh){const B={};for(const b of o.skeleton.bones)B[b.name]=b;o.skeleton.dispose();o.bind(new THREE.Skeleton(L.names.map(n=>B[n]),L.inv),new THREE.Matrix4());bound(o);}
+  MAPS.forEach((k,i)=>{if(o.material[k]&&L.maps[i])o.material[k]=L.maps[i];});}
+export function enlist(name,mesh){const c={name,mesh,light:look(mesh)};cast.push(c);if(sharp.on)dressUp([name]);}
+async function dressUp(names){for(const n of names){if(!sharp.on)return;try{const L=await(sharpFiles[n]||=load('hd/'+n).then(g=>{let m;g.scene.traverse(o=>{if(o.isMesh)m=o;});for(const k of MAPS)if(m.material[k])m.material[k].anisotropy=8;return look(m);}));if(!sharp.on)return;
+    for(const c of cast)if(c.name===n&&c.mesh.geometry!==L.geo)wear(c.mesh,L);if(!sharp.done.includes(n))sharp.done.push(n);await new Promise(r=>setTimeout(r,250));}catch(e){console.warn('sharp model:',e);}}}
+export function sharpen(more=[]){if(sharp.on||!sharp.want)return;sharp.on=true;dressUp([...new Set([...SHARP,...more])].filter(n=>cast.some(c=>c.name===n)));}
+export function lighten(){if(!sharp.on||sharp.force)return;sharp.on=sharp.want=false;for(const c of cast)if(c.mesh.geometry!==c.light.geo)wear(c.mesh,c.light);for(const n in sharpFiles)sharpFiles[n].then(L=>{L.geo.dispose();for(const t of L.maps)if(t)t.dispose();}).catch(()=>{});sharp.done=[];}
 /* What leather and metal reflect: a dark alley with neon on both sides and a cold sky. */
 let env;
 export function neonEnv(renderer){if(env)return env;const s=new THREE.Scene(),p=new THREE.PMREMGenerator(renderer),box=new THREE.BoxGeometry();s.background=new THREE.Color(0x0a0e1c);
   for(const[c,k,x,y,z,a,b,d]of[[0x2f9dff,5,-6,1.5,1,.2,4,5],[0xff3aa8,3.2,6,1,1.5,.2,3,4],[0xbfd4ff,2.6,0,7,2,6,.2,4],[0xffa860,1.6,1,.6,7,5,1.2,.2],[0x3a5cff,1.6,-1,2,-7,7,3,.2]]){const m=new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.scale.set(a,b,d);s.add(m);}
   env=p.fromScene(s,.03).texture;p.dispose();return env;}
-export function dress(m,rim){m.envMapIntensity=1;m.onBeforeCompile=s=>{s.uniforms.uRim=rim;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRim;').replace('#include <opaque_fragment>',`float rm=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6);
-    outgoingLight+=diffuseColor.rgb*(.16+.16*max(normal.y,0.))+rm*uRim*(normal.x>0.?vec3(.42,.12,.36):vec3(.07,.36,.75))*(.35+diffuseColor.rgb);
-    #include <opaque_fragment>`);};m.customProgramCacheKey=()=>'cast';}
+export function dress(m,rim,tone){m.envMapIntensity=1;m.onBeforeCompile=s=>{s.uniforms.uRim=rim;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRim;').replace('#include <opaque_fragment>',`${tone?'vec3 rA=vec3(.02,.2,.62),rB=vec3(.05,.26,.6);':'vec3 rA=vec3(.42,.12,.36),rB=vec3(.07,.36,.75);'}float rm=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6);
+    outgoingLight+=diffuseColor.rgb*(.16+.16*max(normal.y,0.))+rm*uRim*(normal.x>0.?rA:rB)*(.35+diffuseColor.rgb);
+    #include <opaque_fragment>`);if(tone){s.uniforms.uRest=REST;s.uniforms.uHead=HEAD;s.uniforms.uBlink=BLINK;s.uniforms.uName={value:nameT()};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 uRest,uHead;varying vec4 vRest;varying vec3 vHead;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHead=(uHead*vec4(position,1.)).xyz;vRest=vec4((uRest*vec4(position,1.)).xyz,normalize(mat3(uRest)*normal).z);');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uName;uniform float uBlink;varying vec4 vRest;varying vec3 vHead;\n'+CLOSE+GEAR).replace('#include <map_fragment>','#include <map_fragment>\n'+tone).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+WET).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=mix(totalEmissiveRadiance,eyeC*.5,eyeA);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.12,eyeA);');}};m.customProgramCacheKey=()=>'cast'+(tone?1:0);}
+// Been in a fire. Returns {value: 0..1}. Fur chars in patches that spread until they meet, the edges of them still glow a little, and what is left between is singed
+export function scorch(m){const burn={value:0},ember={value:.35},was=m.onBeforeCompile;m.userData={...m.userData,burn,ember};m.onBeforeCompile=(s,r)=>{was(s,r);s.uniforms.uBurn=burn;s.uniforms.uEmber=ember; // the models store their points as whole numbers up to 16383; key: or it would share the clean bear's shader
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBurn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBurn=position*(2./16383.);');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+uniform float uBurn,uEmber;varying vec3 vBurn;float bH(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5);}
+float bN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(bH(i),bH(i+vec3(1,0,0)),f.x),mix(bH(i+vec3(0,1,0)),bH(i+vec3(1,1,0)),f.x),f.y),mix(mix(bH(i+vec3(0,0,1)),bH(i+vec3(1,0,1)),f.x),mix(bH(i+vec3(0,1,1)),bH(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float bAmt(){vec3 p=vBurn;return bN(p*4.6)*.5+bN(p*13.)*.32+bN(p*41.)*.18;}`).replace('#include <map_fragment>',`#include <map_fragment>
+float bA=bAmt(),bC=smoothstep(-.04,.09,uBurn*.62-bA);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.55,.46,.42),uBurn);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.015,.016)+diffuseColor.rgb*.1,bC);`)
+  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+totalEmissiveRadiance+=vec3(1.,.2,.03)*uEmber*smoothstep(.035,.0,abs(uBurn*.62-bA-.01))*step(.01,uBurn);`);};m.customProgramCacheKey=()=>'castBurn';return burn;}
+// Volt's own colours: the pictures on her model are right, but bright light bleaches grey fur to white. This holds the greys down and leaves the pale muzzle and the blues
+const VOLT=`float vl=dot(diffuseColor.rgb,vec3(.3,.59,.11));if(diffuseColor.b<diffuseColor.r*1.25)diffuseColor.rgb=mix(diffuseColor.rgb,vl*vec3(.95,.99,1.08),.7);diffuseColor.rgb*=clamp(1.12*pow(max(vl,.001),.72),.3,.9);
+  vec2 nu=vec2(.5-vRest.x/.23,(vRest.y-.088)/.054+.5);if(vRest.w<-.2&&vRest.z<0.&&nu.x>0.&&nu.x<1.&&nu.y>0.&&nu.y<1.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.46,.5),texture2D(uName,nu).a*.9);
+  float cloth=(1.-smoothstep(.06,.12,vl))*(1.-smoothstep(-.02,.03,vHead.y));vec4 kit=vec4(0.);if(cloth>.01&&vRest.y<-.2&&abs(vRest.x)<.26&&vViewPosition.z<9.){kit=gear(vRest.xyz);diffuseColor.rgb=mix(diffuseColor.rgb*1.7+vec3(.004,.006,.01),kit.y>1.5?vec3(.34,.37,.42):kit.y>.5?vec3(.034,.042,.058):vec3(.012,.014,.02),kit.z);}vec3 eyeC=vec3(0.);float eyeA=0.;eye(diffuseColor.rgb,eyeC,eyeA);`;
+const HEAD={value:new THREE.Matrix4()},BLINK={value:0};export const blink=k=>{BLINK.value=k;};
+const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+`;
+const CLOSE=NOISE+`void eye(inout vec3 c,out vec3 g,out float a){g=vec3(0.);a=0.;
+  vec3 k=(vHead-vec3(0.,.07,.262))/vec3(.025,.022,.026);float ns=1.-smoothstep(.8,1.1,length(k));if(ns>0.){float pb=n3(vHead*1500.);c=mix(c,vec3(.018,.019,.024)*(.6+.8*pb),ns);a=ns*.75;}
+  vec3 e=vec3(abs(vHead.x)-.0505,vHead.y-.1305,vHead.z-.149);if(dot(e,e)>.0011)return;vec2 p=vec2(e.x*1.08,e.y);
+  float near=1.-smoothstep(.9,1.35,length(p/vec2(.0165,.0125)));c=mix(c,vec3(.03,.032,.04),near);a=max(a,near*.5);} // only the dark skin round the eye; the eye itself is EYES
+`;
+// rain on leather: a fine grain, and drops that sit on it
+// what is sewn on her trousers, worked out from how far down and how far round the leg a point is: thigh panels with stitching, ribbed knee pads, a strap with a buckle, shin plates, creases behind the knee and at the ankle, boot soles
+// gives x: how far it stands out, y: which material (0 dark, 1 pad, 2 metal or thread), z: how much of it
+const GEAR=`float bnd(float x,float a,float b,float s){return smoothstep(a-s,a+s,x)*(1.-smoothstep(b-s,b+s,x));}
+vec4 gear(vec3 w){float sd=sign(w.x),y=w.y,ax=.087+(-.231-y)*.104,X=abs(w.x)-ax,Z=w.z+.006+.05*smoothstep(-.55,-.8,y),A=atan(X,Z),a=abs(A),h=0.,m=0.,k=0.;if(y<-.9){ // boots
+    float so=bnd(y,-1.02,-.985,.0015);h=so*.002+so*.0012*step(.5,fract(w.z*70.));return vec4(h,1.,so*.75,0.);}
+  float s1=abs(A-(1.15+(y+.4)*1.6)),up=bnd(y,-.47,-.25,.004);float sm=(1.-smoothstep(.012,.035,s1))*up;h-=sm*.0016;
+  float th=(1.-smoothstep(.008,.018,abs(s1-.075)))*up*step(.42,fract(y*95.));if(th>k){k=th*.8;m=2.;}
+  float kn=bnd(y,-.665+.05*A*A,-.495-.045*A*A,.003)*(1.-smoothstep(.86,.9,a));float rib=.5+.5*cos((y+.58)*330.);h+=kn*(.005+.0034*rib*bnd(y,-.645,-.515,.004)*(1.-smoothstep(.55,.62,a)));if(kn>k){k=kn;m=1.;}
+  float sh=bnd(y,-.835,-.69-.03*a,.003)*(1.-smoothstep(.62,.66,a));h+=sh*.0045-sh*.003*(1.-smoothstep(.012,.03,a));if(sh>k){k=sh;m=1.;}
+  if(sd>0.){float st=bnd(y,-.418,-.388,.0012);h+=st*.0032;if(st>k){k=st*.95;m=0.;}float bk=bnd(y,-.424,-.382,.001)*bnd(A,.1,.42,.01),hole=bnd(y,-.416,-.39,.001)*bnd(A,.17,.35,.01);bk*=1.-hole;h+=bk*.003;if(bk>.3){k=bk;m=2.;}}
+  float cr=(bnd(y,-.67,-.5,.03)*smoothstep(1.5,2.2,a)+bnd(y,-.88,-.84,.012)+.35*bnd(y,-.31,-.24,.02))*(1.-k);h+=cr*.0022*sin(y*260.+3.*sin(A*2.+y*30.)+sd);return vec4(h,m,k,0.);}
+`;
+const WET=`if(cloth>.01&&vViewPosition.z<7.){vec3 w=vRest.xyz,G=vec3(0.);float near=1.-smoothstep(1.1,2.6,vViewPosition.z),dr=0.;vec3 q=w/.0125,c=floor(q);float rr=.1+.15*h3(c+21.);vec3 d=q-c-.3-.4*vec3(h3(c),h3(c+7.),h3(c+13.));
+  if(h3(c+31.)>.55&&dot(d,d)<rr*rr){dr=1.;G=-d/rr*.9;}else{vec3 k=w*520.;float n=n3(k);G=(vec3(n3(k+vec3(.4,0,0)),n3(k+vec3(0,.4,0)),n3(k+vec3(0,0,.4)))-n)*.55;}G*=cloth*near;
+  vec3 vp=-vViewPosition,sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);if(abs(dt)>1e-12){if(w.y<-.2&&abs(w.x)<.26&&vViewPosition.z<7.){const float e=.0007;G+=(vec3(gear(w+vec3(e,0,0)).x,gear(w+vec3(0,e,0)).x,gear(w+vec3(0,0,e)).x)-kit.x)/e*cloth*(1.-smoothstep(3.5,7.,vViewPosition.z));}normal=normalize(normal-(dot(G,dFdx(w))*r1+dot(G,dFdy(w))*r2)/dt);}roughnessFactor=mix(roughnessFactor,mix(max(roughnessFactor,.34),.1,dr),cloth*near);if(kit.z>0.)roughnessFactor=mix(roughnessFactor,kit.y>1.5?.3:.5,kit.z*cloth);}`;
+// her eyes. Real balls set in the sockets, each with a lid shell just outside it: painted on her face they folded over the lower lid when seen from the side.
+// Drawn in code: iris, pupil, dark rim, a catchlight, and a lid that comes down (blink). One mesh, in the head bone's own space
+const EYE=[.0515,.1305,.1395,.0178]; // x, y, z of the left one, radius
+let eyeG,eyeM;function eyes(src){
+  if(!eyeG){const P=[],N=[],I=[],v=new THREE.Vector3();for(const s of[1,-1])for(const r of[EYE[3],EYE[3]+.0011]){const g=new THREE.SphereGeometry(1,28,20,0,Math.PI*2,0,Math.PI*.5),o=P.length/3,p=g.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.set(v.x,-v.z,v.y);N.push(v.x,v.y,v.z);P.push(s*EYE[0]+v.x*r,EYE[1]+v.y*r,EYE[2]+v.z*r);}for(const i of g.index.array)I.push(i+o);}
+    eyeG=new THREE.BufferGeometry();eyeG.setAttribute('position',new THREE.Float32BufferAttribute(P,3));eyeG.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));eyeG.setIndex(I);}
+  if(!eyeM){eyeM=new THREE.MeshStandardMaterial({roughness:.12,metalness:0,envMap:src.envMap,envMapIntensity:.45});eyeM.name='voltEyes';eyeM.onBeforeCompile=s=>{s.uniforms.uBlink=BLINK;
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vE;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=position;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uBlink;varying vec3 vE;\n'+NOISE).replace('#include <map_fragment>',`#include <map_fragment>
+  float sd=sign(vE.x);vec3 e=vE-vec3(sd*${EYE[0]},${EYE[1]},${EYE[2]});float shell=step(${EYE[3]+.0005},length(e));e=normalize(e)*${EYE[3]};
+  float out_=e.x*sd-.002,lid=.0056*(1.-2.3*uBlink)-out_*out_*34.,low=e.y+.0076-out_*out_*30.;
+  if(shell>.5&&e.y<lid&&low>0.)discard;
+  vec3 g=vec3(e.x*.9703-sd*e.z*.2419,e.y,e.z);vec2 p=g.xy;float r=length(p)/.0108,A=atan(p.y,p.x),in_=1.-smoothstep(.94,1.02,r);
+  float fib=n3(vec3(A*9.,r*1.6,3.))*.6+n3(vec3(A*21.,r*3.,9.))*.4;fib=mix(fib,.5,smoothstep(.06,.2,fwidth(r)));vec3 iris=mix(vec3(.11,.5,.88),vec3(.02,.15,.44),smoothstep(.42,.98,r))*(.6+1.1*fib);iris=mix(iris,vec3(.5,.85,1.),(1.-smoothstep(.0,.09,abs(r-.63)))*.2*fib);
+  iris=mix(iris,vec3(.002),1.-smoothstep(.46,.53,r));iris*=1.-.86*smoothstep(.8,.99,r);
+  float glint=1.-smoothstep(.0009,.0017,length(p-vec2(.003*sd-.0006,.0036))),g2=(1.-smoothstep(.0004,.001,length(p-vec2(-.0024*sd,-.0038))))*.45;
+  vec3 ball=mix(vec3(.07,.09,.13),iris,in_);ball*=.32+.68*smoothstep(-.0005,.0065,lid-e.y);ball=mix(ball,vec3(.9,.97,1.),max(glint,g2));ball=mix(ball,vec3(.3,.42,.5),(1.-smoothstep(.0002,.0008,abs(low-.0004)))*.6);
+  float edge=e.y>-.002+lid*.5?e.y-lid:-low,hair=n3(vec3(e.x*900.+e.y*500.,e.y*2600.,e.z*900.))*.6+n3(vec3(e.x*2200.,e.y*5200.,e.z*2200.))*.4;
+  vec3 skin=mix(vec3(.008,.008,.012),vec3(.075,.078,.09)*(.35+1.3*hair),smoothstep(.0007,.0034,edge)); // short fur, with a dark line along the edge
+  diffuseColor.rgb=mix(ball,skin,shell);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,1.,shell);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=(1.-shell)*(iris*in_*.22+vec3((glint+g2)*.65));');};}
+  const m=new THREE.Mesh(eyeG,eyeM);m.name='voltEyes';m.frustumCulled=false;return m;}
+// the name on the back of her jacket. uRest takes a point of the model to where it sits from her chest bone, so the name is part of the jacket and folds with it
+const REST={value:new THREE.Matrix4()};let nameTex;const nameT=()=>{if(nameTex)return nameTex;const c=document.createElement('canvas');c.width=512;c.height=116;const x=c.getContext('2d');x.font='bold 104px "Arial Narrow",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('VOLT',168,62,300);x.fillText('9',468,62);x.lineWidth=13;x.strokeStyle='#fff';for(const X of[336,384]){x.beginPath();x.moveTo(X,98);x.lineTo(X+44,22);x.stroke();}nameTex=new THREE.CanvasTexture(c);nameTex.anisotropy=8;nameTex.generateMipmaps=true;nameTex.minFilter=THREE.LinearMipmapLinearFilter;return nameTex;};
 /* parts: the game's moving groups (body, head, armL...). M: what initMotion returned. */
+// Fox's eyes are painted on, so his lids are two half shells in front of them. He blinks by himself; close(k) shuts them for a scene
+function lids(head){const g=new THREE.Group();g.position.set(0,.11,-.03);g.scale.setScalar(.62);head.add(g);const G=new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),m=new THREE.MeshLambertMaterial({color:0x96622c}),L=[-1,1].map(s=>{const q=new THREE.Mesh(G,m);q.position.set(s*.1,.022,.262);q.scale.set(.05,.042,.034);q.rotation.order='YXZ';q.rotation.y=s*.45;q.visible=false;g.add(q);return q;});
+  let want=0,next=0,at=-1;return{close(k){want=k;},update(){const t=performance.now()/1000;if(t>next){at=t;next=t+(Math.random()<.18?.32:2.2+Math.random()*3.4);}const u=(t-at)/.17,b=u>0&&u<1?Math.sin(Math.PI*Math.min(1,u*1.15)):0,k=Math.max(want,b);for(const q of L){q.visible=k>.05;q.rotation.x=-1.3+2.2*k;}}};}
 export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.86}){
   const g=await load(name),root=clone(g.scene),b={};let skin;root.traverse(o=>{if(o.isBone)b[o.name]=o;if(o.isSkinnedMesh)skin=o;});
-  const mt=skin.material;if(!mt.envMap){mt.envMap=neonEnv(renderer);dress(mt,rim);}for(const t of[mt.map,mt.normalMap])if(t)t.anisotropy=4;skin.updateMatrix();skin.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),1.9).applyMatrix4(m1.copy(skin.matrix).invert());b.head.scale.setScalar(head);
+  const mt=skin.material;if(!mt.envMap){mt.envMap=neonEnv(renderer);dress(mt,rim,name==='volt'?VOLT:'');}for(const t of[mt.map,mt.normalMap])if(t)t.anisotropy=4;bound(skin);b.head.scale.setScalar(head);if(name==='volt')b.head.add(eyes(mt));
   root.updateMatrixWorld(true);const at={},rest={};for(const k in b)at[k]=b[k].getWorldPosition(new THREE.Vector3());const hip0=b.hips.position.clone();
   // the model was made with its arms held out; this turns them to hang, which is where every move starts from
   const len={};for(const s of['L','R']){const d=at['fore'+s].clone().sub(at['arm'+s]);rest[s]=new THREE.Quaternion().setFromAxisAngle(Z,(-Math.PI/2-Math.atan2(d.y,d.x))*hang);rest['i'+s]=rest[s].clone().invert();len['a'+s]=d.length();len['f'+s]=at['hand'+s].distanceTo(at['fore'+s]);}
   const thigh=at.legR.distanceTo(at.shinR),shin=at.shinR.distanceTo(at.footR);
   if(M.leg&&!pre){M.leg.L=(thigh+shin)/2;M.leg.H=(thigh+shin)*.992;}
   const tail=b.tail1&&{r:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.atan2(at.tail3.x-at.tail1.x,at.tail1.z-at.tail3.z)*.85)};
-  function update(){const P=parts,B=M.bend,body=P.body;
+  const earP=new THREE.Vector3(at.head.x+(at.armR.x<0?-.22:.22),at.head.y+.0,at.head.z+.12),earT=new THREE.Vector3(),lid=name==='fox'?lids(b.head):null;
+  function update(){if(lid)lid.update();const P=parts,B=M.bend,body=P.body;if(name==='volt'){const k=skin.skeleton;REST.value.multiplyMatrices(k.boneInverses[k.bones.indexOf(b.chest)],skin.bindMatrix);HEAD.value.multiplyMatrices(k.boneInverses[k.bones.indexOf(b.head)],skin.bindMatrix);}
     b.hips.position.set(hip0.x+(M.sway||0),hip0.y+(M.sink||0),hip0.z);if(body)root.scale.copy(body.scale);
     b.spine.quaternion.copy(ID);if(body)b.spine.quaternion.slerp(body.quaternion,.5);b.chest.quaternion.copy(b.spine.quaternion);b.head.quaternion.copy(P.head.quaternion);
     for(const s of['L','R']){b['arm'+s].quaternion.copy(P['arm'+s].quaternion).multiply(rest[s]);
       b['fore'+s].quaternion.copy(rest['i'+s]).multiply(q1.setFromEuler(e1.set(B[pre+'arm'+s].value.x,B[pre+'arm'+s].value.y,0))).multiply(rest[s]);
-      const L=P['leg'+s],k=B[pre+'leg'+s].value.x;b['leg'+s].quaternion.copy(L.quaternion);b['shin'+s].rotation.set(k,0,0);b['foot'+s].rotation.set(-(L.rotation.x+k)*.8,0,-L.rotation.z);}
-    if(tail){const t=P.tail.rotation,v=B.tail.value;b.tail1.quaternion.setFromEuler(e1.set(t.x*.8-v.x*.25+.25,t.y+v.y*.3,0)).multiply(tail.r);for(const k of['tail2','tail3'])b[k].quaternion.copy(q1.copy(tail.r).invert()).multiply(q2.setFromEuler(e1.set(-v.x*.4+.16,v.y*.42,0))).multiply(tail.r);}}
+      const L=P['leg'+s],k=B[pre+'leg'+s].value.x;b['leg'+s].quaternion.copy(L.quaternion);b['shin'+s].rotation.set(k,0,0);const toe=M.toe?M.toe[s]:0;b['foot'+s].rotation.set(-(L.rotation.x+k)*.8*(1-Math.min(1,toe*1.4))+toe,0,-L.rotation.z);}
+    if(tail){const t=P.tail.rotation,v=B.tail.value;b.tail1.quaternion.setFromEuler(e1.set(t.x*.8-v.x*.25+.25,t.y+v.y*.3,0)).multiply(tail.r);for(const k of['tail2','tail3'])b[k].quaternion.copy(q1.copy(tail.r).invert()).multiply(q2.setFromEuler(e1.set(-v.x*.4+.16,v.y*.42,0))).multiply(tail.r);}
+    if(!pre&&M.ear>.02&&name==='fox'){const e=Math.min(1,M.ear);root.updateMatrixWorld(true);root.worldToLocal(b.handR.getWorldPosition(earT));earT.lerp(earP,e);earT.z+=.16*Math.sin(Math.PI*e);reach('R',earT,Math.min(1,e*5));}}
   // put a hand on something (a point in the actor's own space): turn the shoulder, bend the elbow out to the side
-  function reach(s,p,k){const A=b['arm'+s],F=b['fore'+s],a=len['a'+s],f=len['f'+s];root.updateMatrixWorld(true);A.getWorldPosition(v1);v2.copy(p);root.localToWorld(v2);b.chest.worldToLocal(v1);b.chest.worldToLocal(v2);v2.sub(v1);
+  function reach(s,p,k,pole){const A=b['arm'+s],F=b['fore'+s],a=len['a'+s],f=len['f'+s];root.updateMatrixWorld(true);A.getWorldPosition(v1);v2.copy(p);root.localToWorld(v2);b.chest.worldToLocal(v1);b.chest.worldToLocal(v2);v2.sub(v1);
     const d=Math.min(v2.length(),(a+f)*.995);v2.normalize();const ca=(a*a+d*d-f*f)/(2*a*d),sa=Math.sqrt(Math.max(0,1-ca*ca));
-    v3.set(s==='L'?-.75:.75,-1,-.1).addScaledVector(v2,-v3.dot(v2)).normalize();v4.copy(v2).multiplyScalar(ca).addScaledVector(v3,sa); // upper arm direction
+    (pole?v3.set(...pole):v3.set(s==='L'?-.75:.75,-1,-.1)).addScaledVector(v2,-v3.dot(v2)).normalize();v4.copy(v2).multiplyScalar(ca).addScaledVector(v3,sa); // upper arm direction
     const u=v1.copy(at['fore'+s]).sub(at['arm'+s]).normalize();q1.setFromUnitVectors(u,v4);A.quaternion.slerp(q1,k);
     v3.copy(v2).multiplyScalar(d).addScaledVector(v4,-a).normalize().applyQuaternion(q2.copy(q1).invert());u.copy(at['hand'+s]).sub(at['fore'+s]).normalize();F.quaternion.slerp(q2.setFromUnitVectors(u,v3),k);}
-  update();return {root,skin,bones:b,update,reach,mat:mt};}
+
+  enlist(name,skin);update();return {root,skin,bones:b,update,reach,lid,mat:mt};
+}
 // Volt, standing. Turn her parts like the old model's, then call update().
-export async function makeVolt(renderer){const parts={},bend={};for(const k of['body','head','armL','armR','legL','legR','tail']){parts[k]=new THREE.Group();bend[k]={value:new THREE.Vector2()};}
-  bend.armL.value.x=-.35;bend.armR.value.x=-.35;const a=await makeActor('volt',{renderer,rim:{value:.9},parts,M:{bend},head:1.12});a.mat.emissive.set(0x5cc4ff);a.mat.emissiveIntensity=1.5;a.mat.envMapIntensity=.7;const root=new THREE.Group();root.add(a.root);return {root,parts,update:a.update};}
+export async function makeVolt(renderer,own){const parts=own?own.parts:{},bend=own?own.M.bend:{};if(!own)for(const k of['body','head','armL','armR','legL','legR','tail']){parts[k]=new THREE.Group();bend[k]={value:new THREE.Vector2()};}
+  bend.armL.value.x=-.35;bend.armR.value.x=-.35;const a=await makeActor('volt',{renderer,rim:{value:.9},parts,M:own?own.M:{bend},head:1.12});a.mat.emissive.set(0x5cc4ff);a.mat.emissiveIntensity=1.5;a.mat.envMapIntensity=.45;
+  const root=new THREE.Group();root.add(a.root);return {root,parts,bend,update:a.update,actor:a};}

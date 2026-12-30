@@ -1,8 +1,8 @@
 # Slims a sculpted .glb, gives it bones, and writes <out>.glb for the game (and <out>.fbx, no bones, for Mixamo).
-# Run: python rig.py fox in.glb out   (needs bpy, numpy, pillow)
+# Run: python rig_model.py fox in.glb out [hd]   (needs bpy, numpy, pillow). hd = the sharp version for computers and strong phones (assets/hd): same bones, nearly all the triangles, pictures twice as big
 import bpy,sys,json,struct,io,numpy as np
 from PIL import Image
-who,src,out=sys.argv[-3:]
+HD=sys.argv[-1]=='hd';who,src,out=(sys.argv[:-1] if HD else sys.argv)[-3:]
 # joints: name:(parent,(x,y,z)) in the model's own space, x to its left, -y to the front, z up. mir: also make the other side
 C={
 'fox':dict(tris=15000,tex=1024,h=1.72,c=(-.052,-.065),J={'hips':(None,(0,.0,.47)),'spine':('hips',(0,.0,.53)),'chest':('spine',(0,.005,.66)),'head':('chest',(0,.0,.835)),
@@ -18,13 +18,14 @@ C={
   'tail1':('hips',(.0,.09,.56)),'tail2':('tail1',(.04,.19,.40)),'tail3':('tail2',(.10,.24,.27))},ends={'head':(0,0,1.03),'hand':(.335,-.03,.44),'foot':(.095,-.08,.02),'tail3':(.2,.26,.15)}),
 }
 C['one']=C['guard']=C['bear'];K=C[who]
+if HD:K.update(tex=2048,tris=30000 if who in('bear','guard') else 46000)
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=src)
 o=[x for x in bpy.data.objects if x.type=='MESH'][0]
 bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM');bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
 for i in [x for x in bpy.data.images]:i.name=i.name
 imgs={('mr' if 'rough' in i.name else 'n' if 'normal' in i.name else 'c'):i for i in bpy.data.images if i.size[0]}
 bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.remove_doubles(threshold=1e-5);bpy.ops.mesh.customdata_custom_splitnormals_clear();bpy.ops.object.mode_set(mode='OBJECT')
-n=len(o.data.polygons);m=o.modifiers.new('d','DECIMATE');m.ratio=K['tris']/n;bpy.ops.object.modifier_apply(modifier='d')
+n=len(o.data.polygons);m=o.modifiers.new('d','DECIMATE');m.ratio=min(1,K['tris']/n);bpy.ops.object.modifier_apply(modifier='d')
 m=o.modifiers.new('t','TRIANGULATE');bpy.ops.object.modifier_apply(modifier='t');bpy.ops.object.shade_smooth()
 cx,cy=K['c'];o.data.transform(__import__('mathutils').Matrix.Translation((-cx,-cy,0)));H=max(v.co.z for v in o.data.vertices);S=K['h']/H
 bpy.ops.export_scene.fbx(filepath=out+'.fbx',use_selection=True,path_mode='COPY',embed_textures=False)
@@ -95,11 +96,11 @@ for k,q in(('c',90),('n',90),('mr',85)):
         else:px=np.zeros_like(px)+([128,128,255] if k=='n' else [0,225,0])
         r=Image.composite(Image.fromarray(px.clip(0,255).astype('u1')),r,g)
     r.save(f'{out}.{k}.png')
-    b=io.BytesIO();r.save(b,'JPEG',quality=q,subsampling=0 if k=='n' else 2)
+    b=io.BytesIO();r.save(b,'JPEG',quality=q-6*HD,subsampling=0 if k=='n' else 2)
     while len(buf)%4:buf.append(0)
     views.append({'buffer':0,'byteOffset':len(buf),'byteLength':b.tell()});buf.extend(b.getvalue());images.append({'bufferView':len(views)-1,'mimeType':'image/jpeg'});print(k,b.tell())
 if who=='volt': # her suit lines, eyes and tail tip glow
-    e=np.asarray(Image.open(f'{out}.c.png').convert('RGB').resize((512,512),Image.BOX)).astype(float);g=np.clip((e[:,:,2]-e[:,:,0]-85)/70,0,1)[:,:,None];b=io.BytesIO();Image.fromarray((e*g).astype('u1')).save(b,'JPEG',quality=85)
+    e=np.asarray(Image.open(f'{out}.c.png').convert('RGB').resize((K['tex']//2,)*2,Image.BOX)).astype(float);g=np.clip((e[:,:,2]-e[:,:,0]-85)/70,0,1)[:,:,None];b=io.BytesIO();Image.fromarray((e*g).astype('u1')).save(b,'JPEG',quality=85)
     while len(buf)%4:buf.append(0)
     views.append({'buffer':0,'byteOffset':len(buf),'byteLength':b.tell()});buf.extend(b.getvalue());images.append({'bufferView':len(views)-1,'mimeType':'image/jpeg'})
 nodes=[{'name':k,'translation':(jp[k]-(jp[J[k][0]] if J[k][0] else 0)).tolist()} for k in names]

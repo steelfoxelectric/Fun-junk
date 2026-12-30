@@ -68,5 +68,5 @@ export function initBooms(scene){
       o3.position.set(b.x,b.y,b.z);for(let j=0;j<3;j++)b.r[j]+=b.w[j]*dt;o3.rotation.set(...b.r);const s=Math.max(0,Math.min(1,b.t*3));o3.scale.set(b.s[0]*s,b.s[1]*s,b.s[2]*s);o3.updateMatrix();chunks.setMatrixAt(i,o3.matrix);}
       chunks.instanceMatrix.needsUpdate=true;chunks.visible=on;}}
   function clear(){until=-1;for(let i=0;i<N;i++)aT.setXYZW(i,-99,.01,0,0);dirty=true;for(const g of ground)g.visible=false;for(const b of bits)b.t=0;chunks.visible=false;}
-  return {boom,fluff,update,clear};
+  return {boom,fluff,puff,update,clear};
 }
