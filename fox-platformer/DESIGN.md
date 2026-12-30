@@ -240,7 +240,7 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 
 ## The story: The Night Shift (agreed Dec 26)
 - Fuzz Tech gives every home a free bear. By day it listens for noise. At night it plays the lullaby, and the people under it walk to the factory and build more bears. In three days every home has one and the city is quiet for good.
-- The Founder is a name nobody has met. Always "the Founder" and "they" until the last chapter. No hints about who it is in the files, the signs or the lines until the owner says so.
+- The Founder is a name nobody has met. Always "the Founder" and "they" until the last chapter. Who it is stays a secret until then (owner, Dec 30): never written in these files, because they are public. Small clues are allowed on paper and walls, played straight; no character ever notices one.
 - Everybody plays it straight. Sad or eerie first, funny second. Personal touches live in the background and never drive the plot (would a stranger enjoy it?).
 - **Signs** (`signs.js`, one shared picture): SILENCE IS COMPLIANCE, INDOOR VOICES ONLY, QUIET HOURS ARE NOW 24 HOURS, REPORT ALL NOISE, HE HEARS EVERYTHING. One small "No rabbits", on the bus stop in Chapter 5. That is the only one.
 - **Company notices** (`notice(chapter, width)` in signs.js): wide signs in the posters' colours, each line used once in the whole game. They replaced a running "QUIET BEGINS IN" clock on Dec 26: the owner felt timed by it and likes the propaganda better. **Nothing on a wall may tick down unless the player really is being timed.**
@@ -522,7 +522,7 @@ Checkpoints are silent: the word on screen is enough (owner, Dec 26). A lock ope
 ## How people talk (Dec 29, owner's direction; wins over every older note about lines)
 Clever comebacks sounded fake. **What happens is the joke; nobody comments on it.** Fox is a normal guy having a very odd night, and he gets stuck on the wrong part of it. If you wouldn't say it out loud, cut it. If a scene works without a line, it gets none. The owner's own lines are the measure:
 - "Yard sale. Lady was kinda annoying, but I got a good deal." / "Ahh, that adds up. Want them back?" / "What in the world..." / "Burn, weirdo bear!" / "Uh oh." "Ryker, you back on the sauce?" "Wait a minute, it's another one of those weirdo bears." (all in the game)
-- Later, Chapter 2, the complaints were his: "Oops. I guess that's one way to turn down the volume."
+- Later, Chapter 4, after he smashes the machine and the city goes silent: "Oops. I guess that's one way to turn down the volume."
 - Later, Chapter 5, the bear drives off in his car: "Hey! Get back here!" A long pause. "He doesn't even have a license."
 - Later, Chapter 5, the neighbor wakes up: "You're back!" Then Fox tries to explain the night.
 
@@ -557,7 +557,7 @@ Why isn't Fox asleep, with bears everywhere? He already had earmuffs on, because
 
 ## The new story, Chapter 2 (Dec 27)
 Fox breaks in to find the off switch, and finds out how the bears chose their first homes.
-- **The map table** shows the control room at the top of the tower, then a sheet of paper: the noise complaints from his own street. They started with the loud ones. `FOUND` in `level2.js`; the sheet is `#list` in `style.css`. The rows are read, never spoken.
+- **The map table** shows the control room at the top of the tower, then a sheet of paper: every noise complaint from his street, all filed by one person. "Who complained?" "The Founder." "About which one?" "All of them." The last thing on it is the signature, a smudge (`INK`). `FOUND` in `level2.js`; the sheet is `#list` in `style.css`. The rows are read, never spoken, and nobody remarks on what is odd about them. **None of it is Fox's fault (owner, Dec 30): the Founder wants quiet, and he was only a loud man on a list.**
 - **"Leave quietly." "I'm on the list, Volt."** Then the alarm goes and they all get up.
 - **The board over the line** says whose bears are being packed: his street, every other street, everywhere.
 - **The freight elevator** replaces the loading bay and the street behind it. He presses the top button and it stops at 2, at the showroom. That is why Chapter 3 is where it is. The chapter ends in the elevator; there is no call.

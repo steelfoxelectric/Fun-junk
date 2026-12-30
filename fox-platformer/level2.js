@@ -4,9 +4,12 @@ const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
 import {notice} from './signs.js';
 export const ID=2,TITLE='THE BACK OFFICE',BLURB='Chapter 2. Find the off switch.',GOAL='Found the off switch',CALL=[];
 // what the map table shows him: the switch, then the first page of the delivery list, one thing at a time. The list is a sheet of paper on the screen (style.css)
-let sheet=null;const ROWS=[['RYKER','Drums','Delivered tonight'],['MRS. PELL','Laughs','Delivered'],['BABY, NO. 9','Baby','Delivered'],['FOX','See attached','Delivered']];
-function list(k){if(!sheet){sheet=document.createElement('div');sheet.id='list';sheet.innerHTML='<h3>HOLLER STREET</h3><p>Noise complaints. Deliver these first.</p>'+ROWS.map(([a,b,c],i)=>`<div style="--i:${i}"><b>${a}</b><span>${b}</span><i>${c}</i></div>`).join('')+'<em></em>';document.body.append(sheet);}sheet.className=k;}
-export const FOUND=(chat,sfx)=>{const p=[8.6,3.5,4.3],l=[4,2.1,0],q=[4,2.6,3.4],m=[4,1.1,0];return[{p,l,s:2.9,do(){show=1;sfx('fuse',.6);chat('m1');}},{p:q,l:m,s:5.6,do(){show=2;list('on');sfx('pick',.6);chat('m2','m3');}},{p:q,l:m,s:5.4,do(){list('on rows');}},{p:q,l:m,s:2.3,do(){chat('m4');}},{p:q,l:m,s:4.3,do(){chat('m5','m6');}},{p:q,l:m,s:.1,do(){list('');}}];};
+let sheet=null;const D_='Delivered',ROWS=[['RYKER','Drums','Tonight'],['MRS. PELL','Laughs',D_],['NO. 9','Baby',D_],['EVERYONE','Doorbells',D_],['MAILMAN','Keeps coming back',D_],['NO. 12','Vacuum',D_],['FOX','See attached',D_]];
+// whoever signed it was in a hurry. It is a smudge, and it should stay one: nobody says a word about it
+const INK='<svg viewBox="0 0 150 74" aria-hidden="true"><g fill="#1b2f5c"><path d="M26 52c-7-9 3-17 12-19 11-3 24-3 31 5 14-3 40-7 72-15-20 11-44 17-60 23 12 0 26-2 44-3-22 8-42 11-60 12-14 3-32 6-39-3z" opacity=".9"/><path d="M35 23c1-8 10-11 15-6 14-2 34-6 60-11-18 9-38 13-56 18-6 6-18 7-19-1z" opacity=".62"/><ellipse cx="17" cy="33" rx="5.5" ry="7.5" transform="rotate(-34 17 33)" opacity=".7"/><circle cx="12" cy="58" r="2"/><circle cx="104" cy="58" r="1.6"/><circle cx="82" cy="65" r="1.2"/></g></svg>';
+function list(k){if(!sheet){sheet=document.createElement('div');sheet.id='list';sheet.innerHTML='<h3>HOLLER STREET</h3><p>Noise complaints. Deliver these first.</p>'+ROWS.map(([a,b,c],i)=>`<div style="--i:${i}"><b>${a}</b><span>${b}</span><i>${c}</i></div>`).join('')+'<footer><span>All of the above reported by</span>'+INK+'</footer><em></em>';document.body.append(sheet);}sheet.className=k;}
+// chat() starts its lines over, so each shot is as long as what is said in it
+export const FOUND=(chat,sfx)=>{const p=[8.6,3.5,4.3],l=[4,2.1,0],q=[4,2.6,3.4],m=[4,1.1,0];return[{p,l,s:3.2,do(){show=1;sfx('fuse',.6);chat('m1');}},{p:q,l:m,s:5.9,do(){show=2;list('on');sfx('pick',.6);chat('m2','m3');}},{p:q,l:m,s:7.2,do(){list('on rows');}},{p:q,l:m,s:6.6,do(){chat('m4','m5','m6');}},{p:q,l:m,s:4,do(){list('on rows sign');sfx('pick',.5);chat('m7');}},{p:q,l:m,s:.1,do(){list('');}}];};
 let show=0;
 export const WINGS=!/[?&]office\b/.test(location.search); // the corridor in and the packing floor out: wings.js
 export const FLOOR=WINGS?{cx:-6,w:171,d:25}:undefined;
