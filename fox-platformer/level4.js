@@ -3,7 +3,7 @@
 import {D} from './hard.js';
 import {notice} from './signs.js';
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export const ID=4,TITLE='THE CONTROL ROOM',BLURB='Chapter 4. Whatever you do, stay awake.',CALL=['g1','xp','cust','xh','g2','g3','g4','xw','xv'],GOAL='Stopped the lullaby',INTRO=['o1','o2'];
+export const ID=4,TITLE='The Control Room',BLURB='Chapter 4. Whatever you do, stay awake.',CALL=['g1','xp','cust','xh','g2','g3','g4','xw','xv'],GOAL='Stopped the lullaby',INTRO=['o1','o2'];
 export const WINGS=!/[?&]control\b/.test(location.search); // product testing in, the roof out: wings4.js
 export const FLOOR=WINGS?{cx:-40.8,w:122,d:25}:undefined;
 export const START=WINGS?{x:-98,z:0}:{x:-14.4,z:0},CASE=null,SPARE=[-17.6,2.7,10.2];

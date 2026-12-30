@@ -355,14 +355,14 @@ const camTop=x=>{if(!WIDE)return ROOM.y1;const h=W4?(x>20?8.5:6):W3?6:4.7;if(WG.
 const dorm=g=>WIDE?WG.dorm(g):!!(RU&&RU.dorm)&&RU.dorm(g); // nobody we could meet yet: not drawn, not moving
 function win(){
   state='win';if(CN)CN.drop();winMenu(LV.ID);endAim(false);endChat();clearInput();{const f=()=>{$('ov').style.display='flex';sfx('win');};LV.CALL.length?call(LV.CALL.map(k=>k==='cust'?wayIn():k),f):f();}
-  $('ovT').textContent='CHAPTER '+LV.ID+' COMPLETE';$('ovT').style.color='';const more=RU&&RU.bonus?RU.bonus():['Took out the whole squad',popped,bears.length],all=more[1]>=more[2],ok=!(stats.hits||hitsBefore),n=1+all+ok;let best=0;
+  $('ovT').textContent='Chapter '+LV.ID+' complete';$('ovT').style.color='';const more=RU&&RU.bonus?RU.bonus():['Took out the whole squad',popped,bears.length],all=more[1]>=more[2],ok=!(stats.hits||hitsBefore),n=1+all+ok;let best=0;
   try{best=+localStorage.getItem(timeKey)||0;if(!best||gameT<best)localStorage.setItem(timeKey,gameT.toFixed(2));if(!localStorage.getItem('foxBest_ch'+LV.ID))localStorage.setItem('foxBest_ch'+LV.ID,gameT.toFixed(2));}catch(_){}
   $('ovS').innerHTML=[0,1,2].map(i=>'<span class="'+(i<n?'':'no')+'" style="animation-delay:'+(.15+i*.22)+'s">'+(i<n?'\u2605':'\u2606')+'</span>').join('');
-  $('ovA').textContent=LV.TITLE+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 NEW BEST':' \u00B7 best '+best.toFixed(1)+'s');
+  $('ovA').textContent=LV.TITLE+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 new best':' \u00B7 best '+best.toFixed(1)+'s');
   $('ovB').innerHTML=[[1,LV.GOAL,'done'],[all,more[0],more[1]+' / '+more[2]],[ok,'No damage',ok?'done':(stats.hits+hitsBefore)+' hit'+(stats.hits+hitsBefore===1?'':'s')]].map(([y,a,b])=>'<span class="r'+(y?' y':'')+'"><span><b>\u2605</b>'+a+'</span><span>'+b+'</span></span>').join('');
 }
 $('ovBtn').addEventListener('click',()=>{if(paused){resume();return;}reset();});
-function drawMute(){$('ovMute').textContent=isMuted()?'SOUND: OFF':'SOUND: ON';$('ovMus').textContent=musicOff()?'MUSIC: OFF':'MUSIC: ON';$('ovMus').style.display=isMuted()?'none':'';}drawMute();
+function drawMute(){$('ovMute').innerHTML='Sound<span>'+(isMuted()?'Off':'On')+'</span>';$('ovMus').innerHTML='Music<span>'+(musicOff()?'Off':'On')+'</span>';$('ovMus').style.display=isMuted()?'none':'';}drawMute();
 $('ovMus').addEventListener('click',()=>{setMusicOff(!musicOff());drawMute();});
 $('ovMute').addEventListener('click',()=>{setMuted(!isMuted());drawMute();});
 $('ovBtn2').addEventListener('click',()=>{resume();reset();});
@@ -426,7 +426,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if
   if(k===' '||k.startsWith('arrow'))e.preventDefault();
   if(k===' '||k==='enter'){if($('ov').classList.contains('title')){if(e.target.tagName!=='BUTTON'){e.preventDefault();($('ovNext').style.display==='none'?$('ovBtn'):$('ovNext')).click();}return;}}if(k===' ')jumpBuf=.14;if(k==='f')throwReq=true;if(k==='e')interactReq=true;if(k==='c')startAim();if(k==='q'&&CN)CN.start();if($('ov').classList.contains('title'))return;if(k==='r'&&paused){resume();reset();}if(k==='p'||k==='escape')paused?resume():pause();});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='c')endAim(true);if(e.key.toLowerCase()==='q'&&CN)CN.stop();keys[e.key.toLowerCase()]=false;});
-function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent=[...$('obj').childNodes].map(n=>n.textContent).join('. ');$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';pauseMenu();$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();endAim(false);}
+function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='Paused';$('ovT').style.color='#e8f6ff';$('ovA').textContent=[...$('obj').childNodes].map(n=>n.textContent).join('. ');$('ovB').textContent=fpsN&&/[?&]fps\b/.test(location.search)?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';pauseMenu();$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();endAim(false);}
 function clearInput(){sv=[0,0];stickId=null;knob.style.transform='';throwReq=interactReq=false;endAim(false);if(CN)CN.stop();jumpBuf=0;for(const k in keys)keys[k]=false;}
 function resume(){paused=false;$('ov').classList.remove('title');setPlaying(true);clearInput();$('ovBtn2').style.display='none';againMenu();$('ov').style.display='none';last=performance.now();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();endCall();pause();}});

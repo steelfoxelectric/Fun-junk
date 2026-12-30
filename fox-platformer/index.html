@@ -28,7 +28,7 @@ else if(!location.search&&!localStorage.foxNight&&!Object.keys(localStorage).som
 <div class="btn" id="bJump">JUMP</div>
 <div class="btn" id="bUse">USE</div>
 <div class="btn" id="bPause" role="button" aria-label="Pause">&#10074;&#10074;</div>
-<div id="ov" class="title" style="display:flex"><h1 id="ovT">CYBERFOX</h1><div id="ovS"></div><p id="ovA">NEON ALLEY</p><p id="ovB">2099. The city sleeps. The bears don&rsquo;t.</p><button id="ovBtn" class="main" disabled>LOADING</button><button id="ovBtn2">RESTART</button><button id="ovNext" style="display:none"></button><div id="ovCh" style="display:none"></div><div id="ovSet"><button id="ovMute" class="sm"></button><button id="ovMus" class="sm"></button></div><a id="ovHome" href="https://steelfoxelectric.com/cyberfox">Back to Steel Fox</a><div id="ovGo"><i></i><b>TAP TO START</b></div></div>
+<div id="ov" class="title" style="display:flex"><h1 id="ovT">CYBERFOX</h1><div id="ovS"></div><p id="ovA">Neon Alley</p><p id="ovB">2099. The city sleeps. The bears don&rsquo;t.</p><div id="ovPic"></div><button id="ovBtn" class="main" disabled>Loading</button><button id="ovBtn2">Restart</button><button id="ovNext" style="display:none"></button><div id="ovCh" style="display:none"></div><div id="ovSet"><button id="ovMute" class="sm"></button><button id="ovMus" class="sm"></button></div><a id="ovHome" href="https://steelfoxelectric.com/cyberfox">Back to Steel Fox</a><div id="ovGo"><i></i><b>Tap to start</b></div></div>
 <div id="radio"><div id="rdB"><div id="rdP"><img src="volt.jpg" alt="Volt"></div><div id="rdT"><b>VOLT//9</b><i></i><p id="rdW"></p></div></div></div>
 <div id="err">Could not start the game. It needs a modern browser (iOS 16.4+ / recent Chrome) and must be opened from a web server (not a bare file), so the local ./vendor module can load.</div>
 <script>
@@ -132,7 +132,7 @@ flat(bx(40,.12,.12,pinkN,0,5.2,-11.93));flat(bx(40,.12,.12,cyanN,0,1.0,-11.93));
 for(let i=0;i<6;i++){const x=-17+i*7;flat(bx(.14,3.2,.14,i%2?cyanN:pinkN,x,3.6,-11.9));}
 for(let i=0;i<3;i++){const p=flat(mesh(new THREE.CylinderGeometry(.18,.18,40,8),metal,0,6.8-i*.5,-11.5));p.rotation.z=Math.PI/2;}
 flat(bx(.12,.12,24,cyanN,19.7,5.2,0));
-sign('NEON ALLEY','#ff2fa8',6,1.5,-15,5.9,-11.9,0);
+sign('Neon Alley','#ff2fa8',6,1.5,-15,5.9,-11.9,0);
 sign('SERVER ROOM','#19e0ff',5,1.25,3,5.9,-11.9,0);
 sign('SEC DOOR 12 \u25B6','#ffb020',5,1.25,19.7,4.4,-6,-Math.PI/2);
 sign('NO ENTRY','#ff3d6e',4,1,19.7,4.4,6,-Math.PI/2);
@@ -437,15 +437,15 @@ function reset(died){cine.stop();
 const SIG=makeSignal({renderer,sfx,hush,lullaby}),CUES=(k,snd)=>{if(k==='r3')SIG.cue(0,1.4);else if(k==='r4')SIG.cue(1);else if(k==='r5')SIG.cue(2);else if(k==='r6')SIG.cue(3);else if(k==='r7')SIG.stop();else if(k==='t3'&&snd)shake=Math.max(shake,.7);};
 function win(){
   state='win';clearInput();winMenu(1);OPEN.quiet();SIG.prep();call([...(pathUsed==='power'?['pa','pb']:['la','lb']),'q1','q2','q3','r3','r4','r5','r6','r6b','r7','r8','r9','t1','t3'],()=>{SIG.stop();$('ov').style.display='flex';sfx('win');},CUES); // Volt calls first, then the score
-  $('ovT').textContent='LEVEL COMPLETE';$('ovT').style.color='';
+  $('ovT').textContent='Chapter 1 complete';$('ovT').style.color='';
   const stars=1+(fuseN===FUSES.length?1:0)+(fox.hp===maxHp?1:0),route=pathUsed==='power'?'power':'boom';let best=0;
   try{localStorage.setItem('foxPath',route);best=+localStorage.getItem('foxTime2_'+route)||0;if(!best||gameT<best){localStorage.setItem('foxTime2_'+route,gameT.toFixed(2));localStorage.setItem('foxBest_'+route,gameT.toFixed(2));}}catch(_){}
   $('ovS').innerHTML=[0,1,2].map(i=>'<span class="'+(i<stars?'':'no')+'" style="animation-delay:'+(.15+i*.22)+'s">'+(i<stars?'\u2605':'\u2606')+'</span>').join('');
-  $('ovA').textContent=D.name[0]+D.name.slice(1).toLowerCase()+' \u00B7 '+(route==='power'?'Stealth route':'Loud route')+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 NEW BEST':' \u00B7 best '+best.toFixed(1)+'s');
+  $('ovA').textContent=D.name[0]+D.name.slice(1).toLowerCase()+' \u00B7 '+(route==='power'?'Stealth route':'Loud route')+' \u00B7 '+gameT.toFixed(1)+'s'+(!best||gameT<best?' \u00B7 new best':' \u00B7 best '+best.toFixed(1)+'s');
   $('ovB').innerHTML=[[1,'Got out','done'],[fuseN===FUSES.length,'Every fuse',fuseN+' / '+FUSES.length+(FUSES.some(f=>f.lane&&!f.got)?' \u00B7 '+FUSES.filter(f=>f.lane&&!f.got).length+' in the alley':'')],[fox.hp===maxHp,'No damage',fox.hp===maxHp?'done':(maxHp-fox.hp)+' hit'+(maxHp-fox.hp===1?'':'s')]].map(([y,a,b])=>'<span class="r'+(y?' y':'')+'"><span><b>\u2605</b>'+a+'</span><span>'+b+'</span></span>').join('');
 }
 $('ovBtn').addEventListener('click',()=>{if(paused&&$('ov').classList.contains('title')){$('ov').style.display='none';resume();if(!crossed&&!/[?&]nocut\b/.test(location.search))OPEN.play(()=>{jumpBuf=0;throwReq=interactReq=false;eye.reset();camYaw=Math.PI/2;camPitch=pitchHere();camArm=1;camLead[0]=camLead[1]=0;camAnchor.set(fox.x,fox.y,fox.z);});return;}if(paused){resume();return;}if(state==='win'&&FUSES.some(f=>f.lane&&!f.got))crossed=false;reset();});
-function drawMute(){$('ovMute').textContent=isMuted()?'SOUND: OFF':'SOUND: ON';$('ovMus').textContent=musicOff()?'MUSIC: OFF':'MUSIC: ON';$('ovMus').style.display=isMuted()?'none':'';}drawMute();
+function drawMute(){$('ovMute').innerHTML='Sound<span>'+(isMuted()?'Off':'On')+'</span>';$('ovMus').innerHTML='Music<span>'+(musicOff()?'Off':'On')+'</span>';$('ovMus').style.display=isMuted()?'none':'';}drawMute();
 $('ovMus').addEventListener('click',()=>{setMusicOff(!musicOff());drawMute();});
 $('ovMute').addEventListener('click',()=>{setMuted(!isMuted());drawMute();});
 $('ovBtn2').addEventListener('click',()=>{resume();reset();});
@@ -504,7 +504,7 @@ function updTips(dt){const h=$('hint');if(tip>=TIPS.length||!crossed&&(tip===3||
   if(tipT<.7){h.style.opacity=0;return;}
   if(h.textContent!==TIPS[tip][0])h.textContent=TIPS[tip][0];h.style.opacity=1;
   if(TIPS[tip][1]()||tipT>14){tip++;tipT=0;if(tip>=TIPS.length)try{localStorage.setItem('foxTips','1');}catch(_){}}}
-function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='PAUSED';$('ovT').style.color='#e8f6ff';$('ovA').textContent=[...$('obj').childNodes].map(n=>n.textContent).join('. ');$('ovB').textContent=fpsN?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';pauseMenu();$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();}
+function pause(){if(state!=='play'||paused)return;paused=true;$('ovT').textContent='Paused';$('ovT').style.color='#e8f6ff';$('ovA').textContent=[...$('obj').childNodes].map(n=>n.textContent).join('. ');$('ovB').textContent=fpsN&&/[?&]fps\b/.test(location.search)?Math.round(fpsN)+' fps'+(vis?' \u00B7 quality '+(4-vis.level)+'/4':''):'';pauseMenu();$('ovS').textContent='';$('ov').style.display='flex';setPlaying(false);clearInput();}
 function clearInput(){sv=[0,0];stickId=null;knob.style.transform='';throwReq=interactReq=false;jumpBuf=0;for(const k in keys)keys[k]=false;}
 function resume(){paused=false;$('ov').classList.remove('title');setPlaying(true);clearInput();$('ovBtn2').style.display='none';againMenu();$('ov').style.display='none';last=performance.now();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();endCall();pause();}});
@@ -791,7 +791,7 @@ function frame(){const n=performance.now(),el=n-last;let dt=Math.min(.05,el/1000
   if(SIG.on)SIG.render();else if(vis)vis.render(dt,clock);else renderer.render(scene,camera);}
 resize();reset();
 // title card: the PLAY tap also unlocks sound on phones
-paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent='NEON ALLEY';$('ovB').textContent='2099. The city sleeps. The bears don\u2019t.';$('ovBtn').disabled=false;titleMenu(1);$('ov').style.display='flex';arrive(()=>vis?vis.ready:0);
+paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent='Neon Alley';$('ovB').textContent='2099. The city sleeps. The bears don\u2019t.';$('ovBtn').disabled=false;titleMenu(1);$('ov').style.display='flex';arrive(()=>vis?vis.ready:0);
 window.__foxOK=true;$('err').style.display='none';
 if(vis)setTimeout(()=>ROOF.load(renderer),400);
 renderer.setAnimationLoop(frame);

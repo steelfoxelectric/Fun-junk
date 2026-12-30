@@ -621,3 +621,10 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 - **You must always be able to tell which tower it is.** The one at the end of the Chapter 1 alley has its name down the front, the bear's face at the bottom and blue rings going out from the tip, the same as from Fox's balcony. The washing nearest the car hangs to the right so it never covers the name, and when he looks up we get a shot of what he sees.
 - **The belt** goes round the bear, never through him: flat to his chest, drawn on top of his fur (`belt()` in `stowaway.js`).
 - **Red and blue rings are Fuzz Tech, and only Fuzz Tech.** Never on screen while Volt talks (it looks as if she is calling from the tower). The light on his earmuffs matches her name in the captions.
+
+## The title, pause and score screens (Dec 30, the owner picked the poster)
+- **The picture is the title screen.** Nothing sits on top of Fox and Volt. One thing to press (Play, or Continue with the chapter's name), then three quiet words: Chapters, Difficulty, Sound. Each opens a page of its own with real names, not numbers.
+- **What makes a menu look like old cyberpunk, so none of it comes back:** glowing title with split colors, buttons with cut corners, spaced-out capitals on everything, glowing outlines. The only spaced capitals left are the name itself.
+- One accent: a short ember line under the main button, or the chapter's name in ember. Never two buttons that do the same thing.
+- Pause and score use the same plain words. The frame rate on the pause screen only shows with `?fps` in the address.
+- Lettering: Inter Display (`assets/menu-*.woff2`, a small subset; license in `vendor/LICENSE-inter.txt`). A new character in a menu that is not in the subset falls back to the phone's own font.

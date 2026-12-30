@@ -11,7 +11,7 @@ const BIG=WINGS,TX=BIG?WE.TX:-52.8;
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 new Image().src='./ryker.jpg'; // his picture is ready before he speaks
-export const ID=5,TITLE='THE STREET',BLURB='Chapter 5. Get to your truck.',GOAL='Found the truck',INTRO=['w1','w2'],CALL=['ya','yb','yc','yr','w5','w6'],CHIPS=BIG?4:3,KEEP='They got you. Your fuses stay pulled';
+export const ID=5,TITLE='The Street',BLURB='Chapter 5. Get to your truck.',GOAL='Found the truck',INTRO=['w1','w2'],CALL=['ya','yb','yc','yr','w5','w6'],CHIPS=BIG?4:3,KEEP='They got you. Your fuses stay pulled';
 export const AREA={x0:BIG?WE.X0+.9:-50,x1:50,z0:-12,z1:12},FLOOR=BIG?{cx:-27,w:222,d:46}:{cx:14,w:140,d:46},NOBEAR=BIG?WE.NOBEAR:null;
 export const START=BIG?{x:WE.CP[0][0],z:0}:{x:-46,z:0},CASE=null,SPARE=[-1.2,2.9,10.7];
 export const CANDLES=[[-38,-9],[16,9]];

@@ -1,7 +1,7 @@
 // CYBERFOX Chapter 3: the showroom floor of Fuzz Tech Tower. The room, the bears' rounds and the posters. How it plays is in squad.js.
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
-export const ID=3,TITLE='THE SHOWROOM',BLURB='Chapter 3. Keep quiet. They just went down.',GOAL='Caught the elevator',INTRO=['s1','s2'],CALL=['xf','f1','f2','xg','f3','xi','f4'];
+export const ID=3,TITLE='The Showroom',BLURB='Chapter 3. Keep quiet. They just went down.',GOAL='Caught the elevator',INTRO=['s1','s2'],CALL=['xf','f1','f2','xg','f3','xi','f4'];
 export const WINGS=!/[?&]room\b/.test(location.search); // the toy hall in, the sleep trial and the lobby out: wings3.js
 export const FLOOR=WINGS?{cx:-8.5,w:158,d:25}:undefined;
 export const START=WINGS?{x:-82,z:0}:{x:-14.6,z:0},CASE=null,SPARE=[-6.4,2.7,10.4];

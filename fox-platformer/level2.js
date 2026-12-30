@@ -2,7 +2,7 @@
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
 import {notice} from './signs.js';
-export const ID=2,TITLE='THE BACK OFFICE',BLURB='Chapter 2. Find the off switch.',GOAL='Found the off switch',CALL=[];
+export const ID=2,TITLE='The Back Office',BLURB='Chapter 2. Find the off switch.',GOAL='Found the off switch',CALL=[];
 // what the map table shows him: the switch, then the first page of the delivery list, one thing at a time. The list is a sheet of paper on the screen (style.css)
 let sheet=null;const D_='Delivered',ROWS=[['RYKER','Drums','Tonight'],['MRS. PELL','Laughs',D_],['NO. 9','Baby',D_],['EVERYONE','Doorbells',D_],['MAILMAN','Keeps coming back',D_],['NO. 12','Vacuum',D_],['FOX','See attached',D_]];
 // whoever signed it was in a hurry. It is a smudge, and it should stay one: nobody says a word about it

@@ -9,7 +9,7 @@ import {canSkip,noSkip} from './skip.js';
 import {softBeam} from './soft.js';
 const N=Math.PI,E=N/2,S_=0,W=-E,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=k=>k*k*(3-2*k),NOCUT=/[?&]nocut\b/.test(location.search);
 new Image().src='./ryker.jpg';
-export const ID=6,TITLE='THE TRUCK',BLURB='Chapter 6. You are Ryker. You are loud.',GOAL='Wrecked the deliveries',INTRO=null,CALL=['tp','tq','tr','ts','tt','tu'],UNARMED=true,HERO='ryker',KEEP='He got you. Back to the truck';
+export const ID=6,TITLE='The Truck',BLURB='Chapter 6. You are Ryker. You are loud.',GOAL='Wrecked the deliveries',INTRO=null,CALL=['tp','tq','tr','ts','tt','tu'],UNARMED=true,HERO='ryker',KEEP='He got you. Back to the truck';
 export const AREA={x0:-127,x1:27,z0:-12,z1:12},FLOOR={cx:-27,w:222,d:46},CASE=null,SPARE=[0,-60,40],BARRELS=[];
 // the three stops. car: where it waits, at: where he climbs out, x0..x1: the stretch of street between the barriers
 const STOPS=[{car:-118,at:[-122.6,0],x0:-127,x1:-86},{car:-79,at:[-83.6,0],x0:-86,x1:-43},{car:-25,at:[-40.6,0],x0:-43,x1:27.6}],FENCE=[-86,-43,28],GATE=60;

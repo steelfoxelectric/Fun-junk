@@ -1,4 +1,4 @@
-// The title and end-of-chapter buttons, the row of chapters, and going straight from one chapter into the next. Used by every chapter.
+// The title and end-of-chapter buttons, the Chapters, Difficulty and Sound pages, and going straight from one chapter into the next. Used by every chapter.
 import {sfx,canPlay} from './sound.js';
 import {hardRow} from './hard.js';
 const $=i=>document.getElementById(i),NAMES=['Neon Alley','The Back Office','The Showroom','The Control Room','The Street','The Truck'],page=n=>n===1?'./index.html':n==='fall'?'./fall.html':n==='night'?'./night.html':`./chapter${n}.html`; // 'fall': the part between 4 and 5 where you play Volt (fall.js). 'night': Quiet Night, before Chapter 1 (night.js)
@@ -7,13 +7,22 @@ const open=n=>n===1||n==='night'||n==='fall'&&(beaten(4)||beaten(n))||beaten(n-1
 let left=false,target=0;
 function go(n){if(left)return;left=true;sfx('go');try{sessionStorage.foxGo='1';}catch(_){}document.body.classList.add('leave');setTimeout(()=>{location.href=page(n)+location.search;},380);}
 addEventListener('pageshow',e=>{if(e.persisted){left=false;document.body.classList.remove('leave');}}); // came back with the browser's back button
-function row(id){const r=$('ovCh');r.innerHTML='';if(![1,2,3,4,5,6].some(beaten)){r.style.display='none';return;}r.style.display='';
-  for(const n of['night',1,2,3,4,'fall',5,6]){const b=document.createElement('button');b.textContent=n==='fall'?'V':n==='night'?'0':n;b.disabled=!open(n);b.className=(n===id?'on ':'')+(beaten(n)?'did':'');b.setAttribute('aria-label',sub(n)+(b.disabled?', locked':''));b.addEventListener('click',()=>n===id?$('ovBtn').click():go(n));r.append(b);}}
-// title: PLAY, or CONTINUE once there is somewhere further to go
-export function titleMenu(id){let n=1;while(n<6&&beaten(n))n++;const on=id===1&&n>1&&!beaten(n);if(n===5&&!beaten('fall')&&on)n='fall';target=n;name($('ovBtn'),'PLAY',sub(id),!on);if(on){name($('ovNext'),'CONTINUE',sub(n),true);$('ovBtn').style.display='none';}else if(id==='night'){target=1;name($('ovNext'),'CHAPTER 1','Skip the beginning');}else $('ovNext').style.display='none';row(id);hardRow('title');}
-export function winMenu(id){hardRow(false);name($('ovBtn'),'PLAY AGAIN','',false);$('ovCh').style.display='none';const to=id===4?'fall':id==='fall'?5:id+1;if(to<=6||to==='fall'){target=to;name($('ovNext'),'NEXT',sub(to),true);ahead(to);}else{target=0;name($('ovNext'),'TITLE SCREEN','',false);$('ovBtn').classList.add('main');}}
-export function pauseMenu(){hardRow('pause');$('ovNext').style.display=$('ovCh').style.display='none';name($('ovBtn'),'RESUME','',true);$('ovBtn2').style.display='';$('ovBtn2').style.display='block';}
-export function againMenu(){hardRow(false);$('ovNext').style.display='none';name($('ovBtn'),'RESTART','',true);}
+// the title screen is a poster: one thing to do, and three quiet words under it that each open a page of their own
+const ov=$('ov'),foot=document.createElement('div'),pg=document.createElement('div'),TABS=['Chapters','Difficulty','Sound'];foot.id='ovFt';pg.id='ovP';pg.hidden=true;pg.tabIndex=-1;pg.setAttribute('role','dialog');pg.innerHTML='<div id="ovPh"><h2></h2><button>Close</button></div>';let from=null;
+for(const t of TABS){const b=document.createElement('button');b.textContent=t;b.addEventListener('click',()=>{from=b;pg.className=t;pg.querySelector('h2').textContent=t;pg.setAttribute('aria-label',t);pg.hidden=false;pg.scrollTop=0;pg.focus({preventScroll:true});});foot.append(b);}
+$('ovCh').style.display='';pg.append($('ovCh'),$('ovSet'));ov.insertBefore(foot,$('ovHome'));ov.append(pg);
+const shut=()=>{if(pg.hidden)return;pg.hidden=true;if(from)from.focus({preventScroll:true});};pg.querySelector('button').addEventListener('click',shut);
+// the outline round the picked button is for keyboards, never after a tap
+const kb=on=>()=>document.documentElement.classList.toggle('kb',on);addEventListener('keydown',kb(true),true);addEventListener('pointerdown',kb(false),true);
+// while a page is open the keys belong to it: Space must not start the game behind it
+addEventListener('keydown',e=>{if(pg.hidden||ov.style.display!=='flex')return;e.stopImmediatePropagation();if(e.key==='Escape')shut();else if(e.key===' '&&e.target.tagName!=='BUTTON')e.preventDefault();},true);
+function feet(...show){shut();foot.style.display=show.length?'':'none';[...foot.children].forEach((b,i)=>{b.style.display=show.includes(TABS[i])?'':'none';});hardRow(show.includes('Chapters')?'title':'pause');}
+function list(id){const r=$('ovCh');r.innerHTML='';for(const n of['night',1,2,3,4,'fall',5,6]){const b=document.createElement('button'),shutOut=!open(n);b.innerHTML=(n==='fall'?'The Long Way Down':n==='night'?'Quiet Night':NAMES[n-1])+'<span>'+(shutOut?'Locked':n==='night'?'Prologue':n==='fall'?'Volt':n)+'</span>';b.disabled=shutOut;b.className=(n===id?'on ':'')+(beaten(n)?'did':'');b.addEventListener('click',()=>{if(n===id){shut();$('ovBtn').click();}else if(id==='night'&&n===1)onward();else go(n);});r.append(b);}}
+// title: Play, or Continue once there is somewhere further to go
+export function titleMenu(id){let n=1;while(n<6&&beaten(n))n++;const on=id===1&&n>1&&!beaten(n);if(n===5&&!beaten('fall')&&on)n='fall';target=id==='night'?1:n;const nm=n=>sub(n).split(' \u00B7 ').pop();name($('ovBtn'),id===1&&n===1&&beaten('night')?'Continue':'Play',id==='night'?'':nm(id),!on);if(on){name($('ovNext'),'Continue',nm(n),true);$('ovBtn').style.display='none';}else $('ovNext').style.display='none';list(id);feet(...TABS);}
+export function winMenu(id){feet();name($('ovBtn'),'Play again','',false);const to=id===4?'fall':id==='fall'?5:id+1;if(to<=6||to==='fall'){target=to;name($('ovNext'),'Next',sub(to),true);ahead(to);}else{target=0;name($('ovNext'),'Title screen','',false);$('ovBtn').classList.add('main');}}
+export function pauseMenu(){feet('Difficulty','Sound');$('ovNext').style.display='none';name($('ovBtn'),'Resume','',true);$('ovBtn2').style.display='';$('ovBtn2').style.display='block';}
+export function againMenu(){feet();$('ovNext').style.display='none';name($('ovBtn'),'Restart','',true);}
 // Quiet Night has no score at the end: it runs straight into Chapter 1. Skipping it counts as having seen it
 export function onward(){try{localStorage.setItem('foxNight','1');}catch(_){}go(1);}
 $('ovNext').addEventListener('click',()=>{if(target===1&&document.documentElement.dataset.level==='night')onward();else if(target)go(target);else location.href='./index.html'+location.search;});
