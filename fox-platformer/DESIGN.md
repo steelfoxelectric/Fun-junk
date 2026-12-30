@@ -547,7 +547,7 @@ Clever comebacks sounded fake. **What happens is the joke; nobody comments on it
 ## The new story, Chapter 1 (Dec 27, owner's direction)
 The story is being rewritten chapter by chapter. **Chapters 1 and 2 have the new one; Chapters 3 to 6 still tell the old one.** Where this and older notes disagree, this wins.
 - **Fox is a retired spy who has never once left quietly.** His old job let him go for making too much noise. He is a good man from the first minute: nobody hired him, he is here for his neighbours. Not in it for money, and not about being an electrician. The Steel Fox car stays as his cover, an Easter egg nobody explains.
-- **Volt** was let go for raising her voice. She wrote the signal and has not said so: nothing in Chapter 1 hints at it any more.
+- **Volt** quit (see "Volt", Dec 30, above). She built the signal and has not said so: nothing in Chapter 1 hints at it any more.
 - **The loud neighbour** next door plays the drums. (Ryker, when we meet him.)
 - **In one line:** three people who have always been told to keep it down, against somebody who wants the world silent.
 - **The signal:** the tower sends out a radio wave nobody can hear, too weak on its own. The bears boost it, one in every bedroom. Fox burned his bear, so he woke up. It holds as long as nothing disturbs you. Under it is a lullaby, heard only right beside a bear or the machine.
