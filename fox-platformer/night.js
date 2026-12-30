@@ -90,7 +90,7 @@ function walk(dt){
   let seen=null;if(S.step===3&&!S.zz&&!S.safe)for(const b of F.bears)if(F.sees(b,fox)){seen=b;break;}
   S.dz=cl(S.dz+(seen?dt*1.15*D.see:-dt*.8),0,1);if(seen&&!S.was)sfx('radioOff',.7);S.was=!!seen;S.saw=seen;
   if(S.dz>=1&&!S.zz){S.zz=.001;S.naps++;sfx('radioOff',.6);}
-  if(S.zz){S.zz+=dt;if(S.zz>1.5){begin(S.cp,true);S.dz=0;toast('The hum put you to sleep',2);return;}}
+  if(S.zz){S.zz+=dt;if(S.zz>1.5){begin(S.cp,true);S.dz=0;toast('The hum got through your earmuffs',2);return;}}
   // what comes next
   if(S.step===0&&fox.z>.35){S.step=1;goal();}
   if(S.step===1&&fox.x>8.5&&fox.z<-.9&&fox.grounded){play(RYKER,()=>{S.step=2;S.cp=1;Object.assign(fox,{x:12.6,z:-2.2,ry:2.6,vx:0,vz:0});yaw=2.45;after();});return;}
@@ -119,7 +119,7 @@ function happen(e){const C=R.C,c=Math.cos(C.h),n=Math.sin(C.h);if(e==='nos'){sfx
 function driving(dt){const[X,Y]=wish(),C=R.C;S.inv=Math.max(0,S.inv-dt);nag-=dt;if(S.lost){S.lost+=dt;$('dark').style.opacity=ease((S.lost-.7)/.5);R.step(dt*.4,0,1);if(S.lost>1.3)go(S.far);return;}
   if(S.done){S.done+=dt;R.step(dt,0,.8);$('dark').style.opacity=ease((S.done-.6)/.8);if(S.done>1.6&&S.mode==='drive'){S.mode='over';onward();}return;}
   const h=R.step(dt,S.zz?0:X,S.zz?1:Y,!S.zz&&(nosReq||keys[' ']||keys.shift));{const b=$('bNos');b.style.setProperty('--n',C.nos.toFixed(3));b.classList.toggle('dry',C.nos<.1&&!C.burn);}if(C.burn){S.nosed=true;S.shake=Math.max(S.shake,.1);}for(const e of C.ev.splice(0))happen(e);if(h==='bump'&&S.inv<=0){S.hp--;S.hits++;S.inv=1.6;S.shake=.5;hop=1;sfx('crash',.8);FX.burst(R.C.x+Math.cos(R.C.h)*2,.8,R.C.z+Math.sin(R.C.h)*2,22,5,0xffd080);drawHP();if(S.hp<=0){S.lost=.001;toast('Too many knocks. Back to the last corner',2);}}else if(h==='rub'&&nag<=0){nag=.5;S.shake=Math.max(S.shake,.12);{const s=Math.sign(R.C.o)||1;FX.burst(R.C.x-Math.sin(R.C.h)*s,.4,R.C.z+Math.cos(R.C.h)*s,8,2.4,0xffb060);}hop=Math.max(hop,.4);sfx('thud',.3);}
-  hop=Math.max(0,hop-dt*1.3);const inn=R.lit()&&!S.zz;S.dz=cl(S.dz+(inn?dt*3.4*D.see:-dt*.42),0,1);if(inn&&!S.was)sfx('radioOff',.7);S.was=inn;if(S.dz>=1&&!S.lost){S.lost=.001;S.naps++;toast('The hum put you to sleep',2);}
+  hop=Math.max(0,hop-dt*1.3);const inn=R.lit()&&!S.zz;S.dz=cl(S.dz+(inn?dt*3.4*D.see:-dt*.42),0,1);if(inn&&!S.was)sfx('radioOff',.7);S.was=inn;if(S.dz>=1&&!S.lost){S.lost=.001;S.naps++;toast('The hum got through your earmuffs',2);}
   S.far=Math.max(S.far,R.zone());S.hintT=(S.hintT||0)-dt;if(S.hintT<=0&&S.nh>0)S.nh=S.nosed?0:S.nh-dt;
   obj('Drive to Fuzz Tech Tower',S.hintT>-.7||S.nh>0?'':['Go around the vans','Pass them when the other side is clear','Stay out of the red signal','Take the ramps'][R.zone()]);
   if(C.s>LONG)S.done=.001;motor(cl(C.v/15,0,1.45)*(C.air?.55:1),1);}
