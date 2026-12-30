@@ -10,6 +10,7 @@ import {titleMenu,winMenu,pauseMenu,againMenu,arrive} from './menu.js';
 import {chipper,breakerBox} from './props.js';
 import {dressRifle} from './things.js';
 import {initMotion,strideRate} from './motion.js';
+import {makeHands} from './hands.js';
 import {initBooms} from './boom.js';
 import {makeCandles} from './candle.js';
 import {makeCam} from './cam.js';
@@ -189,6 +190,7 @@ function makeBear(def,i){
   resetBear(g);return g;}
 function resetBear(g){const p=g.def.round[0];Object.assign(g,{x:p[0],z:p[1],h:p[2]||0,vx:0,vz:0,wp:0,pause:p[3]||.8,look:p[2]??null,state:'patrol',prev:'patrol',timer:0,meter:0,t:g.i*1.7,phase:'',tx:0,tz:0,anim:0,downT:0,scan:0,hv:0,sp:0,koT:9,calm:0,lost:0,hunt:false,woke:false,chip:0,beep:0,mate:null,way:null,pathT:0,pathTo:'',shown:-1});g.jolt=0;g.motion.reset();g.root.visible=g.sh.visible=true;}
 const MO=initMotion({foxG,fox:{body,head,armL,armR,legL,legR,tail},gg:new THREE.Group(),bear:{}});
+const HANDS=makeHands({fox:new Proxy({},{get:(_,k)=>fox[k],set:(_,k,v)=>(fox[k]=v,true)}),MO,sfx});
 const bears=SQUAD.map(makeBear),big=C4?makeBear({round:[[0,40]]},SQUAD.length):null;
 const gone=g=>g.state==='out',busy=g=>g.state==='burn'||g.state==='turn'||g.state==='clinch'||g.state==='out';
 /* ---------- particles / grenades ---------- */
@@ -321,7 +323,7 @@ function updObjective3(){
   else if(open_()===3)setObj('call','Call the elevator','Far end of the hall. It will wake everyone');
   else setObj('find'+open_()+(songOn()?1:0),'Find a way upstairs',songOn()?(W3?'Locks: ':'Elevator locks: ')+open_()+' of 3. One in each bedroom':'They are up. Stay out of sight');
 }
-function reset(keep){cine.stop();const kept=(WIDE||LV.WINGS)&&keep?keepSquad():null;
+function reset(keep){cine.stop();HANDS.stop();const kept=(WIDE||LV.WINGS)&&keep?keepSquad():null;
   Object.assign(fox,{x:START.x,y:0,z:START.z,vx:0,vy:0,vz:0,ry:Math.PI/2,inv:0,cd:0,hp:maxHp=D.hp,grounded:true});endAim(false);
   MO.reset();if(CN)CN.reset(kept&&kept.cand);for(const g of bears){resetBear(g);g.said='patrol';g.dorm=undefined;}
   for(const n of nades)scene.remove(n.g,n.s);nades.length=0;
@@ -484,7 +486,7 @@ for(const m of[beam,dot,tracer]){m.layers.set(1);m.frustumCulled=false;m.visible
 const flashM=new THREE.MeshBasicMaterial({color:0xbff2ff,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),flash=new THREE.Group();flash.visible=false;scene.add(flash);
 for(let i=0;i<3;i++){const q=mesh(new THREE.OctahedronGeometry(.2),flashM,0,0,0,flash);q.scale.set(i===0?2.4:.5,i===1?2.4:.5,i===2?3.4:.5);q.layers.set(1);}
 const foxRifle=makeRifle(),muzzle=new THREE.Vector3(),aimTo=new THREE.Vector3();foxG.add(foxRifle);
-function startAim(){if(state!=='play'||paused||!hasRifle||aiming||held()||CN&&CN.up||RU&&RU.frozen())return;if(chips<=0){toast('No chips left');sfx('deny');return;}if(rifleCd>0)return;aiming=true;lock=null;aimP=fox.y>1.5?.2:.045;document.body.classList.add('aim');}
+function startAim(){if(state!=='play'||HANDS.on||paused||!hasRifle||aiming||held()||CN&&CN.up||RU&&RU.frozen())return;if(chips<=0){toast('No chips left');sfx('deny');return;}if(rifleCd>0)return;aiming=true;lock=null;aimP=fox.y>1.5?.2:.045;document.body.classList.add('aim');}
 // a quick tap only lowers the rifle again; once it is up, letting go fires at whatever the beam is on
 function endAim(fire){if(!aiming)return;aiming=false;document.body.classList.remove('aim','hot','head');const g=lock;lock=null;if(fire&&aimK>.6)shoot(g);}
 // Where the shot would land: a straight line out of the middle of the screen. No help lining up, only a slower turn while you are on him
@@ -538,12 +540,12 @@ function nap(){powerT=0;
   let k=0;for(const g of [...bears].sort((a,b)=>Math.hypot(a.x-PANEL.x,a.z-PANEL.z)-Math.hypot(b.x-PANEL.x,b.z-PANEL.z)).reverse()){if(g.state==='ko'||busy(g))continue;g.state='sleep';g.timer=SLEEPS[k++];g.meter=0;g.woke=false;g.vx=g.vz=0;}}
 function restorePower(mine){power=true;sfx('up');toast('POWER RESTORED');zapPanel();const up=()=>{for(const g of bears)if(g.state==='sleep'){g.state='wake';g.timer=WAKE+g.i*.3;}},s=bears.find(g=>g.state==='sleep');if(mine&&s)cine.play('on',[seeBear(s,1.2,up)]);else up();}
 function interact(){
-  if(state!=='play'||paused||away||held())return;
+  if(state!=='play'||paused||away||held()||HANDS.on)return;
   if(RU){if(!RU.frozen())RU.use();return;}
   if(WIDE&&WG.use())return;
   if(C3){const i=nearLock();if(i>=0&&lift<0){if(!copying||ci!==i){copying=true;ci=i;copy=0;sfx('fuse');}return;}
     if(nearDoor()&&lift<0){if(open_()===3)callLift();else{toast(open_()+' of 3 locks open');sfx('deny');}}return;}
-  if(nearBreaker()){power?cutPower():restorePower(true);return;}
+  if(nearBreaker()){if(!pBox){power?cutPower():restorePower(true);}else if(power)HANDS.pull(pBox,()=>{if(power)cutPower();});else HANDS.lift(pBox,()=>{if(!power)restorePower(true);});return;}
   if(nearTable()&&!plans){if(W2&&WG.caged()){toast('Locked. Two switches open it');sfx('deny');}else if(!power){toast('No power');sfx('deny');}else if(!copying){copying=true;sfx('fuse');}return;}
   if(nearDoor()&&doorOpen<=0&&!doorOpening){if(plans){doorOpening=true;away=!W2;sfx('door');doorSnd=.8;toast('DOOR OPENING');}else{toast('Read the map table first');sfx('deny');}}
 }
@@ -585,12 +587,12 @@ function goTo(g,tx,tz,top,dt,face,key){buildWalk();g.pathT-=dt;if(g.jolt>0){g.sp
 function update(dt){
   if(pendingReset){reset(true);toast(lastHit==='blast'&&!WIDE?'That was your own grenade. Back to the start':WIDE?(WG.cp?(WG.WHY[lastHit]||'He got you')+'. Back to the checkpoint':'Back to the start'):RU&&RU.wing?RU.why(lastHit):RU&&RU.V.step?LV.KEEP||'They got you. The switches stay off':C3&&open_()?'They got you. Your locks stay open':'He got you. Back to the start');return;}
   gameT+=dt;fox.cd=Math.max(0,fox.cd-dt);fox.inv=Math.max(0,fox.inv-dt);fox.arm=Math.max(0,fox.arm-dt);jumpBuf=Math.max(0,jumpBuf-dt);
-  if(throwReq){throwReq=false;if(UNARMED)RU.holler();else if(!RU||!RU.frozen())throwGrenade();}
+  if(throwReq){throwReq=false;if(UNARMED)RU.holler();else if((!RU||!RU.frozen())&&!HANDS.on)throwGrenade();}
   if(interactReq){interactReq=false;interact();}
   if(doorOpening&&doorOpen<1){doorOpen=Math.min(1,doorOpen+dt/1.1);if(W2&&doorOpen>=.5)WG.openOut();if((doorSnd-=dt)<0){doorSnd=.8;sfx('door');}}
   if(C3&&doorOpening&&!away&&nearDoor()&&fox.y<1&&!held()){away=true;copying=false;}
   // fox movement
-  let [wx,wz]=wishVec();if(held()){wx=wz=0;jumpBuf=0;}if(aiming||holdT>0){wx*=.35;wz*=.35;}else if(CN&&CN.up){wx*=.62;wz*=.62;fox.ry+=angDiff(fox.ry,camYaw)*Math.min(1,14*dt);}if(cine.on){wx=wz=0;jumpBuf=0;fox.inv=Math.max(fox.inv,.3);}if(RU){const k=RU.frozen()?0:RU.speed();wx*=k;wz*=k;if(!k)jumpBuf=0;}if(away){awayT+=dt;jumpBuf=0;const X=W2?WX1-.6:20+DX,tx=Math.abs(fox.z)<.7?X+1.5:X-1.6,L=Math.hypot(tx-fox.x,fox.z)||1;wx=(tx-fox.x)/L;wz=-fox.z/L;if((W2?WG.end:doorOpen)<.5&&fox.x>X-1.7&&tx>X)wx=0;} // he runs through by himself
+  let [wx,wz]=wishVec();if(HANDS.on){const j=HANDS.cancel;if(held()||j&&wx*Math.sin(j.face)+wz*Math.cos(j.face)<-.45)HANDS.stop();else{wx=wz=0;jumpBuf=0;endAim(false);}}if(held()){wx=wz=0;jumpBuf=0;}if(aiming||holdT>0){wx*=.35;wz*=.35;}else if(CN&&CN.up){wx*=.62;wz*=.62;fox.ry+=angDiff(fox.ry,camYaw)*Math.min(1,14*dt);}if(cine.on){wx=wz=0;jumpBuf=0;fox.inv=Math.max(fox.inv,.3);}if(RU){const k=RU.frozen()?0:RU.speed();wx*=k;wz*=k;if(!k)jumpBuf=0;}if(away){awayT+=dt;jumpBuf=0;const X=W2?WX1-.6:20+DX,tx=Math.abs(fox.z)<.7?X+1.5:X-1.6,L=Math.hypot(tx-fox.x,fox.z)||1;wx=(tx-fox.x)/L;wz=-fox.z/L;if((W2?WG.end:doorOpen)<.5&&fox.x>X-1.7&&tx>X)wx=0;} // he runs through by himself
   const wm=Math.hypot(wx,wz);
   const tvx=wx*RUN,tvz=wz*RUN;let dvx=tvx-fox.vx,dvz=tvz-fox.vz;const dl=Math.hypot(dvx,dvz);
   const rate=(fox.grounded?(wm>.05?ACC:FRIC):AIRACC*(wm>.05?1:.25))*dt;
@@ -599,15 +601,16 @@ function update(dt){
   if(jumpBuf>0&&fox.coyote>0){fox.vy=JUMP;fox.grounded=false;fox.coyote=0;jumpBuf=0;fox.squash=-.25;sfx('jump');}
   fox.vy-=G*dt;
   const xmax=!OUT&&!E2&&doorOpen>=.5&&Math.abs(fox.z)<1.15?22+DX:AREA.x1;
-  const push=WIDE&&!away&&!held()?WG.wind:0;let nx=fox.x+(fox.vx+push)*dt;if(blocked(nx,fox.z,fox.y)){fox.vx=0;nx=fox.x;}fox.x=clamp(nx,AREA.x0,xmax);
+  const push=WIDE&&!away&&!held()&&!HANDS.on?WG.wind:0;let nx=fox.x+(fox.vx+push)*dt;if(blocked(nx,fox.z,fox.y)){fox.vx=0;nx=fox.x;}fox.x=clamp(nx,AREA.x0,xmax);
   let nz=fox.z+fox.vz*dt;if(blocked(fox.x,nz,fox.y)){fox.vz=0;nz=fox.z;}fox.z=!OUT&&!E2&&fox.x>19.25+DX?clamp(nz,-1.1,1.1):clamp(nz,AREA.z0,AREA.z1);
   const ny=fox.y+fox.vy*dt;let f=-1e9;
   if(fox.vy<=0){f=Math.max(0,floorAt(fox.x,fox.z,fox.y));}
   if(fox.vy<=0&&ny<=f){if(fox.vy<-8){fox.squash=.3;sfx('land');}fox.y=f;fox.vy=0;fox.grounded=true;}
   else{fox.y=ny;fox.grounded=false;}
+  HANDS.step(dt);
   if(fox.y<-5){fox.x=START.x;fox.z=START.z;fox.y=0;}
   const sp=Math.hypot(fox.vx,fox.vz);
-  if(sp>.6&&fox.arm<=0&&!aiming&&holdT<=0&&!(CN&&CN.up))fox.ry+=angDiff(fox.ry,Math.atan2(fox.vx,fox.vz))*Math.min(1,13*dt);
+  if(sp>.6&&!HANDS.on&&fox.arm<=0&&!aiming&&holdT<=0&&!(CN&&CN.up))fox.ry+=angDiff(fox.ry,Math.atan2(fox.vx,fox.vz))*Math.min(1,13*dt);
   {const a=Math.floor(fox.anim/Math.PI);fox.anim+=strideRate(sp)*dt;if(fox.grounded&&sp>1.5&&Math.floor(fox.anim/Math.PI)!==a){sfx('step');}}
   fox.squash*=Math.exp(-9*dt);
   updCam(dt);
@@ -771,8 +774,8 @@ function animate(dt,t){
   else if(nearTable()&&!plans&&!copying){pr=!power?'No power':W2&&WG.caged()?'Locked. Find the two switches':'USE: read the map';act=power&&!(W2&&WG.caged());}
   else if(nearDoor()&&doorOpen<=0&&!doorOpening&&!plans&&W2&&WG.hall()){}
   else if(nearDoor()&&doorOpen<=0&&!doorOpening){pr=plans?'USE: open the door':'Read the map table first';act=plans;}
-  const pe=$('prompt');pe.style.display=pr&&state==='play'&&!aiming?'block':'none';pe.textContent=pr;
-  $('bUse').style.display=state==='play'&&act&&!aiming?'flex':'none';$('bUse').classList.toggle('hot',act);
+  const pe=$('prompt');pe.style.display=pr&&state==='play'&&!aiming&&!HANDS.on?'block':'none';pe.textContent=pr;
+  $('bUse').style.display=state==='play'&&act&&!aiming&&!HANDS.on?'flex':'none';$('bUse').classList.toggle('hot',act);
   const br=RU?RU.bar():copying?copy:WIDE?WG.bar:-1;$('bar').style.display=br>=0&&state==='play'?'block':'none';$('barI').style.width=br*100+'%';
 }
 // both hands on the rifle when he aims, slung on his back when he doesn't
@@ -825,7 +828,7 @@ if(LV.play){RU=LV.play({wing:()=>WG,THREE,scene,room,show:(k,shots,o)=>cine.play
   sparks:(x,y,z,n)=>{for(let i=0;i<n;i++)emit(i%2?'spark':'elec',x,y,z,(Math.random()-.5)*9,1+Math.random()*6,(Math.random()-.5)*9,.7,.09,10);},
   fx:o=>{shake=Math.max(shake,o.shake||0);kick=Math.max(kick,o.kick||0);if(o.stop)stopT=o.stop;if(o.slow)slowT=o.slow;if(o.stop)Object.assign(shock,{x:o.x,y:o.y,z:o.z,t:0,flash:.08});}});
   if(big)big.cone.visible=false;}
-if(WIDE)WG=WM.makeWings({room,song:songOn,songT:()=>songT,locks:open_,lift:()=>lift,scene,solids,fox,bears,pop,gone,release,emit,sfx,toast,hurt:hurtFox,camera,board,cine,chat,sign,wallM,crateM,crateTop,lights:[pL1,pL2],table:TABLE,resolid:()=>{walkN=-1;},power:()=>power,plans:()=>plans,rifle:()=>hasRifle,away:()=>away||cine.on,rules:()=>RU,leave:()=>{away=true;},
+if(WIDE)WG=WM.makeWings({room,song:songOn,songT:()=>songT,locks:open_,lift:()=>lift,scene,solids,fox,bears,pop,gone,release,emit,sfx,toast,hurt:hurtFox,camera,board,cine,chat,sign,wallM,crateM,crateTop,lights:[pL1,pL2],table:TABLE,resolid:()=>{walkN=-1;},power:()=>power,plans:()=>plans,rifle:()=>hasRifle,away:()=>away||cine.on,rules:()=>RU,hands:HANDS,leave:()=>{away=true;},
   home:()=>[pL1,pL2].forEach((l,i)=>{const[c,x,y,z]=LV.LIGHTS[i];l.color.setHex(c);l.position.set(x,y,z);}),fx:o=>{shake=Math.max(shake,o.shake||0);}});
 let last=performance.now(),clock=0;
 let fpsN=0;
@@ -840,4 +843,4 @@ resize();reset();
 paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ovS').textContent='';$('ovA').textContent=LV.TITLE;$('ovB').textContent=LV.BLURB;$('ovBtn').disabled=false;titleMenu(LV.ID);$('ov').style.display='flex';arrive(()=>vis?vis.ready:0);
 window.__foxOK=true;$('err').style.display='none';
 renderer.setAnimationLoop(frame);
-window.__fox={get CN(){return CN},walkable:(x,z)=>{buildWalk();return !!walk[clamp(Math.round((z-OZ)*2),0,GZ-1)*GX+clamp(Math.round((x-OX)*2),0,GX-1)];},cine,WG,W2,W3,set plans(v){plans=v},set hasRifle(v){hasRifle=v;caseRifle.visible=!v},set chips(v){chips=v},gotPlans,D,eye,RU,big,scene,fox,bears,PANEL,DOORX,TABLE,CASE,camera,nades,solids,barrels,START,get state(){return state},get power(){return power},get ammo(){return ammo},get chips(){return chips},get hasRifle(){return hasRifle},get aiming(){return aiming},get aimK(){return aimK},get lock(){return lock},get copy(){return copy},get plans(){return plans},get locks(){return locks},set locks(v){locks=v},get lift(){return lift},get songT(){return songT},set songT(v){songT=v},get songOn(){return songOn()},get popped(){return popped},get doorOpen(){return doorOpen},get stats(){return stats},get losses(){return losses},get camYaw(){return camYaw},set camYaw(v){camYaw=v},get aimP(){return aimP},set aimP(v){aimP=v},get lockHead(){return lockHead},get aimTo(){return aimTo},loose,LV,basis:camBasis,reset,startAim,endAim,cutPower,restorePower,win};
+window.__fox={HANDS,get CN(){return CN},walkable:(x,z)=>{buildWalk();return !!walk[clamp(Math.round((z-OZ)*2),0,GZ-1)*GX+clamp(Math.round((x-OX)*2),0,GX-1)];},cine,WG,W2,W3,set plans(v){plans=v},set hasRifle(v){hasRifle=v;caseRifle.visible=!v},set chips(v){chips=v},gotPlans,D,eye,RU,big,scene,fox,bears,PANEL,DOORX,TABLE,CASE,camera,nades,solids,barrels,START,get state(){return state},get power(){return power},get ammo(){return ammo},get chips(){return chips},get hasRifle(){return hasRifle},get aiming(){return aiming},get aimK(){return aimK},get lock(){return lock},get copy(){return copy},get plans(){return plans},get locks(){return locks},set locks(v){locks=v},get lift(){return lift},get songT(){return songT},set songT(v){songT=v},get songOn(){return songOn()},get popped(){return popped},get doorOpen(){return doorOpen},get stats(){return stats},get losses(){return losses},get camYaw(){return camYaw},set camYaw(v){camYaw=v},get aimP(){return aimP},set aimP(v){aimP=v},get lockHead(){return lockHead},get aimTo(){return aimTo},loose,LV,basis:camBasis,reset,startAim,endAim,cutPower,restorePower,win};

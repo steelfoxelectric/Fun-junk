@@ -701,3 +701,4 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 - **The door he came in by** (`backDoor`) is behind him at the start. It was a blank wall.
 - **Cover he hides behind goes glassy when it stands between him and the camera** (`lees` in `wings.js`: the two wind shelters, the three crates in front of the sentry), and the camera ignores it. Before, the camera was squeezed up on top of his head whenever the wind pinned him to a shelter. No shine on it while it is glassy, or the shine hides him.
 
+- **Nothing in Chapter 2 switches itself** (`hands.js` `lift` and `press`): he pulls the breaker down and heaves it back up, brings both map switches down with two hands, leans on the shipping door's button, and presses a call button beside the elevator. Walking away lets go; a knock breaks his grip. The box press is the exception: it has to drop the moment you say so.
