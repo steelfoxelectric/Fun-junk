@@ -72,7 +72,7 @@ export function makeNightKit(renderer,scene){
           // the name over the door
           vec2 tu=vec2(clamp((fx+2.2)/4.4,0.,1.),clamp((up-2.72)/.55,0.,1.));float ti=floor(fract(sr*31.7)*16.);vec2 uv_=(vec2(mod(ti,2.),floor(ti/2.))+tu*.98+.01)/vec2(2.,8.);float nm=textureGrad(uShop,uv_,gx,gy).r;
           float fas=bx(fx,2.36,aa.x)*bx(up-2.995,.32,aa.y);q2=mix(q2,paint*.8+.006,fas);q2+=mix(vec3(.62,.5,.3),glow,.4)*nm*fas*(.42+.5*(1.-shut));q2=mix(q2,paint*2.1+.02,bx(fx,2.42,aa.x)*bx(up-3.36,.055,aa.y));q2*=1.-.55*front*bx(up-2.62,.06,aa.y+.04);
-          q2+=glow*.05*(1.-shut)*front*smoothstep(3.,0.,up);c=mix(c,q2,in_*(1.-smoothstep(120.,170.,far)));c*=1.-.35*step(abs(up-3.55),.07)*side;}`:''}{float wv=uReach-distance(vW.xz,uTow.xz);c+=vec3(.10,.42,1.)*step(uReach,5e3)*exp(-wv*wv*(wv>0.?.05:.5))*(.14+.4*win);}c=mix(c,uFc,smoothstep(uFog.x,uFog.y,far)*.92);gl_FragColor=vec4(c,1.);}`});
+          q2+=glow*.05*(1.-shut)*front*smoothstep(3.,0.,up);c=mix(c,q2,in_*(1.-smoothstep(120.,170.,far)));c*=1.-.35*step(abs(up-3.55),.07)*side;}`:''}{float wv=uReach-distance(vW.xz,uTow.xz);c+=vec3(1.,.13,.09)*step(uReach,5e3)*exp(-wv*wv*(wv>0.?.05:.5))*(.14+.4*win);}c=mix(c,uFc,smoothstep(uFog.x,uFog.y,far)*.92);gl_FragColor=vec4(c,1.);}`});
   // boxes: [x, z, w, h, d, turn, foot]
   const block=(L,p,o)=>{const m=new THREE.Matrix4(),r=new THREE.Matrix4(),i=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),facade(o),L.length);L.forEach(([x,z,w,h,d,a=0,y=0],k)=>i.setMatrixAt(k,r.makeRotationY(a).scale(new THREE.Vector3(w,h,d)).setPosition(x,y,z)));i.frustumCulled=false;p.add(i);return i;};
   // flat pieces of one wall seen from outside only. L: [along, y, w, h]; ry: which way it faces
@@ -83,10 +83,10 @@ export function makeNightKit(renderer,scene){
     const wm=lit(0xffffff,1.1,{map:wall,fog:false}),cy=lit(0x19c8ff,1.4,{fog:false}),dk=lit(0x1a2338,1,{fog:false}),nm=lit(0xffffff,1.35,{map:name,fog:false});bx(20,112,20,wm,0,56,0,g);bx(15,10,15,wm,0,117,0,g);for(const[h,w]of[[112.3,20.6],[122.3,15.6]])bx(w,.5,w,cy,0,h,0,g);for(const a of[-1,1])for(const b of[-1,1])bx(.35,112,.35,cy,a*10.1,56,b*10.1,g);
     for(const[a,b,r]of[[0,10.15,0],[0,-10.15,N],[10.15,0,E],[-10.15,0,-E]]){const q=mesh(new THREE.PlaneGeometry(9.6,57.6),nm,a,72,b,g);q.rotation.y=r;}
     bx(5,3,5,dk,0,124,0,g);for(const a of[-1,1])for(const b of[-1,1]){const q=bx(.35,24,.35,dk,a*1.1,136,b*1.1,g);q.rotation.set(-b*.075,0,a*.075);}for(const h of[129,134,139,144])bx(4.2-(h-129)*.16,.25,4.2-(h-129)*.16,dk,0,h,0,g);
-    const tip=flare(0x6fc4ff,10,0,150,0,g),air=waves(g,0,150,0,{c:0x4fb4ff,n:4,size:190,every:EVERY*2,over:false,op:.95});mesh(SPH,lit(0xbfe6ff,3,{fog:false}),0,150,0,g).scale.setScalar(.6);g.userData={tip,air,at:new THREE.Vector3(x,y+150*k,z)};return g;}
+    const tip=flare(0xff4a34,10,0,150,0,g),air=waves(g,0,150,0,{n:4,size:190,every:EVERY*2,over:false,op:.95});mesh(SPH,lit(0xffb0a0,3,{fog:false}),0,150,0,g).scale.setScalar(.6);g.userData={tip,air,at:new THREE.Vector3(x,y+150*k,z)};return g;}
   const pulse=(t,d=0)=>{const s=t-d/62;return s<0?0:Math.exp(-(s%EVERY)*2.3);};
 
-  /* ---- the signal, always drawn the same way so it can be read without words: blue rings go out from the tower and in to a bear's antenna, red rings go out from the bear ---- */
+  /* ---- the signal, always drawn the same way so it can be read without words. It is red everywhere (owner, Dec 30): rings go out from the tower, close in on a bear's antenna, and go out again from the bear. Blue is Volt, never the signal ---- */
   const ringT=tex(256,256,x=>{const g=x.createRadialGradient(128,128,92,128,128,127);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.62,'rgba(255,255,255,.35)');g.addColorStop(.82,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);});
   // set(t,k): k how strong. into: they close in on the point instead of leaving it
   const waves=(p,x,y,z,{c=0xff3a2c,n=3,size=6,every=2.1,into=false,over=true,op=.8}={})=>{const L=[];for(let i=0;i<n;i++){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:ringT,color:c,transparent:true,opacity:0,depthWrite:false,depthTest:!over,blending:THREE.AdditiveBlending,fog:false}));q.position.set(x,y,z);q.visible=false;q.renderOrder=6;p.add(q);L.push(q);}
@@ -102,8 +102,8 @@ export function makeNightKit(renderer,scene){
     const eyes=[-1,1].map(s=>{const e=flare(0xff2a18,.24,s*.21,.32,.36,b.head,0);return e;});
     // the antenna in its cap: up when it is on the air
     const mast=new THREE.Group(),out=.72;mast.position.set(-.3,.62,-.02);mast.rotation.z=.2;b.head.add(mast);const rod=std(0xaab2c0,{metalness:.7,roughness:.35});for(const[r,a,c]of[[.022,0,.4],[.014,.4,1]])mesh(new THREE.CylinderGeometry(r,r,(c-a)*out,8),rod,0,(a+c)/2*out,0,mast);const tip=new THREE.Group();tip.position.y=out;mast.add(tip);mesh(SPH,lit(0xff3a28,2.2),0,0,0,tip).scale.setScalar(.045);
-    const red=waves(tip,0,0,0,{size:5,over}),blue=waves(tip,0,0,0,{c:0x4fb4ff,size:5,into:true,every:1.3,op:1});
-    return{g,b,mast(k){mast.visible=k>.01;mast.scale.set(1,Math.max(.01,k),1);},droop(v){mast.rotation.z=v;mast.rotation.x=v*.35;},send:red.set,take:blue.set,look(a,n=0){b.head.rotation.set(n,a,0);},eyes(v){for(const e of eyes)e.material.opacity=v;}};};
+    const red=waves(tip,0,0,0,{size:5,over}),inn=waves(tip,0,0,0,{size:5,into:true,every:1.3,op:1});
+    return{g,b,mast(k){mast.visible=k>.01;mast.scale.set(1,Math.max(.01,k),1);},droop(v){mast.rotation.z=v;mast.rotation.x=v*.35;},send:red.set,take:inn.set,look(a,n=0){b.head.rotation.set(n,a,0);},eyes(v){for(const e of eyes)e.material.opacity=v;}};};
   // smoke that comes off him
   function smoke(p,n=9){const L=[];for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:0x6b7088,transparent:true,opacity:0,depthWrite:false}));s.visible=false;p.add(s);L.push({s,t:9,v:new THREE.Vector3()});}let next=0;
     return{puff(x,y,z,vx=0,vy=.5,vz=0){const q=L.find(q=>q.t>=1.5);if(!q)return;q.t=0;q.s.position.set(x,y,z);q.v.set(vx+(Math.random()-.5)*.2,vy,vz+(Math.random()-.5)*.2);q.s.visible=true;},

@@ -115,4 +115,4 @@ export function breakerBox(led,{pipes=1,ground=true}={}){const g=new THREE.Group
   k.build(g);
   const lever=new THREE.Group();lever.position.set(0,.575,.17);const lk=new Kit();lk.box(PAINT,.1,.26,.05,0xd8241c,0,.11,.04).box(PAINT,.15,.06,.07,0xe83a2c,0,.235,.045);lk.build(lever);g.add(lever);
   const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.05,14),led);lamp.rotation.x=E;lamp.position.set(.36,.6,.1);g.add(lamp);
-  let v=1;g.userData.set=(on,dt=1)=>{v+=((on?1:0)-v)*Math.min(1,dt*16);lever.rotation.x=v>.5?.15:0;lever.rotation.z=(1-v)*Math.PI;};g.userData.set(1);return g;}
+  let v=1;const turnTo=()=>{lever.rotation.x=v>.5?.15:0;lever.rotation.z=(1-v)*Math.PI;};g.userData.hold=null;/* 0 to 1 while somebody has hold of it */g.userData.set=(on,dt=1)=>{const h=g.userData.hold;if(h==null)v+=((on?1:0)-v)*Math.min(1,dt*16);else v=h;turnTo();};g.userData.knob=q=>{if(g.userData.hold!=null)v=g.userData.hold;turnTo();lever.updateMatrixWorld(true);return q.set(0,.235,.07).applyMatrix4(lever.matrixWorld);};g.userData.set(1);return g;}

@@ -30,10 +30,10 @@ const parts={};for(const k of['body','head','armL','armR','legL','legR','tail'])
 const foxG=new THREE.Group();scene.add(foxG);const M=initMotion({foxG,fox:parts,gg:new THREE.Group(),bear:limbs()});let hero=null;
 const shade=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.15).rotateX(-E),softShadow());scene.add(shade);
 const burnt=new THREE.Group();scene.add(burnt);burnt.visible=false;const smoke=K.smoke(scene);let ash=null;const chars=[],char=k=>{for(const b of chars)b.value=k;}; // char: how burnt the gift is
-const muffs=earmuffs(),MUFF=[0,.11,-.03],rings=headRings(scene); // Fox sleeps in earmuffs: the drums next door. They keep the bears' hum out as well
+const muffs=earmuffs(),MUFF=[0,.11,-.03],rings=headRings(scene); // Fox sleeps in earmuffs: the drums next door. They keep the bears' signal out as well
 // lift: how far he holds the cup on the nightstand side off his ear, 0 to 1
 const lift=k=>{const a=.7*k,X=.26*.62*CUP;muffs.rotation.z=CUP*a;muffs.position.set(MUFF[0]+X*(Math.cos(a)-1)-.045*CUP*k,MUFF[1]+X*Math.sin(a)*CUP,MUFF[2]);},CUP=1;
-const HR=new THREE.Vector3(),hum=(t,k,off)=>{if(!hero)return;hero.root.updateMatrixWorld(true);hero.bones.head.localToWorld(HR.set(0,.16,.04));rings.at([HR.x,HR.y,HR.z],t,k*.5,off);};
+const HR=new THREE.Vector3(),sig=(t,k,off)=>{if(!hero)return;hero.root.updateMatrixWorld(true);hero.bones.head.localToWorld(HR.set(0,.16,.04));rings.at([HR.x,HR.y,HR.z],t,k*.5,off);};
 const tails=[],ride=new THREE.Group();R.g.add(ride);let roadCar=null;const carShade=ride.add(new THREE.Mesh(new THREE.PlaneGeometry(6.4,3.2).rotateX(-E),softShadow())).children.at(-1),beam=K.pool(0xffe0b0,13,5.4,8.4,.07,0,ride,.42);
 const pillow=new THREE.Group();scene.add(pillow);{const g=new THREE.SphereGeometry(1,40,28),p=g.attributes.position,u=g.attributes.uv,S=(v,k)=>Math.pow(Math.abs(v),k)*Math.sign(v);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),X=S(x,.55),Z=S(z,.55),c=Math.abs(X*Z);p.setXYZ(i,X*(.42+.05*c),y*.15*(1-.35*c)+.007*Math.sin(X*9+Z*5)*(1-y*y)+.006*Math.sin(Z*13-X*7),Z*(.31+.05*c));u.setXY(i,X*.42/1.1,Z*.31/1.1);}g.computeVertexNormals();const m=F.linen.clone();m.vertexColors=false;m.color.setHex(0xd9dfec);mesh(g,m,0,0,0,pillow);} // stuffed, with four pinched corners
 const thrown=new THREE.Group();scene.add(thrown);thrown.visible=false;
@@ -92,7 +92,7 @@ function walk(dt){
   let seen=null;if(S.step===3&&!S.zz&&!S.safe)for(const b of F.bears)if(F.sees(b,fox)){seen=b;break;}
   S.dz=cl(S.dz+(seen?dt*1.15*seen.rate*(seen.rate>1?Math.max(1,D.see):D.see):-dt*.8),0,1);if(seen&&!S.was)sfx('radioOff',.7);S.was=!!seen;S.saw=seen;
   if(S.dz>=1&&!S.zz){S.zz=.001;S.naps++;sfx('radioOff',.6);}
-  if(S.zz){S.zz+=dt;if(S.zz>1.5){begin(S.cp,true);S.dz=0;toast('The hum got through your earmuffs',2);return;}}
+  if(S.zz){S.zz+=dt;if(S.zz>1.5){begin(S.cp,true);S.dz=0;toast('The signal got through your earmuffs',2);return;}}
   // what comes next
   if(S.step===0&&fox.z>.35){S.step=1;goal();}
   if(S.step===1&&fox.x>8.5&&fox.z<-.9&&fox.grounded){play(RYKER,()=>{S.step=2;S.cp=1;Object.assign(fox,{x:12.6,z:-2.2,ry:2.6,vx:0,vz:0});yaw=2.45;after();});return;}
@@ -129,7 +129,7 @@ function happen(e){const C=R.C,c=Math.cos(C.h),n=Math.sin(C.h);if(e==='nos'){sfx
 function driving(dt){const[X,Y]=wish(),C=R.C;S.inv=Math.max(0,S.inv-dt);nag-=dt;if(S.lost){S.lost+=dt;$('dark').style.opacity=ease((S.lost-.7)/.5);R.step(dt*.4,0,1);if(S.lost>1.3)go(S.far);return;}
   if(S.done){S.done+=dt;R.step(dt,0,.8);$('dark').style.opacity=ease((S.done-.6)/.8);if(S.done>1.6&&S.mode==='drive'){S.mode='over';onward();}return;}
   const h=R.step(dt,S.zz?0:X,S.zz?1:Y,!S.zz&&(nosReq||keys[' ']||keys.shift));{const b=$('bNos');b.style.setProperty('--n',C.nos.toFixed(3));b.classList.toggle('dry',C.nos<.1&&!C.burn);}if(C.burn){S.nosed=true;S.shake=Math.max(S.shake,.1);}for(const e of C.ev.splice(0))happen(e);if(h==='bump'&&S.inv<=0){S.hp--;S.hits++;S.inv=1.6;S.shake=.5;hop=1;ride.dip=-.17;ride.ram=1;sfx('crash',.8);FX.burst(R.C.x+Math.cos(R.C.h)*2,.8,R.C.z+Math.sin(R.C.h)*2,22,5,0xffd080);drawHP();if(S.hp<=0){S.lost=.001;toast('Too many knocks. Back to the last corner',2);}}else if(h==='rub'&&nag<=0){nag=.5;S.shake=Math.max(S.shake,.12);{const s=Math.sign(R.C.o)||1;FX.burst(R.C.x-Math.sin(R.C.h)*s,.4,R.C.z+Math.cos(R.C.h)*s,8,2.4,0xffb060);}hop=Math.max(hop,.4);sfx('thud',.3);}
-  hop=Math.max(0,hop-dt*1.3);const inn=R.lit()&&!S.zz;S.dz=cl(S.dz+(inn?dt*3.4*D.see:-dt*.42),0,1);if(inn&&!S.was)sfx('radioOff',.7);S.was=inn;if(S.dz>=1&&!S.lost){S.lost=.001;S.naps++;toast('The hum got through your earmuffs',2);}
+  hop=Math.max(0,hop-dt*1.3);const inn=R.lit()&&!S.zz;S.dz=cl(S.dz+(inn?dt*3.4*D.see:-dt*.42),0,1);if(inn&&!S.was)sfx('radioOff',.7);S.was=inn;if(S.dz>=1&&!S.lost){S.lost=.001;S.naps++;toast('The signal got through your earmuffs',2);}
   S.far=Math.max(S.far,R.zone());S.hintT=(S.hintT||0)-dt;if(S.hintT<=0&&S.nh>0)S.nh=S.nosed?0:S.nh-dt;
   obj('Drive to Fuzz Tech Tower',S.hintT>-.7||S.nh>0?'':['Go around the vans','Pass them when the other side is clear','Stay out of the red signal','Take the ramps'][R.zone()]);
   if(C.s>LONG)S.done=.001;motor(cl(C.v/15,0,1.45)*(C.air?.55:1),1);}
@@ -218,13 +218,13 @@ const OPEN=[
   // it goes down the street, and in window after window an antenna comes up
   {s:5.8,p:[58.4,-1.6,-17.5],l:[66.4,-.6,-30],q:[57.4,-1.6,-17],m:[66,-.4,-30.5],p2:[59,-1.2,-19],l2:[66.4,-.2,-31],q2:[58,-1.2,-18.6],m2:[66,0,-31.5],f(t){drumK=0;quiet_(t);air=1;reach=222+46*cl((t-.5)/4.4);}},
   {s:7.6,p:[1.75,1.3,BZ+1.1],l:[BX,1.27,BZ],q:[1.72,1.3,BZ+1.25],m:[BX,1.25,BZ],p2:[1.5,1.34,BZ+.84],l2:[BX,1.34,BZ],q2:[1.5,1.34,BZ+.98],m2:[BX,1.33,BZ],f(t){air=1;reach=1e4;lie(0,0,0);const on=ease((t-2.9)/.5);F.gift.mast(ease((t-.7)/.5));F.gift.take(t,ease((t-1.3)/.3)*(1-ease((t-3)/.4)));on_=on;F.gift.eyes(on*(.8+.2*Math.sin(t*4)));F.gift.look(0,.1-.1*on);redOn=on;wind_(t);if(t>.75&&!this.a){this.a=1;sfx('tick',.8);}if(t>2.9&&!this.b){this.b=1;sfx('radioOff',.8);}},do(){this.a=this.b=0;}},
-  // the hum gets as far as his earmuffs and slides off them. The drums run down and stop
-  {s:5.8,p:[1.75,1.62,-3.62],l:[.62,.98,-4.72],q:[1.8,2.0,-3.4],m:[.68,.95,-4.72],p2:[1.62,1.55,-3.74],l2:[.6,.99,-4.72],q2:[1.68,1.9,-3.52],m2:[.66,.96,-4.72],f(t){wind_(t+7.6);lie(0,.1*Math.sin(t*1.7)*(1-ease((t-2.9)/.4)),drumK?beatAt(t)*(1-.6*tired):0);redOn=.8;F.gift.eyes(.9);hum(t+1.5,.9,true);}},
-  // pillow off, one side lifted to listen. That lets the hum in, and his eyes go. It slips back on, and he is wide awake
+  // the signal gets as far as his earmuffs and slides off them. The drums run down and stop
+  {s:5.8,p:[1.75,1.62,-3.62],l:[.62,.98,-4.72],q:[1.8,2.0,-3.4],m:[.68,.95,-4.72],p2:[1.62,1.55,-3.74],l2:[.6,.99,-4.72],q2:[1.68,1.9,-3.52],m2:[.66,.96,-4.72],f(t){wind_(t+7.6);lie(0,.1*Math.sin(t*1.7)*(1-ease((t-2.9)/.4)),drumK?beatAt(t)*(1-.6*tired):0);redOn=.8;F.gift.eyes(.9);sig(t+1.5,.9,true);}},
+  // pillow off, one side lifted to listen. That lets the signal in, and his eyes go. It slips back on, and he is wide awake
   {s:7.2,p:[2.2,1.66,-3.5],l:[.72,.97,-4.72],q:[2.1,2.15,-3.1],m:[.78,.92,-4.72],p2:[1.85,1.5,-3.72],l2:[.64,.97,-4.72],q2:[1.9,1.95,-3.3],m2:[.72,.94,-4.72],f(t){drumK=0;const up=ease((t-2.25)/.45)*(1-ease((t-5.3)/.16)),in_=ease((t-3.1)/.8)*(1-ease((t-5.35)/.1));lids=t<3.4?0:.78*ease((t-3.4)/1.5)*(1-ease((t-5.36)/.12));lie(cl((t-.4)/1.1),.1+.1*up+.25*ease((t-6)/.8),0);lift(up);
       // his near hand: off the pillow, straight to the earmuff, and when his eyes go it slides off again
       if(hero){hero.root.updateMatrixWorld(true);const a=ease((t-.75)/1.05),b=ease((t-4.35)/.95);muffs.localToWorld(HL.set(-.33*CUP,.03,.04));mixV(gripAt(-1,V,ease((t-.4)/.33)),HL,a,.1);mixV(V,L_REST(),b,.1);hand('L',V,[mix(mix(-1,-.75,a),-1,b),mix(mix(-.2,0,a),-.1,b),mix(mix(.9,1,a),.35,b)],-1,Math.max(1-a*1.5,b));aimHand('L',muffs.localToWorld(V.set(.02,.12,0)),ease((a-.45)/.55)*(1-b)*.8);}
-      redOn=.8;F.gift.eyes(.9);F.gift.look(.2,0);hum(t+1,.75+.25*in_,!(in_>.02));if(t>5.32&&!this.a){this.a=1;sfx('settle',.7);}},do(){this.a=0;},say:[[2.7,'FOX','He stopped\u2026']]},
+      redOn=.8;F.gift.eyes(.9);F.gift.look(.2,0);sig(t+1,.75+.25*in_,!(in_>.02));if(t>5.32&&!this.a){this.a=1;sfx('settle',.7);}},do(){this.a=0;},say:[[2.7,'FOX','He stopped\u2026']]},
   // through his eyes: it turns its head to look at him
   {s:3.2,p:[1.12,1.16,-4.3],l:[BX,1.3,BZ],q:[1.16,1.14,-4.5],m:[BX,1.28,BZ],f(t){lids=0;lie(1,.85,0);redOn=1;F.gift.eyes(1);F.gift.look(1.45*ease((t-.4)/1.2),.02);}},
   // bolt upright. They look at each other

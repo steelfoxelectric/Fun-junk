@@ -43,7 +43,7 @@ export function clock13(r){const c=document.createElement('canvas');c.width=c.he
   for(let i=1;i<=13;i++){x.fillStyle=i===13||i===9?RED:INK;x.font=`900 ${i===13?66:52}px "Arial Narrow",Impact,sans-serif`;x.fillText(i,...at(i,180));}x.lineCap='round';x.strokeStyle=INK;for(const[h,R,w]of[[8.93,104,20],[12.1,158,12]]){x.lineWidth=w;x.beginPath();x.moveTo(256,256);x.lineTo(...at(h,R));x.stroke();}x.fillStyle=RED;x.beginPath();x.arc(256,256,17,0,7);x.fill();
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({map:t,color:0xd8d0c4}));}
 // company notices: wide signs in the posters' colours, each one said once in the whole game. notice(chapter, width) hands out that chapter's next line
-const SAY={0:[['QUIET BEGINS AT 9','Please finish your sentence.'],['THANK YOU FOR NOT HUMMING','We do that for you.']],
+const SAY={0:[['QUIET BEGINS AT 9','Please finish your sentence.'],['THANK YOU FOR NOT WHISTLING','We can hear you.']],
   1:[['THE TOWER LOVES YOU','Please love it quietly.'],['THINKING OUT LOUD','IS STILL OUT LOUD']],
   2:[['LAUGHTER REQUIRES A PERMIT','Allow 6 to 8 weeks.'],['YOUR BEAR HAS NOTICED','A change in your tone.'],['NOBODY IS WATCHING YOU','He is only a bear.']],
   3:[['IF YOU CAN READ THIS','You are awake. Stay where you are.'],['BEDTIME IS MANDATORY','So is enjoying it.']],

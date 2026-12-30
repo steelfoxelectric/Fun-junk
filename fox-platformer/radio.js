@@ -13,7 +13,7 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   q2:["Volt. I used to work here.",-1,1.9,0.7],
   q3:["What\u2019s with the bears?",-1,1.4,0.6,'fox'],
   r3:["Look up.",-1,1.1,5.6],
-  r4:["The tower sends out a hum. You can\u2019t hear it.",-1,3.2,0.9],
+  r4:["The tower sends out a signal. You can\u2019t hear it.",-1,3.2,0.9],
   r5:["The bears pass it on. It puts everybody to sleep.",-1,3.2,1.3],
   r6:["What for?",-1,1,.7,'fox'],
   r6b:["They wanted it quiet.",-1,1.7,1],
