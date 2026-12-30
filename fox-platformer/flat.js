@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK,parkedCars} from './props.js';
 import {posters} from './signs.js';
+import {makeMouse} from './mouse.js';
 import {makeWagon,doorSign} from './things.js';
 import {makeRyker,GRIP_AT} from './ryker.js';
 import {neonEnv} from './cast.js';
@@ -53,7 +54,10 @@ export function makeFlat(renderer,scene,K,X){
   const loud=new THREE.Group();loud.position.set(16.47,2.4,-1.75);loud.rotation.y=-E;loud.add(posters([[2,0,-.55,0,0,1.1]],.2));g.add(loud);const poster=(t,h)=>{loud.rotation.set(-.05*h*Math.abs(Math.sin(t*41)),-E,.022*h*Math.sin(t*57));};
   // the end of the wall between the two flats, for when the camera is out front and the front is off: two sheets of plaster, two studs, and whatever keeps the noise out, which it does not
   {const b=(m,w,h,x,y,z=-.06,d=.1)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,g),pl=std(0xe2d9cc,{roughness:.95}),wd=std(0xffffff,{map:grain('#c49a68'),roughness:.85}),wool=std(0xffffff,{roughness:1,map:K.tex(128,1024,(x,w,h)=>{x.fillStyle='#c98a86';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){const q=Math.random();x.strokeStyle=q<.5?'rgba(120,60,66,.25)':'rgba(255,214,204,.28)';x.lineWidth=1+q*3;const X=Math.random()*w,Y=Math.random()*h;x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+20*(q-.5),Y+14,X+34*(Math.random()-.5),Y+10+22*Math.random());x.stroke();}})});
-    for(const x of[8.022,8.478])b(pl,.045,3.2,x,1.6);for(const x of[8.09,8.41])b(wd,.09,3.2,x,1.6,-.065);b(wool,.24,3.2,8.25,1.6,-.085);for(const y of[.05,1.02,2.12,3.15])b(wd,.24,.09,8.25,y,-.07);}
+    for(const x of[8.022,8.478])b(pl,.045,3.2,x,1.6);for(const x of[8.09,8.41])b(wd,.09,3.2,x,1.6,-.065);b(wool,.24,1.36,8.25,.68,-.085);b(wool,.24,1.52,8.25,2.44,-.085);for(const y of[.05,.72,2.3,3.15])b(wd,.24,.09,8.25,y,-.07);
+    // somebody lives in it: a gap in the wool with a floor, a ceiling and a back
+    for(const y of[1.335,1.705])b(wd,.24,.05,8.25,y,-.135,.24);b(wool,.24,.36,8.25,1.52,-.27);for(const x of[8.128,8.372])b(wd,.012,.36,x,1.52,-.15,.22);}
+  const mouse=makeMouse(g,K,8.25,1.36,-.03);
   /* ---- the hallway ---- */
   const H=HALL;ceil(H.x0,H.x1,H.z0,H.z1,3,0x2a2420);wall('x',H.z0,H.x0,H.x1,3,0,halW);wall('x',H.z1,H.x0,H.x1,3,N,halW,[[14,15,2.15]]);wall('z',H.x0,H.z0,H.z1,3,E,halW);wall('z',H.x1,H.z0,H.z1,3,-E,halW,[[-8.7,-7.1,2.3]]);
   makeHall(renderer,inC,K,{H,HIDE,SITS,solid});
@@ -140,4 +144,4 @@ export function makeFlat(renderer,scene,K,X){
     if(inA.visible)room.update(t,lit_);
     const p=K.pulse(t,300);tower.userData.tip.scale.setScalar(7+15*p);tower.userData.air.set(t,this.air??1);
     for(const b of bears){const a=turn(t+b.o)*1.3*(b.z<-8?1:-1);b.yaw=b.ry+a;b.c.rotation.y=b.yaw;if(b.s){b.s.look(a*.92,.06);b.s.eyes(.75+.25*Math.sin(t*3));b.s.send(t+b.o,.55,.42);}}if(bears.own){bears.own.look(.5*Math.sin(t*.4));bears.own.eyes(.4);bears.own.send(t,.4,.4);}ryb.eyes(this.air===0?0:.3+.6*p);}
-  return{g,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,knock:room.knock,crash:ryk.crash,drummer,poster,blanket:g.getObjectByName('blanket')};}
+  return{g,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,mouse,knock:room.knock,crash:ryk.crash,drummer,poster,blanket:g.getObjectByName('blanket')};}
