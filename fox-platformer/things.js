@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {clone} from './vendor/utils/SkeletonUtils.js';
 import {loadModel,neonEnv,dress,enlist,scorch} from './cast.js';
-import {Kit,DARK} from './props.js';
+import {makeCabin} from './cabin.js';
 // what is painted on his doors, and the sign where he parks
 const card=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';draw(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;},line=(x,s,X,y,f,c,w)=>{x.font=f;x.fillStyle=c;x.fillText(s,X,y,w);};
 export const doorSign=()=>card(768,208,x=>{line(x,'STEEL FOX',384,70,'bold 112px sans-serif','#ff7a35');line(x,'EV & ELECTRIC',384,164,'bold 68px sans-serif','#eef2f7');});
@@ -29,7 +29,7 @@ export const makeWagon=(renderer,shadow,sign,wheelZ)=>loadModel('wagon').then(g=
     for(let i=0;i<ix.count;i+=3){const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2),w=own[a];(w>=0&&own[b]===w&&own[c]===w?L[w]:rest).push(a,b,c);}
     const part=l=>{const q=new THREE.BufferGeometry();for(const n in G.attributes)q.setAttribute(n,G.attributes[n]);q.setIndex(l);return q;};
     at.forEach(([x,s],i)=>{const steer=new THREE.Group(),spin=new THREE.Group(),q=new THREE.Mesh(part(L[i]),m.material);steer.position.set(x,R,s*.9);q.applyMatrix4(new THREE.Matrix4().makeTranslation(-x,-R,-s*.9).multiply(m.matrixWorld));q.castShadow=q.receiveShadow=!!shadow;spin.add(q);steer.add(spin);root.add(steer);wheels.push({steer,spin});});m.geometry=part(rest);}
-  const inside=new THREE.MeshBasicMaterial({color:0x07080c,side:THREE.BackSide}),line=m=>{const q=new THREE.Mesh(m.geometry,inside);q.position.copy(m.position);q.quaternion.copy(m.quaternion);q.scale.copy(m.scale);m.parent.add(q);};
+  const inside=new THREE.MeshBasicMaterial({color:0x10131a,side:THREE.BackSide}),line=m=>{const q=new THREE.Mesh(m.geometry,inside);q.position.copy(m.position);q.quaternion.copy(m.quaternion);q.scale.copy(m.scale);m.parent.add(q);};
   {const m=P.lining,G=m.geometry,p=G.attributes.position,ix=G.index,v=[0,1,2].map(()=>new THREE.Vector3()),keep=[],e=new THREE.Vector3(),f=new THREE.Vector3();g.scene.updateMatrixWorld(true); // slimming folded a few of its triangles over at the doors: they lay on the paint as a black sliver
     for(let i=0;i<ix.count;i+=3){v.forEach((w,k)=>w.fromBufferAttribute(p,ix.getX(i+k)).applyMatrix4(m.matrixWorld));e.subVectors(v[1],v[0]).cross(f.subVectors(v[2],v[0])).normalize();const z=(v[0].z+v[1].z+v[2].z)/3,x=(v[0].x+v[1].x+v[2].x)/3;if(!(Math.abs(z)>.75&&x>-1&&x<1.3&&e.z*Math.sign(z)<-.2))keep.push(ix.getX(i),ix.getX(i+1),ix.getX(i+2));}
     m.userData.cut=ix.count/3-keep.length/3;G.setIndex(keep);}
@@ -40,8 +40,7 @@ export const makeWagon=(renderer,shadow,sign,wheelZ)=>loadModel('wagon').then(g=
   const sm=new THREE.MeshLambertMaterial({map:fit(sign),transparent:true,emissive:0xffffff,emissiveMap:sign,emissiveIntensity:.18,polygonOffset:true,polygonOffsetFactor:-2});P.signL.material=P.signR.material=sm;
   const lamp=c=>new THREE.MeshBasicMaterial({map:paint.map,color:new THREE.Color(c).multiplyScalar(2.4),toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2});P.lampF.material=lamp(0xfff0cc);P.lampR.material=lamp(0xff3038);
   const lid=new THREE.Group();lid.position.set(-2.16,1.53,0);root.add(lid);root.updateMatrixWorld(true);for(const q of P.lid.parent.children.filter(q=>q.geometry===P.lid.geometry))lid.attach(q);
-  const k=new Kit(),d=0x14161c;k.box(DARK,2.9,.1,1.6,0x020203,-.6,.7,0);k.box(DARK,.42,.16,1.62,d,1.08,1.1,0);for(const z of[-.36,.36]){k.box(DARK,.16,.72,.46,0x1b1e26,-.12,1.0,z,0,0,.12);k.box(DARK,.1,.16,.24,0x1b1e26,-.18,1.42,z,0,0,.12);}
-  k.add(DARK,new THREE.TorusGeometry(.17,.018,8,24).toNonIndexed(),0x23262f,.70,1.13,wheelZ,0,E-.0,0);k.build(root);
+  makeCabin(root,wheelZ);
   // how far it has gone, which way the front wheels point, how much further the back ones have spun
   const roll=(d,turn=0,extra=0)=>wheels.forEach((w,i)=>{w.spin.rotation.z=-(d+(i>1?extra:0))/.378;w.steer.rotation.y=i<2?turn:0;});
   return{root,lid,roll,lights:on=>{P.lampF.visible=P.lampR.visible=on;}};});

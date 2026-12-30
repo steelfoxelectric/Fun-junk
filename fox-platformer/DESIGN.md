@@ -607,6 +607,8 @@ Go in the order a player meets things and finish one place before the next: **be
 - **No loading in the middle of a shot** (`warming` in night.js): every picture and surface of the night is loaded and drawn once behind the title. Before, 64 frames of the opening move stopped to load something (owner saw it hesitate). Test: count shader links and texture uploads per frame; it should be close to none after the first frame.
 - The opening move takes .9 s longer while the signs go by (`slowly`).
 - **Going scene by scene** (owner, Dec 30): small things that look off, in the order a player meets them. Done: bedroom, Ryker's place, hallway, fire escape, getting in the car. Next: the drive, then Chapter 1.
+- **Inside of the car** (`cabin.js`, used by every chapter with the car): stitched seats, headrests on posts, back bench, dash with vents and a small screen, wheel, door panels, belts. The headrests start at `HEADROOM`: his earmuffs must never reach it when he turns his head (closest now -.22 against -.27). No sun visors, they hang in front of his face. In the talk a plain strip (`brow`) covers the view up over the roof.
+- Volt's line in the car says why the earmuffs matter: "No! They’re the only thing keeping you awake right now."
 - **Smooth walking on Quiet Night** (night.js): the camera's wall check finds the exact spot, looks a moment ahead (`soon`) and moves on a spring; by the balcony doors it comes in close so it goes out by the door; `beat()` evens out the time between frames. glow.js lowers the picture quality sooner on a slow phone. A new wall or door frame: walk past it from every side and look for a jump in the camera's path.
 
 ## The Roman candle (Dec 29, owner's idea: "a weapon that catches bears on fire")
