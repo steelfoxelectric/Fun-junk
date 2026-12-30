@@ -604,6 +604,9 @@ Go in the order a player meets things and finish one place before the next: **be
 - **Ryker's place and the balconies** are in `ryroom.js`; **hallway, fire escape, pavement and wet road** in `hall.js` (`asphalt()` is for the drive too). Building walls (`facade` in nightkit.js) have mortar, set-back windows and bears that sit inside the room.
 - Cost: rooms out of sight are switched off in `update` (flat.js: inA..inD), copies of one shape are joined with `fuse()`, small shiny parts throw no shadow (`noShadow`). Check triangles and draws per place before adding more.
 - The bears' cones stop at the hallway wall, both the picture and what they can see.
+- **No loading in the middle of a shot** (`warming` in night.js): every picture and surface of the night is loaded and drawn once behind the title. Before, 64 frames of the opening move stopped to load something (owner saw it hesitate). Test: count shader links and texture uploads per frame; it should be close to none after the first frame.
+- The opening move takes .9 s longer while the signs go by (`slowly`).
+- **Going scene by scene** (owner, Dec 30): small things that look off, in the order a player meets them. Done: bedroom, Ryker's place, hallway, fire escape, getting in the car. Next: the drive, then Chapter 1.
 - **Smooth walking on Quiet Night** (night.js): the camera's wall check finds the exact spot, looks a moment ahead (`soon`) and moves on a spring; by the balcony doors it comes in close so it goes out by the door; `beat()` evens out the time between frames. glow.js lowers the picture quality sooner on a slow phone. A new wall or door frame: walk past it from every side and look for a jump in the camera's path.
 
 ## The Roman candle (Dec 29, owner's idea: "a weapon that catches bears on fire")
