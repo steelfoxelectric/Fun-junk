@@ -157,3 +157,6 @@ body:not(.cine) #sub{bottom:calc(27vh + env(safe-area-inset-bottom))} /* Fox tal
 #bFire span{font-size:8px;line-height:1.15;letter-spacing:.08em;text-align:center}
 #bFire.lit{border-color:#ff8a3d;color:#ffb27a}
 @media (max-height:480px){#bFire{right:calc(200px + env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom))}}
+
+#bNos{right:calc(16px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:96px;height:96px;font-size:17px;letter-spacing:.08em;color:#dff0ff;border-color:#5aa8ff66;--n:1}#bNos:after{content:'';position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(#4aa6ff calc(var(--n)*360deg),#4aa6ff1f 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,#0000 calc(100% - 8px),#000 calc(100% - 7px));pointer-events:none}#bNos.dry{color:#dff0ff66}#bNos.down{background:#2f7dff55}
+@media (max-height:480px){#bNos{bottom:calc(18px + env(safe-area-inset-bottom));width:86px;height:86px}}

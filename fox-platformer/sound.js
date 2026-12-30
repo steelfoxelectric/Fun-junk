@@ -108,6 +108,8 @@ const FX={
   // phh - ooo - mph: breath that swells in the tube, the hollow push of the ball leaving, and the air closing behind it
   candle:(t,v)=>{air_(t,.1,.14,.62*v,2000,500);tone('sine',118,44,t+.08,.62,.62*v,drive);tone('triangle',88,52,t+.085,.42,.26*v);air_(t+.075,.05,.6,.8*v,460,95);air_(t+.18,.1,.6,.13*v,1200,400);},candleFuse:(t,v)=>{noise(t,.62,.13*v,3600,2600,'bandpass');for(let i=0;i<6;i++)noise(t+.05+i*.09,.02,.09*v,2400,1500,'bandpass');},
   candleHit:(t,v)=>{tone('sine',120,50,t,.14,.4*v,drive);noise(t,.1,.3*v,1500,300);for(let i=0;i<7;i++)noise(t+.05+Math.random()*.4,.02,.13*v,1500+Math.random()*1500,900,'bandpass');},candleBurn:(t,v)=>{noise(t,.7,.45*v,240,900);noise(t+.1,2.4,.16*v,700,300);for(let i=0;i<16;i++)noise(t+.3+Math.random()*2.6,.02,.1*v,1200+Math.random()*1400,800,'bandpass');},
+  // the bottle opening: a cough, a push and a long low rush. A van going by close: one breath. Boxes: cardboard, not glass
+  nos:(t,v)=>{air_(t,.05,.2,.55*v,1700,420);tone('sine',92,38,t+.03,.5,.55*v,drive);air_(t+.08,.12,1.5,.42*v,640,190);},whoosh:(t,v)=>{air_(t,.13,.34,.5*v,900,260);},boxes:(t,v)=>{for(let i=0;i<5;i++){const a=t+i*.035+Math.random()*.03;tone('sine',150-i*12,60,a,.09,.26*v);noise(a,.07,.26*v,1100,260);}for(let i=0;i<4;i++)noise(t+.35+Math.random()*.5,.06,.1*v,800,240);},
   candleOut:(t,v)=>{noise(t,.9,.12*v,2400,700,'bandpass');tone('sine',95,45,t,.18,.35*v,drive);},
   thud:t=>{tone('sine',95,38,t,.25,.55,drive);noise(t,.16,.3,700,120);},
   stomp:(t,v)=>{tone('sine',88,40,t,.13,.42*v);noise(t,.05,.12*v,500,140);},
