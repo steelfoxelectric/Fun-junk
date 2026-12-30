@@ -1,0 +1,15 @@
+// Two things the owner's family will recognize. They turn up here and there, one at a time, where you only see them if you look around. Nobody ever mentions them.
+// I (heart) MOM, and RAYBIES STINKS. Each is on paper taped to a wall, or painted straight on to it (paint: true)
+import * as THREE from 'three';
+const word=(q,t,x,y,f,c,w)=>{q.textAlign='center';q.textBaseline='middle';q.font=f;q.fillStyle=c;q.fillText(t,x,y,w);},PEN='"Marker Felt","Comic Sans MS","Chalkboard SE",cursive',N=Math.PI;
+const heart=(q,X,Y,s)=>{q.beginPath();q.moveTo(X,Y+s);q.bezierCurveTo(X-s*1.7,Y-s*.15,X-s*.85,Y-s*1.25,X,Y-s*.42);q.bezierCurveTo(X+s*.85,Y-s*1.25,X+s*1.7,Y-s*.15,X,Y+s);q.fill();};
+const grain=(q,w,h,n)=>{for(let k=0;k<n;k++){const a=Math.sin(k*91.7)*4373,b=Math.sin(k*47.3)*2791;q.fillStyle=`rgba(${k%2?'0,0,0':'255,255,255'},.05)`;q.fillRect((a-Math.floor(a))*w,(b-Math.floor(b))*h,2,2);}};
+const tape=(q,L)=>{q.fillStyle='rgba(230,222,196,.75)';for(const[X,Y,a]of L){q.save();q.translate(X,Y);q.rotate(a);q.fillRect(-28,-11,56,22);q.restore();}};
+function mom(q,w,h,paint){const ink=paint?'#e8dcc0':'#1c1a22';if(!paint){q.fillStyle='#f3ead6';q.fillRect(0,0,w,h);q.strokeStyle='#c8202c';q.lineWidth=7;q.strokeRect(20,20,w-40,h-40);}q.fillStyle='#d0242e';heart(q,248,158,84);word(q,'I',98,166,'900 200px Georgia,serif',ink,90);word(q,'MOM',w/2,356,'900 156px Georgia,serif',ink,310);if(!paint){grain(q,w,h,900);tape(q,[[26,16,-.6],[w-26,16,.6]]);}}
+function ray(q,w,h,paint){if(!paint){q.fillStyle='#e9e2c4';q.fillRect(0,0,w,h);q.strokeStyle='rgba(70,110,170,.3)';q.lineWidth=2;for(let y=40;y<h;y+=30){q.beginPath();q.moveTo(0,y);q.lineTo(w,y);q.stroke();}}
+  for(const[t,y,z,r]of[['RAYBIES',112,112,-.04],['STINKS',226,122,.03]]){q.save();q.translate(w/2,y);q.rotate(r);word(q,t,0,0,`900 ${z}px ${PEN}`,paint?'#9fd8c8':'#1d3f8a',w-50);q.restore();}
+  if(paint){q.fillStyle='#9fd8c8';for(const[X,Y,L]of[[92,150,44],[236,146,26],[330,262,60],[168,264,34]])q.fillRect(X,Y,5,L);}
+  q.strokeStyle=paint?'#9fd8c8':'#3f7a34';q.lineWidth=paint?9:6;q.lineCap='round';for(const X of[150,240,330]){q.beginPath();for(let k=0;k<=20;k++)q[k?'lineTo':'moveTo'](X+Math.sin(k*.55)*11,(paint?342:330)-k*(paint?1.6:2.4));q.stroke();}if(!paint){grain(q,w,h,700);tape(q,[[w/2,10,.05]]);}}
+// what: 'mom' or 'ray'. at: x, y, z, the way it faces, how wide it is, how crooked
+export function scrawl(p,what,x,y,z,ry,wide,tilt=0,{paint=false,glow=.35}={}){const[W,H,f]=what==='mom'?[372,480,mom]:[480,352,ray],c=document.createElement('canvas');c.width=W;c.height=H;f(c.getContext('2d'),W,H,paint);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(wide,wide*H/W),new THREE.MeshStandardMaterial({map:t,color:0xb4b0a8,roughness:.95,transparent:paint,depthWrite:!paint,opacity:paint?.85:1,emissive:0xffffff,emissiveMap:t,emissiveIntensity:glow,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(x,y,z);m.rotation.set(0,ry,tilt,'YXZ');p.add(m);return m;}

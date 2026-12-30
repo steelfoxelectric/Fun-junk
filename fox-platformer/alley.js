@@ -1,5 +1,6 @@
 // How the alley of Chapter 1 looks: brick houses with people asleep in them, a noodle bar, crates, a dumpster, and at the far end the back of the Fuzz Tech building.
 // Looks only. The things you bump into are in index.html and rooftop.js; whatever they mark `userData.flat` is hidden here and drawn properly instead (add ?plain to see the originals).
+import {scrawl} from './scrawl.js';
 import * as THREE from 'three';
 import {neonEnv} from './cast.js';
 import {posters,watcher,notice} from './signs.js';
@@ -194,6 +195,7 @@ export function dressAlley({scene,own,renderer,U,bulbs,wireBear,noRefl,camera,so
   // what is already on the two walls, so the doors and pipes of lanekit.js keep clear of it
   const taken={a:[],b:[]},T_=(f,x,w)=>taken[f].push([x-w,x+w]);for(const[,x,h]of flatP)T_('a',x,h*.4);for(const[,x,h]of flatQ)T_('b',x,h*.4);for(const x of LAMPS)T_('a',x,.3);for(const[x]of LANE_IN.boxes)T_('a',x,1.5);for(const q of LANE_IN.steam)for(const f of['a','b']){T_(f,q.x,1.4);}taken.a.push([-125.2,-118.4]);T_('b',LANE_IN.gate,1);T_('a',LANE_IN.gate,1);for(const x of[-34.7,-101.7])T_('a',x,.5);for(const f of['a','b']){T_(f,LANE_IN.shut,.8);T_(f,LANE_IN.truck,1.6);taken[f].push([-23.8,0],[-999,-179]);}
   for(const[x,z]of PIPES)T_(z<3?'a':'b',x,.2);for(const[x,z,w,d,h]of LANE_IN.steps){if(z-d/2<1&&h>.7)T_('a',x,w/2);if(z+d/2>5&&h>.7)T_('b',x,w/2);}
+  {let x=-97;while(x<-88&&!taken.b.every(([a,b])=>x+1.1<a||x-1.1>b))x+=.4;T_('b',x,1);scrawl(laneG,'ray',x,1.75,5.45,N,1.9,.04,{paint:true,glow:.2});}
   const LK=dressLane({IN:LANE_IN,L,K,Lay,laneG,own,slab,face,turn,run,std,conc,taken,canvas,rr,rnd,near,tube});
   escape('a',-145.4,3.6,[4.7,7.2],laneG);escape('b',107,3.6,[4.8,7.3],laneG);escape('a',-93,3.6,[5,7.5],laneG);escape('b',38.6,3.6,[4.9,7.4],laneG);
   L.build(laneG);K.build(laneG);for(const q of near)q.k.build(q.g);const cp=camera.position;

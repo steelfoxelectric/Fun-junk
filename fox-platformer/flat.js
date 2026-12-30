@@ -6,6 +6,7 @@ import {Kit,PAINT,METAL,DARK,parkedCars} from './props.js';
 import {posters,notice,bigBear,banner,clock13} from './signs.js';
 import {makeMouse} from './mouse.js';
 import {makeWagon,doorSign} from './things.js';
+import {scrawl} from './scrawl.js';
 import {makeRyker,GRIP_AT} from './ryker.js';
 import {neonEnv} from './cast.js';
 import {makeBedroom,roomMats,wallpaper,rb} from './bedroom.js';
@@ -64,7 +65,7 @@ export function makeFlat(renderer,scene,K,X){
   /* ---- the hallway ---- */
   const H=HALL;ceil(H.x0,H.x1,H.z0,H.z1,3,0x2a2420);wall('x',H.z0,H.x0,H.x1,3,0,halW);wall('x',H.z1,H.x0,H.x1,3,N,halW,[[14,15,2.15]]);wall('z',H.x0,H.z0,H.z1,3,E,halW);wall('z',H.x1,H.z0,H.z1,3,-E,halW,[[-8.7,-7.1,2.3]]);
   const stacks=makeHall(renderer,inC,K,{H,HIDE,SITS,solid});
-  {const L=[];[[10.7,1,0],[16.9,-1,5],[25.1,1,2],[33.2,-1,4],[42.3,1,7]].forEach(([x,s,i])=>L.push([i,x,1.75,s>0?H.z0+.03:H.z1-.03,s>0?0:N,1.2]));g.add(posters(L,.16));}
+  {const L=[];[[10.7,1,0],[16.9,-1,5],[25.1,1,2],[33.2,-1,4],[42.3,1,7]].forEach(([x,s,i])=>L.push([i,x,1.75,s>0?H.z0+.03:H.z1-.03,s>0?0:N,1.2]));g.add(posters(L,.16));scrawl(g,'mom',21.55,1.5,H.z0+.03,0,.5,.05,{glow:.12});}
   const ex=mesh(new THREE.PlaneGeometry(1.1,.36),lit(0xffffff,1.3,{map:tex(256,84,(x,w,h)=>{x.fillStyle='#06281a';x.fillRect(0,0,w,h);word(x,'FIRE ESCAPE',128,44,'900 34px sans-serif','#7dffb4',230);})}),H.x1-.04,2.65,-7.9,g);ex.rotation.y=-E;
   const bears=[];const wedge=CONE=>{const v=[0,0,0],c=[1,1,1,.9],ix=[],n=20;for(let i=0;i<=n;i++){const a=-CONE.half+2*CONE.half*i/n;v.push(Math.sin(a)*CONE.L,0,Math.cos(a)*CONE.L);c.push(1,1,1,.12);if(i<n)ix.push(0,i+1,i+2);}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(v,3));q.setAttribute('color',new THREE.Float32BufferAttribute(c,4));q.setIndex(ix);return q;};
   const cart=stacks.cart,empty=stacks.empty,blocks=[...stacks.map(b=>new THREE.Vector4(b.x0+.05,b.x1-.05,b.z0,b.z1))]; // the last one is the cart: it moves
