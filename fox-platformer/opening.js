@@ -5,6 +5,7 @@ import {car as car_} from './sound.js';
 import * as THREE from 'three';
 import {softBeam} from './soft.js';
 import {headRings} from './earmuffs.js';
+import {makeStowaway} from './stowaway.js';
 import {Kit,METAL,DARK,breakerBox,wagon} from './props.js';
 import {makeWagon,makeDriver,doorSign,parkSign} from './things.js';
 const N=Math.PI,E=N/2,ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -20,12 +21,12 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
   const blink=[flare(0xffa020,.9,2.4,.75,.84),flare(0xffa020,.9,-2.58,.95,.8)],brake=[-1,1].map(s=>flare(0xff2030,.8,-2.6,.95,s*.78)),head=[-1,1].map(s=>flare(0xffe8c0,1,2.5,.82,s*.66));
   const beam=add(new THREE.PlaneGeometry(9,4.4).rotateX(-E),new THREE.MeshBasicMaterial({map:spotT,color:0xffe0b0,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),6.4,.05,0,tk);
   // the bear he burned, belted in beside him
-  const bear=new THREE.Group();bear.position.set(.2,SEAT,.38);tk.add(bear);const beltAt=new THREE.CatmullRomCurve3([[-.17,.1,.34],[.0,.02,.27],[.15,-.08,.13],[.2,-.18,-.02],[.1,-.3,-.25]].map(p=>new THREE.Vector3(...p))),at_=k=>beltAt.getPoint(k).toArray(),strap=new THREE.Mesh((()=>{const q=new THREE.PlaneGeometry(1,1,30,1),p=q.attributes.position,a=new THREE.Vector3(),n=31;for(let i=0;i<n;i++){beltAt.getPoint(i/(n-1),a);for(const r of[0,1])p.setXYZ(i+r*n,a.x+(r?-.004:.004),a.y+(r?-.03:.03),a.z+(r?-.03:.03));}q.computeVertexNormals();return q;})(),new THREE.MeshLambertMaterial({color:0x8b93a2,side:THREE.DoubleSide})),clip=new THREE.Mesh(new THREE.BoxGeometry(.03,.07,.06),new THREE.MeshLambertMaterial({color:0xc8d0d8}));bear.add(strap,clip);const stand=new THREE.Group();bear.add(stand);{const f=new THREE.MeshLambertMaterial({color:0x3a2418}),S=new THREE.SphereGeometry(1,14,10);for(const[x,y,z,r]of[[0,-.2,0,.28],[0,.24,0,.24],[0,.45,-.17,.09],[0,.45,.17,.09]])add(S,f,x,y,z,stand).scale.setScalar(r);}
-  const eye=flare(0xff2a1c,.17,.15,.19,-.14,bear);
+  const bear=new THREE.Group();bear.position.set(.2,SEAT,.38);tk.add(bear);const way=makeStowaway(bear,tk);const stand=new THREE.Group();bear.add(stand);{const f=new THREE.MeshLambertMaterial({color:0x3a2418}),S=new THREE.SphereGeometry(1,14,10);for(const[x,y,z,r]of[[0,-.2,0,.28],[0,.24,0,.24],[0,.45,-.17,.09],[0,.45,.17,.09]])add(S,f,x,y,z,stand).scale.setScalar(r);}
+  const eye=flare(0xff2a1c,.17,.2,.31,-.125,bear);
   const rings=headRings(tk),signal=(T,k,off)=>rings.at(HEADP,T,k,off);
   // his keys, on the dash by the wheel
   const keys=new THREE.Group();keys.position.set(.74,1.2,-.1);tk.add(keys);{const k=new Kit();k.add(METAL,new THREE.TorusGeometry(.045,.007,6,18),0xd8dee6,0,0,0,E,0,0);for(const[a,c]of[[-.5,0xd0a850],[.15,0xc8d0d8]]){k.m=new THREE.Matrix4().makeRotationY(a);k.box(METAL,.05,.008,.05,c,.08,0,0);k.box(METAL,.09,.008,.018,c,.14,0,0);k.m=null;}k.box(DARK,.05,.012,.11,0xff6a20,-.03,.002,.09);k.build(keys);}
-  Promise.all([makeWagon(renderer,false,doorSign(),-.36),makeDriver(renderer,false,spotT)]).then(([c,d])=>{tk.remove(simple);tk.add(c.root);bear.remove(stand);bear.add(d);car=c;c.root.traverse(m=>{if(m.isMesh&&m.material.opacity===.2)glass=m;});ready=true;}).catch(e=>{console.warn('wagon:',e);ready=true;});
+  Promise.all([makeWagon(renderer,false,doorSign(),-.36),makeDriver(renderer,false,spotT)]).then(([c,d])=>{tk.remove(simple);tk.add(c.root);bear.remove(stand);bear.add(d);way.load(d.userData.bones);bear.updateMatrixWorld(true);d.userData.bones.head.attach(eye);car=c;c.root.traverse(m=>{if(m.isMesh&&m.material.opacity===.2)glass=m;});ready=true;}).catch(e=>{console.warn('wagon:',e);ready=true;});
   solids.push({x0:CAR.x-2.6,x1:CAR.x+2.6,z0:CAR.z-1,z1:IN.z1,top:1.85,seeThrough:1});
   {const w=new THREE.MeshBasicMaterial({color:0x8a94a4,transparent:true,opacity:.5,depthWrite:false});for(const x of[-3.1,3.1])add(new THREE.PlaneGeometry(.1,2.2).rotateX(-E),w,CAR.x+x,.04,CAR.z+.1);add(new THREE.PlaneGeometry(6.3,.1).rotateX(-E),w,CAR.x,.04,CAR.z-1.05);
     const s=add(new THREE.PlaneGeometry(1.15,.86),new THREE.MeshBasicMaterial({map:parkSign(),color:0xb0b4bc}),CAR.x+4.35,2.3,IN.z1-.05);s.rotation.y=N;}
@@ -69,21 +70,20 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
     {n:'tower',s:3.2,p:[C+.6,1.6,.95],l:[C+14,2.6,3.9],q:[C-.4,1.5,1.3],m:[C+14,3.2,3.1],p2:[C+.9,1.75,1.05],l2:[C+14,4.0,3.9],q2:[C-.1,1.65,1.4],m2:[C+14,5,3.1],f(t){t<1.05?walk(C+2.5,2.7,C+4.1,2.7,1.9*Math.min(1,(1.3-t)*2.2),t):put(C+4.1,2.7,E);up_=-.34*ease((t-.9)/.8);}},
     // and who is on the roof behind him
     {n:'say',s:4,p:[C+7.4,1.55,1.7],l:[C+2.6,1.65,3.1],q:[C+8.2,1.6,1.6],m:[C+2.9,1.6,3.1],p2:[C+6.5,1.5,1.95],l2:[C+2.6,1.65,3.1],q2:[C+7.3,1.55,1.85],m2:[C+2.9,1.6,3.1],f(t){put(C+4.1,2.7,E);up_=-.34*(1-ease(t/.5));look=.5*ease((t-.35)/.35)*(1-ease((t-2.5)/.4))-.3*ease((t-2.7)/.4);nod=t>.8&&t<2.5?.05*Math.sin(t*8.3)*ease((t-.8)*4)*ease((2.5-t)*4):0;},line:'In and out. Nice and quiet.',at:.8},
-    {n:'climb',s:4.6,p:[C-4.4,1.9,.75],l:[C+1.6,1.6,3.5],q:[C-5.2,2,.75],m:[C+1.1,1.75,3.6],p2:[C-4.1,1.5,.8],l2:[C+1.2,1.3,3.3],q2:[C-4.9,1.65,.8],m2:[C+.9,1.45,3.4],f:t=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,t)}, // he goes, and somebody comes down
-    {n:'belt',s:5.2,p:[C+1,1.5,Z-.3],l:[C+.2,1.3,Z+.4],q:[C+1.12,1.5,Z-.28],m:[C+.2,1.2,Z+.4],p2:[C+.92,1.46,Z-.24],l2:[C+.2,1.27,Z+.4],q2:[C+1.04,1.46,Z-.22],m2:[C+.2,1.18,Z+.4],f:()=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,9)}]; // and buckles up
+    {n:'climb',s:3.2,p:[C-4.4,1.9,.75],l:[C+1.6,1.6,3.5],q:[C-5.2,2,.75],m:[C+1.1,1.75,3.6],p2:[C-4.1,1.5,.8],l2:[C+1.2,1.3,3.3],q2:[C-4.9,1.65,.8],m2:[C+.9,1.45,3.4],f:t=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,t)}, // he goes, and somebody comes down
+    // up to the window, stuck in the window, in
+    {n:'window',s:5.4,p:[C-.75,1.2,Z-3.1],l:[C+.3,1.02,Z-.9],q:[C-.4,1.35,Z-3.3],m:[C+.25,1.1,Z-.9],p2:[C-.45,1.42,Z-2.65],l2:[C+.27,1.2,Z-.9],q2:[C-.25,1.45,Z-3.0],m2:[C+.25,1.18,Z-.9],f:t=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,t+3.2)},
+    {n:'belt',s:8.6,p:[C+1.18,1.45,Z+.2],l:[C+.15,1.25,Z+.43],q:[C+1.25,1.5,Z+.22],m:[C+.17,1.2,Z+.42],p2:[C+1.08,1.43,Z+.22],l2:[C+.15,1.23,Z+.42],q2:[C+1.16,1.46,Z+.25],m2:[C+.17,1.18,Z+.42],f:()=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,9)}]; // and buckles up
+  const CUES={climb:[[2,'thud',.3]],window:[[1.1,'thud',.35],[1.62,'settle',.4],[2.2,'settle',.5],[3.95,'whoosh',.3],[4.3,'thud',.6]],belt:[[.72,'settle',.7],[2.62,'tick',.8],[3.42,'tick',.8],[7,'tick',1]]};
   const v=new THREE.Vector3(),v2=new THREE.Vector3();let look=0,nod=0,up_=0;const park=()=>{tk.rotation.set(0,0,0);if(car)car.roll(WAY);};
   let i=-1,t=0,age=0,wait=0,skipA=false,B=0,done=null,tock=-1;
-  const LAST=SHOTS.length-1,shot=()=>SHOTS[i],cue=n=>{if(fresh)fresh();i=n;t=0;look=nod=up_=0;const k=SHOTS[n].k;if(glass)glass.visible=!k&&n!==LAST;if(SHOTS[n].n==='out')sfx('cardoor');rings.hide();quiet();for(const s of SHOTS){s.a=s.d=s.e=s.g=false;s.n_=0;}};
-  const end=()=>{i=-1;rings.hide();if(glass)glass.visible=true;setBear('seat',1,.12,1);quiet();act='';tk.position.set(C,0,Z);park();lights(0,false,false);hush(false);dark.style.opacity=0;noSkip(skip);fox.x=IN.start;fox.z=3;fox.y=0;fox.vx=fox.vz=0;fox.ry=E;const f=done;done=null;if(f)f();};
+  const LAST=SHOTS.length-1,shot=()=>SHOTS[i],cue=n=>{if(fresh)fresh();i=n;t=0;look=nod=up_=0;const k=SHOTS[n].k;if(glass)glass.visible=!k&&n!==LAST;if(SHOTS[n].n==='out')sfx('cardoor');rings.hide();quiet();for(const s of SHOTS){s.a=s.d=s.e=s.g=false;s.n_=s.c=0;}};
+  const end=()=>{i=-1;rings.hide();if(glass)glass.visible=true;setBear('seat',99,.12);quiet();act='';tk.position.set(C,0,Z);park();lights(0,false,false);hush(false);dark.style.opacity=0;noSkip(skip);fox.x=IN.start;fox.z=3;fox.y=0;fox.vx=fox.vz=0;fox.ry=E;const f=done;done=null;if(f)f();};
   const skip=()=>{if(i>=0&&age>.2&&!skipA){noSkip(skip);skipA=true;B=.3;dark.style.opacity=1;}};
   const lights=(on,turn,stop)=>{for(const m of blink)m.material.opacity=turn?.95:0;for(const m of brake)m.material.opacity=stop?.9:on*.35;for(const m of head)m.material.opacity=on*.8;beam.material.opacity=on*.34;if(car)car.lights(on>0||!!turn);};
-  // where the bear is: on the ladder on the roof, on his way down past the window, or in the seat. on: how far the belt is pulled across him
-  const ROOF=[-.75,2.45,.1],SIDE_=[-.55,1.2,-1.3],setBear=(where,k,glow_,on=0)=>{eye.material.opacity=glow_;bear.visible=true;bear.rotation.set(0,0,0);bear.scale.setScalar(1);strap.visible=clip.visible=on>0;strap.geometry.setDrawRange(0,Math.floor(strap.geometry.index.count/6*cl(on,0,1))*6);clip.position.set(...at_(cl(on,0,1)));
-    if(where==='roof'){bear.position.set(...ROOF);bear.scale.setScalar(.8);bear.rotation.y=k;}
-    else if(where==='climb'){const T=k,G=[-.35,.36,-1.45],J=[-.2,1.15,-.95],hop=(t0,d,a,b,h)=>{const u=cl((T-t0)/d,0,1),e=T-t0-d;if(T>t0-.24)bear.position.set(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u+4*h*u*(1-u),a[2]+(b[2]-a[2])*u);return T<=t0?-.18*ease((T-t0+.24)/.24):T<t0+d?.13*Math.sin(N*u):-.24*Math.exp(-e*8)*Math.cos(e*19);};bear.position.set(...(T<2.9?ROOF:G));let q=T<2.9?hop(1.5,.55,ROOF,G,.25):hop(3.95,.42,G,J,.3);
-      bear.scale.set(.8*(1-q*.5),.8*(1+q),.8*(1-q*.5));bear.rotation.y=T<1.5?0:T<2.9?.25*ease((T-1.5)/.5)+.75*ease((T-2.45)/.2):1-2.3*ease((T-3)/.22)-.3*ease((T-3.55)/.3);bear.rotation.z=T>1.5&&T<2.05?-.3*Math.sin(N*(T-1.5)/.55):0;} // off the roof, on to his feet. Looks one way, then the other, and hops for the window
-    else{const u=k<=0?0:k>=3?1:1-Math.exp(-k*3.2)*Math.cos(k*5.2);bear.position.set(.2,SEAT-.75*(1-u),.38);bear.visible=k>0;bear.rotation.z=k<3?.12*Math.exp(-k*1.6)*Math.sin(k*5):0;bear.rotation.x=on>0&&on<1?.16*Math.sin(N*on):0;}};
-  function reset(all){if(i>=0){done=null;end();}if(all)shut();quiet();setBear('seat',1,.12,1);tk.position.set(C,0,Z);park();lights(0,false,false);}
+  // where the bear is (stowaway.js): on the ladder on the roof, on his way down, at the window, or in the seat
+  const setBear=(where,k,glow_)=>{eye.material.opacity=glow_;tk.rotation.x=0;if(where==='seat')way.seat(k);else tk.rotation.x=(where==='roof'?way.roof:where==='climb'?way.down:way.window)(k)||0;};
+  function reset(all){if(i>=0){done=null;end();}if(all)shut();quiet();setBear('seat',99,.12);tk.position.set(C,0,Z);park();lights(0,false,false);}
   function play(then){done=then;age=0;skipA=false;wait=0;hush(true);dark.style.opacity=1;canSkip(skip);cue(0);drive(0);}
   function update(dt){
     if(!ready&&wait<4){wait+=dt;drive(0);return;} // stay on black until his car is here
@@ -91,8 +91,8 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
     const s=shot();if(i>0){tk.position.set(C,0,Z);park();}s.f(t);if(s.n==='out'&&t>.2&&!s.g){s.g=true;sfx('land',.6);}{const w=s.say&&s.say[s.n_|0];if(w&&t>w[0]){s.n_=(s.n_|0)+1;say(w[1],9,w[2]);}}if(s.line&&!s.a&&t>s.at){s.a=true;say(s.line,9,s.who);}
     // the only car in town, and he signals
     const n=Math.floor(t/.36),turning=i===0&&t>.8&&t<5.1;if(i===0){lights(t<5.9?1:0,turning&&n%2===0,t>2.6&&t<5.6);if(turning&&n!==tock){tock=n;sfx('tick',n%2?.25:.4);}if(t<5.75)car_(Math.max(0,1-t/STOP),1);if(!s.th&&t>STOP+.05){s.th=true;sfx('settle');}}else{lights(0,false,false);s.th=false;}
-    if(i===0)setBear('roof',0,.2);else if(s.k){setBear('roof',0,.2);bear.visible=false;}else if(s.n!=='climb'&&s.n!=='belt')setBear('roof',s.n==='say'?.5*ease((t-2.4)/.5):0,.3);
-    else if(s.n==='climb'){setBear('climb',t,.3);if(t>2.05&&!s.d){s.d=1;sfx('thud',.3);}}else{setBear('seat',(t-.6)/.5,.35,(t-2.5)/.75);if(t>.12&&!s.d){s.d=1;sfx('cardoor');}if(t>.85&&!s.e){s.e=1;sfx('settle',.7);}if(t>3.22&&!s.g){s.g=1;sfx('tick',1);}}
+    if(i===0)setBear('roof',0,.2);else if(s.k){setBear('roof',0,.2);bear.visible=false;}else if(s.n==='climb'||s.n==='window'||s.n==='belt'){setBear(s.n==='belt'?'seat':s.n,t,.3);const C_=CUES[s.n];while(C_[s.c|0]&&t>C_[s.c|0][0]){const[,w,v]=C_[s.c|0];s.c=(s.c|0)+1;sfx(w,v);}}
+    else setBear('roof',s.n==='say'?.5*ease((t-2.4)/.5):0,.3);
     if(s.k==='on'&&t>1.1&&!s.e){s.e=1;sfx('radio',.5);}
     if(t>=s.s){if(i+1<SHOTS.length){cue(i+1);update(0);}else end();}
   }

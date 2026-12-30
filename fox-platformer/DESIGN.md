@@ -32,6 +32,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `rooftop.js` | The loose sign, the two roofs, and Volt on her ledge |
 | `radio.js`, `volt.jpg`, `volt.mp3`, `volt2.mp3`, `volt3.mp3`, `volt4.mp3` | Volt's calls at the end of each chapter and her short messages in Chapters 2 to 4: words, portrait and voice |
 | `sound.js`, `fx.mp3` | Sound effects: CC0 recordings mixed into one file by `tools/build_fx.py` (sources: the npm packages `game-sound-effects` and `@fastmotion/sfx`, both CC0; the bear mumble and the tire squeal are generated). Simple coded versions play until it loads. The music is `score.js` |
+| `stowaway.js` | The burnt bear getting into the car at the start of Chapter 1: off the roof, through the window, belt on |
 | `ryker.js` | The man at the truck (`assets/ryker.glb`, bones from `tools/rig_model.py`): asleep, waking, climbing in |
 | `crowd.js` | Chapter 5's sleepwalkers (`assets/rabbit.glb`, `beagle.glb`): each kind drawn in one go, legs swung on the graphics chip. The old simple shapes in `level5.js` show if the models don't load |
 | `tools/build_walkers.py` | Makes the three sleepwalker models from one sculpted dog and two pictures |
@@ -610,3 +611,8 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 - **A hand that travels far** (Fox to his earmuff in bed) moves its target along a path and lets the arm follow. Blending the joints straight from one pose to the other swings the forearm backwards.
 - **Rifle and Roman candle**: he stands with one shoulder forward (`side_` in `squad.js`), or the front hand cannot reach.
 - **The bedroom opening** takes about 85 seconds. One thing to look at per shot, with time to look at it before the next one.
+
+**Getting in the car, and steering** (Dec 30, owner's notes):
+- **Nothing goes through a door, and nothing does itself.** The burnt bear jumps for the open window, hangs off the sill, gets stuck halfway with his legs going, and falls in. The belt locks on him twice; he stops, looks at it, tries it slowly, and clicks it. His paw is on it the whole way. Still nobody mentions him.
+- **The car answers at once.** A full lane over takes about half a second, and it straightens as soon as the thumb lets go. Speed and brakes bite sooner too. Numbers are in `step()` in `drive.js`; the lean and the nose of the car follow in `night.js`.
+- Fox at the fire escape says "Fuzz Tech must be stopped."

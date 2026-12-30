@@ -102,8 +102,8 @@ export function makeDrive(renderer,scene,K,X){
   const fill=v=>{C.nos=Math.min(1,C.nos+v);};
   function step(dt,X,Z,N_=false){let hit='';tumble(dt);{const was=C.burn;if(!N_)C.dry=false;C.burn=N_&&!C.dry&&Z<.3&&C.nos>(was?0:.1);if(was&&N_&&C.nos<=0)C.dry=true; // run it empty and it wants a fresh press
     if(C.burn){if(!was)C.ev.push('nos');C.nos=Math.max(0,C.nos-dt/2.7);if(!was)C.v=Math.max(C.v,Math.min(NOS,C.v+4));}else fill(dt*.045);C.k+=((C.burn?1:0)-C.k)*(1-Math.exp(-(C.burn?9:3.2)*dt));}const i=zone(),was=zt;zt=was+dt;
-    const top=C.burn?NOS:Z>.3?mix(CRUISE,3,cl((Z-.3)/.6)):CRUISE*(Z<-.4?1.12:1);C.v+=(top-C.v)*(1-Math.exp(-(C.burn?2.1:Z>.3?2.2:.95)*dt));
-    C.steer+=(X-C.steer)*(1-Math.exp(-9*dt));const want=C.steer*mix(.36,.27,cl((C.v-13)/12))*(C.air?.35:1);C.a+=(want-C.a)*(1-Math.exp(-(C.air?1.5:5.2)*dt)); // let go and it straightens up by itself
+    const top=C.burn?NOS:Z>.3?mix(CRUISE,3,cl((Z-.3)/.6)):CRUISE*(Z<-.4?1.16:1);C.v+=(top-C.v)*(1-Math.exp(-(C.burn?2.4:Z>.3?3.4:1.8)*dt));
+    C.steer+=(X-C.steer)*(1-Math.exp(-20*dt));const want=C.steer*mix(.44,.33,cl((C.v-13)/12))*(C.air?.35:1);C.a+=(want-C.a)*(1-Math.exp(-(C.air?2:Math.abs(want)<Math.abs(C.a)?13:10)*dt)); // it answers the thumb at once, and straightens up even quicker when he lets go
     C.s+=C.v*Math.cos(C.a)*dt;C.o+=C.v*Math.sin(C.a)*dt;C.gone+=C.v*dt;
     if(Math.abs(C.o)>EDGE-.95){const s=Math.sign(C.o);if(C.a*s>.08&&C.v>6)hit='rub';C.o=s*(EDGE-.95);if(C.a*s>0)C.a*=1-Math.min(1,dt*9);C.v-=C.v*.5*dt;}
     // the ramps, and the air after them. gr: how high the ground is under him
