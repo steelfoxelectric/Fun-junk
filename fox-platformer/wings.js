@@ -7,7 +7,6 @@ import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK} from './props.js';
 import {posters,notice,watcher,clock13} from './signs.js';
 import {room101,tea,tally,monitors,backDoor} from './orwell.js';
-import {scrawl} from './scrawl.js';
 import {makeTurret} from './turret.js';
 import {D} from './hard.js';
 // the freight elevator, and what is behind its far doors when it stops too early: the showroom
@@ -71,7 +70,6 @@ export function makeWings(o){
   const r101=room101(W,lk,-46.7,HW-.1,-1);tea(W,lk,-83.4,-HW,1);block(-84.1,-82.7,-HW,-HW+.66,2.25);
   const eye=watcher(2.9,1.63);eye.g.position.set(-46.7,2.5,-HW+.1);W.add(eye.g);lk.box(METAL,3.1,1.83,.08,0x20262e,-46.7,2.5,-HW+.05);lk.box(METAL,.5,.07,.14,0x59636f,-46.7,1.52,-HW+.07);
   const cams=monitors(W,-29.75,2.72,-HW+.86,-E+.62);backDoor(W,lk,X0+.72);
-  scrawl(P,'mom',73.05,1.7,PW-.05,N,.62,.05); // somebody on the packing line misses her
   tally(P,pk,31.2,2.75,-PW,1);{const c=clock13(.62);c.position.set(36.6,4,-PW+.17);P.add(c);pk.add(DARK,new THREE.CylinderGeometry(.67,.67,.15,36),0x2a3040,36.6,4,-PW+.08,E);}
   /* ---- lasers ---- */
   const post=(k,x,w,ys)=>{for(const s of[-1,1]){k.box(PAINT,.24,ys.at(-1)+.3,.18,0x20262e,x,(ys.at(-1)+.3)/2,s*(w-.1));for(const y of ys)k.box(METAL,.12,.12,.08,0x9aa6b2,x,y,s*(w-.22));}k.box(DARK,.9,.02,w*2-.1,0xc8921c,x,.015,0);k.box(DARK,.7,.022,w*2-.1,0x14161a,x,.016,0);};

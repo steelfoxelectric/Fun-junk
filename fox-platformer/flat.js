@@ -6,11 +6,11 @@ import {Kit,PAINT,METAL,DARK,parkedCars} from './props.js';
 import {posters,notice,bigBear,banner,clock13} from './signs.js';
 import {makeMouse} from './mouse.js';
 import {makeWagon,doorSign} from './things.js';
-import {scrawl} from './scrawl.js';
 import {makeRyker,GRIP_AT} from './ryker.js';
 import {neonEnv} from './cast.js';
 import {makeBedroom,roomMats,wallpaper,rb} from './bedroom.js';
 import {makeRykerRoom,makeBalconies} from './ryroom.js';
+import {scrawl} from './scrawl.js';
 import {makeHall,makeEscape,makeKerb,asphalt} from './hall.js';
 import {N,E,cl,ease,mix} from './nightkit.js';
 export const STREET=-12,END=44,CARP={x:48.6,z:-26},HALL={x0:1,x1:END,z0:-9.6,z1:-6.2};
@@ -54,6 +54,8 @@ export function makeFlat(renderer,scene,K,X){
   ceil(8.5,16.5,-6,0,3.2,0x241a20);wall('z',8.5,-6,0,3.2,E,rykW);wall('z',16.5,-6,0,3.2,-E,rykW);wall('x',-6,8.5,16.5,3.2,0,rykW,[[14,15,2.15]]);wall('x',0,8.5,16.5,3.2,N,rykW,[[9.6,11.6,2.4]]);frame(10.6,0,2,2.4,'x',0x5a4046);{const q=new THREE.PlaneGeometry(8,6).rotateX(-E),t=q.attributes.uv;for(let i=0;i<4;i++)t.setXY(i,(1-t.getY(i))*6/1.05+.3,t.getX(i)*8/1.7);mesh(q,roomMats(renderer,K).floor,12.5,.001,-3,g);}
   const DR={x:11,z:-3.55};solid(DR.x-1,DR.x+1,DR.z-1.05,DR.z+.55,1.1,0);const ryk=makeRykerRoom(renderer,inB,K,{DR,solid});
   g.add(posters([[7,8.52,1.75,-2.4,E,1.25]],.12));
+  // two to find, on the walls the scenes never dwell on. Up only while you are the one walking around in here (night.js)
+  const finds=[scrawl(g,'mom',13.55,1.72,-.03,N,.6,.04,{glow:.12}),scrawl(g,'ray',8.53,1.74,-4.6,E,.84,-.06,{glow:.16})];for(const q of finds)q.visible=false;g.userData.finds=finds;
   // the one the night opens on. It hangs from its top edge, so every drum shakes it
   const loud=new THREE.Group();loud.position.set(16.47,2.4,-1.75);loud.rotation.y=-E;loud.add(posters([[2,0,-.55,0,0,1.1]],.2));g.add(loud);const poster=(t,h)=>{loud.rotation.set(-.05*h*Math.abs(Math.sin(t*41)),-E,.022*h*Math.sin(t*57));};
   // the end of the wall between the two flats, for when the camera is out front and the front is off: two sheets of plaster, two studs, and whatever keeps the noise out, which it does not
@@ -65,7 +67,7 @@ export function makeFlat(renderer,scene,K,X){
   /* ---- the hallway ---- */
   const H=HALL;ceil(H.x0,H.x1,H.z0,H.z1,3,0x2a2420);wall('x',H.z0,H.x0,H.x1,3,0,halW);wall('x',H.z1,H.x0,H.x1,3,N,halW,[[14,15,2.15]]);wall('z',H.x0,H.z0,H.z1,3,E,halW);wall('z',H.x1,H.z0,H.z1,3,-E,halW,[[-8.7,-7.1,2.3]]);
   const stacks=makeHall(renderer,inC,K,{H,HIDE,SITS,solid});
-  {const L=[];[[10.7,1,0],[16.9,-1,5],[25.1,1,2],[33.2,-1,4],[42.3,1,7]].forEach(([x,s,i])=>L.push([i,x,1.75,s>0?H.z0+.03:H.z1-.03,s>0?0:N,1.2]));g.add(posters(L,.16));scrawl(g,'mom',21.55,1.5,H.z0+.03,0,.5,.05,{glow:.12});}
+  {const L=[];[[10.7,1,0],[16.9,-1,5],[25.1,1,2],[33.2,-1,4],[42.3,1,7]].forEach(([x,s,i])=>L.push([i,x,1.75,s>0?H.z0+.03:H.z1-.03,s>0?0:N,1.2]));g.add(posters(L,.16));}
   const ex=mesh(new THREE.PlaneGeometry(1.1,.36),lit(0xffffff,1.3,{map:tex(256,84,(x,w,h)=>{x.fillStyle='#06281a';x.fillRect(0,0,w,h);word(x,'FIRE ESCAPE',128,44,'900 34px sans-serif','#7dffb4',230);})}),H.x1-.04,2.65,-7.9,g);ex.rotation.y=-E;
   const bears=[];const wedge=CONE=>{const v=[0,0,0],c=[1,1,1,.9],ix=[],n=20;for(let i=0;i<=n;i++){const a=-CONE.half+2*CONE.half*i/n;v.push(Math.sin(a)*CONE.L,0,Math.cos(a)*CONE.L);c.push(1,1,1,.12);if(i<n)ix.push(0,i+1,i+2);}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(v,3));q.setAttribute('color',new THREE.Float32BufferAttribute(c,4));q.setIndex(ix);return q;};
   const cart=stacks.cart,empty=stacks.empty,blocks=[...stacks.map(b=>new THREE.Vector4(b.x0+.05,b.x1-.05,b.z0,b.z1))]; // the last one is the cart: it moves
