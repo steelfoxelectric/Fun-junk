@@ -521,7 +521,7 @@ Checkpoints are silent: the word on screen is enough (owner, Dec 26). A lock ope
 
 ## How people talk (Dec 29, owner's direction; wins over every older note about lines)
 Clever comebacks sounded fake. **What happens is the joke; nobody comments on it.** Fox is a normal guy having a very odd night, and he gets stuck on the wrong part of it. If you wouldn't say it out loud, cut it. If a scene works without a line, it gets none. The owner's own lines are the measure:
-- "Yard sale. Lady was kinda annoying, but I got a good deal." / "Ahh, that adds up. Want them back?" / "What in the world..." / "Burn, weirdo bear!" / "Uh oh." "Ryker, you back on the sauce?" "Wait a minute, it's another one of those weirdo bears." (all in the game)
+- "Yard sale. Lady was kinda annoying, but I got a good deal." / "Ahh, that adds up. Want them back?" / "What in the world..." / "Burn, weirdo bear!" / "Uh oh." "Ryker, you back on the sauce?" "Wait a minute, you got one of those weirdo bears too?" (all in the game)
 - Later, Chapter 4, after he smashes the machine and the city goes silent: "Oops. I guess that's one way to turn down the volume."
 - Later, Chapter 5, the bear drives off in his car: "Hey! Get back here!" A long pause. "He doesn't even have a license."
 - Later, Chapter 5, the neighbor wakes up: "You're back!" Then Fox tries to explain the night.
@@ -603,3 +603,10 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 
 **The lane in Chapter 1 is the back of the drive's shops** (Dec 30, `lanekit.js`): the same sixteen names hang over their back doors (`NAMES` here, `shopT` in nightkit.js: change both), with NO KNOCKING, BELL REMOVED and DELIVERIES ON TIPTOE on them, and socks dry behind SOCKS & SONS. Doors, vents, gas meters and barred windows find free wall by themselves from `taken` in alley.js: anything new hung on those two walls goes in that list. `weather()` ages every brick wall and turns blue-ish house colours into slate. Washing hides while it is over the camera.
 `haze.js` holds the soft cone of light (lamps, every sentry) and `liveWater()` (the lane, the puddle at box 2 and the yard's). Its noise comes from a small picture on purpose: working it out per dot is too heavy for a phone. The edge of the water is still the edge of the danger.
+
+## Hands, eyes and pace (Dec 30, owner's notes)
+- **Ryker's eyes** are drawn into his own lids by the shader in `ryker.js` (`EYE`, `uLid`). Never put balls or discs on his face again: they always look as if they bulge.
+- **Ryker's fists** (`CURL`, `GRIP_AT`): the model has no finger bones, so the shader rolls the fingers shut. In `flat.js` the stick decides how the fist is turned, the fist decides where the wrist goes, and the arm follows.
+- **A hand that travels far** (Fox to his earmuff in bed) moves its target along a path and lets the arm follow. Blending the joints straight from one pose to the other swings the forearm backwards.
+- **Rifle and Roman candle**: he stands with one shoulder forward (`side_` in `squad.js`), or the front hand cannot reach.
+- **The bedroom opening** takes about 85 seconds. One thing to look at per shot, with time to look at it before the next one.

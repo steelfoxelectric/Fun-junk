@@ -122,8 +122,8 @@ export function makeCandles(o){
       if(near)o.glow(near.x,1.7,near.z,26+10*Math.sin((flare+=dt)*31)*Math.sin(flare*17));
     },
     // in his hands: he swings it up as he lights it, and each ball knocks it back
-    k:0,pose(dt){const want=lit>0||hold>=0?1:0;this.k+=(want-this.k)*(1-Math.exp(-(want?14:9)*dt));const k=this.k;held.visible=k>.05&&(lit>0||hold>=0);held.position.set(.13,.84+.3*k+.03*kick,.2+.14*k-.1*kick);held.rotation.set(-.1-.55*(1-k)-.16*kick,-.05,0);const s=held.userData.string;s.visible=shots===0;return k;},
-    hands(a){const k=this.k;if(k<.03)return;held.updateMatrix();a.reach('R',tip.set(.02,-.05,.0).applyMatrix4(held.matrix),k);a.reach('L',tmp.set(-.02,hold>=0?.02:-.05,hold>=0?.62:.26).applyMatrix4(held.matrix),k);},
+    k:0,pose(dt){const want=lit>0||hold>=0?1:0;this.k+=(want-this.k)*(1-Math.exp(-(want?14:9)*dt));const k=this.k;held.visible=k>.05&&(lit>0||hold>=0);held.position.set(.09,.84+.3*k+.03*kick,.2+.08*k-.1*kick);held.rotation.set(-.1-.55*(1-k)-.16*kick,-.05,0);const s=held.userData.string;s.visible=shots===0;return k;},
+    hands(a){const k=this.k;if(k<.03)return;held.updateMatrix();a.reach('R',tip.set(.02,-.05,.0).applyMatrix4(held.matrix),k);a.reach('L',tmp.set(-.045,hold>=0?.02:-.05,hold>=0?.62:.17).applyMatrix4(held.matrix),k);},
     show(t){for(const b of bins)if(b.full){b.glow.material.opacity=.1+.04*Math.sin(t*3+b.x);b.t.position.y=.52+.02*Math.sin(t*2);}}
   };
 }

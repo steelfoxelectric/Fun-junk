@@ -777,9 +777,12 @@ function animate(dt,t){
 }
 // both hands on the rifle when he aims, slung on his back when he doesn't
 const FWD=new THREE.Vector3();
+foxRifle.scale.setScalar(.84); // full size, the stock came out behind his back
+// front shoulder forward, head still on the target: square on, his front hand cannot reach
+const side_=k=>{body.rotation.y+=(.85-body.rotation.y)*k;head.rotation.y-=.85*k;};
 function holdRifle(dt){SL.dt=dt;foxRifle.visible=hasRifle&&foxG.visible;beam.visible=dot.visible=false;if(!hasRifle)return;
-  const up=vis&&vis.hero?1:0,k=up?1:aimK;foxRifle.position.set(.02+.16*k,.78+.17*up+.2*k+recoil*.08*k,-.3+.62*k+.07*up*k-recoil*.3*k);foxRifle.rotation.set(-recoil*.38*k,0,0,'YXZ');if(!up)foxRifle.quaternion.slerp(SLINGQ,1-k);aimAtP.copy(foxRifle.position);aimAtQ.copy(foxRifle.quaternion);
-  if(aimK>.02){const k=aimK,b=MO.bend,m=(o,p,v)=>{o[p]+=(v-o[p])*k;};m(armR.rotation,'x',-1.32);m(armR.rotation,'y',0);m(armR.rotation,'z',-.12);m(b.armR.value,'x',-.35);m(armL.rotation,'x',-1.45);m(armL.rotation,'y',0);m(armL.rotation,'z',.62);m(b.armL.value,'x',-.15);m(body.rotation,'x',.05);m(body.rotation,'y',0);}
+  const up=vis&&vis.hero?1:0,k=up?1:aimK;foxRifle.position.set(.02+.1*k,.78+.17*up+.2*k+recoil*.08*k,-.3+.65*k+.07*up*k-recoil*.3*k);foxRifle.rotation.set(-recoil*.38*k,0,0,'YXZ');if(!up)foxRifle.quaternion.slerp(SLINGQ,1-k);aimAtP.copy(foxRifle.position);aimAtQ.copy(foxRifle.quaternion);
+  if(aimK>.02){const k=aimK,b=MO.bend,m=(o,p,v)=>{o[p]+=(v-o[p])*k;};m(armR.rotation,'x',-1.32);m(armR.rotation,'y',0);m(armR.rotation,'z',-.12);m(b.armR.value,'x',-.35);m(armL.rotation,'x',-1.45);m(armL.rotation,'y',0);m(armL.rotation,'z',.62);m(b.armL.value,'x',-.15);m(body.rotation,'x',.05);side_(k);}
   foxG.updateMatrixWorld();muzzle.set(0,.02,.8);foxRifle.localToWorld(muzzle);
   if(!aiming||aimK<.5)return;
   line(beam,muzzle,aimTo,lock?.034:.018);beamM_.color.setHex(lock?0xffe45e:0x35d6ff);beamM_.opacity=lock?.75:.45;dot.visible=true;dot.position.copy(aimTo);dot.material.color.setHex(lock?0xffe45e:0x9ff0ff);dot.scale.setScalar(lock?1.7:1);}
@@ -794,9 +797,9 @@ function sling(a){const k=aimK,dt=Math.min(.033,SL.dt),c=a.bones.chest;if(!c)ret
   const j=1-k;slP.y+=SL.y*j;slP.z-=Math.abs(SL.r)*.08*j;slQ.premultiply(slQ2.setFromEuler(slE.set(0,0,SL.r*j)));
   if(k>.001){const arc=Math.sin(k*Math.PI);slP.lerp(aimAtP,k);slP.x+=arc*.3;slP.y+=arc*.1;slQ.slerp(aimAtQ,k);}
   foxRifle.position.copy(slP);foxRifle.quaternion.copy(slQ);}
-function candlePose(dt){if(!CN)return;const k=CN.pose(dt),b=$('bFire');if(!(vis&&vis.hero)&&k>.03){armR.rotation.x+=(-1.3-armR.rotation.x)*k;armL.rotation.x+=(-1.35-armL.rotation.x)*k;}CN.show(clock);
+function candlePose(dt){if(!CN)return;const k=CN.pose(dt),b=$('bFire');if(k>.03)side_(k);if(!(vis&&vis.hero)&&k>.03){armR.rotation.x+=(-1.3-armR.rotation.x)*k;armL.rotation.x+=(-1.35-armL.rotation.x)*k;}CN.show(clock);
   const on=state==='play'&&(CN.n>0||CN.up)&&!aiming&&!(cine.on);b.style.display=on?'flex':'none';b.classList.toggle('lit',CN.lit);b.style.setProperty('--k',CN.lit?1-CN.shots/8:CN.hold);}
-function holdHands(a){if(CN)CN.hands(a);if(!hasRifle)return;sling(a);foxRifle.updateMatrix();if(aimK>.02){a.reach('R',gripR.set(.03,-.15,-.12).applyMatrix4(foxRifle.matrix),aimK);a.reach('L',gripL.set(-.03,-.09,.34).applyMatrix4(foxRifle.matrix),aimK);}foxRifle.updateMatrixWorld(true);}
+function holdHands(a){if(CN)CN.hands(a);if(!hasRifle)return;sling(a);foxRifle.updateMatrix();if(aimK>.02){a.reach('R',gripR.set(.03,-.15,-.12).applyMatrix4(foxRifle.matrix),aimK);a.reach('L',gripL.set(-.045,-.1,.1).applyMatrix4(foxRifle.matrix),aimK);}foxRifle.updateMatrixWorld(true);}
 /* ---------- look (visuals.js); the game still runs with simple shapes if it fails ---------- */
 let vis=null,st_=0;
 try{vis=initVisuals({crowd:room.dressCrowd,shadowM,place:OUT?'street':'inside',room:LV.FLOOR,follow:fox,look:LV.LOOK,clear:LV.CLEAR,tilt:()=>1-aimK,bend:MO.bend,motion:MO,hero:LV.HERO,onHero:a=>RU&&RU.hero&&RU.hero(a),hands:holdHands,shock,renderer,scene,camera,solids,getPower:()=>power,mats:{wallM,metal,crateM,crateTop},lights:{hemi,sun,pL1,pL2,boomL},
