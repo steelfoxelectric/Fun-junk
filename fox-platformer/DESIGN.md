@@ -688,3 +688,8 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 - The light on his face in the corridor is low on purpose: at full quality on a phone a stronger one bleaches his fur. Check it with `?q=3&hd=1`.
 - **Breaker box doors open to the right**, away from the camera that follows him in from the left, so he can be seen pulling the lever.
 - **The burnt bear misses the window the first time** (`slip` in stowaway.js): he hangs off the sill and kicks, loses it, flat on his back. Then he gets in as before.
+
+**The burnt bear: nothing goes his way** (owner's direction, Dec 30). He is the running heart of the game: you should start to like him and feel bad for him.
+- **In already:** misses the car window, gets stuck in it, the seat belt fights him. **Owner's:** when he takes the car (Chapter 5) he hits something, has to back up, and tries again.
+- **How it stays funny:** he is always trying to do something ordinary and do it properly. He never gets angry and never gives up. Something different goes wrong each time, not another fall. Short, one per chapter, usually off to one side. Nobody comments, and Fox does not notice.
+- The rest of the list is proposed, not approved. Show each one with its chapter's script.
