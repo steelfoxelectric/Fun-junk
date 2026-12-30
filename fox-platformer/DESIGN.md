@@ -678,3 +678,9 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 - **Behind the back door** is a service corridor (`serviceHall` in props.js), cold white with the power on, red emergency light with it off. Chapters 2 to 5 still have the flat green board behind their doors (`beyond` in squad.js): swap it when each one gets its pass.
 - The porch over the door steps out of the way when the camera is up in it (back to the door, the whole picture used to go white).
 - No exclamation marks or jokes in the messages: "Timber!" is now "The sign is down. Walk across it".
+
+**Volt's call and "Look up", polished** (Dec 30):
+- **The call is a scene** (`inside.js`): he comes in, the back door closes behind him (on the bear, if one is after him), and the talk is played on his face in the service corridor. A hand on the earmuff while she talks, a look back at the door for "What's with the bears?", head back for "Look up." On "Okay. In and out." he sets off; the crash stops him.
+- The lights follow the route: white if the power is on, dim red emergency light with a warm key on his face if it is off.
+- **The talk box is a strip on a phone held sideways** (every chapter), and during the tower scene it is small with no shade over the picture. The bear and the sleeper must both show above it.
+- Speech bubbles and z's from the yard are hidden once the door is nearly down; rain stops at the back wall.

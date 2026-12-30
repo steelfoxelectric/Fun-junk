@@ -55,6 +55,7 @@ import {breakerBox,Kit,METAL,DARK,serviceHall} from './props.js';
 import {makeLane} from './lane.js';
 import {makeOpening} from './opening.js';
 import {earmuffs} from './earmuffs.js';
+import {makeInside} from './inside.js';
 import {makeHands} from './hands.js';
 import {hush,lullaby,sfx,bark,spoken,mood,setMuted,isMuted,setPlaying,musicOff,setMusicOff} from './sound.js';
 const $=id=>document.getElementById(id);
@@ -165,8 +166,8 @@ const cams=[10.5,17].map(x=>{
   return g;});
 // door
 const door=new THREE.Group();scene.add(door);
-bx(.3,3.6,3,mat(0x464c58),0,1.8,0,door);bx(.34,.14,2.2,mat(0x181b22),0,2.6,0,door);
-const lockM=new THREE.MeshBasicMaterial({color:0xff2040});bx(.4,.3,.3,lockM,-.05,1.7,1.1,door);
+bx(.3,3.6,3,mat(0x464c58),0,1.8,0,door);bx(.34,.14,2.2,mat(0x181b22),0,1.32,0,door);
+const lockM=new THREE.MeshBasicMaterial({color:0xff2040});bx(.3,.3,.3,lockM,-.11,1.7,1.1,door);
 door.position.set(DOORX,0,0);
 bx(.5,.18,3.6,cyanN,19.75,3.7,0);bx(.5,3.7,.18,cyanN,19.75,1.85,-1.7);bx(.5,3.7,.18,cyanN,19.75,1.85,1.7);
 const beyond=serviceHall(4.7);beyond.position.set(19.78,0,0);scene.add(beyond);
@@ -422,7 +423,7 @@ function updObjective(){
 }
 let threw=false;
 let crossed=/[?&]yard\b/.test(location.search); // over the wall yet? Once you are, a retry starts in the yard
-function reset(died){cine.stop();HANDS.stop();
+function reset(died){cine.stop();INSIDE.stop();HANDS.stop();
   if(!crossed)died===true?laneBack():laneReset();camDrag=false;startX=fox.x=crossed?-14:CPS[cp][0];fox.y=0;fox.z=crossed?3:CPS[cp][1];fox.vx=fox.vy=fox.vz=0;fox.ry=Math.PI/2;fox.inv=0;fox.cd=0;maxHp=fox.hp=D.hp;fox.grounded=true;
   Object.assign(guard,{x:LANE.x0,z:0,h:Math.PI/2,vx:0,vz:0,wp:0,pause:.9,state:'patrol',prev:'patrol',timer:0,meter:0,downT:0,scan:0,look:null,hv:0,sp:0,koT:9,calm:0,lost:0,hug:false,doorWoke:false,thief:false});MO.reset();ROOF.reset();
   for(const n of nades){scene.remove(n.g,n.s);}nades.length=0;
@@ -436,9 +437,9 @@ function reset(died){cine.stop();HANDS.stop();
   drawHP();drawAmmo();updObjective();
 }
 // the tower scene follows Volt's words: which line starts which shot, and how long after
-const SIG=makeSignal({renderer,sfx,hush,lullaby}),CUES=(k,snd)=>{if(k==='r3')SIG.cue(0,1.4);else if(k==='r4')SIG.cue(1);else if(k==='r5')SIG.cue(2);else if(k==='r6')SIG.cue(3);else if(k==='r7')SIG.stop();else if(k==='t3'&&snd)shake=Math.max(shake,.7);};
+const SIG=makeSignal({renderer,sfx,hush,lullaby}),INSIDE=makeInside({fox,camera,parts:{head,body},MO,hall:beyond,light:boomL,step:strideRate,sfx}),CUES=(k,snd)=>{INSIDE.line(k,snd);if(k==='r3')SIG.cue(0,1.4);else if(k==='r4')SIG.cue(1);else if(k==='r5')SIG.cue(2);else if(k==='r6')SIG.cue(3);else if(k==='r7')SIG.stop();};
 function win(){
-  state='win';clearInput();winMenu(1);OPEN.quiet();SIG.prep();call([...(pathUsed==='power'?['pa','pb']:['la','lb']),'q1','q2','q3','r3','r4','r5','r6','r6b','r7','r8','r9','t1','t3'],()=>{SIG.stop();$('ov').style.display='flex';sfx('win');},CUES); // Volt calls first, then the score
+  state='win';clearInput();winMenu(1);OPEN.quiet();SIG.prep();INSIDE.start(doorOpen);call([...(pathUsed==='power'?['pa','pb']:['la','lb']),'q1','q2','q3','r3','r4','r5','r6','r6b','r7','r8','r9','t1','t3'],()=>{SIG.stop();$('ov').style.display='flex';sfx('win');},CUES); // Volt calls first, then the score
   $('ovT').textContent='Chapter 1 complete';$('ovT').style.color='';
   const stars=1+(fuseN===FUSES.length?1:0)+(fox.hp===maxHp?1:0),route=pathUsed==='power'?'power':'boom';let best=0;
   try{localStorage.setItem('foxPath',route);best=+localStorage.getItem('foxTime2_'+route)||0;if(!best||gameT<best){localStorage.setItem('foxTime2_'+route,gameT.toFixed(2));localStorage.setItem('foxBest_'+route,gameT.toFixed(2));}}catch(_){}
@@ -745,11 +746,11 @@ function animate(dt,t){
   pLed.color.setHex(power?0x30ff60:0xff2020);pBox.userData.set(power,.02);drawLane(dt>0?dt:0,t);beacon.visible=power&&state==='play'&&Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)>4.5;beacon.material.opacity=.11+.04*Math.sin(t*4);
   door.position.y=doorOpen*3.7;
   lockM.color.setHex((doorOpen>0||doorUnlocked())&&lockShown?0x30ff80:0xff2040);
-  beyond.visible=doorOpen>0;if(beyond.visible)beyond.userData.set(power);
+  beyond.visible=doorOpen>0||INSIDE.on;if(beyond.visible&&!INSIDE.on)beyond.userData.set(power);
   pick.rotation.y=t*2;pick.position.y=3.8+Math.sin(t*3)*.12;
   updAim(t);
   // fox
-  MO.hold=OPEN.on||cine.on;MO.foxPose(dt,fox,RUN);OPEN.pose(dt);
+  MO.hold=OPEN.on||cine.on||INSIDE.on;MO.foxPose(dt,fox,RUN);OPEN.pose(dt);INSIDE.pose();
   foxG.visible=fox.inv<=0||cine.on||Math.sin(t*40)>0;
   const gy=Math.max(0,floorAt(fox.x,fox.z,fox.y+.1));foxSh.position.set(fox.x,gy+.03,fox.z);foxSh.scale.setScalar(Math.max(.4,1-(fox.y-gy)*.15));
   // chase camera: everything hangs off one smoothed point, so position and aim can't fight each other
@@ -765,7 +766,7 @@ function animate(dt,t){
   camera.position.copy(cp);camera.position.x+=sn(38,0)*sh;camera.position.y+=sn(33,1)*sh;camera.position.z+=sn(35,4)*sh;
   const ah=Math.max(2-.55*(1-camArm),eye.ahead(cp.y-camAnchor.y-1.15+.65*(1-camArm),Math.hypot(cp.x-camAnchor.x,cp.z-camAnchor.z)));camLook.set(camAnchor.x+fw[0]*ah+camLead[0],camAnchor.y+1.15-.65*(1-camArm),camAnchor.z+fw[1]*ah+camLead[1]);
   camera.lookAt(camLook);if(sh>.001)camera.rotateZ(sn(27,2)*sh*.16);
-  cine.apply();const film=OPEN.film();document.body.classList.toggle('cine',state==='play'&&(film||cine.on||glance>.45));
+  cine.apply();INSIDE.film();const film=OPEN.film();document.body.classList.toggle('cine',state==='play'&&(film||cine.on||glance>.45));
   const fv=(asp<1?66:55)+kick*7;if(Math.abs(fv-camera.fov)>.02){camera.fov=fv;camera.updateProjectionMatrix();}
   for(let i=0;i<3;i++){const v=[camera.position.x,camera.position.y,camera.position.z][i];dbg.camMin[i]=Math.min(dbg.camMin[i],v);dbg.camMax[i]=Math.max(dbg.camMax[i],v);}
   // prompt + context-sensitive USE button
@@ -794,9 +795,9 @@ let fpsN=0;
 function frame(){const n=performance.now(),el=n-last;let dt=Math.min(.05,el/1000);last=n;
   if(el>0&&el<250&&!paused)fpsN+=(1000/el-fpsN)*(fpsN?.03:1);
   if(stopT>0&&!paused){stopT-=dt;dt*=.06;}else if(slowT>0&&!paused){slowT-=dt;dt*=.28;}
-  if(state==='play'&&!paused){if(OPEN.on){OPEN.update(dt);fox.anim+=strideRate(Math.hypot(fox.vx,fox.vz))*dt;updParts(dt);if(!OPEN.on)updObjective();}else if(cine.on){cine.update(dt);OPEN.idle(dt);fox.vx=fox.vz=0;guard.t+=dt;drawGuard(dt);if(!power)powerT+=dt;updParts(dt);updSay(dt);if(!cine.on){jumpBuf=0;throwReq=interactReq=false;}}else update(dt);clock+=dt;}else{updCall(Math.min(.1,el/1000));SIG.update(Math.min(.1,el/1000));}
+  if(state==='play'&&!paused){if(OPEN.on){OPEN.update(dt);fox.anim+=strideRate(Math.hypot(fox.vx,fox.vz))*dt;updParts(dt);if(!OPEN.on)updObjective();}else if(cine.on){cine.update(dt);OPEN.idle(dt);fox.vx=fox.vz=0;guard.t+=dt;drawGuard(dt);if(!power)powerT+=dt;updParts(dt);updSay(dt);if(!cine.on){jumpBuf=0;throwReq=interactReq=false;}}else update(dt);clock+=dt;}else{const d=Math.min(.1,el/1000);updCall(d);SIG.update(d);if(INSIDE.on&&!SIG.on){INSIDE.update(dt,power);doorOpen=INSIDE.door;if(doorOpen<.62)for(const q of[sayS,spZ,spEx,spQ,stars])q.visible=false;clock+=dt;}}
   const idle=paused&&$('ov').classList.contains('title');if(idle)clock+=dt;
-  animate((state==='play'&&!paused)||idle?dt:0,clock);
+  animate((state==='play'&&!paused)||idle||INSIDE.on&&!SIG.on?dt:0,clock);document.body.classList.toggle('sig',SIG.on);document.body.classList.toggle('inside',INSIDE.on);
   if(SIG.on)SIG.render();else if(vis)vis.render(dt,clock);else renderer.render(scene,camera);}
 resize();reset();
 // title card: the PLAY tap also unlocks sound on phones
@@ -804,7 +805,7 @@ paused=true;$('ov').classList.add('title');$('ovT').textContent='CYBERFOX';$('ov
 window.__foxOK=true;$('err').style.display='none';
 if(vis)setTimeout(()=>ROOF.load(renderer),400);
 renderer.setAnimationLoop(frame);
-window.__fox={HANDS,get hero(){return vis&&vis.hero},SIG,cine,OPEN,D,eye,set camYaw(v){camYaw=v},set camHold(v){camHold=v},CPS,get cp(){return cp},get glance(){return glance},win,scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
+window.__fox={HANDS,INSIDE,get hero(){return vis&&vis.hero},SIG,cine,OPEN,D,eye,set camYaw(v){camYaw=v},set camHold(v){camHold=v},CPS,get cp(){return cp},get glance(){return glance},win,scene,fox,guard,PANEL,DOORX,dbg,camera,get state(){return state},get power(){return power},get ammo(){return ammo},get doorOpen(){return doorOpen},get pathUsed(){return pathUsed},get stats(){return stats},get hasKey(){return hasKey},get opening(){return doorOpening},get toastText(){return document.getElementById('toast').textContent},get losses(){return losses},get card(){return {x:cardX,z:cardZ,v:card.visible}},get camYaw(){return camYaw},get sv(){return sv},
   nades,solids,barrels,WEST,ROOF,WET,FUSES,get crossed(){return crossed},laneBox,W2,get gateK(){return gateK},get dropped(){return dropped},get wetLive(){return wetLive},get wetT(){return wetT},get fuseN(){return fuseN},get said(){return sayLast},say,basis:camBasis,get camPitch(){return camPitch},get camArm(){return camArm},reset};
 </script>
 </body>

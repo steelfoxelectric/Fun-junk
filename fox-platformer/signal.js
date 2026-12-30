@@ -89,7 +89,7 @@ export function makeSignal({renderer,sfx,hush,lullaby}){
   function start(){on=true;ratio=renderer.getPixelRatio();if(!glow)glow=makeGlow(renderer,scene,camera);hush(true,0);}
   function stop(){shot=-1;later=0;if(!on)return;on=false;lullaby(0);hush(false);renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight,false);}
   function update(dt){if(shot<0)return;t+=dt;if(t<0)return;if(!on)start();U.uT.value+=dt;const s=SH[shot],k=ease(t/s.s),up=innerWidth<innerHeight,c=up&&s.up||s;U.uW.value=s.w+t;if(bedU)bedU.uW.value=t;
-    P.set(...c.from).lerp(V.set(...c.to),k);Q.set(...c.a).lerp(V.set(...c.b),k);camera.position.copy(P);camera.aspect=innerWidth/innerHeight;camera.fov=up?66:48;camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*(shot===0||shot===3?.04:.1),innerWidth,innerHeight);camera.updateProjectionMatrix();camera.lookAt(Q);
+    P.set(...c.from).lerp(V.set(...c.to),k);Q.set(...c.a).lerp(V.set(...c.b),k);camera.position.copy(P);camera.aspect=innerWidth/innerHeight;camera.fov=up?66:48;camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*(shot===0?.04:shot===3?(up?.04:.17):.1),innerWidth,innerHeight);camera.updateProjectionMatrix();camera.lookAt(Q);
     shell.quaternion.copy(camera.quaternion);const b=s.w+t<0?0:Math.exp(-((s.w+t)%EVERY)*3);tip.scale.setScalar(6+13*b);shell.visible=shot===0;disc.visible=shot!==2;
     for(const r of rows){const q=U.uW.value-r.at,a=q<0?0:Math.min(1,q*5)*(.85+.15*Math.sin(q*5));for(const e of r.e)e.material.opacity=a;}
     const room=scene.getObjectByName('bedroom'),R=room.userData,q=t-.9,a=q<0?0:Math.min(1,q*3);room.visible=shot===3;R.re.intensity=a*(2.6+.9*Math.sin(q*2.64));R.ring.quaternion.copy(camera.quaternion);for(const e of eyeS)e.material.opacity=a;

@@ -157,3 +157,7 @@ body:not(.cine) #sub{bottom:calc(27vh + env(safe-area-inset-bottom))} /* Fox tal
 #list footer svg{flex:none}
 /* one corner of the list is not what it was */
 #list{clip-path:polygon(-70px -70px,calc(100% - 50px) -70px,calc(100% - 50px) 0,calc(100% - 47px) 7px,calc(100% - 40px) 5px,calc(100% - 38px) 13px,calc(100% - 30px) 12px,calc(100% - 29px) 21px,calc(100% - 20px) 19px,calc(100% - 18px) 27px,calc(100% - 9px) 26px,calc(100% - 7px) 34px,100% 36px,calc(100% + 70px) 36px,calc(100% + 70px) calc(100% + 80px),-70px calc(100% + 80px))}
+/* a phone on its side: the call is a strip along the bottom, so what they are talking about can be seen */
+@media (max-height:480px){#radio{padding-bottom:calc(12px + env(safe-area-inset-bottom))}#rdB{padding:8px 10px;gap:12px;width:min(520px,72%)}#rdP{width:76px}#rdT b{font-size:13px}#rdT p{margin-top:3px;font-size:16px;min-height:42px}}
+/* during the tower scene the picture comes first: small face, short box, no shade over it */
+body.inside #radio{background:linear-gradient(#0000 55%,#04030a99)}body.sig #radio{background:none}body.sig #rdP{width:64px}body.sig #rdB{padding:8px 10px}body.sig #rdT p{min-height:44px;font-size:16px;margin-top:3px}
