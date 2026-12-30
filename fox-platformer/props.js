@@ -6,7 +6,7 @@ export const PAINT=std({metalness:.5,roughness:.3}),METAL=std({metalness:.75,rou
 export const PROPS=[PAINT,METAL,DARK,GLASS,SHIELD];
 const E=Math.PI/2,col=new THREE.Color(),v3=new THREE.Vector3(),n3=new THREE.Vector3(),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),e3=new THREE.Euler();
 // round over small angles, keep real edges sharp
-function crease(g,deg=36){g=g.index?g.toNonIndexed():g;g.computeVertexNormals();const p=g.attributes.position,n=g.attributes.normal,by=new Map(),c=Math.cos(deg*Math.PI/180),o=new Float32Array(n.array.length);
+export function crease(g,deg=36){g=g.index?g.toNonIndexed():g;g.computeVertexNormals();const p=g.attributes.position,n=g.attributes.normal,by=new Map(),c=Math.cos(deg*Math.PI/180),o=new Float32Array(n.array.length);
   const key=i=>Math.round(p.getX(i)*2e3)+','+Math.round(p.getY(i)*2e3)+','+Math.round(p.getZ(i)*2e3);
   for(let i=0;i<p.count;i++){const k=key(i),l=by.get(k);l?l.push(i):by.set(k,[i]);}
   for(const l of by.values())for(const i of l){let x=0,y=0,z=0;const a=n.getX(i),b=n.getY(i),d=n.getZ(i);for(const j of l){const u=n.getX(j),v=n.getY(j),w=n.getZ(j);if(a*u+b*v+d*w>c){x+=u;y+=v;z+=w;}}const s=1/Math.hypot(x,y,z);o[i*3]=x*s;o[i*3+1]=y*s;o[i*3+2]=z*s;}
@@ -18,11 +18,11 @@ export class Kit{constructor(){this.b=new Map();}
   build(parent){for(const[mat,k]of this.b){const g=new THREE.BufferGeometry(),j=L=>{const o=new Float32Array(L.reduce((s,a)=>s+a.length,0));let i=0;for(const a of L){o.set(a,i);i+=a.length;}return new THREE.BufferAttribute(o,3);};g.setAttribute('position',j(k.p));g.setAttribute('normal',j(k.n));g.setAttribute('color',j(k.c));const o=new THREE.Mesh(g,mat);o.userData.prop=true;parent.add(o);}return parent;}}
 const BOX=new THREE.BoxGeometry(),tube=(r,l,s=18,r2=r)=>crease(new THREE.CylinderGeometry(r2,r,l,s,1));
 // a side view pushed out sideways with soft edges; in() pulls the sides in as they rise
-function side(draw,w,bev=.05,seg=2,lean){const s=new THREE.Shape();draw(s);const g=new THREE.ExtrudeGeometry(s,{depth:w-bev*2,bevelEnabled:bev>0,bevelSize:bev,bevelOffset:-bev,bevelThickness:bev,bevelSegments:seg,curveSegments:8});g.translate(0,0,-(w-bev*2)/2);
+export function side(draw,w,bev=.05,seg=2,lean){const s=new THREE.Shape();draw(s);const g=new THREE.ExtrudeGeometry(s,{depth:w-bev*2,bevelEnabled:bev>0,bevelSize:bev,bevelOffset:-bev,bevelThickness:bev,bevelSegments:seg,curveSegments:8});g.translate(0,0,-(w-bev*2)/2);
   if(lean){const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)*lean(p.getY(i),p.getX(i)));}return crease(g);}
-const poly=L=>s=>L.forEach((a,i)=>i?a.length>2?s.quadraticCurveTo(...a):s.lineTo(...a):s.moveTo(...a));
+export const poly=L=>s=>L.forEach((a,i)=>i?a.length>2?s.quadraticCurveTo(...a):s.lineTo(...a):s.moveTo(...a));
 /* ---- wheels ---- */
-const W={tyre:null};function wheel(k,x,z,r,s,w=.24){if(!W.tyre){const pts=[[.6,-.5],[.86,-.5],[.97,-.4],[1,-.22],[1,.22],[.97,.4],[.86,.5],[.6,.5]].map(a=>new THREE.Vector2(a[0],a[1]));W.tyre=crease(new THREE.LatheGeometry(pts,22),50);W.rim=tube(.66,.1,22);W.lip=crease(new THREE.TorusGeometry(.63,.035,6,22),60);W.hub=tube(.13,.1,10);W.spoke=side(poly([[.05,-.1],[.62,-.055],[.62,.055],[.05,.1]]),.1,.02,1);}
+const W={tyre:null};export function wheel(k,x,z,r,s,w=.24){if(!W.tyre){const pts=[[.6,-.5],[.86,-.5],[.97,-.4],[1,-.22],[1,.22],[.97,.4],[.86,.5],[.6,.5]].map(a=>new THREE.Vector2(a[0],a[1]));W.tyre=crease(new THREE.LatheGeometry(pts,22),50);W.rim=tube(.66,.1,22);W.lip=crease(new THREE.TorusGeometry(.63,.035,6,22),60);W.hub=tube(.13,.1,10);W.spoke=side(poly([[.05,-.1],[.62,-.055],[.62,.055],[.05,.1]]),.1,.02,1);}
   k.add(DARK,W.tyre,0x0d0e12,x,r,z,E,0,0,r,w,r);k.add(DARK,W.rim,0x14161c,x,r,z+s*w*.18,E,0,0,r,1,r);k.add(METAL,W.lip,0xb9c2cf,x,r,z+s*w*.42,0,0,0,r,r,r);k.add(METAL,W.hub,0xd6dde6,x,r,z+s*w*.42,E,0,0,r,1,r);for(let i=0;i<5;i++)k.add(METAL,W.spoke,0x9aa5b4,x,r,z+s*w*.38,0,0,i*Math.PI*.4+.3,r,r,.6);}
 /* ---- a parked car, nose along +x ---- */
 const AX=[-1.24,1.26],WR=.35;let CAR=null;

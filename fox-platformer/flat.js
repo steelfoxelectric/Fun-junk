@@ -2,7 +2,7 @@
 // y = 0 is the top floor; the street is at y = STREET. x runs along the building, +z is the front, the fire escape is on the end wall at x = END.
 // Rooms are walls you can only see from inside, so the camera can stand outside one and still look in.
 import * as THREE from 'three';
-import {Kit,PAINT,METAL,DARK} from './props.js';
+import {Kit,PAINT,METAL,DARK,parkedCars} from './props.js';
 import {posters} from './signs.js';
 import {makeWagon,doorSign} from './things.js';
 import {makeRyker} from './ryker.js';
@@ -71,6 +71,11 @@ export function makeFlat(renderer,scene,K,X){
   const road=asphalt(renderer,K);floor(-40,130,-120,50,road,STREET,9);
   k.box(DARK,6.6,.16,46,0x3c4150,47.3,STREET-.02,-22.6);k.box(DARK,72,.16,4,0x3c4150,8,STREET-.02,2.3);solid(-60,160,-140,60,STREET+.06,STREET-9);{const w=lit(0xb8c0d0,.35,{transparent:true,opacity:.5});for(let z=-90;z<30;z+=6)mesh(new THREE.PlaneGeometry(.16,2.6).rotateX(-E),w,56,STREET+.03,z,g);}
   makeKerb(renderer,g,K,{Y:STREET,wallX:END+.05,solid,X});
+  // what you see when you look down from the balconies: a street, not just a dark floor
+  {const m=lit(0xaeb7cc,.42,{transparent:true,opacity:.62}),y_=lit(0xd8ac48,.5,{transparent:true,opacity:.7}),L=[],Q=[],put=(A,x,z,w,d)=>A.push(new THREE.PlaneGeometry(w,d).rotateX(-E).translate(x,STREET+.025,z)),one=(A,q)=>{const p=[],n=[];for(const a of A){const b=a.toNonIndexed();p.push(...b.attributes.position.array);n.push(...b.attributes.normal.array);}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(p,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));mesh(o,q,0,0,0,g);};
+    for(let x=-26;x<42;x+=5)if(x<9||x>15)put(Q,x,10.6,2.4,.16);put(L,-9,4.95,38,.12);put(L,29,4.95,26,.12);for(let i=0;i<9;i++)put(L,13,5.3+i*1.32,3.6,.62);one(L,m);one(Q,y_);
+    const low=new THREE.Group();low.position.y=STREET;g.add(low);parkedCars(low,[[4.6,6.0,0x7a2f38,1],[20.5,6.0,0x2f6a78,1]],{white:lit(0x39404e),red:lit(0x4a1016),cyan:DARK,pink:DARK});
+    k.box(METAL,.12,6,.12,0x3a4258,16.2,STREET+3,4.0);k.box(METAL,.09,.09,1.9,0x3a4258,16.2,STREET+6,4.9);k.box(DARK,.26,.12,.6,0x2a3040,16.2,STREET+5.98,5.8);pool(0xffb468,11,9,15.6,STREET+.04,6.6,g,.5);flare(0xffc080,1.6,16.2,STREET+5.8,5.8,g,.5);}
   K.block([[74,-52,16,24,20],[74,-28,16,17,20],[75,10,18,28,22],[74,35,16,20,20],[74,-78,16,30,22],[20,26,24,18,18],[48,30,22,26,20],[-8,27,26,22,18],[98,-20,20,20,26],[102,-58,20,36,26],[100,14,20,46,24],[53,-78,22,26,18],[28,-62,26,20,30],[122,-70,18,50,18],[128,-30,18,22,18],[150,-52,20,24,20],[160,-14,20,44,20]].map(a=>[...a,0,STREET]),g,{ground:STREET,bears:.5,shops:1});
   {const L=[];L.push([4,END+.05,STREET+1.9,-20.4,E,1.7],[1,END+.05,STREET+1.9,-31.5,E,1.7]);g.add(posters(L,.45));}
   // the walls you bump into

@@ -117,7 +117,7 @@ function driving(dt){const[X,Y]=wish(),C=R.C;S.inv=Math.max(0,S.inv-dt);nag-=dt;
   const h=R.step(dt,S.zz?0:X,S.zz?1:Y);if(h==='bump'&&S.inv<=0){S.hp--;S.hits++;S.inv=1.6;S.shake=.5;hop=1;sfx('crash',.8);FX.burst(R.C.x+Math.cos(R.C.h)*2,.8,R.C.z+Math.sin(R.C.h)*2,22,5,0xffd080);drawHP();if(S.hp<=0){S.lost=.001;toast('Too many knocks. Back to the last corner',2);}}else if(h==='rub'&&nag<=0){nag=.5;S.shake=Math.max(S.shake,.12);{const s=Math.sign(R.C.o)||1;FX.burst(R.C.x-Math.sin(R.C.h)*s,.4,R.C.z+Math.cos(R.C.h)*s,8,2.4,0xffb060);}hop=Math.max(hop,.4);sfx('thud',.3);}
   hop=Math.max(0,hop-dt*1.3);const inn=R.lit()&&!S.zz;S.dz=cl(S.dz+(inn?dt*3.4*D.see:-dt*.42),0,1);if(inn&&!S.was)sfx('radioOff',.7);S.was=inn;if(S.dz>=1&&!S.lost){S.lost=.001;S.naps++;toast('The hum put you to sleep',2);}
   S.far=Math.max(S.far,R.zone());S.hintT=(S.hintT||0)-dt;
-  obj('Drive to Fuzz Tech Tower',['Go around the vans','Pass them when the other side is clear','Stay out of the red signal'][R.zone()]);
+  obj('Drive to Fuzz Tech Tower',S.hintT>0?'':['Go around the vans','Pass them when the other side is clear','Stay out of the red signal'][R.zone()]);
   if(C.s>LONG)S.done=.001;motor(cl(C.v/14),1);}
 
 /* ---------- the scenes. p, l: camera and what it looks at (q, m: phone upright); a second pair in p2, l2 is where it ends up ---------- */

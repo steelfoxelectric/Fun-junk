@@ -19,9 +19,11 @@ export function makeNightKit(renderer,scene){
 
   /* ---- walls full of windows. U.uTow: where the tower's light is; the pulse runs out from it ---- */
   const U={uT:{value:0},uTow:{value:new THREE.Vector3(0,100,0)},uFog:{value:new THREE.Vector2(40,190)},uFc:{value:new THREE.Color(0x0b0d22)},uOn:{value:1},uReach:{value:1e4}}; // uReach: how far from the tower the first wave has got. Bears beyond it are still asleep, antennas down
+  // the shop names, two across and eight down. All shut; it is nine o'clock
+  const shopT=tex(1024,512,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);['WARM MILK CO.','PILLOW KING','SOCKS & SONS','THE NAP ROOM','SLOW FOOD','CLOCKS, SILENT','SOFT BREAD','NIGHTCAPS','HUSH SHOES','DREAM LAUNDRY','BIG BLANKET','DECAF ONLY','QUIET BIKES','LAMPS, DIMMED','SHEEP, COUNTED','THE LONG BATH'].forEach((n,i)=>word(x,n,(i%2)*512+256,h-((i>>1)*64+30),(i%3===1?'italic 700 42px Georgia,serif':i%3===2?'900 44px "Arial Narrow",sans-serif':'700 40px Georgia,serif'),'#fff',440));});shopT.colorSpace=THREE.NoColorSpace;U.uShop={value:shopT};
   const facade=({cell=[2.6,3.4],along=null,base=0,bears=.5,ground=0,shops=0}={})=>new THREE.ShaderMaterial({uniforms:U,
-    vertexShader:'varying vec3 vL,vN,vW;varying float vS,vH;void main(){mat4 im=instanceMatrix;vec3 sc=vec3(length(im[0].xyz),length(im[1].xyz),length(im[2].xyz));vL=position*sc;vN=normal;vH=sc.y;vS=fract(im[3].x*.37+im[3].z*.71);vec4 w=modelMatrix*im*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:`uniform float uT,uOn,uReach;uniform vec3 uTow,uFc;uniform vec2 uFog;varying vec3 vL,vN,vW;varying float vS,vH;
+    vertexShader:'varying vec3 vL,vN,vW;varying float vS,vH,vB;void main(){mat4 im=instanceMatrix;vec3 sc=vec3(length(im[0].xyz),length(im[1].xyz),length(im[2].xyz));vL=position*sc;vN=normal;vH=sc.y;vB=abs(normal.x)>.5?sc.z:sc.x;vS=fract(im[3].x*.37+im[3].z*.71);vec4 w=modelMatrix*im*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:`uniform float uT,uOn,uReach;uniform vec3 uTow,uFc;uniform vec2 uFog;uniform sampler2D uShop;varying vec3 vL,vN,vW;varying float vS,vH,vB;
       float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);} float bx(float v,float a,float k){return 1.-smoothstep(a-k,a+k,abs(v));}
       void main(){vec2 S=vec2(${cell[0].toFixed(2)},${cell[1].toFixed(2)}),p=${along?`vec2(vW.${along},vW.y-(${(base).toFixed(2)}))`:'vec2(abs(vN.x)>.5?vL.z:vL.x,vL.y)'};float sd=${along?'.37':'vS'},side=step(abs(vN.y),.5);
         vec2 q=p/S+vec2(.5,0.),id=floor(q),f=fract(q);float r=h(id+floor(sd*90.)),far=distance(cameraPosition,vW),px=fwidth(q.x);
@@ -49,10 +51,28 @@ export function makeNightKit(renderer,scene){
         float jamb=1.-bx(wi.x,hw,.01)*bx(wi.y,.86,.01);g=mix(g,wall*(.55+.9*step(0.,-wi.y-.86)),jamb);
         c=mix(c,g,win);c=mix(c,vec3(.17,.18,.22)*(.55+.45*step(.4,fract(w.y*16.))),ac);
         ${along?'':'float top=step(vH-.55,up)*side;c=mix(c,vec3(.10,.105,.15)*(.7+.5*step(.5,fract(p.x*1.6))),top);c*=1.-.4*step(vH-.95,up)*(1.-top)*side;'}
-        ${shops?`{float W=5.2,sx=p.x/W+.5,si=floor(sx),fx=(fract(sx)-.5)*W,sr=h(vec2(si,floor(sd*53.+.5))),in_=step(up,3.45)*side;vec3 tint=sr<.3?vec3(.9,.42,.14):sr<.5?vec3(.12,.5,.85):sr<.66?vec3(.75,.14,.45):vec3(.16,.2,.3);float glass=step(abs(fx),2.1)*step(.55,up)*step(up,2.55);
-          vec3 q2=vec3(.055,.06,.085)*br;float shut=step(.5,sr);vec3 dim=tint*(.10+.12*exp(-pow(fx*.8,2.))*(1.-up*.2))*(.6+.4*step(.06,abs(fract(fx/1.4)-.5)*2.-.0));vec3 slat=vec3(.10,.11,.15)*(.55+.45*smoothstep(.0,.5,fract(up*7.)));q2=mix(q2,mix(dim,slat,shut),glass);
-          float fas=step(2.72,up)*step(up,3.3)*step(abs(fx),2.35);q2=mix(q2,tint*.22+vec3(.02),fas);q2+=tint*.9*step(abs(up-2.72),.035)*step(abs(fx),2.35)*(1.-shut*.8);
-          c=mix(c,q2,in_*(1.-smoothstep(120.,160.,far)));c*=1.-.35*step(abs(up-3.5),.07)*side;}`:''}{float wv=uReach-distance(vW.xz,uTow.xz);c+=vec3(.10,.42,1.)*step(uReach,5e3)*exp(-wv*wv*(wv>0.?.05:.5))*(.14+.4*win);}c=mix(c,uFc,smoothstep(uFog.x,uFog.y,far)*.92);gl_FragColor=vec4(c,1.);}`});
+        ${shops?`vec2 gx=dFdx(p)/vec2(8.8,4.4),gy=dFdy(p)/vec2(8.8,4.4);if(p.y<3.7&&side>.5){float n_=max(1.,floor(vB/5.)),W=vB/n_,sx=p.x/W+n_*.5,si=floor(sx),fl=abs(vN.x)>.5?-sign(vN.x):sign(vN.z),fx=(fract(sx)-.5)*W*fl,sr=h(vec2(si,floor(sd*53.+.5))),s2=fract(sr*17.3),s3=fract(sr*7.9),in_=(1.-smoothstep(3.42-aa.y,3.42+aa.y,up))*side,fd=1.-smoothstep(70.,130.,far);
+          // what each shop is painted, and the light it leaves on inside
+          vec3 paint=s2<.2?vec3(.10,.028,.030):s2<.4?vec3(.020,.062,.066):s2<.6?vec3(.082,.056,.020):s2<.8?vec3(.034,.034,.082):vec3(.066,.026,.062);vec3 glow=s3<.55?vec3(.95,.52,.2):s3<.8?vec3(.3,.62,.85):vec3(.85,.3,.5);
+          float shut=step(.46,sr),ax_=abs(fx),front=bx(ax_,2.3,aa.x);vec3 q2=wall*br;
+          q2=mix(q2,paint,front);float pil=front*(1.-bx(ax_,2.08,aa.x));q2=mix(q2,paint*(1.25+.5*bx(ax_-2.19,.035,aa.x)),pil);
+          float pan=max(bx(fx+.55,1.32,aa.x),bx(fx-1.42,.3,aa.x))*bx(up-.31,.17,aa.y);q2=mix(q2,paint*.62,pan);q2+=paint*.7*(bx(fx+.55,1.36,aa.x)*bx(up-.31,.21,aa.y)-bx(fx+.55,1.32,aa.x)*bx(up-.31,.17,aa.y))*fd;
+          // through the glass: shelves of things, a counter, one lamp left on
+          vec2 ip=vec2(fx-pv.x*.75*fl,up-pv.y*.75);float gw=bx(fx+.55,1.4,aa.x)*bx(up-1.52,.9,aa.y),gd=bx(fx-1.42,.33,aa.x)*bx(up-1.5,.86,aa.y);
+          float lampx=(s2-.5)*1.6-.5,lg=exp(-dot(ip-vec2(lampx,2.05),ip-vec2(lampx,2.05))*1.1);vec3 room=glow*(.035+.30*lg)+vec3(.006,.009,.02);
+          float ys=ip.y/.52,yi=floor(ys),yf=fract(ys),xi=floor(ip.x/.17),it=h(vec2(xi+si*13.,yi+floor(sr*50.)));float item=step(yf,.18+.6*it)*step(.1,yf)*step(.16,it)*step(abs(fract(ip.x/.17)-.5),.42)*step(.6,ip.y)*step(ip.y,2.1);
+          room=mix(room,mix(glow,vec3(.5,.5,.6),it)*(.03+.22*lg*fract(it*9.)),item*fd);room=mix(room,vec3(.012,.012,.018),step(yf,.09)*step(.6,ip.y)*step(ip.y,2.2)*fd);room+=glow*1.6*smoothstep(.11,.05,length((ip-vec2(lampx,2.12))*vec2(.7,1.)));
+          room+=vec3(.10,.11,.22)*(pow(1.-clamp(dot(V,n),0.,1.),3.)*.8+.12*smoothstep(.1,.0,abs(fract((fx+up*.6)*.35+sr)-.5)-.07));
+          q2=mix(q2,room,gw);q2=mix(q2,room*.75+paint*.15,gd);float mul=(bx(abs(fx+.55)-.47,.022,aa.x)+bx(up-2.12,.02,aa.y))*gw;q2=mix(q2,paint*1.5+.012,min(1.,mul));
+          float fr2=bx(fx+.55,1.47,aa.x)*bx(up-1.52,.97,aa.y)-gw,df=bx(fx-1.42,.43,aa.x)*bx(up-1.22,1.2,aa.y)*(1.-gd);q2=mix(q2,paint*1.7+.014,fr2);q2=mix(q2,mix(q2,paint*1.35,.7),df);q2+=vec3(.35,.27,.13)*smoothstep(.035+aa.x,.015,length(vec2(fx-1.08,up-1.12)))*fd;
+          q2+=vec3(.55,.5,.42)*bx(fx-1.42,.13,aa.x)*bx(up-1.72,.07,aa.y)*(1.-shut); // the card in the door: shut
+          // the ones that pulled the shutter down
+          float sl=fract(up/.115),sh_=bx(fx,2.02,aa.x)*step(up,2.56);vec3 st=vec3(.085,.092,.125)*mix(.8,.5+.6*smoothstep(0.,.35,sl)*smoothstep(1.,.75,sl),fd)*(.75+.35*h(vec2(floor(fx*1.4),si)))*(.65+.35*smoothstep(0.,.8,up));
+          st=mix(st,vec3(.03,.032,.045),bx(up-.06,.06,aa.y));st=mix(st,paint*1.3+.02,step(2.38,up));float tag=smoothstep(.09,.05,abs(up-1.15-.33*sin(fx*3.1+sr*40.)*cos(fx*1.3)))*step(ax_,1.35)*step(.8,s3);st=mix(st,glow*.22,tag*.8);q2=mix(q2,st,sh_*shut);
+          // the name over the door
+          vec2 tu=vec2(clamp((fx+2.2)/4.4,0.,1.),clamp((up-2.72)/.55,0.,1.));float ti=floor(fract(sr*31.7)*16.);vec2 uv_=(vec2(mod(ti,2.),floor(ti/2.))+tu*.98+.01)/vec2(2.,8.);float nm=textureGrad(uShop,uv_,gx,gy).r;
+          float fas=bx(fx,2.36,aa.x)*bx(up-2.995,.32,aa.y);q2=mix(q2,paint*.8+.006,fas);q2+=mix(vec3(.62,.5,.3),glow,.4)*nm*fas*(.42+.5*(1.-shut));q2=mix(q2,paint*2.1+.02,bx(fx,2.42,aa.x)*bx(up-3.36,.055,aa.y));q2*=1.-.55*front*bx(up-2.62,.06,aa.y+.04);
+          q2+=glow*.05*(1.-shut)*front*smoothstep(3.,0.,up);c=mix(c,q2,in_*(1.-smoothstep(120.,170.,far)));c*=1.-.35*step(abs(up-3.55),.07)*side;}`:''}{float wv=uReach-distance(vW.xz,uTow.xz);c+=vec3(.10,.42,1.)*step(uReach,5e3)*exp(-wv*wv*(wv>0.?.05:.5))*(.14+.4*win);}c=mix(c,uFc,smoothstep(uFog.x,uFog.y,far)*.92);gl_FragColor=vec4(c,1.);}`});
   // boxes: [x, z, w, h, d, turn, foot]
   const block=(L,p,o)=>{const m=new THREE.Matrix4(),r=new THREE.Matrix4(),i=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),facade(o),L.length);L.forEach(([x,z,w,h,d,a=0,y=0],k)=>i.setMatrixAt(k,r.makeRotationY(a).scale(new THREE.Vector3(w,h,d)).setPosition(x,y,z)));i.frustumCulled=false;p.add(i);return i;};
   // flat pieces of one wall seen from outside only. L: [along, y, w, h]; ry: which way it faces
