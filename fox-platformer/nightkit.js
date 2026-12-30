@@ -98,7 +98,7 @@ export function makeNightKit(renderer,scene){
   const sitter=async(p,x,y,z,ry,k=.42,over=false)=>{const f=await loadModel('guard'),o=clone(f.scene),b={},at={},g=new THREE.Group();o.traverse(q=>{if(q.isMesh){q.material=q.material.clone();q.material.vertexColors=false;q.material.envMap=neonEnv(renderer);q.frustumCulled=false;dress(q.material,{value:.3});q.material.envMapIntensity=.55;}});o.updateMatrixWorld(true);o.traverse(q=>{if(q.isBone){b[q.name]=q;at[q.name]=q.getWorldPosition(new THREE.Vector3());}});
     for(const s of['L','R']){const d=at['fore'+s].clone().sub(at['arm'+s]);b['arm'+s].quaternion.setFromAxisAngle(new THREE.Vector3(0,0,1),(-E-Math.atan2(d.y,d.x))*.8);b['leg'+s].rotation.set(-1.42,0,s==='L'?.2:-.2);b['shin'+s].rotation.x=.1;}
     o.position.y=-at.hips.y+.27;g.add(o);g.scale.setScalar(k);g.position.set(x,y,z);g.rotation.y=ry;p.add(g);
-    const eyes=[-1,1].map(s=>{const e=flare(0xff2a18,.24,s*.165,.27,.5,b.head,0);return e;});
+    const eyes=[-1,1].map(s=>{const e=flare(0xff2a18,.24,s*.21,.32,.36,b.head,0);return e;});
     // the antenna in its cap: up when it is on the air
     const mast=new THREE.Group(),out=.72;mast.position.set(-.3,.62,-.02);mast.rotation.z=.2;b.head.add(mast);const rod=std(0xaab2c0,{metalness:.7,roughness:.35});for(const[r,a,c]of[[.022,0,.4],[.014,.4,1]])mesh(new THREE.CylinderGeometry(r,r,(c-a)*out,8),rod,0,(a+c)/2*out,0,mast);const tip=new THREE.Group();tip.position.y=out;mast.add(tip);mesh(SPH,lit(0xff3a28,2.2),0,0,0,tip).scale.setScalar(.045);
     const red=waves(tip,0,0,0,{size:5,over}),blue=waves(tip,0,0,0,{c:0x4fb4ff,size:5,into:true,every:1.3,op:1});
