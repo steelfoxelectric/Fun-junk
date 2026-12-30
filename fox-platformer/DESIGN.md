@@ -628,3 +628,4 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 - One accent: a short ember line under the main button, or the chapter's name in ember. Never two buttons that do the same thing.
 - Pause and score use the same plain words. The frame rate on the pause screen only shows with `?fps` in the address.
 - Lettering: Inter Display (`assets/menu-*.woff2`, a small subset; license in `vendor/LICENSE-inter.txt`). A new character in a menu that is not in the subset falls back to the phone's own font.
+- **From Ryker's room to Fox's kitchen is one move with no black (Dec 30).** The wall is open between the counter and the cupboards for that shot only; we back out through it with Ryker still playing on the other side, then the tiles come in over the opening (`gap()` in `flat.js`, `thru` in `night.js`). Ryker stays in sight until the tiles cover him, so nobody can wonder whose drums they are.

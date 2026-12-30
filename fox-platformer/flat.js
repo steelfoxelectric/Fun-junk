@@ -28,7 +28,7 @@ export function makeFlat(renderer,scene,K,X){
   const wood=std(0xffffff,{map:grain('#6b4a36'),roughness:.42,envMap:neonEnv(renderer),envMapIntensity:.35}),foxW=wallpaper(K),rykW=wallpaper(K,['#6a302e','#763834','#612a2a','232,184,140','226,166,122','214,150,110']),halW=wallpaper(K,['#6a583c','#746145','#5e4d34','240,214,150','236,206,140','222,190,126']);
   const frame=(x,z,w,h,axis,c=0x2c2230)=>{const A=axis==='x';for(const s of[-1,1])k.box(WOOD,A?.12:.3,h,A?.3:.12,c,x+(A?s*(w/2+.06):0),h/2,z+(A?0:s*(w/2+.06)));k.box(WOOD,A?w+.24:.3,.12,A?.3:w+.24,c,x,h+.06,z);};
   /* ---- Fox's flat: x 0 to 8, z -6 to 0 ---- */
-  {const q=new THREE.PlaneGeometry(8,6).rotateX(-E),t=q.attributes.uv;for(let i=0;i<4;i++)t.setXY(i,(1-t.getY(i))*6/1.05,t.getX(i)*8/1.7);mesh(q,roomMats(renderer,K).floor,4,0,-3,g);}ceil(0,8,-6,0,3.2,0x1c2233);wall('z',0,-6,0,3.2,E,foxW);wall('z',8,-6,0,3.2,-E,foxW);wall('x',-6,0,8,3.2,0,foxW);wall('x',0,0,8,3.2,N,foxW,[[3,5,2.4]]);frame(4,0,2,2.4,'x',0x4a3c50);
+  {const q=new THREE.PlaneGeometry(8,6).rotateX(-E),t=q.attributes.uv;for(let i=0;i<4;i++)t.setXY(i,(1-t.getY(i))*6/1.05,t.getX(i)*8/1.7);mesh(q,roomMats(renderer,K).floor,4,0,-3,g);}ceil(0,8,-6,0,3.2,0x1c2233);wall('z',0,-6,0,3.2,E,foxW);wall('z',8,-6,0,3.2,-E,foxW,[[-2.9,-.3,1.74]]);wall('x',-6,0,8,3.2,0,foxW);wall('x',0,0,8,3.2,N,foxW,[[3,5,2.4]]);frame(4,0,2,2.4,'x',0x4a3c50);
   const inA=new THREE.Group(),inB=new THREE.Group(),inC=new THREE.Group(),inD=new THREE.Group();g.add(inA,inB,inC,inD);const room=makeBedroom(renderer,inA,K,{BED,FIRE,STAND,solid});
   // boxes he never unpacked
   {const t=tex(512,384,(x,w,h)=>{x.fillStyle='#a57f50';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=6){x.fillStyle=`rgba(${i%12?'60,36,14':'255,226,170'},.07)`;x.fillRect(i,0,3,h);}for(let i=0;i<500;i++){x.fillStyle=`rgba(${rnd()<.6?'70,42,18':'240,210,160'},${rnd()*.12})`;x.fillRect(rnd()*w,rnd()*h,4+rnd()*26,1+rnd()*2);}
@@ -51,6 +51,10 @@ export function makeFlat(renderer,scene,K,X){
   g.add(posters([[7,8.52,1.75,-2.4,E,1.25]],.12));
   // the one the night opens on. It hangs from its top edge, so every drum shakes it
   const loud=new THREE.Group();loud.position.set(16.47,2.4,-1.75);loud.rotation.y=-E;loud.add(posters([[2,0,-.55,0,0,1.1]],.2));g.add(loud);const poster=(t,h)=>{loud.rotation.set(-.05*h*Math.abs(Math.sin(t*41)),-E,.022*h*Math.sin(t*57));};
+  // the opening shot backs out of Ryker's room and into Fox's kitchen. There is no cut and no black: the wall is open between the counter and the cupboards, and the tiles come in over it once we are through. w: 0 open, 1 a wall again
+  const cutG=new THREE.Group(),tl=room.tiles,ghost=mesh(tl.geometry,tl.material.clone(),tl.position.x,tl.position.y,tl.position.z,cutG);ghost.rotation.copy(tl.rotation);ghost.material.transparent=true;ghost.material.depthWrite=false;g.add(cutG);
+  {const pl=std(0x6d6674,{roughness:.95}),wd=std(0x7a5a40,{roughness:.9}),b=(m,h,d,y,z,x=8.25,w=.48)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,cutG);b(wd,.09,2.76,.9,-1.6);b(wd,.09,2.76,1.795,-1.6);for(const z of[-2.96,-.24])b(wd,.98,.09,1.35,z);for(const x of[8.03,8.47]){b(pl,.05,2.86,.925,-1.6,x,.05);b(pl,.05,2.86,1.77,-1.6,x,.05);for(const z of[-2.925,-.275])b(pl,.9,.05,1.35,z,x,.05);}}
+  const gap=w=>{cutG.visible=w<1;tl.visible=w>=1;ghost.material.opacity=w;};gap(1);
   /* ---- the hallway ---- */
   const H=HALL;ceil(H.x0,H.x1,H.z0,H.z1,3,0x2a2420);wall('x',H.z0,H.x0,H.x1,3,0,halW);wall('x',H.z1,H.x0,H.x1,3,N,halW,[[14,15,2.15]]);wall('z',H.x0,H.z0,H.z1,3,E,halW);wall('z',H.x1,H.z0,H.z1,3,-E,halW,[[-8.7,-7.1,2.3]]);
   makeHall(renderer,inC,K,{H,HIDE,SITS,solid});
@@ -137,4 +141,4 @@ export function makeFlat(renderer,scene,K,X){
     if(inA.visible)room.update(t,lit_);
     const p=K.pulse(t,300);tower.userData.tip.scale.setScalar(7+15*p);tower.userData.air.set(t,this.air??1);
     for(const b of bears){const a=turn(t+b.o)*1.3*(b.z<-8?1:-1);b.yaw=b.ry+a;b.c.rotation.y=b.yaw;if(b.s){b.s.look(a*.92,.06);b.s.eyes(.75+.25*Math.sin(t*3));b.s.send(t+b.o,.55,.42);}}if(bears.own){bears.own.look(.5*Math.sin(t*.4));bears.own.eyes(.4);bears.own.send(t,.4,.4);}ryb.eyes(this.air===0?0:.3+.6*p);}
-  return{g,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,knock:room.knock,crash:ryk.crash,drummer,poster,blanket:g.getObjectByName('blanket')};}
+  return{g,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,gap,knock:room.knock,crash:ryk.crash,drummer,poster,blanket:g.getObjectByName('blanket')};}

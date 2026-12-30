@@ -151,7 +151,8 @@ const beatAt=t=>{const h=drumHit();if(h>=0)return h;const q=(t/.448)%1;return Ma
 const wind_=t=>{tired=cl((t-3.5)/6)**1.25;drumK=t<9.8?1-.5*tired:0;}; // the drummer next door runs down
 // the scene before anybody is awake: Fox under his pillow, the bear just a toy
 let reach=1e4,air=1;const quiet_=t=>{air=0;lie(0,0,beatAt(t));clockG.position.y=.87+.012*beatAt(t);F.gift.look(0,.1);F.gift.eyes(0);F.gift.mast(0);F.gift.droop(0);F.spread(0);on_=0;};
-const BX=STAND.x+.02,BZ=STAND.z;let tired=0,drumK=0,room_=null; // room_: true while we are in there with him, so the wall is not in the way
+const BX=STAND.x+.02,BZ=STAND.z;let tired=0,drumK=0,room_=null,thru=null; // thru: backing out through the wall. [how much of the kitchen's own light is on, how far his room has gone over to its usual light]
+// // room_: true while we are in there with him, so the wall is not in the way
 // over his shoulder and into the fire. He does it twice tonight, the same way both times
 // how each one ends up sitting in the fire: the close-up after the throw starts from exactly this
 const SAT=.5; // the burnt one, sat in the same place
@@ -185,14 +186,13 @@ function pickUp(t,dt,g,A,from,fx,fz,ry){ty=ry;const c=ease((t-.05)/.38),u=ease((
     after(){const w=.15+.1*(1-c),X=w*Math.cos(ry),Z=-w*Math.sin(ry);reachTo('R',[x+X,y,z+Z],c);reachTo('L',[x-X,y,z-Z],c);}});
   if(t>.42){hold(-1,g);thrown.position.set(x,y,z);thrown.rotation.set(0,from+d*u,.22*sw);}return u;}
 // a camera that never stops: [when, where (x, y, z), looking at (x, y, z)], eased through every point
-const PULL=[[0,14.9,1.86,-1.75,16.5,1.86,-1.75],[2.7,14.6,1.85,-1.75,16.5,1.84,-1.8],[4.7,12.7,1.72,-1.7,14.6,1.4,-3],[6.3,11.45,1.56,-1.95,11.2,1.02,-4.1],[9.9,10.75,1.5,-2.0,10.95,1.0,-4.2],[11.4,9.1,1.58,-1.72,10.9,1.12,-3.7],[12.3,6.95,1.6,-1.75,8.1,1.54,-1.75],[13.3,5.7,1.61,-2.05,7.85,1.5,-1.78],[16.4,4.75,1.62,-2.5,7.8,1.5,-1.8]];
+const PULL=[[0,14.9,1.86,-1.75,16.5,1.86,-1.75],[2.7,14.6,1.85,-1.75,16.5,1.84,-1.8],[4.7,12.7,1.72,-1.7,14.6,1.4,-3],[6.3,11.45,1.56,-1.95,11.2,1.02,-4.1],[9.9,10.75,1.5,-2.0,10.95,1.0,-4.2],[11.4,9.1,1.56,-1.72,10.9,1.12,-3.7],[12.8,7.4,1.5,-1.5,10.6,1.2,-3.25],[14.4,6.25,1.47,-1.3,9.3,1.32,-2.6],[15.7,5.5,1.54,-1.6,7.85,1.45,-1.95],[18,4.75,1.62,-2.5,7.8,1.5,-1.8]];
 const GL=[0,0,0,0,0,0],glide=(K,t)=>{let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1],d=b[0]-a[0],u=cl((t-a[0])/d),z=K[i-1]||a,y=K[i+2]||b,u2=u*u,u3=u2*u;for(let n=1;n<7;n++){const m0=i?(b[n]-z[n])/(b[0]-z[0])*d:0,m1=K[i+2]?(y[n]-a[n])/(y[0]-a[0])*d:0;GL[n-1]=(2*u3-3*u2+1)*a[n]+(u3-2*u2+u)*m0+(3*u2-2*u3)*b[n]+(u3-u2)*m1;}return GL;};
 const OPEN=[
   // One unbroken move, straight back: the poster telling everybody to be quiet, Ryker not being quiet, through the wall, and Fox's kitchen jumping to the same beat.
   // We have to see who is making the noise before we ever see the tower, or the tower seems to be playing it
-  {s:16.4,path:PULL,f(t){const X=glide(PULL,t)[0],in_=X>7.95;drumK=in_?.95:1;room_=in_||null;tired=reach=0;quiet_(t);const p=drumPos(),h=beatAt(t);F.drummer(true,p<0?t/.115:p);F.poster(t,h);
-    if(t>4)$('dark').style.opacity=Math.min(cl((8.62-X)/.14),cl((X-7.3)/.14));
-    if(!in_&&X<7.3&&h>.7&&t-this.d>.3){this.d=t;for(let i=0;i<4;i++)FX.burst(7.45,2.7,-2.7+Math.random()*2.3,2,.35,0x8088a8);sfx('rattle',.25);}},do(){this.d=-1;F.crash(0);}},
+  {s:18,path:PULL,f(t){const X=glide(PULL,t)[0],w=ease((t-14)/1.5),in_=w<.5;F.gap(w);thru=[cl((8.3-X)/1.6),ease((t-15.5)/1.3)];drumK=in_?.95:1;room_=in_||null;tired=reach=0;quiet_(t);const p=drumPos(),h=beatAt(t);F.drummer(true,p<0?t/.115:p);F.poster(t,h);
+     if(!in_&&h>.7&&t-this.d>.3){this.d=t;for(let i=0;i<4;i++)FX.burst(7.45,2.7,-2.7+Math.random()*2.3,2,.35,0x8088a8);sfx('rattle',.25);}},do(){this.d=-1;F.crash(0);}},
   {s:5,p:[2.5,2.05,-3.05],l:[.95,.82,-4.75],q:[2.3,2.7,-2.6],m:[.95,.8,-4.75],p2:[2.3,1.95,-3.2],l2:[.9,.84,-4.75],q2:[2.15,2.55,-2.75],m2:[.9,.82,-4.75],f(t){drumK=.9;lie(0,Math.sin(t*2.2)*.12,beatAt(t));},say:[[1.6,'FOX','Every night, Ryker.']]},
   // the gift by the bed. A toy, that is all, and not for long: nothing about it moves
   {s:3.6,p:[2.0,1.36,BZ+1.25],l:[BX+.05,1.16,BZ],q:[1.85,1.4,BZ+1.45],m:[BX+.05,1.12,BZ],f(t){drumK=.9;quiet_(t);}},
@@ -268,10 +268,10 @@ const LEAVE=[
       for(const[n,T,v]of[['a',.67,.15],['b',1.37,.35],['c',2.2,.45]])if(t>T&&!this[n]){this[n]=1;sfx('thud',v);}if(t>.3)motor(cl(.12+d*.3),1);},do(){this.a=this.b=this.c=0;}}];
 const HP=new THREE.Vector3();
 function play(list,then){$('bNos').style.display='none';loose();cut={list,i:-1,t:0,age:0,then,out:0,said:0};S.mode='cut';$('bUse').style.display='none';$('ammo').textContent='';document.body.classList.add('cine');canSkip(skip);shy=null;S.dz=0;burnt.visible=false;if(list===OPEN)char(0);if(list===OPEN||list===OUT){hush(true,list===OPEN?0:.5);}mood(true,0);next();clear();}
-function next(){room_=null;F.drummer(false);M.reset();rings.hide();lift(0);cut.i++;cut.t=0;cut.said=0;const s=cut.list[cut.i];if(!s.keep)quiet();if(s.do)s.do();}
+function next(){room_=thru=null;F.gap(1);F.drummer(false);M.reset();rings.hide();lift(0);cut.i++;cut.t=0;cut.said=0;const s=cut.list[cut.i];if(!s.keep)quiet();if(s.do)s.do();}
 // afterwards his bear is gone from the amp and the cymbal stays where it fell
 function rykerDone(done){const g=F.ryb.g;if(!F.ryb.send)return;if(ryAt)shakeR(0,0);F.crash(done?1:0);ry_=done?0:1;if(g.parent!==F.g)F.g.attach(g);g.position.set(13.5,.96,-5.5);g.rotation.set(0,-.5,0);g.scale.setScalar(.36);F.ryb.droop(.2);g.children.length&&(g.visible=!done);}
-function over(){loose();rings.hide();lift(0);const cut_=cut.list,f=cut.then;cut=null;on_=redOn=flash=lids=0;drumK=0;if(cut_===RYKER)rykerDone(true);quiet();noSkip(skip);hush(false);document.body.classList.remove('cine');foxG.visible=true;burnt.visible=false;F.car.position.z=CARP.z;F.paw.visible=false;F.spread(1);thrown.visible=false;fox.arm=0;talk=0;$('dark').style.opacity=0;f();}
+function over(){loose();thru=null;F.gap(1);rings.hide();lift(0);const cut_=cut.list,f=cut.then;cut=null;on_=redOn=flash=lids=0;drumK=0;if(cut_===RYKER)rykerDone(true);quiet();noSkip(skip);hush(false);document.body.classList.remove('cine');foxG.visible=true;burnt.visible=false;F.car.position.z=CARP.z;F.paw.visible=false;F.spread(1);thrown.visible=false;fox.arm=0;talk=0;$('dark').style.opacity=0;f();}
 const skip=()=>{if(cut&&cut.age>.2&&!cut.out&&!S.paused){noSkip(skip);cut.out=.3;$('dark').style.opacity=1;}};
 let loaded=false,wait=0;ready.then(()=>{loaded=true;});
 function runCut(dt){const c=cut;if(!loaded&&wait<8){wait+=dt;$('dark').style.opacity=1;return;}c.age+=dt;c.t+=dt;if(c.out){if((c.out-=dt)<=0)over();return;}const s=c.list[c.i];const last=c.i===c.list.length-1&&(c.list===LEAVE||c.list===OUT);$('dark').style.opacity=c.i===0&&c.list===OPEN?1-ease(c.t/1.1):last?ease((c.t-s.s+.5)/.45):0;s.f(c.t,dt);const w=s.say&&s.say[c.said];if(w&&c.t>w[0]){c.said++;say(w[1],w[2]);talk=.5+w[2].length*.055;c.read=talk+1.1;}if(c.read>0&&(c.read-=dt)<=0)quiet();talk=Math.max(0,talk-dt);if(c.t>=s.s){if(c.i+1<c.list.length){next();runCut(1/120);}else over();}}
@@ -327,13 +327,15 @@ function draw(dt){K.U.uT.value=clock;smoke.update(dt);M.hold=!!cut;if(hero&&hero
     foxG.visible=true;rest();for(const s of['L','R']){parts['leg'+s].rotation.x=-1.45;M.bend['leg'+s].value.x=1.2;parts['arm'+s].rotation.x=-1.05-C.steer*(s==='L'?.2:-.2);}if(hero)hero.update();V.set(-.02,.16,-.36).applyQuaternion(ride.quaternion);foxG.position.copy(ride.position).add(V);foxG.quaternion.copy(ride.quaternion).multiply(BQ.setFromEuler(BE.set(0,E,0)));foxG.scale.setScalar(.84);shade.visible=false;
     hemi.intensity=1.2;moon.intensity=.9;const l=R.spot(C.s+3,-C.o*.3);lamp(near,l[0],5,l[1],0xffc080,15);warm.intensity=0;lamp(redL,C.x-Math.cos(C.h)*1.6,3.6,C.z-Math.sin(C.h)*1.6,0xff5030,1.6);}
   if(S.on==='flat')foxG.scale.setScalar(1);
+  near.distance=11;if(thru){const[a,b]=thru;if(b>0)lamp(near,2.9,2.6,-2.6,0xffc890,8*b);else{lamp(near,12.3+a,2.35,-2.2,0xffbe88,15+7*a);near.distance=11-5.2*a;}/* or it shines through the wall onto the stove */lamp(warm,4.6,2.45,-1.7,0xffc890,7*a*(1-b));}
   if(S.fade>0&&!cut){S.fade-=dt*2;if(!S.fall&&!S.lost&&!S.done)$('dark').style.opacity=cl(S.fade);}
   film(dt);F.front(!(S.on==='flat'&&(cut||fox.z<-.1)&&camera.position.z>0&&lk.z<-.05&&lk.x<END-.5&&lk.y>-1));
   if(S.on==='flat'){const x=cut?lk.x:fox.x,z=cut?lk.z:fox.z,y=cut?lk.y:fox.y;
     if(x>END-.4)FX.light(x+7,Math.max(y,STREET)+8,z+5,x-.5,Math.max(y-1,STREET),z,0xb8c4ff,58,.62,!!cut);
     else if(z<-6.1)FX.light(x-1.6,2.93,-7.9,x+.9,0,-7.9,0xffd0a0,6,1.12,!!cut);
     else if(z>.1)FX.light(x-3.5,7,5.5,x,0,.4,0x9fb8ff,20,.6,!!cut);
-    else if(x>8.2)FX.light(12.2,4.6,3.6,11.6,.3,-3.4,0xa8b8ff,95,.62,!!cut);
+    else if(thru&&thru[1]>0)FX.light(4.9,4.4,3.4,2.9,.3,-3.7,0x9fb8ff,34*thru[1],.62,!!cut);
+    else if(thru||x>8.2)FX.light(12.2,4.6,3.6,11.6,.3,-3.4,0xa8b8ff,95,.62,!!cut);
     else FX.light(4.9,4.4,3.4,2.9,.3,-3.7,0x9fb8ff,cut?34:46,.62,!!cut);
     FX.embers(dt,FIRE.x,.35,-5.5,x<8.3?1:0);}
   else FX.key.intensity=0;
