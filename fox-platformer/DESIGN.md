@@ -607,7 +607,7 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 - It sets off barrels. Number One does not burn.
 - Each ball is a real burning ball: white-hot middle, ragged orange edge, a tail, sparks that hang and drop.
 - Sound: a hollow phhoomph out of the tube, hiss, crackle. No whistle.
-- Lines to record with the rest: bears, "Excuse me." and "That is warm." Volt, "There's a confiscation area on your left. Something in there may help."
+- Lines to record with the rest: Fox, one long groan into a pillow, no words (opening, the first shot of him in bed; it replaced "Every night, Ryker.", which explained the scene). His first words in the game are "He stopped…". bears, "Excuse me." and "That is warm." Volt, "There's a confiscation area on your left. Something in there may help."
 
 **The burnt bear is the same bear** (Dec 29, owner): the one that goes in the fire and the one that climbs out are one model, `guard`, sat the same way. `scorch()` in cast.js burns it. The separate burnt sculpt (assets/burnt.glb) is no longer used; do not bring back a second model.
 

@@ -9,7 +9,7 @@
 <title>CYBERFOX: Neon Alley</title>
 <link rel="preload" as="image" href="title.jpg" media="(max-aspect-ratio:1/1)"><link rel="preload" as="image" href="title-wide.jpg" media="(min-aspect-ratio:1/1)">
 <script>try{if(sessionStorage.foxGo){sessionStorage.removeItem("foxGo");document.documentElement.classList.add("go");}
-/* somebody who has never played starts with Quiet Night. Anybody with any progress, or a link with options in it, stays here */
+/* somebody who has never played starts with Quiet Night. Anybody with any progress gets it on the Play button (titleMenu in menu.js), and a link with options in it stays here */
 else if(!location.search&&!localStorage.foxNight&&!Object.keys(localStorage).some(function(k){return/^fox(Best|Time|Tips)/.test(k)}))location.replace("./night.html");}catch(e){}</script>
 <link rel="stylesheet" href="./style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
