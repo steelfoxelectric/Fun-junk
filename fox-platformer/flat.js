@@ -109,16 +109,18 @@ export function makeFlat(renderer,scene,K,X){
     ...bears.map(b=>K.sitter(g,b.x,.08,b.z,b.ry,.5).then(s=>{b.s=s;})),K.sitter(g,7.35,.04,HALL.z1-.5,N,.42).then(s=>{bears.own=s;})]).then(()=>g.updateMatrixWorld(true));
   /* ---- Ryker, earlier the same night, still going. p: where he is in his two bars, in sixteenths (drumPos in sound.js). Everything he does comes from p, so he is always exactly on what you hear:
      one hand on the hi-hat, the other on the snare, a roll down the toms, and the big cymbal to start again. The same steps as KICK, SNARE and ROLL there ---- */
-  let asleep=null,plays=false;const KX=DR.x,KZ=DR.z,HAT=[KX-.74,.875,KZ-.34],SN=[KX-.4,.765,KZ-.3],T1=[KX-.18,.975,KZ+.05],T2=[KX+.22,.985,KZ+.05],FLOOR=[KX+.56,.65,KZ-.36],BIG=[KX+.5,1.19,KZ-.07],
+  let asleep=null,plays=false;const KX=DR.x,KZ=DR.z,HAT=[KX-.56,.875,KZ-.32],SN=[KX-.18,.765,KZ-.3],T1=[KX-.18,.975,KZ+.05],T2=[KX+.22,.985,KZ+.05],FLOOR=[KX+.46,.65,KZ-.36],BIG=[KX+.42,1.17,KZ-.16],
     // [step, what, how high the stick goes back before it (radians), how far the hand lifts]
     HITS={R:[[0,BIG,1.25,.2],[4,SN,1.35,.2],[12,SN,1.35,.2],[20,SN,1.35,.2],[24,SN,.8,.1],[26,T1,.75,.03],[28,T2,.75,.03],[30,FLOOR,.9,.14]],L:[...[2,4,6,8,10,12,14,16,18,20,22].map(i=>[i,HAT,i%4?.42:.62,i%4?.03:.06]),[25,SN,.7,.08],[27,T1,.7,.08],[29,T2,.7,.08],[31,FLOOR,1,.16]]},FEET=[0,7,10,16,23],
-    SHO={L:[KX-.18,KZ-.74],R:[KX+.18,KZ-.74]},GRIP=.35,A3=new THREE.Vector3(),B3=new THREE.Vector3(),H3=new THREE.Vector3(),D3=new THREE.Vector3(),Q3=new THREE.Quaternion(),Q4=new THREE.Quaternion(),PL={L:[-1,-.8,-.25],R:[1,-.8,-.25]},ARM={L:{},R:{}};
+    
+    // a stick points in, as if it came from well outside his shoulder: hands wide, tips together. Point it out from the shoulder and the only way to hold it is palm up
+    AIM={L:[KX-.7,KZ-.74],R:[KX+.9,KZ-.74]},GRIP=.35,A3=new THREE.Vector3(),B3=new THREE.Vector3(),H3=new THREE.Vector3(),D3=new THREE.Vector3(),Q3=new THREE.Quaternion(),Q4=new THREE.Quaternion(),PL={L:[-1,-.8,-.25],R:[1,-.8,-.25]},ARM={L:{},R:{}};
   const since=(L,p)=>{let m=32;for(const q of L){const d=(p-(q[0]??q)+32)%32;if(d<m)m=d;}return m;},turnTo=(a,b,k)=>{let d=b-a;d=((d+N)%(2*N)+2*N)%(2*N)-N;return a+d*k;};
   // one arm at p: where the fist is and which way the stick points. Up off the skin at once, hang there, and the hand comes down first and the wrist whips the stick after it
   function strike(s,p){const L=HITS[s];let i=L.findIndex(q=>q[0]>p);const n=L[i<0?0:i],a=L[(i<0?L.length:i||L.length)-1],len=(n[0]-a[0]+32)%32||32,gone_=(p-a[0]+32)%32,o=ARM[s];
     // a long wait: the stick rests just above the skin, and only goes back for the last few steps
     const w=Math.min(len,4),v=cl((gone_-(len-w))/w),rest=len>w?.16*Math.min(1,gone_*1.4)*(1-v):0,u=len>w?v:gone_/len,up=(1-(1-u)**(len>w?2.2:3))*(1-u**4),hu=Math.min(1,u*1.13),lift=(1-(1-hu)**2)*(1-hu**3),k=ease(Math.min(1,gone_/len*1.12));
-    const ya=Math.atan2(a[1][0]-SHO[s][0],a[1][2]-SHO[s][1]),yb=Math.atan2(n[1][0]-SHO[s][0],n[1][2]-SHO[s][1]),yaw=turnTo(ya,yb,k),pit=-.2+rest+n[2]*up,c=Math.cos(-.2)*GRIP,far=Math.hypot(n[1][0]-a[1][0],n[1][2]-a[1][2]);
+    const ya=Math.atan2(a[1][0]-AIM[s][0],a[1][2]-AIM[s][1]),yb=Math.atan2(n[1][0]-AIM[s][0],n[1][2]-AIM[s][1]),yaw=turnTo(ya,yb,k),pit=-.2+rest+n[2]*up,c=Math.cos(-.2)*GRIP,far=Math.hypot(n[1][0]-a[1][0],n[1][2]-a[1][2]);
     o.x=mix(a[1][0]-Math.sin(ya)*c,n[1][0]-Math.sin(yb)*c,k);o.z=mix(a[1][2]-Math.cos(ya)*c,n[1][2]-Math.cos(yb)*c,k);o.y=mix(a[1][1],n[1][1],k)+Math.sin(.2)*GRIP+n[3]*lift+.12*far*Math.sin(N*k);o.dx=Math.sin(yaw)*Math.cos(pit);o.dy=Math.sin(pit);o.dz=Math.cos(yaw)*Math.cos(pit);return o;}
   function drummer(on,p=0){if(!ryker||!asleep)return;if(on!==plays){plays=on;ryk.playing(on);ryb.mast(on?0:1);if(!on){for(const h of ryk.swings)h.rotation.set(0,0,0);ryk.kicked(0);ryker.grip(0);ryker.pose({awake:0});for(const[o,q,v]of asleep){o.quaternion.copy(q);o.position.copy(v);}return;}}if(!on)return;
     p=((p%32)+32)%32;const b=ryker.bones,sec=q=>q*.115,L=strike('L',p),R_=strike('R',p),ring=(d,f)=>Math.exp(-sec(d)*f),thump=(d,f)=>ease(Math.min(1,d/.55))*ring(d,f),until=L=>Math.min(...L.map(q=>(q-p+32)%32));
@@ -134,21 +136,21 @@ export function makeFlat(renderer,scene,K,X){
     ryker.grip(1);
     for(const[s,o,h]of[['L',L,1],['R',R_,0]]){const m=s==='L'?1:-1;D3.set(o.dx,o.dy,o.dz).normalize();H3.set(o.x,o.y,o.z).addScaledVector(D3,-.02);
       // the stick runs through the closed hand and out past the thumb. Turn the hand till that lines up, back of the hand on top, and only then find where the wrist has to be
-      const over=cl_(D3.x*m*1.4-.1);PO[0]=-m;PO[1]=-.8+1.1*over;PO[2]=-.25-.3*over; // reaching across himself, the elbow comes up
-      SX.set(0,-.38,1).normalize();PX.set(m,0,0);DX.set(-.35*m,-1,0);
+      PO[0]=-m;PO[1]=-1.2;PO[2]=-1; // elbow low, out and behind him
+      SX.set(0,-.38,1).normalize();PX.set(.85*m,-.53,0).addScaledVector(SX,-.188).normalize();DX.set(.3*m,-1,0);
       for(let n=0;n<2;n++){DX.addScaledVector(D3,-DX.dot(D3)).normalize();MA.makeBasis(SX,PX,TX.crossVectors(SX,PX));MB.makeBasis(D3,DX,TX.crossVectors(D3,DX));Q4.setFromRotationMatrix(MB.multiply(MA.transpose()));
         A3.set(GRIP_AT[0]*-m,GRIP_AT[1],GRIP_AT[2]).applyQuaternion(Q4);B3.copy(H3).sub(A3);ryker.reach(s,ryker.root.worldToLocal(B3),1,PO);if(n)break;
-        // the arm is there: roll the fist about the stick, part of the way, to where the wrist bends least
+        // the arm is there: the fist may roll a little about the stick to ease the wrist, never far: his knuckles stay on top
         const fo=b['fore'+s],ha=b['hand'+s];ha.updateWorldMatrix(true,false);ha.getWorldPosition(A3);fo.getWorldPosition(B3);A3.sub(B3);A3.addScaledVector(D3,-A3.dot(D3)).normalize();
-        TX.set(-.53*m,-.85,.18);TX.addScaledVector(SX,-TX.dot(SX)).normalize().applyQuaternion(Q4);const a=Math.atan2(B3.crossVectors(TX,A3).dot(D3),TX.dot(A3));DX.applyAxisAngle(D3,a*(.35+.4*over));}
+        TX.set(-.53*m,-.85,.18);TX.addScaledVector(SX,-TX.dot(SX)).normalize().applyQuaternion(Q4);const a=Math.atan2(B3.crossVectors(TX,A3).dot(D3),TX.dot(A3));DX.applyAxisAngle(D3,Math.max(-.3,Math.min(.3,a)));}
       const hd=b['hand'+s],fo=hd.parent;fo.updateWorldMatrix(true,false);fo.getWorldQuaternion(Q3);hd.quaternion.copy(Q3.invert().multiply(Q4));
       // a hand does not turn at the wrist, the forearm turns with it. Give the forearm its share, or the wrist wrings like a towel
-      A3.copy(hd.position).normalize();let tw=2*Math.atan2(A3.x*hd.quaternion.x+A3.y*hd.quaternion.y+A3.z*hd.quaternion.z,hd.quaternion.w);tw=-m*3+(((tw+m*3+N)%(2*N)+2*N)%(2*N)-N);fo.quaternion.multiply(Q3.setFromAxisAngle(A3,tw*.65));
+      A3.copy(hd.position).normalize();let tw=2*Math.atan2(A3.x*hd.quaternion.x+A3.y*hd.quaternion.y+A3.z*hd.quaternion.z,hd.quaternion.w);tw=((tw+N)%(2*N)+2*N)%(2*N)-N;fo.quaternion.multiply(Q3.setFromAxisAngle(A3,tw*.65));
       fo.updateWorldMatrix(false,false);fo.getWorldQuaternion(Q3);hd.quaternion.copy(Q3.invert().multiply(Q4));hd.updateWorldMatrix(false,false);
       const k=ryk.sticks[h];k.position.copy(A3.set(GRIP_AT[0]*-m,GRIP_AT[1],GRIP_AT[2])).applyMatrix4(hd.matrixWorld);k.lookAt(B3.copy(k.position).add(D3));}
     // the metal: it tips away from the stick and swings until it is quiet
     for(const[i,Q,a,f,d]of[[1,[0],.34,11,1.9],[2,HITS.L.filter(q=>q[1]===HAT),.035,24,9]]){const t=sec(since(Q,p));ryk.swings[i].rotation.set(a*Math.exp(-t*d)*Math.sin(t*f+.6),0,-.5*a*Math.exp(-t*d)*Math.sin(t*f*.83+.4));}}
-  const cl_=v=>Math.max(0,Math.min(1,v)),PO=[0,0,0],EU=new THREE.Euler(),SX=new THREE.Vector3(),PX=new THREE.Vector3(),DX=new THREE.Vector3(),TX=new THREE.Vector3(),MA=new THREE.Matrix4(),MB=new THREE.Matrix4();
+  const PO=[0,0,0],EU=new THREE.Euler(),SX=new THREE.Vector3(),PX=new THREE.Vector3(),DX=new THREE.Vector3(),TX=new THREE.Vector3(),MA=new THREE.Matrix4(),MB=new THREE.Matrix4();
   // the paw that comes out of the fire
   const paw=new THREE.Group();g.add(paw);paw.visible=false;{const q=new Kit(),c=0x17100e;q.add(SOFT,new THREE.CapsuleGeometry(.085,.42,6,12),c,0,0,-.2,E);q.add(SOFT,new THREE.SphereGeometry(.12,16,12),0x1d1412,0,.01,.1,0,0,0,1,.8,1.1);for(let i=0;i<3;i++)q.add(SOFT,new THREE.SphereGeometry(.045,10,8),0x120c0b,-.07+i*.07,-.01,.21);q.build(paw);for(const[a,b,c]of[[.03,.07,-.1],[-.05,.06,.02],[.04,.07,-.3]])flare(0xff5a1c,.07,a,b,c,paw,.9);}
   const turn=t=>{t=((t%ROUND)+ROUND)%ROUND;return t<1.8?-1:t<3.6?mix(-1,1,ease((t-1.8)/1.8)):t<5.4?1:mix(1,-1,ease((t-5.4)/1.8));};
