@@ -60,14 +60,16 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
   const at=()=>{tk.position.set(C,0,Z);park();fox.x=C-.02;fox.z=Z-.36;fox.y=.08;fox.vx=fox.vz=0;fox.ry=E;act='sit';};
   const SHOTS=[
     {s:5.7,p:[C-12.5,1.3,1.35],l:[C-4,1.4,3.0],q:[C-12.5,1.3,1.35],m:[C-4,1.7,3.0],p2:[C-10.2,1.6,1.2],l2:[C+3,2.5,3.2],q2:[C-10.8,1.6,1.2],m2:[C+3,3,3.2],f:drive,on:true},
-    // right under the tower. It closes in on him and slides off his earmuffs, and somebody is talking in them
-    {k:'on',s:7.6,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t){at();signal(t+1,t<4.2?.9:Math.max(0,.9*(5.2-t)),true);look=.7*ease((t-1.5)/.2)*(1-ease((t-2.1)/.25))-.6*ease((t-2.35)/.25)*(1-ease((t-3.2)/.35));nod=.05*Math.sin(t*9)*ease((t-3.7)/.2)*(1-ease((t-6.4)/.3));},say:[[1.4,'Hello? Can you hear me?','VOLT'],[3.7,'What the\u2026 who is this? How are you in my earmuffs?']]},
+    // right under the tower. The bears' signal closes in on him, slides off his earmuffs and is gone. Only then does somebody come on in them: with the rings still going it looks as if she is the signal
+    {k:'on',s:9.1,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t0){at();signal(t0+1,.9*(1-ease((t0-1.6)/.7)),true);const t=t0-1.5;look=.7*ease((t-1.5)/.2)*(1-ease((t-2.1)/.25))-.6*ease((t-2.35)/.25)*(1-ease((t-3.2)/.35));nod=.05*Math.sin(t*9)*ease((t-3.7)/.2)*(1-ease((t-6.4)/.3));},say:[[2.9,'Hello? Can you hear me?','VOLT'],[5.2,'What the\u2026 who is this? How are you in my earmuffs?']]},
     {k:'why',s:7.6,p:[C+.8,1.4,Z+.35],l:[C,1.28,Z-.32],q:[C+.9,1.4,Z+.4],m:[C,1.26,Z-.32],f(t){at();look=-.3*ease((t-.1)/.4)+.3*ease((t-3.5)/.3);nod=.05*Math.sin(t*8)*ease((t-3.6)/.2)*(1-ease((t-6)/.3));},say:[[.4,'There\u2019s a radio in them. Where\u2019d you get those?','VOLT'],[3.6,'Yard sale. Lady was kinda annoying, but I got a good deal.']]},
     {k:'mine',s:8,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t){at();look=-.25*ease((t-2.6)/.3)*(1-ease((t-5.8)/.12));nod=.14*ease((t-1.4)/.4)*(1-ease((t-2.6)/.3))+.07*Math.sin(Math.PI*cl((t-3.1)/.7,0,1))-.12*ease((t-5.8)/.12)*(1-ease((t-6.9)/.5));},say:[[.9,'\u2026That was me.','VOLT'],[3,'Ahh, that adds up. Want them back?'],[5.8,'No! Leave them on!','VOLT']]},
     // his boots find the street
     {n:'out',s:1.9,p:[C+2.5,.42,1.15],l:[C+.2,.42,2.75],q:[C+2.7,.5,.75],m:[C+.3,.6,2.75],p2:[C+2.7,.46,1.05],l2:[C+1,.5,2.7],q2:[C+2.9,.55,.7],m2:[C+1,.65,2.7],f(t){if(t<.75){put(C+.15,Z-1.38,N-.5*ease((t-.3)/.45));fox.y=.34*(1-ease(t/.24));fox.grounded=t>.2;}else walk(C+.15,Z-1.38,C+4.1,2.7,1.9*Math.min(1,(t-.75)*2.4),t-.75);}},
     // the tower, over his shoulder. He comes up into the picture and looks all the way up it
-    {n:'tower',s:3.2,p:[C+.6,1.6,.95],l:[C+14,2.6,3.9],q:[C-.4,1.5,1.3],m:[C+14,3.2,3.1],p2:[C+.9,1.75,1.05],l2:[C+14,4.0,3.9],q2:[C-.1,1.65,1.4],m2:[C+14,5,3.1],f(t){t<1.05?walk(C+2.5,2.7,C+4.1,2.7,1.9*Math.min(1,(1.3-t)*2.2),t):put(C+4.1,2.7,E);up_=-.34*ease((t-.9)/.8);}},
+    {n:'tower',s:2.7,p:[C+.6,1.6,.95],l:[C+14,2.6,3.9],q:[C-.4,1.5,1.3],m:[C+14,3.2,3.1],p2:[C+.9,1.75,1.05],l2:[C+14,4.0,3.9],q2:[C-.1,1.65,1.4],m2:[C+14,5,3.1],f(t){t<1.05?walk(C+2.5,2.7,C+4.1,2.7,1.9*Math.min(1,(1.3-t)*2.2),t):put(C+4.1,2.7,E);up_=-.34*ease((t-.9)/.8);}},
+    // what he is looking at: the name down the front of it, and the signal going out
+    {n:'up',s:3,p:[-61.6,6.6,3.6],l:[20,54,2.8],q:[-61.6,6.6,3.4],m:[20,56,2.8],p2:[-59,7.6,3.6],l2:[20,60,2.8],q2:[-59,7.6,3.4],m2:[20,61,2.8],f(){put(C+4.1,2.7,E);}},
     // and who is on the roof behind him
     {n:'say',s:4,p:[C+7.4,1.55,1.7],l:[C+2.6,1.65,3.1],q:[C+8.2,1.6,1.6],m:[C+2.9,1.6,3.1],p2:[C+6.5,1.5,1.95],l2:[C+2.6,1.65,3.1],q2:[C+7.3,1.55,1.85],m2:[C+2.9,1.6,3.1],f(t){put(C+4.1,2.7,E);up_=-.34*(1-ease(t/.5));look=.5*ease((t-.35)/.35)*(1-ease((t-2.5)/.4))-.3*ease((t-2.7)/.4);nod=t>.8&&t<2.5?.05*Math.sin(t*8.3)*ease((t-.8)*4)*ease((2.5-t)*4):0;},line:'In and out. Nice and quiet.',at:.8},
     {n:'climb',s:3.2,p:[C-4.4,1.9,.75],l:[C+1.6,1.6,3.5],q:[C-5.2,2,.75],m:[C+1.1,1.75,3.6],p2:[C-4.1,1.5,.8],l2:[C+1.2,1.3,3.3],q2:[C-4.9,1.65,.8],m2:[C+.9,1.45,3.4],f:t=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,t)}, // he goes, and somebody comes down
@@ -93,7 +95,7 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
     const n=Math.floor(t/.36),turning=i===0&&t>.8&&t<5.1;if(i===0){lights(t<5.9?1:0,turning&&n%2===0,t>2.6&&t<5.6);if(turning&&n!==tock){tock=n;sfx('tick',n%2?.25:.4);}if(t<5.75)car_(Math.max(0,1-t/STOP),1);if(!s.th&&t>STOP+.05){s.th=true;sfx('settle');}}else{lights(0,false,false);s.th=false;}
     if(i===0)setBear('roof',0,.2);else if(s.k){setBear('roof',0,.2);bear.visible=false;}else if(s.n==='climb'||s.n==='window'||s.n==='belt'){setBear(s.n==='belt'?'seat':s.n,t,.3);const C_=CUES[s.n];while(C_[s.c|0]&&t>C_[s.c|0][0]){const[,w,v]=C_[s.c|0];s.c=(s.c|0)+1;sfx(w,v);}}
     else setBear('roof',s.n==='say'?.5*ease((t-2.4)/.5):0,.3);
-    if(s.k==='on'&&t>1.1&&!s.e){s.e=1;sfx('radio',.5);}
+    if(s.k==='on'&&t>2.55&&!s.e){s.e=1;sfx('radio',.5);}
     if(t>=s.s){if(i+1<SHOTS.length){cue(i+1);update(0);}else end();}
   }
   // after motion.js has posed him: sitting at the wheel

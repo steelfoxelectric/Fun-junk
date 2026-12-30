@@ -5,7 +5,9 @@ const N=Math.PI,E=N/2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=k=>{k=cl(k)
 const SEAT=[.2,1.265,.38],ROOF=[-.75,2.45,.1],G=[.27,.53,-1.42],HANG=[.27,.95,-1.14],ANCHOR=V(-.34,.17,.46),HOME=V(-.08,.0,.44),BUCKLE=V(.1,-.3,-.25);
 const WORN=[[-.13,.115,.31],[-.02,.115,.285],[.1,.085,.25],[.155,.03,.18],[.235,-.04,.09],[.235,-.11,.0],[.205,-.17,-.09],[.175,-.24,-.17],[.1,-.3,-.25]].map(p=>V(...p)); // how the strap lies on him once it is done up
 export function makeStowaway(bear,tk){
-  let b=null,rest=null;const n=31,geo=new THREE.PlaneGeometry(1,1,n-1,1),strap=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x8b93a2,side:THREE.DoubleSide})),clip=new THREE.Group();strap.frustumCulled=false;
+  let b=null,rest=null;const n=31,geo=new THREE.PlaneGeometry(1,1,n-1,1),mat=new THREE.MeshLambertMaterial({color:0x8b93a2,side:THREE.DoubleSide}),strap=new THREE.Mesh(geo,mat),clip=new THREE.Group();strap.frustumCulled=false;
+  // it lies on fur, and fur is lumpy: wherever it is within 6 cm of his surface it is drawn on top of him, never half in and half out
+  const near={value:.06};mat.onBeforeCompile=q=>{q.uniforms.uN=near;q.vertexShader='uniform float uN;\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 nearer=projectionMatrix*vec4(mvPosition.xyz*(1.-uN/length(mvPosition.xyz)),1.);gl_Position.z=nearer.z/nearer.w*gl_Position.w;');};
   {const m=new THREE.MeshLambertMaterial({color:0xc8d0d8}),a=new THREE.Mesh(new THREE.BoxGeometry(.02,.075,.055),m),c=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.065),new THREE.MeshLambertMaterial({color:0x1a1d24}));a.position.y=-.02;c.position.y=.025;clip.add(a,c);}bear.add(strap,clip);
   const way=new THREE.CatmullRomCurve3([HOME,V(.2,.07,.34),V(.33,-.02,.08),V(.3,-.2,-.14),BUCKLE]),paw=V(),pts=WORN.map(()=>V()),line=new THREE.CatmullRomCurve3([ANCHOR,...pts]),a=V(),T=V(),A=V(),F=V(),H=V(),d=V(),u=V(),e=V(),q=new THREE.Quaternion(),p=new THREE.Quaternion();
   const load=B=>{b=B;rest={};for(const k in b)if(b[k].isBone)rest[k]=b[k].quaternion.clone();};
@@ -19,8 +21,10 @@ export function makeStowaway(bear,tk){
   const legs=(k,l=0,r=0)=>{if(!b)return;for(const[s,x]of[['L',l],['R',r]]){b['leg'+s].rotation.set(-k-x,0,0);b['shin'+s].rotation.set(k*1.5+Math.max(0,x)*.9,0,0);}};
   const put=(x,y,z,s=.8)=>{bear.position.set(x,y,z);bear.scale.setScalar(s);bear.rotation.set(0,0,0);bear.visible=true;strap.visible=clip.visible=false;relax();};
   // the strap, from the pillar to wherever the end of it is (v: 0 hanging on the pillar, 1 done up)
-  function belt(v){strap.visible=clip.visible=true;way.getPoint(v,paw);const w=ease((v-.4)/.55);for(let i=0;i<pts.length;i++)pts[i].lerpVectors(ANCHOR,paw,(i+1)/pts.length).lerp(WORN[i],w);if(w>=1)paw.copy(BUCKLE);pts[pts.length-1].copy(paw);line.updateArcLengths();
-    const P=geo.attributes.position;for(let i=0;i<n;i++){line.getPoint(i/(n-1),a);for(const r of[0,1])P.setXYZ(i+r*n,a.x+(r?-.004:.004),a.y+(r?-.03:.03),a.z+(r?-.03:.03));}P.needsUpdate=true;geo.computeVertexNormals();clip.position.copy(paw);}
+  const round=p=>{for(const[y,rx,ry,rz]of[[-.12,.25,.34,.35],[.3,.27,.25,.27]]){const k=Math.hypot(p.x/rx,(p.y-y)/ry,p.z/rz);if(k<1){const w=Math.sqrt(Math.max(0,1-((p.y-y)/ry)**2)),m=w/Math.max(.05,Math.hypot(p.x/rx,p.z/rz));p.x*=m;p.z*=m;}}return p;}; // it goes round him, not through him
+  const tan=V(),out=V(),side=V();
+  function belt(v){strap.visible=clip.visible=true;way.getPoint(v,paw);const w=ease((v-.35)/.5);near.value=.012+.05*w;for(let i=0;i<pts.length;i++)round(pts[i].lerpVectors(ANCHOR,paw,(i+1)/pts.length)).lerp(WORN[i],w);if(w>=1)paw.lerp(BUCKLE,ease((v-.85)/.15));pts[pts.length-1].copy(paw);line.updateArcLengths();
+    const P=geo.attributes.position;for(let i=0;i<n;i++){const k=i/(n-1);line.getPoint(k,a);line.getTangent(k,tan);out.set(Math.max(.12,a.x),.0,a.z*.6).normalize();side.crossVectors(tan,out).normalize().multiplyScalar(.036);for(const r of[0,1]){const m=r?1:-1;P.setXYZ(i+r*n,a.x+m*side.x,a.y+m*side.y,a.z+m*side.z);}}P.needsUpdate=true;geo.computeVertexNormals();clip.position.copy(paw);}
   return{load,
     roof(y){put(...ROOF);bear.rotation.y=y;},
     // 0..3.1: sits, slides off, lands on his feet, looks one way and then the other
