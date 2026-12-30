@@ -124,13 +124,16 @@ export function makeFlat(renderer,scene,K,X){
     for(const[s,o,h]of[['L',L,1],['R',R_,0]]){const m=s==='L'?1:-1;D3.set(o.dx,o.dy,o.dz).normalize();H3.set(o.x,o.y,o.z).addScaledVector(D3,-.02);
       // the stick runs through the closed hand and out past the thumb. Turn the hand till that lines up, back of the hand on top, and only then find where the wrist has to be
       const over=cl_(D3.x*m*1.4-.1);PO[0]=-m;PO[1]=-.8+1.1*over;PO[2]=-.25-.3*over; // reaching across himself, the elbow comes up
-      SX.set(0,-.62,.78).normalize();PX.set(m,0,0);DX.set(-.35*m,-1,0);
+      SX.set(0,-.38,1).normalize();PX.set(m,0,0);DX.set(-.35*m,-1,0);
       for(let n=0;n<2;n++){DX.addScaledVector(D3,-DX.dot(D3)).normalize();MA.makeBasis(SX,PX,TX.crossVectors(SX,PX));MB.makeBasis(D3,DX,TX.crossVectors(D3,DX));Q4.setFromRotationMatrix(MB.multiply(MA.transpose()));
         A3.set(GRIP_AT[0]*-m,GRIP_AT[1],GRIP_AT[2]).applyQuaternion(Q4);B3.copy(H3).sub(A3);ryker.reach(s,ryker.root.worldToLocal(B3),1,PO);if(n)break;
         // the arm is there: roll the fist about the stick, part of the way, to where the wrist bends least
         const fo=b['fore'+s],ha=b['hand'+s];ha.updateWorldMatrix(true,false);ha.getWorldPosition(A3);fo.getWorldPosition(B3);A3.sub(B3);A3.addScaledVector(D3,-A3.dot(D3)).normalize();
         TX.set(-.53*m,-.85,.18);TX.addScaledVector(SX,-TX.dot(SX)).normalize().applyQuaternion(Q4);const a=Math.atan2(B3.crossVectors(TX,A3).dot(D3),TX.dot(A3));DX.applyAxisAngle(D3,a*(.35+.4*over));}
-      const hd=b['hand'+s];hd.parent.updateWorldMatrix(true,false);hd.parent.getWorldQuaternion(Q3);hd.quaternion.copy(Q3.invert().multiply(Q4));hd.updateWorldMatrix(false,false);
+      const hd=b['hand'+s],fo=hd.parent;fo.updateWorldMatrix(true,false);fo.getWorldQuaternion(Q3);hd.quaternion.copy(Q3.invert().multiply(Q4));
+      // a hand does not turn at the wrist, the forearm turns with it. Give the forearm its share, or the wrist wrings like a towel
+      A3.copy(hd.position).normalize();let tw=2*Math.atan2(A3.x*hd.quaternion.x+A3.y*hd.quaternion.y+A3.z*hd.quaternion.z,hd.quaternion.w);tw=-m*3+(((tw+m*3+N)%(2*N)+2*N)%(2*N)-N);fo.quaternion.multiply(Q3.setFromAxisAngle(A3,tw*.65));
+      fo.updateWorldMatrix(false,false);fo.getWorldQuaternion(Q3);hd.quaternion.copy(Q3.invert().multiply(Q4));hd.updateWorldMatrix(false,false);
       const k=ryk.sticks[h];k.position.copy(A3.set(GRIP_AT[0]*-m,GRIP_AT[1],GRIP_AT[2])).applyMatrix4(hd.matrixWorld);k.lookAt(B3.copy(k.position).add(D3));}
     // the metal: it tips away from the stick and swings until it is quiet
     for(const[i,Q,a,f,d]of[[1,[0],.34,11,1.9],[2,HITS.L.filter(q=>q[1]===HAT),.035,24,9]]){const t=sec(since(Q,p));ryk.swings[i].rotation.set(a*Math.exp(-t*d)*Math.sin(t*f+.6),0,-.5*a*Math.exp(-t*d)*Math.sin(t*f*.83+.4));}}

@@ -5,13 +5,17 @@ import {makeActor} from './cast.js';
 // EYES: drawn on the closed lids themselves (nothing sticks out of his face). uLid 0 shut .. 1 open
 // GRIP: the fingers roll shut round whatever runs through GRIP_AT, and the thumb closes over it. uGrip 0 open .. 1 shut
 const LID={value:0},GRIPS={value:0},uH={value:new THREE.Matrix4()},uL={value:new THREE.Matrix4()},uR={value:new THREE.Matrix4()},uLi={value:new THREE.Matrix4()},uRi={value:new THREE.Matrix4()};
-export const GRIP_AT=[.026,-.037,.05]; // the middle of the closed hand, from the wrist (the right hand is the mirror image: x turned round)
-const CURL=`uniform mat4 uHead,uL,uR,uLi,uRi;uniform float uGrip;varying vec3 vHd;vec3 gP;
-void fist(mat4 M,mat4 I,float sd,inout vec3 p,inout vec3 n){vec3 h=(M*vec4(p,1.)).xyz;h.x*=sd;if(h.y>.03||h.x<-.13||h.x>.06||h.z<-.06||h.z>.15||h.y<-.14)return;vec3 m=normalize(mat3(M)*n);m.x*=sd;
-  float th=smoothstep(-.014,.002,h.x)*smoothstep(.03,.05,h.z);
-  float y0=-.026-.16*(h.z-.04),s=max(0.,y0-h.y)*(1.-th),R=.031,x0=-.056,a=uGrip*s/R;
-  if(s>0.){float C=x0+R/max(uGrip,.02),r=C-h.x,c,q;a=min(a,2.75);c=cos(a);q=sin(a);h.x=C-r*c;h.y=y0-r*q;m.xy=vec2(m.x*c-m.y*q,m.x*q+m.y*c);}
-  if(th>0.){float b=-.62*th*uGrip*smoothstep(.02,-.015,h.y);vec2 d=h.xy-vec2(.018,.012);float c=cos(b),q=sin(b);h.xy=vec2(.018,.012)+vec2(d.x*c-d.y*q,d.x*q+d.y*c);m.xy=vec2(m.x*c-m.y*q,m.x*q+m.y*c);h.y-=.012*th*uGrip;}
+export const GRIP_AT=[.036,-.0387,.05]; // the middle of the closed hand, from the wrist (the right hand is the mirror image: x turned round)
+const CURL=`
+#define GX -.036
+#define GSL .27
+uniform mat4 uHead,uL,uR,uLi,uRi;uniform float uGrip;varying vec3 vHd;vec3 gP;
+void fist(mat4 M,mat4 I,float sd,inout vec3 p,inout vec3 n){vec3 h=(M*vec4(p,1.)).xyz;h.x*=sd;if(h.y>.045||h.x<-.13||h.x>.06||h.z<-.06||h.z>.15||h.y<-.14)return;vec3 m=normalize(mat3(M)*n);m.x*=sd;
+  float th=smoothstep(-.014,.002,h.x)*smoothstep(.03,.05,h.z)*(1.-smoothstep(.044,.054,h.x));
+  // every finger sits at its own depth, so each is drawn in until its pad lies on the stick, and then rolls round it. The index one hooks it lower down, against the thumb
+  float y0=-.036-GSL*(h.z-.04),s=max(0.,y0-h.y)*(1.-th),C=GX,xi=mix(mix(-.042,-.058,smoothstep(-.005,.005,h.z)),-.028,smoothstep(.076,.086,h.z));
+  if(s>0.){float r=C-h.x,k=smoothstep(0.,.02,s)*uGrip;r=mix(r,.0115+(r-(C-xi))*.82,k);float a=uGrip*min(s/.028,2.9),c=cos(a),q=sin(a);h.x=C-r*c;h.y=y0-r*q-(1.-uGrip)*s;m.xy=vec2(m.x*c-m.y*q,m.x*q+m.y*c);}
+  if(th>0.&&h.y<.045){float t=(.045-h.y)*(1.+.25*uGrip),R=.15,b=t/R,c=cos(b),q=sin(b),d=h.x-.02;vec2 w=vec2(.02-R*(1.-c)+d*c,.045-R*q+d*-q);h.xy=mix(h.xy,w,th*uGrip);m.xy=mix(m.xy,vec2(m.x*c+m.y*q,-m.x*q+m.y*c),th*uGrip);}
   h.x*=sd;m.x*=sd;p=(I*vec4(h,1.)).xyz;n=normalize(mat3(I)*m);}
 `,EYE=`uniform float uLid;varying vec3 vHd;
 void rkEye(inout vec3 c,out float a,out vec3 g){a=0.;g=vec3(0.);if(uLid<.02||vHd.z<.12)return;float sd=sign(vHd.x);vec2 k=vec2(abs(vHd.x)-.0632,vHd.z-.186);float u=k.x*.94-k.y*.34,v=vHd.y-.1845-u*.13;
@@ -23,11 +27,18 @@ void rkEye(inout vec3 c,out float a,out vec3 g){a=0.;g=vec3(0.);if(uLid<.02||vHd
   c=mix(c,vec3(.012,.009,.008),line*.85);c=mix(c,ball,in_);c=mix(c,vec3(.95),gl*in_);a=in_;g=(iris*(1.-smoothstep(.95,1.06,r))*.22+vec3(gl*.45))*in_;}
 `;
 function skin(a){const m=a.mat,was=m.onBeforeCompile,M=(u,b)=>{const k=a.skin.skeleton;u.value.multiplyMatrices(k.boneInverses[k.bones.indexOf(a.bones[b])],a.skin.bindMatrix);};
-  a.skin.onBeforeRender=()=>{M(uH,'head');M(uL,'handL');M(uR,'handR');uLi.value.copy(uL.value).invert();uRi.value.copy(uR.value).invert();};
+  firm(a);a.skin.onBeforeRender=()=>{firm(a);M(uH,'head');M(uL,'handL');M(uR,'handR');uLi.value.copy(uL.value).invert();uRi.value.copy(uR.value).invert();};
   if(m.userData.ryker)return;m.userData.ryker=true;m.onBeforeCompile=(s,r)=>{was(s,r);Object.assign(s.uniforms,{uHead:uH,uL,uR,uLi,uRi,uGrip:GRIPS,uLid:LID});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+CURL).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\ngP=position;vHd=(uHead*vec4(position,1.)).xyz;if(uGrip>.01){fist(uL,uLi,1.,gP,objectNormal);fist(uR,uRi,-1.,gP,objectNormal);}').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=gP;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+EYE).replace('#include <map_fragment>','#include <map_fragment>\nfloat reA;vec3 reG;rkEye(diffuseColor.rgb,reA,reG);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,reA);').replace('#include <normal_fragment_maps>','vec3 reN=normal;\n#include <normal_fragment_maps>\nnormal=normalize(mix(normal,reN,reA));').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=reG;');};
   m.customProgramCacheKey=()=>'castRyker';m.needsUpdate=true;}
+// the model's palm and thumb hang half on the forearm, so they were left behind whenever the wrist bent. Hand them to the hand. Done again when the finer model comes in and takes this one's place
+function firm(a){const g=a.skin.geometry;if(g.userData.firm)return;g.userData.firm=true;const k=a.skin.skeleton,P=g.attributes.position,I=g.attributes.skinIndex,W=g.attributes.skinWeight,M=new THREE.Matrix4(),v=new THREE.Vector3(),ss=THREE.MathUtils.smoothstep;
+  for(const[s,sd]of[['L',1],['R',-1]]){const h=k.bones.indexOf(a.bones['hand'+s]);M.multiplyMatrices(k.boneInverses[h],a.skin.bindMatrix);
+    for(let j=0;j<P.count;j++){v.fromBufferAttribute(P,j).applyMatrix4(M);v.x*=sd;if(v.x<-.14||v.x>.06||v.y<-.16||v.y>.09||v.z<-.08||v.z>.17)continue;
+      const w=Math.max((1-ss(v.x,-.03,.018))*(1-ss(v.y,.015,.045))*(1-ss(-v.z,-.01,.02)*ss(v.x,-.06,-.03)),ss(v.z,.03,.055)*(1-ss(v.y,-.004,.03))*(1-ss(v.x,.04,.055)));let e=-1,low=0,was=0;for(let q=0;q<4;q++){const u=W.getComponent(j,q);if(I.getComponent(j,q)===h&&u>0){e=q;was=u;}if(u<W.getComponent(j,low))low=q;}
+      if(w<=was)continue;if(e<0){e=low;I.setComponent(j,e,h);}let o=0;for(let q=0;q<4;q++)if(q!==e)o+=W.getComponent(j,q);for(let q=0;q<4;q++)W.setComponent(j,q,q===e?w:o>0?W.getComponent(j,q)/o*(1-w):0);}}
+  I.needsUpdate=W.needsUpdate=true;}
 // his eyes, his grip and the earmuffs Fox hands him, on a Ryker that has just loaded
 export function rykerFace(a){skin(a);LID.value=GRIPS.value=0;
   // the earmuffs Fox hands him
