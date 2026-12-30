@@ -447,6 +447,18 @@ Four things in a row, each teaching one move. Steam, live water, the live gate a
 ### What Fuzz Tech puts on the walls (`signs.js`)
 Eight posters in one picture, after 1984: polite orders from a company that wants the city asleep. Original lines only, straight-faced, no real symbols or parties. `posters()` places any number for one draw; `watcher()` is a screen whose eyes follow the player. They hang in Chapter 1 and on the street in Chapter 5.
 
+### After 1984 (owner, Dec 30)
+Nods to the book, as things that would really be there; nobody ever mentions one, and each is used once. Parody, never the book's own sentences.
+- **Street, opening shot** (`signs.js`): "Big Bear is listening", as tall as the building at the end, eyes that follow the camera (`bigBear`); three banners, "Sleep is strength" (the owner's), "Noise is war", "Quiet is freedom" (`banner`); a wall clock with thirteen hours, nearly nine (`clock13`).
+- **Chapter 2** (`orwell.js`): Victory Cocoa by the staff entrance; Room 101, lit, with somebody behind the glass who turns up wherever Fox stands; a telescreen across from it; the memory hole in the back office, beside the staff photo marked REMOVED, and typewriters on the long table where yesterday gets put right; "2 + 2 = 5" on the packing tally, with the thirteen-hour clock.
+
+**The ending is 1984 backwards (owner's idea, Dec 30; the direction is settled, the details below are proposed and not approved).** In the book the man is worn down until he loves the thing he hated. Here they win, and every nod planted early is undone late, in the background, with nobody pointing at it:
+- **Room 101** is opened. In the book it is where he gives up the person he cares about. Here Fox is offered what he wanted in the first scene, perfect quiet for good, if he leaves Ryker asleep. He says no.
+- The tally is corrected to 4. The memory hole blows everything back out. Nine o'clock comes and nobody goes quiet. The street from the opening shot again, the same camera move, lights on and people out.
+- The last scene mirrors the first: same bed, same drums, and he falls asleep. It has to read as his own choice, or it looks like he gave in too.
+
+**Big Bear and the Founder (proposed, not approved).** Big Bear is the face: posters, screens, slogans. The Founder is the hand: signatures, orders, complaints. The city thinks Big Bear runs Fuzz Tech, and so does Fox. Nobody has ever met him. The two names are never explained side by side before the ending.
+
 ### The lane teaches the breaker box (Chapter 1)
 - **Box 1, the gate:** live and held shut by a magnet. Cut the power, it slides open. The little one on its charger nods off.
 - **Box 2, the water:** same sparks, same mat and same timing as the yard. Cut the power and a magnet drops the crate that gets you up the wall.

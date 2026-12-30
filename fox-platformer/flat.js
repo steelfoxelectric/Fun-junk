@@ -3,7 +3,7 @@
 // Rooms are walls you can only see from inside, so the camera can stand outside one and still look in.
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK,parkedCars} from './props.js';
-import {posters,notice} from './signs.js';
+import {posters,notice,bigBear,banner,clock13} from './signs.js';
 import {makeMouse} from './mouse.js';
 import {makeWagon,doorSign} from './things.js';
 import {makeRyker,GRIP_AT} from './ryker.js';
@@ -89,8 +89,11 @@ export function makeFlat(renderer,scene,K,X){
   {const a=notice(0,4.4);a.position.set(9.4,STREET+2.75,3.35);a.rotation.y=-E;g.add(a);k.box(DARK,.1,1.8,4.56,0x2a3040,9.47,STREET+2.75,3.35);for(const z of[1.75,4.95])k.box(METAL,.1,3.6,.1,0x3a4258,9.5,STREET+1.8,z);
     const b=notice(0,5.2);b.position.set(6.6,-5.2,.16);g.add(b);k.box(DARK,5.36,2.1,.1,0x2a3040,6.6,-5.2,.1);
     g.add(posters([[0,-1.5,STREET+2.3,.06,0,1.9],[2,4.5,STREET+2.3,.06,0,1.9],[5,7.5,STREET+2.3,.06,0,1.9],[4,13.5,STREET+2.3,.06,0,1.9],[1,19.5,STREET+2.3,.06,0,1.9]],.3));}
+  const big=bigBear(13.5,18);big.g.position.set(65.5,STREET+14.5,9.5);big.g.rotation.y=-E;g.add(big.g);k.box(DARK,.3,18.5,14,0x14161c,66,STREET+14.5,9.5);
+  [0,1,2].forEach(i=>{const X=16+i*6,b=banner(i,1.9,5.4);b.position.set(X,-6.1,1.3);b.rotation.y=-E;g.add(b);for(const y of[-3.36,-8.84])k.box(METAL,.07,.07,2.3,0x3a4258,X+.05,y,1.15);});
+  {const c=clock13(.78);c.position.set(10,-4.15,.3);g.add(c);k.add(DARK,new THREE.CylinderGeometry(.84,.84,.26,40),0x2a3040,10,-4.15,.15,E);}
   const sheet_=posters([[7,0,0,0,0,.62]],.25);sheet_.material.side=THREE.DoubleSide;sheet_.visible=false;g.add(sheet_);
-  const litter=t=>{sheet_.visible=t>0&&t<9;if(sheet_.visible){const h=Math.abs(Math.sin(t*1.15));sheet_.position.set(17-2.3*t+.5*Math.sin(t*1.7),STREET+.12+.5*h*h,8.6+.8*Math.sin(t*.8));sheet_.rotation.set(-E+1.5*h*Math.sin(t*2.1),t*.7,.9*h*Math.sin(t*3.3));}};
+  const litter=(t,eye)=>{if(eye)big.look(eye);sheet_.visible=t>0&&t<9;if(sheet_.visible){const h=Math.abs(Math.sin(t*1.15));sheet_.position.set(17-2.3*t+.5*Math.sin(t*1.7),STREET+.12+.5*h*h,8.6+.8*Math.sin(t*.8));sheet_.rotation.set(-E+1.5*h*Math.sin(t*2.1),t*.7,.9*h*Math.sin(t*3.3));}};
   // the walls you bump into
   for(const[x0,x1,z0,z1]of[[-.4,0,-6.2,0],[8,8.5,-6.2,0],[16.5,17,-6.2,0],[-.4,14,-6.2,-6],[15,44.05,-6.2,-6],[-.4,3,-.12,.05],[5,9.6,-.12,.05],[11.6,44.05,-.12,.05],[0,44.05,-10,-9.6],[.6,1,-9.6,-6.2],[43.9,44.05,-9.6,-8.7],[43.9,44.05,-7.1,-6.2]])solid(x0,x1,z0,z1,3.4,-.3,{wall:1});solid(-60,44.05,-60,0,-.3,STREET-1,{wall:1});
   k.build(g);K.sky(g);const tower=K.tower(g,300,STREET-6,-96,1);

@@ -2,6 +2,8 @@
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
 import {notice} from './signs.js';
+import {Kit,PAINT,METAL,DARK} from './props.js';
+import {memoryHole} from './orwell.js';
 export const ID=2,TITLE='The Back Office',BLURB='Chapter 2. Find the off switch.',GOAL='Found the off switch',CALL=[];
 // what the map table shows him: the switch, then the first page of the delivery list, one thing at a time. The list is a sheet of paper on the screen (style.css)
 let sheet=null;const D_='Delivered',ROWS=[['RYKER','Drums','Tonight'],['MRS. PELL','Laughs',D_],['NO. 9','Baby',D_],['EVERYONE','Doorbells',D_],['MAILMAN','Keeps coming back',D_],['NO. 12','Vacuum',D_],['FOX','See attached',D_]];
@@ -31,8 +33,13 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,solid,board,T,face,si
   bx(40,.1,.1,cyanN,0,5.4,-11.93);bx(40,.1,.1,cyanN,0,5.4,11.93);bx(.1,.1,24,amberN,-20.15,5.4,0);bx(.12,.12,24,redN,19.7,5.2,0);
   // server racks: tall, so they block his view. Little status lights blink on both long sides
   const leds=[[],[],[]];let lk=5;const lr=()=>{lk=(lk*16807)%2147483647;return lk/2147483647;};
+  // cabinets: a frame round every bay, vents low down, a handle, and a run of cable up to the roof
+  const rk=new Kit();memoryHole(scene,rk,-19.86,-6.4);
+  function dress(cx,cz,w,d,n){const c=0x3a424e;for(const s of[-1,1]){const X=cx+s*(w/2+.015);for(let i=0;i<=n;i++)rk.box(METAL,.05,2.9,.06,c,X,1.5,cz-d/2+i*d/n);for(const y of[.32,2.86])rk.box(METAL,.05,.06,d,c,X,y,cz);for(let i=0;i<n;i++){const z=cz-d/2+(i+.5)*d/n;for(let j=0;j<3;j++)rk.box(DARK,.03,.025,d/n*.7,0x0a0c10,X,.12+j*.06,z);rk.box(METAL,.05,.34,.035,0x9aa6b2,X+s*.02,1.6,z+d/n*.38);}}
+    for(const s of[-1,1])for(let j=0;j<7;j++)rk.box(DARK,w*.7,.035,.03,0x0a0c10,cx,.7+j*.11,cz+s*(d/2+.01));rk.box(METAL,.5,.12,d*.82,0x59636f,cx,3.16,cz);
+    for(const[a,q,r]of[[-.13,0x2f5f86,.05],[0,0x23262e,.065],[.13,0x8a5a24,.05]])rk.add(PAINT,new THREE.CylinderGeometry(r,r,3.2,8),q,cx+a,4.75,cz);}
   function rack(cx,cz,w,d){solid(cx,cz,w,d,3,rackM);bx(w+.08,.1,d+.08,metal,cx,3.05,cz);
-    const n=Math.max(1,Math.round(d/.9));for(const s of[-1,1])for(let i=0;i<n;i++)for(let j=0;j<5;j++)if(lr()<.8)leds[lr()*3|0].push([cx+s*(w/2+.02),.55+j*.5,cz-d/2+(i+.5)*d/n+(lr()-.5)*.2,.05,.07,.18+lr()*.4]);}
+    const n=Math.max(1,Math.round(d/.9));dress(cx,cz,w,d,n);for(const s of[-1,1])for(let i=0;i<n;i++)for(let j=0;j<9;j++){const z=cz-d/2+(i+.5)*d/n;if(lr()<.62)leds[lr()*3|0].push([cx+s*(w/2+.02),.52+j*.27,z-.2+lr()*.05,.04,.035,.08+lr()*.16]);if(lr()<.5)leds[lr()*3|0].push([cx+s*(w/2+.02),.52+j*.27,z+.12+lr()*.1,.04,.035,.035]);}}
   [[-11,-5.5,1.4,7],[-11,5,1.4,4.4],[-4.6,-6.4,1.4,6],[-4.6,4.3,1.4,2.8],[11.6,-5.6,1.4,6],[11.6,5.6,1.4,6]].forEach(a=>rack(...a));
   leds.forEach((L,k)=>{const q=new THREE.InstancedMesh(BOXG,neonMat([0x30ff80,0x19e0ff,0xffb020][k],2,3+k*2),L.length),M=new THREE.Matrix4();L.forEach(([x,y,z,w,h,d],i)=>{M.makeScale(w,h,d).setPosition(x,y,z);q.setMatrixAt(i,M);});q.frustumCulled=false;scene.add(q);});
   function crate(cx,cz,w,d,h){solid(cx,cz,w,d,h,crateM);bx(w+.06,.06,d+.06,crateTop,cx,h,cz);}
@@ -45,6 +52,10 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,solid,board,T,face,si
   for(const s of[-1,1]){bx(4.5,.05,.05,cyanN,4,1,s*1.4);bx(.05,.05,2.8,cyanN,4+s*2.28,1,0);}
   solid(4,6.4,6,1.5,.9,tableM);bx(6.2,.08,1.7,metal,4,.92,6.4);
   {const paper=mat(0xd6d2c4),st=mat(0x39404c);for(let i=0;i<5;i++){bx(.42,.02,.56,paper,1.8+i*1.1,.97,6.2+(i%2)*.4).rotation.y=(i-2)*.2;for(const s of[-1,1]){cyl(.26,.1,.26,st,1.8+i*1.1,.5,6.4+s*1.35);cyl(.05,.5,.05,st,1.8+i*1.1,.25,6.4+s*1.35);}}}
+  // the long table is where it gets put right: a lamp, a machine and a pile of yesterdays at every chair
+  for(const X of[2.35,4.55,6.1]){rk.box(PAINT,.5,.13,.36,0x2f3a34,X,1.03,6.5);rk.box(PAINT,.44,.12,.2,0x2f3a34,X,1.12,6.6);rk.add(DARK,new THREE.CylinderGeometry(.035,.035,.6,12),0x101214,X,1.22,6.66,0,0,E);for(let j=0;j<3;j++)rk.box(PAINT,.38,.02,.05,0xb8b09a,X,1.105-j*.012,6.44-j*.055);rk.box(PAINT,.3,.24,.012,0xe4dfd0,X,1.32,6.68);}
+  for(const X of[1.35,5.35]){rk.add(METAL,new THREE.CylinderGeometry(.1,.12,.03,18),0x8a7040,X,.98,6.75);rk.add(METAL,new THREE.CylinderGeometry(.012,.012,.42,8),0x8a7040,X,1.18,6.75);rk.add(PAINT,new THREE.CylinderGeometry(.07,.17,.13,18),0x2f6a4c,X,1.4,6.72);rk.box(PAINT,.32,.1,.42,0xd6d0be,X+.42,1.02,6.75);}
+  rk.build(scene);
   // the city, in light, with a pin in every home
   const holo=new THREE.Group();holo.position.set(4,1.05,0);scene.add(holo);
   const holoM=new THREE.MeshBasicMaterial({color:0x1fb4e8,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false}),pinM=new THREE.MeshBasicMaterial({color:0xff3a58,toneMapped:false});
