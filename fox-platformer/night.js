@@ -7,7 +7,7 @@ import {makeActor,sharpen,lighten,scorch} from './cast.js';
 import {initMotion,strideRate} from './motion.js';
 import {makeCam} from './cam.js';
 import {makeNightKit,N,E,cl,ease,mix} from './nightkit.js';
-import {makeFlat,STREET,END,CARP,HALL,FIRE,BED,STAND} from './flat.js';
+import {makeFlat,STREET,END,CARP,HALL,FIRE,BED,STAND,CART} from './flat.js';
 import {makeDrive,LONG} from './drive.js';
 import {makeNightFx} from './nightfx.js';
 import {makeDriver} from './things.js';
@@ -50,7 +50,7 @@ const ready=Promise.all([F.ready,R.ready,makeActor('fox',{renderer,rim:{value:.6
 const S={mode:'title',paused:true,step:0,cp:0,t:0,dz:0,zz:0,fall:0,bed:true,on:'flat',hp:3,max:3,inv:0,shake:0,hits:0,naps:0,far:0};
 const fox={x:4,y:0,z:-3,vx:0,vy:0,vz:0,ry:0,grounded:true,coyote:0,anim:0,arm:0};
 // where he wakes up again: [x, y, z, facing, view]
-const CPS=[[4,0,-1.9,0,0],[9.4,0,1,E,E],[14.5,0,-6.9,E,E],[24.4,0,-6.95,E,E],[33.5,0,-8.9,E,E],[45.4,0,-9,N,-E]];
+const CPS=[[4,0,-1.9,0,0],[9.4,0,1,E,E],[14.5,0,-6.9,E,E],[24.4,0,-6.95,E,E],[36.55,0,-7.3,E,E],[45.4,0,-9,N,-E]];
 const eye=makeCam();$('bView').style.display='none';
 let toastT=0,objNow='',jumpBuf=0,useReq=false,nosReq=false,yaw=0,pitch=.42,held=0,arm=1,gy=0,blend=1,clock=0,lids=0;const aim=new THREE.Vector3(),lk=new THREE.Vector3(),lead=[0,0];
 const toast=(s,n=1.8)=>{$('toast').textContent=s;$('toast').style.opacity=1;toastT=n;},obj=(a,b='')=>{if(objNow===a+b)return;objNow=a+b;$('obj').innerHTML=a+(b?'<small>'+b+'</small>':'');},say=(w,s)=>{$('sub').firstChild.textContent=w;$('sub').lastChild.textContent=s;$('sub').style.opacity=1;},quiet=()=>{$('sub').style.opacity=0;};
@@ -63,19 +63,21 @@ const walls=F.solids,hit=(x,z,y)=>{for(const s of walls)if(x>s.x0-FR&&x<s.x1+FR&
 function under(x,z,y){let f=-1e9;for(const s of walls)if(!s.rail&&!s.wall&&x>s.x0-.12&&x<s.x1+.12&&z>s.z0-.12&&z<s.z1+.12&&s.top<=y+.36&&s.top>f)f=s.top;for(const r of F.ramps)if(x>r.x0-.2&&x<r.x1+.2&&z>=r.z0&&z<=r.z1){const h=mix(r.a,r.b,(z-r.z0)/(r.z1-r.z0));if(h<=y+.5&&h>f)f=h;}return f;}
 F.solids.push({x0:-1,x1:END,z0:-9.6,z1:0,top:0,y0:-.4}); // the floor of the whole storey
 const onStairs=()=>fox.x>END+.1&&fox.y>STREET+.3;
-function begin(k,quick){$('bNos').style.display='none';carTo(false);S.mode='walk';S.on='flat';F.g.visible=true;R.g.visible=false;scene.fog.near=40;scene.fog.far=190;K.U.uTow.value.copy(F.tower.userData.at);S.cp=k;const[x,y,z,r,v]=CPS[k];Object.assign(fox,{x,y,z,vx:0,vy:0,vz:0,ry:r,grounded:true});yaw=v;pitch=k===5?.16:k>=2?.34:.4;gy=y;S.dz=0;S.fall=0;S.zz=0;S.safe=k>1&&k<5;S.bed=false;S.step=[0,2,3,3,3,4][k];rykerDone(S.step>=2);M.reset();foxG.rotation.set(0,r,0);eye.reset();arm=1;aim.set(x,y,z);lead[0]=lead[1]=0;blend=1;cut=null;quiet();noSkip(skip);document.body.classList.remove('cine');$('dark').style.opacity=quick?1:0;S.fade=quick?1:0;hush(false);theme('night');mood(true,0);$('bUse').style.display='none';$('bJump').style.display='';drawHP();goal();clear();if(F.gift.g)F.gift.g.visible=false;clockG.visible=true;pillow.visible=true;pillow.position.set(BED.x-.45,.76,BED.z);pillow.rotation.set(0,.2,0);thrown.visible=false;F.paw.visible=false;shy=null;}
+function begin(k,quick){$('bNos').style.display='none';carTo(false);S.mode='walk';S.on='flat';F.g.visible=true;R.g.visible=false;scene.fog.near=40;scene.fog.far=190;K.U.uTow.value.copy(F.tower.userData.at);S.cp=k;const[x,y,z,r,v]=CPS[k];Object.assign(fox,{x,y,z,vx:0,vy:0,vz:0,ry:r,grounded:true});yaw=v;pitch=k===5?.16:k>=2?.34:.4;gy=y;S.dz=0;S.fall=0;S.zz=0;S.safe=k>1&&k<5;S.bed=false;S.carry=S.push=0;$('bUse').textContent='GET IN';F.stacks[3].h.visible=true;if(k<5){F.boxed(false);if(k<4)F.cart.to(CART.from);}else F.boxed(true,[43.35,-7.9,.3]);S.step=[0,2,3,3,3,4][k];rykerDone(S.step>=2);M.reset();foxG.rotation.set(0,r,0);eye.reset();arm=1;aim.set(x,y,z);lead[0]=lead[1]=0;blend=1;cut=null;quiet();noSkip(skip);document.body.classList.remove('cine');$('dark').style.opacity=quick?1:0;S.fade=quick?1:0;hush(false);theme('night');mood(true,0);$('bUse').style.display='none';$('bJump').style.display='';drawHP();goal();clear();if(F.gift.g)F.gift.g.visible=false;clockG.visible=true;pillow.visible=true;pillow.position.set(BED.x-.45,.76,BED.z);pillow.rotation.set(0,.2,0);thrown.visible=false;F.paw.visible=false;shy=null;}
 const keys={};let sv=[0,0],stick=null,look=null,lx=0,ly=0;
 function wish(){let x=sv[0],y=sv[1];const d=Math.hypot(x,y);if(d<.14)x=y=0;else{const m=Math.min(1,(d-.14)/.76);x*=m/d;y*=m/d;}x+=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);y+=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m;}return[x,y];}
 function walk(dt){
   jumpBuf=Math.max(0,jumpBuf-dt);let[ix,iy]=wish();const fx=Math.sin(yaw),fz=Math.cos(yaw),slow=1-.55*cl(S.dz);let wx=fx*-iy-fz*ix,wz=fz*-iy+fx*ix;
-  if(S.fall||S.zz){wx=wz=0;jumpBuf=0;}
+  if(S.fall||S.zz){wx=wz=0;jumpBuf=0;}if(S.carry){wx*=.78;wz*=.78;jumpBuf=0;}
   const st=onStairs()&&fox.x>END+.3,tvx=wx*RUN*slow,tvz=wz*RUN*slow,dx=tvx-fox.vx,dz=tvz-fox.vz,dl=Math.hypot(dx,dz),wm=Math.hypot(wx,wz),rate=(fox.grounded?(wm>.05?ACC:FRIC):AIRACC*(wm>.05?1:.25))*dt;
   if(dl<=rate){fox.vx=tvx;fox.vz=tvz;}else{fox.vx+=dx/dl*rate;fox.vz+=dz/dl*rate;}
   fox.coyote=fox.grounded?.1:Math.max(0,fox.coyote-dt);if(jumpBuf>0&&fox.coyote>0&&!st){fox.vy=JUMP;fox.grounded=false;fox.coyote=0;jumpBuf=0;sfx('jump');}
   fox.vy-=G*dt;let nx=fox.x+fox.vx*dt,nz=fox.z+fox.vz*dt;
   if(st){ // on the fire escape you only go along: he keeps to the middle of the flight he needs
     const want=fox.y>-3.85?F.A:fox.y>-7.8?F.B:F.A;nx=fox.x+cl(want-fox.x,-1,1)*(1-Math.exp(-7*dt));if(fox.z>-9.5&&fox.y>-.3)nx=Math.max(nx,END+.75);nz=cl(nz,-17.4,fox.y>-3.9?-6.6:-7.6);fox.vx=0;}
-  else{if(hit(nx,fox.z,fox.y)){fox.vx=0;nx=fox.x;}}
+  else{const c=F.cart,q=c.s,a=q.x0-FR-.004; // against the bar he pushes; it only goes one way, and slowly
+    S.push=Math.max(0,S.push-dt);if(S.step===3&&fox.grounded&&!S.zz&&fox.vx>.4&&fox.vx>Math.abs(fox.vz)*.8&&nx>a&&fox.x<q.x0&&Math.abs(fox.z+7.9)<.62){const o=c.x;S.push=.12;fox.vx=Math.min(fox.vx,PUSH);c.to(Math.min(CART.to,Math.max(o,Math.min(o+fox.vx*dt,c.x+nx-a))));if(c.x===o)S.push=0;else if(c.x===CART.to)sfx('thud',.35);else if(Math.floor(o/.62)!==Math.floor(c.x/.62))sfx('settle',.5);nx=Math.min(nx,c.s.x0-FR-.004);fox.vz=mix(fox.vz,(-7.9-fox.z)*3,.3);nz=fox.z+fox.vz*dt;}
+    if(hit(nx,fox.z,fox.y)){fox.vx=0;nx=fox.x;}}
   fox.x=nx;if(!st&&hit(fox.x,nz,fox.y)){fox.vz=0;nz=fox.z;}fox.z=nz;
   if(fox.y<STREET+.3){fox.x=cl(fox.x,44.5,55.2);fox.z=cl(fox.z,-38,-6);}
   const ny=fox.y+fox.vy*dt,f=fox.vy<=0?under(fox.x,fox.z,fox.y):-1e9;
@@ -88,7 +90,7 @@ function walk(dt){
   // the bears in the hall. In the light he gets drowsy; out of it he shakes it off
   if(S.safe&&Math.hypot(fox.x-CPS[S.cp][0],fox.z-CPS[S.cp][2])>.5)S.safe=false; // just woken up: he can stand there and pick his moment
   let seen=null;if(S.step===3&&!S.zz&&!S.safe)for(const b of F.bears)if(F.sees(b,fox)){seen=b;break;}
-  S.dz=cl(S.dz+(seen?dt*1.15*D.see:-dt*.8),0,1);if(seen&&!S.was)sfx('radioOff',.7);S.was=!!seen;S.saw=seen;
+  S.dz=cl(S.dz+(seen?dt*1.15*seen.rate*(seen.rate>1?Math.max(1,D.see):D.see):-dt*.8),0,1);if(seen&&!S.was)sfx('radioOff',.7);S.was=!!seen;S.saw=seen;
   if(S.dz>=1&&!S.zz){S.zz=.001;S.naps++;sfx('radioOff',.6);}
   if(S.zz){S.zz+=dt;if(S.zz>1.5){begin(S.cp,true);S.dz=0;toast('The hum got through your earmuffs',2);return;}}
   // what comes next
@@ -96,9 +98,17 @@ function walk(dt){
   if(S.step===1&&fox.x>8.5&&fox.z<-.9&&fox.grounded){play(RYKER,()=>{S.step=2;S.cp=1;Object.assign(fox,{x:12.6,z:-2.2,ry:2.6,vx:0,vz:0});yaw=2.45;after();});return;}
   if(S.step<=1&&fox.x>8.4&&fox.grounded&&S.cp<1)S.cp=1;
   if(S.step===2&&fox.z<-6.5){S.step=3;S.cp=2;goal();}
-  if(S.step===3){if(fox.x>23.8&&S.cp<3&&!seen)S.cp=3;if(fox.x>32.9&&S.cp<4&&!seen)S.cp=4;if(fox.x>END-.75&&Math.abs(fox.z+7.9)<.9){sfx('door');play(OUT,()=>{begin(5);});return;}}
+  if(S.step===3){if(fox.x>23.8&&S.cp<3&&!seen)S.cp=3;if(fox.x>36.3&&S.cp<4&&!seen)S.cp=4;hallway();if(cut)return;if(F.bears[2].out&&fox.x>END-.75&&Math.abs(fox.z+7.9)<.9){sfx('door');play(OUT,()=>{begin(5);});return;}}
   if(S.step===4&&fox.y<STREET+.4){S.step=5;goal();}
-  const by=S.step===5&&Math.abs(fox.x-CARP.x)<2.6&&Math.abs(fox.z-CARP.z)<3.4;$('bUse').style.display=by?'flex':'none';$('bUse').classList.toggle('hot',by);if(by&&useReq)play(LEAVE,()=>go(0));useReq=false;}
+  const by=S.step===5&&Math.abs(fox.x-CARP.x)<2.6&&Math.abs(fox.z-CARP.z)<3.4;if(S.step!==3){$('bUse').style.display=by?'flex':'none';$('bUse').classList.toggle('hot',by);}if(by&&useReq)play(LEAVE,()=>go(0));useReq=false;if(S.step===4&&fox.y<-3)F.boxed(true,[43.75,-7.75,.5]);}
+const PUSH=2.3;
+// the last two bears: what to do is written at the top, and the button only shows when it would work
+function hallway(){const b=F.bears[2],e=F.empty,near=!b.out&&!S.carry&&fox.x>36&&Math.hypot(fox.x-e.g.position.x,fox.z-e.g.position.z)<1.35,can=S.carry&&Math.hypot(fox.x-b.x,fox.z-b.z)<1.85,B=$('bUse');
+  if(b.out)obj('Get to the end of the hall','Out to the fire escape');else if(S.carry)obj('Get to the end of the hall','Put the box over him');else if(S.cp>=4)obj('Get to the end of the hall','Pick up the empty box');else if(fox.x>24)obj('Get to the end of the hall','Push the cart and stay behind it');else goal();
+  if(near||can)B.textContent=near?'PICK UP':'COVER';B.style.display=near||can?'flex':'none';B.classList.toggle('hot',near||can);$('bJump').style.display=S.carry?'none':'';if(!useReq||S.zz)return;useReq=false;
+  if(near){S.carry=.001;Object.assign(e.s,{top:-9,y0:-9});sfx('settle',1);}else if(can)play(COVER,()=>{F.stacks[3].h.visible=true;S.carry=0;F.boxed(true,[42.85,-9.05,.18]);$('bJump').style.display='';Object.assign(fox,{x:41.95,y:0,z:-7.75,ry:E,vx:0,vz:0});yaw=E;after();hallway();});}
+// both hands on the sides of it, held out in front of him
+const boxAt=(x,y,z,ry,k=1)=>{const g=F.empty.g;g.position.set(x,y,z);g.rotation.set(0,ry,0);for(const s of['L','R']){const m=s==='L'?1:-1;V.set(m*.5,.42,-.12).applyAxisAngle(T3.set(0,1,0),ry);reachTo(s,[x+V.x,y+V.y,z+V.z],k,[-m,-.6,-.6]);}};
 const after=()=>{S.mode='walk';eye.reset();arm=1;gy=fox.y;aim.set(fox.x,fox.y,fox.z);M.reset();goal();};
 
 /* ---------- the bear he burned: he is always just behind. Look straight at him and he is gone ---------- */
@@ -111,7 +121,7 @@ const T3=new THREE.Vector3();
 /* ---------- driving ---------- */
 const carTo=road=>{const c=F.wagon;if(!c)return;(road?ride:F.car).add(c.root);c.root.rotation.set(0,0,0);c.lights(road);c.roll(0);roadCar=road?c:null;}; // there is one car: it goes where it is needed
 function go(i){carTo(true);S.mode='drive';S.on='road';S.max=S.hp=D.hp;S.inv=1;S.dz=0;S.zz=0;S.far=i;R.begin(i);F.g.visible=false;R.g.visible=true;cut=null;quiet();noSkip(skip);document.body.classList.remove('cine');scene.fog.near=55;scene.fog.far=230;K.U.uTow.value.copy(R.tower.userData.at);foxG.visible=true;$('dark').style.opacity=1;S.fade=1;S.lost=0;S.done=0;hush(false);theme('drive');$('bUse').style.display=$('bJump').style.display='none';$('bNos').style.display='flex';S.nh=S.nosed?0:7;drawHP();clear();blend=1;shy=null;hop=0;if(!i)S.hintT=6;}
-let hop=0,nag=0;
+let hop=0,nag=0,held_=0;
 // what just happened on the road, seen and heard. Going fast is the reward; nothing pops up to say so
 function happen(e){const C=R.C,c=Math.cos(C.h),n=Math.sin(C.h);if(e==='nos'){sfx('nos',.9);S.shake=Math.max(S.shake,.3);for(let i=0;i<14;i++)FX.bit(C.x-c*2.7,.4+C.y,C.z-n*2.7,-c*(3+Math.random()*7)+Math.random()*2-1,Math.random()*2,-n*(3+Math.random()*7)+Math.random()*2-1,.35,2,.13,0x58a8ff);}
   else if(e==='box'){sfx('boxes',.8);S.shake=Math.max(S.shake,.22);hop=Math.max(hop,.5);FX.dust(C.x+c*2.4,.4,C.z+n*2.4,10,0x8a7355,2.2);}else if(e==='close')sfx('whoosh',.7);else if(e==='jump')sfx('whoosh',.9);
@@ -264,6 +274,15 @@ const OUT=[
   {s:6.8,p:[43.2,2.5,-3.6],l:[90,14,-24],q:[42.6,2.4,-4.6],m:[90,17,-24],f(t,dt){stand(45.6,0,-8.1,1.95,dt,{head:-.05});},say:[[1.1,'FOX','It looks like the signal is coming from Fuzz Tech.'],[4,'FOX','We should go check it out.']]}];
 // the bear's hops: from a to b, h high. He squashes before he goes and as he lands. Returns the stretch
 const hopTo=(t,t0,d,a,b,h,out)=>{const k=cl((t-t0)/d),e=t-t0-d,q=k<=0?-.16*ease((t-t0+.22)/.22):k<1?.13*Math.sin(N*k):-.2*Math.exp(-e*9)*Math.cos(e*20);if(t>t0-.22)out.set(mix(a[0],b[0],k),mix(a[1],b[1],k)+4*h*k*(1-k),mix(a[2],b[2],k));return t>t0-.22?q:0;};
+// he puts it over him and slides the two of them out of the way. Nobody says anything
+const COVER=[{s:4.9,p:[40.1,1.6,-9.0],l:[42.8,.98,-8.0],q:[39.5,1.7,-8.75],m:[42.8,.85,-7.75],p2:[40.3,1.45,-8.55],l2:[42.85,.92,-8.55],q2:[40.1,1.45,-8.2],m2:[42.85,.75,-8.45],f(t,dt){
+  F.stacks[3].h.visible=false; /* the camera stands where that stack is */const b=F.bears[2],up=ease(t/.55),dn=ease((t-.75)/.22),sh=ease((t-1.75)/.95),bz=mix(-7.9,-9.05,sh),r=.18*sh+.1*ease((t-3.3)/.13)-.16*ease((t-4)/.13),on=t>.9;
+  const w=t>1.75&&t<2.7?1.2:0,fz=t<1.75?mix(-7.35,-6.98,ease((t-1.05)/.6)):mix(-6.98,-8.13,sh),ry=t<1.75?mix(2.2,N,ease((t-1.05)/.6)):N,fx=mix(42.05,42.85,ease((t-1.05)/.6));
+  stand(fx,0,fz,ry,dt,{v:w,after(){const k=1-ease((t-1.0)/.12)*(1-ease((t-1.5)/.25))-ease((t-2.75)/.25);
+    if(!on){const c=ease((t-.1)/.6);boxAt(mix(fx+Math.sin(ry)*.74,43.1,c),mix(.3,1.12,up)*(1-dn),mix(fz+Math.cos(ry)*.74,-7.9,c),ry+(E-ry)*c,1-.9*dn);}
+    else if(k>0)for(const s of['L','R'])reachTo(s,[fx+(s==='L'?.2:-.2),.8,bz+.52],cl(k),[s==='L'?1:-1,-1,.4]);}});
+  if(on){if(!this.a){this.a=1;sfx('thud',.6);FX.dust(43.1,0,-7.9,10,0x8a7355,1.4);}F.boxed(true,[mix(43.1,42.85,sh),bz,r]);F.empty.glow(.62+.38*Math.sin(t*5));}
+  for(const[n,T]of[['b',1.8],['c',2.25],['d',3.3],['e',4]])if(t>T&&!this[n]){this[n]=1;sfx('settle',.7);}},do(){this.a=this.b=this.c=this.d=this.e=0;}}];
 const LEAVE=[
   // round to the driver's door
   {s:2.5,p:[CARP.x-3.0,STREET+1.55,CARP.z-4.6],l:[CARP.x-.7,STREET+1.05,CARP.z+.1],q:[CARP.x-3.1,STREET+1.7,CARP.z-5.8],m:[CARP.x-.7,STREET+1.1,CARP.z],p2:[CARP.x-2.8,STREET+1.5,CARP.z-4.3],l2:[CARP.x-.7,STREET+1.05,CARP.z],q2:[CARP.x-2.9,STREET+1.65,CARP.z-5.5],m2:[CARP.x-.7,STREET+1.1,CARP.z],f(t,dt){const w=t<1.35?1.7*Math.min(1,(1.35-t)*3.5):0;stand(CARP.x-1.45,STREET+.06,this.z-=w*dt,mix(N,E,ease((t-1.1)/.45)),dt,{v:w,reach:[CARP.x-.9,STREET+.98,CARP.z+.3],k:ease((t-1.5)/.35),side:'L'});if(t>2.2&&!this.a){this.a=1;sfx('cardoor');}},do(){this.a=0;this.z=CARP.z+1.95;}},
@@ -320,12 +339,15 @@ const lamp=(l,x,y,z,c,i)=>{l.position.set(x,y,z);l.color.setHex(c);l.intensity=i
 function draw(dt){K.U.uT.value=clock;smoke.update(dt);M.hold=!!cut;if(hero&&hero.lid)hero.lid.close(cut?cl(lids*1.25):cl(S.zz?1:S.dz*S.dz*.7));
   {const o=cut&&cut.list===OPEN&&cut.i>=0;K.U.uReach.value=o?reach:1e4;F.air=o?air:1;const k=o&&drumK>0?1-.7*tired:0;if(k||S.shook)F.knock(clock,k?beatAt(cut.t):0,k);S.shook=k>0;}
   if(S.on==='flat'){F.update(dt,clock,fox);if(F.ryker){}if(S.mode==='title')F.gift.look(0,.1);if(!cut)on_=0;F.gift.send(clock,on_,1.5);F.ryb.send(clock,cut&&cut.list===RYKER?.9*ry_:S.step>=2?0:fox.x>8.3&&fox.z<.2&&fox.z>-6?.45:0,cut&&cut.list===RYKER?1.6:.5);
-    if(!cut&&S.mode!=='title'){if(S.zz){const k=ease(S.zz/.8);M.foxPose(dt,fox,RUN);parts.head.rotation.x+=.6*k;parts.body.rotation.x+=.35*k;foxG.position.y-=.12*k;}else M.foxPose(dt,fox,RUN);if(S.dz>.05)parts.head.rotation.x+=.45*S.dz;if(hero)hero.update();}
+    if(!cut&&S.mode!=='title'){if(S.zz){const k=ease(S.zz/.8);M.foxPose(dt,fox,RUN);parts.head.rotation.x+=.6*k;parts.body.rotation.x+=.35*k;foxG.position.y-=.12*k;}else M.foxPose(dt,fox,RUN);if(S.dz>.05)parts.head.rotation.x+=.45*S.dz;if(S.push>0)parts.body.rotation.x+=.22;if(hero){hero.update();
+      if(S.push>0){const c=F.cart;for(const s of['L','R'])reachTo(s,[c.x-.62,1.08,c.g.position.z+(s==='L'?-.24:.24)],1,[s==='L'?-1:1,-1,-.3]);held_=1;}
+      else if(S.carry){S.carry=Math.min(1,S.carry+dt*4);const k=ease(S.carry);boxAt(fox.x+Math.sin(fox.ry)*.74,fox.y+.3*k+.02*Math.sin(fox.anim*2),fox.z+Math.cos(fox.ry)*.74,fox.ry,k);held_=1;}else if(held_){held_=0;loose();}}}
+    if(F.bears[2].out&&!cut)F.empty.glow(.62+.38*Math.sin(clock*5));
     if(!cut&&S.mode==='walk')follow(dt);
     const x=cut?lk.x:fox.x,z=cut?lk.z:fox.z,y=cut?lk.y:fox.y,inside=z<0&&x<END&&y>-1;hemi.intensity=inside?.95:1.35;moon.intensity=inside?.35:1.05;
     if(x>END-.5||!inside&&y<-3)lamp(near,END+4.6,Math.max(STREET+4.5,y+2.6),z+2.5,0xffc890,22);else if(!inside)lamp(near,x<7.4?4:10.6,2.25,1.1,0xffc890,5);else if(z<-6.2)lamp(near,Math.round((x-4)/6)*6+4,2.6,-7.9,0xffc890,13);else if(room_)lamp(near,12.3,2.35,-2.2,0xffbe88,15);else if(x>8.2)lamp(near,14.4,2.3,-3.6,0xffb070,13);else lamp(near,2.9,2.6,-2.6,0xffc890,redOn?4:8);
     lamp(warm,FIRE.x,.75,-4.95,0xff7a30,!(x<8.4)?0:(cut?low:1)*(9+2*Math.sin(clock*11)+1.5*Math.sin(clock*17)+flash*17));low=1;
-    if(redOn)cut&&lk.x>9?lamp(redL,lk.z<-6?15.1:13.1,lk.z<-6?1.3:1.6,lk.z<-6?-7.2:-4.9,0xff3028,(lk.z<-6?5:1.1)*redOn):lamp(redL,.98,1.35,-3.15,0xff3028,(1.5+.4*Math.sin(clock*4))*redOn);else if(S.step===3&&S.mode==='walk'){let b=F.bears[0];for(const q of F.bears)if(Math.abs(q.x-fox.x)<Math.abs(b.x-fox.x))b=q;lamp(redL,b.x+Math.sin(b.yaw||0)*.9,1,b.z+Math.cos(b.yaw||0)*.9,0xff3028,3.4);}else redL.intensity=0;
+    if(redOn)cut&&lk.x>9?lamp(redL,lk.z<-6?15.1:13.1,lk.z<-6?1.3:1.6,lk.z<-6?-7.2:-4.9,0xff3028,(lk.z<-6?5:1.1)*redOn):lamp(redL,.98,1.35,-3.15,0xff3028,(1.5+.4*Math.sin(clock*4))*redOn);else if(S.step===3&&S.mode==='walk'){let b=F.bears[0];for(const q of F.bears)if(!q.out&&Math.abs(q.x-fox.x)<Math.abs(b.x-fox.x))b=q;lamp(redL,b.x+Math.sin(b.yaw||0)*.9,1,b.z+Math.cos(b.yaw||0)*.9,0xff3028,3.4);}else redL.intensity=0;
     shade.visible=!S.bed&&foxG.visible;const f=under(fox.x,fox.z,fox.y+.1);shade.position.set(fox.x,Math.max(f,-40)+.035,fox.z);shade.material.opacity=.55*cl(1-(fox.y-f)/3);if(F.ryker)F.rk.position.y=-.27+.006*Math.sin(clock*1.6);
   }else{R.draw(dt,clock);const C=R.C;ride.position.set(C.x,.02+C.y,C.z);ride.slide=(ride.slide||0)+((C.air?0:C.steer*cl(C.v/22)*.17)-(ride.slide||0))*(1-Math.exp(-9*dt));ride.rotation.set(0,-C.h-ride.slide,C.pit+.035*C.k*(C.air?0:1),'YXZ');ride.updateMatrixWorld();carShade.position.y=.012-C.y;carShade.scale.setScalar(1-.1*Math.min(3,C.y));carShade.rotation.z=0;beam.visible=C.y<.6;flames(C,dt);if(roadCar){{const a=cl((C.v-(ride.v0??C.v))/Math.max(dt,.001),-14,14);ride.v0=C.v;ride.dip=(ride.dip||0)+(a*.0035-(ride.dip||0))*(1-Math.exp(-6*dt));ride.lean=(ride.lean||0)+(-C.steer*C.v*.0066-(ride.lean||0))*(1-Math.exp(-11*dt));roadCar.root.rotation.set(ride.lean,0,ride.dip);roadCar.root.position.y=.05*Math.abs(Math.sin(hop*9))*hop+.006*Math.sin(clock*21)*cl(C.v/12);if(C.v>5&&!C.air&&vis.level<3){ride.sp=(ride.sp||0)-dt*C.v;if(ride.sp<0){ride.sp=.28;for(const q of[-1,1]){V.set(-1.75,.1,q*.82).applyAxisAngle(T3.set(0,1,0),-C.h);FX.bit(C.x+V.x,.1,C.z+V.z,-Math.cos(C.h)*2.2+Math.random()-.5,1+Math.random(),-Math.sin(C.h)*2.2+Math.random()-.5,.26,6,.07,0x3c4866);}}}const st=C.v<ride.v1-.02;ride.v1=C.v;ride.brk=(ride.brk||0)+((st?1:0)-(ride.brk||0))*.2;for(const b of tails)b.material.opacity=.42+.5*ride.brk;}roadCar.roll(C.gone,-C.steer*.42);}
     burnt.visible=!!ash;const j=.16*Math.sin(N*Math.min(1,hop))*(hop>0?1:0);grip+=((C.k>.25?1:0)-grip)*(1-Math.exp(-7*dt));fly+=((C.air>.08&&C.vy<4?1:0)-fly)*(1-Math.exp(-6*dt));
@@ -385,4 +407,4 @@ function frame(){const n=performance.now(),dt=beat(n);if(dt<0)return;if(S.mode==
 $('ovT').textContent='CYBERFOX';titleMenu('night');$('ovBtn').disabled=false;$('ov').style.display='flex';drawHP();
 ready.then(()=>{try{renderer.compile(scene,camera);}catch(_){}});arrive(()=>ready);
 window.__foxOK=true;$('err').style.display='none';renderer.setAnimationLoop(frame);
-window.__fox={S,fox,F,R,K,begin,go,play,OPEN,RYKER,OUT,LEAVE,D,gone,ready,camera,scene,renderer,parts,M,over,get yaw(){return yaw;},set yaw(v){yaw=v;},get cut(){return cut;},get state(){return S.mode;},get burnt(){return burnt;},get hero(){return hero;}};
+window.__fox={S,fox,F,R,K,begin,go,play,COVER,OPEN,RYKER,OUT,LEAVE,D,gone,ready,camera,scene,renderer,parts,M,over,get yaw(){return yaw;},set yaw(v){yaw=v;},get cut(){return cut;},get state(){return S.mode;},get burnt(){return burnt;},get hero(){return hero;}};

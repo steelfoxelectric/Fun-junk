@@ -595,6 +595,11 @@ Go in the order a player meets things and finish one place before the next: **be
 - **Bedroom** (`bedroom.js`): `rb()` makes any box with round edges, `Set_` joins pieces by material, `roomMats()` holds the shared materials (grained wood, painted wood, woven cloth, cotton, brass, iron, brick, stone). Use them for the next rooms. The fire is a drawn flame (`FIRE_F`), not blobs.
 - Test for "done": stills from every corner, the scene watched in strips, both ways up, and the bot walks it.
 - Hallway: the boxes are stacked three high so nobody can hop over them, nobody can stand on a bear, and the bears see a jump. A stack between the camera and Fox thins out (`F.stacks`), so hiding right behind one is comfortable.
+- **Hallway, one trick per bear** (owner said yes, Dec 30; `SITS`, `CART`, `EMPTY` in flat.js, `hallway` and `COVER` in night.js):
+  1. He looks from side to side. Wait behind a stack, then go.
+  2. He sits in the middle and never looks away. Push the delivery cart (just walk into the bar) and stay in its shadow. The cart stops short; from there a wall is out of his light. Running past without it puts Fox to sleep on every difficulty.
+  3. He sits in the way out. Pick up the empty box, go round while he looks the other way, and put it over him. The way out does not open until he is under it. Red light glows out of the handle holes; nobody says anything. Later the box is standing in the doorway behind Fox.
+  - The red light on the floor is cut off by stacks and by the cart (`blk` in `signalMat`), so what looks dark is dark.
 - Hallway: after waking at a restart point the bears cannot get him until he takes a step (`S.safe`). Two of those points sit inside a sweep and no spot nearby is always dark.
 - **Ryker's place and the balconies** are in `ryroom.js`; **hallway, fire escape, pavement and wet road** in `hall.js` (`asphalt()` is for the drive too). Building walls (`facade` in nightkit.js) have mortar, set-back windows and bears that sit inside the room.
 - Cost: rooms out of sight are switched off in `update` (flat.js: inA..inD), copies of one shape are joined with `fuse()`, small shiny parts throw no shadow (`noShadow`). Check triangles and draws per place before adding more.

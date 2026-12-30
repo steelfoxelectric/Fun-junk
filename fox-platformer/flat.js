@@ -15,8 +15,11 @@ import {N,E,cl,ease,mix} from './nightkit.js';
 export const STREET=-12,END=44,CARP={x:48.6,z:-26},HALL={x0:1,x1:END,z0:-9.6,z1:-6.2};
 export const FIRE={x:5.4,z:-5.45},BED={x:1.05,z:-4.75},STAND={x:.62,z:-3.45};
 // the bears in the hall: where, which wall (1: far side), and the boxes to hide behind
-const SITS=[[20.5,1,.6],[29.6,-1,3.4],[38.2,1,5.6]],HIDE=[[18,-1],[23.1,-1],[27,1],[32.2,1],[35.6,-1],[40.8,-1]];
-export const CONE={L:6.4,half:.3},ROUND=7.2;
+// the first looks from side to side. The second never looks away: push the cart. The third sits in the way out: the empty box goes over him
+// o: where in his round he starts, amp: how far he turns, L and half: how far and how wide his light goes, rate: how hard it hits
+const SITS=[{x:20.5,z:-9.18,ry:0,o:.6,amp:1.3,L:5,half:.3,rate:1},{x:35.6,z:-7.9,ry:-E,o:0,amp:0,L:9.2,half:.32,rate:2},{x:43.1,z:-7.9,ry:-E,o:3,amp:.75,L:7,half:.3,rate:1.2}],HIDE=[[18,-1],[23.1,-1],[38.3,-1],[41,1]];
+export const CART={from:27,to:32.8},EMPTY=[37.5,-6.78];
+const ROUND=7.2;
 export function makeFlat(renderer,scene,K,X){
   const g=new THREE.Group();g.name='flat';scene.add(g);const{mesh,bx,tex,word,face,std,lit,flare,pool,rnd}=K,solids=[],ramps=[];
   const solid=(x0,x1,z0,z1,top,y0=top-9,o)=>{const s={x0,x1,z0,z1,top,y0,...o};solids.push(s);return s;};
@@ -63,8 +66,12 @@ export function makeFlat(renderer,scene,K,X){
   const stacks=makeHall(renderer,inC,K,{H,HIDE,SITS,solid});
   {const L=[];[[10.7,1,0],[16.9,-1,5],[25.1,1,2],[33.2,-1,4],[42.3,1,7]].forEach(([x,s,i])=>L.push([i,x,1.75,s>0?H.z0+.03:H.z1-.03,s>0?0:N,1.2]));g.add(posters(L,.16));}
   const ex=mesh(new THREE.PlaneGeometry(1.1,.36),lit(0xffffff,1.3,{map:tex(256,84,(x,w,h)=>{x.fillStyle='#06281a';x.fillRect(0,0,w,h);word(x,'FIRE ESCAPE',128,44,'900 34px sans-serif','#7dffb4',230);})}),H.x1-.04,2.65,-7.9,g);ex.rotation.y=-E;
-  const bears=[];const wedge=(()=>{const v=[0,0,0],c=[1,1,1,.9],ix=[],n=20;for(let i=0;i<=n;i++){const a=-CONE.half+2*CONE.half*i/n;v.push(Math.sin(a)*CONE.L,0,Math.cos(a)*CONE.L);c.push(1,1,1,.12);if(i<n)ix.push(0,i+1,i+2);}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(v,3));q.setAttribute('color',new THREE.Float32BufferAttribute(c,4));q.setIndex(ix);return q;})();
-  for(const[x,s,o]of SITS){const z=s>0?H.z0+.42:H.z1-.42,ry=s>0?0:N,c=mesh(wedge,K.signalMat('length(vL.xz)',CONE.L,5.2,7,.62,false,H.z1+.04),x,.05,z,g);c.renderOrder=3;bears.push({x,z,ry,o,c,a:0,see:0});solid(x-.42,x+.42,Math.min(z-.42,H.z0+(s>0?0:9)),z+.42,3,0,{rail:1});}
+  const bears=[];const wedge=CONE=>{const v=[0,0,0],c=[1,1,1,.9],ix=[],n=20;for(let i=0;i<=n;i++){const a=-CONE.half+2*CONE.half*i/n;v.push(Math.sin(a)*CONE.L,0,Math.cos(a)*CONE.L);c.push(1,1,1,.12);if(i<n)ix.push(0,i+1,i+2);}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(v,3));q.setAttribute('color',new THREE.Float32BufferAttribute(c,4));q.setIndex(ix);return q;};
+  const cart=stacks.cart,empty=stacks.empty,blocks=[...stacks.map(b=>new THREE.Vector4(b.x0+.05,b.x1-.05,b.z0,b.z1))]; // the last one is the cart: it moves
+  cart.to(CART.from);
+  SITS.forEach((q,i)=>{const{x,z}=q,c=mesh(wedge(q),K.signalMat('length(vL.xz)',q.L,5.2,7,.62,false,H.z1+.04,[[0,1,4],[1,4,2],[2,3,4]][i].map(j=>blocks[j])),x,.05,z,g);c.renderOrder=3;bears.push({...q,c,home:x,s_:solid(x-.42,x+.42,i?z-.42:H.z0,z+.42,3,0,{rail:1})});});
+  // the third bear with the box over him, or not. at: where the two of them are [x, z, turn]
+  const boxed=(on,at)=>{const b=bears[2],s=empty.s;b.out=on;b.c.visible=!on;if(!on)at=[b.home,-7.9,0];const[x,z,r]=at;b.x=x;b.z=z;Object.assign(b.s_,on?{x0:x-.5,x1:x+.5,z0:z-.5,z1:z+.5}:{x0:x-.42,x1:x+.42,z0:z-.42,z1:z+.42});if(b.s){b.s.g.position.set(x,.08,z);b.s.g.rotation.y=b.ry+r;b.s.mast(on?0:1);}if(on){empty.g.position.set(x,0,z);empty.g.rotation.set(0,r,0);s.top=s.y0=-9;}else{empty.g.position.set(EMPTY[0],0,EMPTY[1]);empty.g.rotation.set(0,.12,0);empty.glow(0);Object.assign(s,{x0:EMPTY[0]-.5,x1:EMPTY[0]+.5,z0:EMPTY[1]-.5,z1:EMPTY[1]+.5,top:3,y0:0});}};boxed(false);
   /* ---- the outside of the building ---- */
   const T=8.4,wide=(a,b)=>[(a+b)/2,b-a],piece=(a,b,y0,y1)=>{const[c,w]=wide(a,b);return[c,(y0+y1)/2,w,y1-y0];};
   const F=[piece(-26,END,STREET,-.28),piece(-26,3,-.28,2.4),piece(5,9.6,-.28,2.4),piece(11.6,END,-.28,2.4),piece(-26,END,2.4,T)];const wallF=K.front(F,.03,0,'x',g,{cell:[3,4],base:STREET+.1,ground:STREET,bears:.55});
@@ -155,9 +162,9 @@ export function makeFlat(renderer,scene,K,X){
   const paw=new THREE.Group();g.add(paw);paw.visible=false;{const q=new Kit(),c=0x17100e;q.add(SOFT,new THREE.CapsuleGeometry(.085,.42,6,12),c,0,0,-.2,E);q.add(SOFT,new THREE.SphereGeometry(.12,16,12),0x1d1412,0,.01,.1,0,0,0,1,.8,1.1);for(let i=0;i<3;i++)q.add(SOFT,new THREE.SphereGeometry(.045,10,8),0x120c0b,-.07+i*.07,-.01,.21);q.build(paw);for(const[a,b,c]of[[.03,.07,-.1],[-.05,.06,.02],[.04,.07,-.3]])flare(0xff5a1c,.07,a,b,c,paw,.9);}
   const turn=t=>{t=((t%ROUND)+ROUND)%ROUND;return t<1.8?-1:t<3.6?mix(-1,1,ease((t-1.8)/1.8)):t<5.4?1:mix(1,-1,ease((t-5.4)/1.8));};
   // can that bear see him? Boxes hide him; so does standing right up against the wall behind one
-  function sees(b,f){const dx=f.x-b.x,dz=f.z-b.z,d=Math.hypot(dx,dz);if(d>CONE.L||f.y>2.4||f.z>HALL.z1+.1)return false;let a=Math.atan2(dx,dz)-b.yaw;a=((a+N)%(2*N)+2*N)%(2*N)-N;if(Math.abs(a)>CONE.half)return false;for(const s of solids)if(s.hide)for(let i=1;i<14;i++){const x=b.x+dx*i/14,z=b.z+dz*i/14;if(x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1)return false;}return true;}
+  function sees(b,f){const dx=f.x-b.x,dz=f.z-b.z,d=Math.hypot(dx,dz);if(b.out||d>b.L||f.y>2.4||f.z>HALL.z1+.1)return false;let a=Math.atan2(dx,dz)-b.yaw;a=((a+N)%(2*N)+2*N)%(2*N)-N;if(Math.abs(a)>b.half)return false;for(const s of solids)if(s.hide)for(let i=1;i<30;i++){const x=b.x+dx*i/30,z=b.z+dz*i/30;if(x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1)return false;}return true;}
   function update(dt,t,f,lit_=1){inA.visible=f.x<17&&f.y>-3;inB.visible=f.x<30&&f.y>-3;inC.visible=f.x>8.3&&f.y>-9;inD.visible=f.x>16; // rooms he has left behind cost nothing
     if(inA.visible)room.update(t,lit_);
     const p=K.pulse(t,300);tower.userData.tip.scale.setScalar(7+15*p);tower.userData.air.set(t,this.air??1);
-    for(const b of bears){const a=turn(t+b.o)*1.3*(b.z<-8?1:-1);b.yaw=b.ry+a;b.c.rotation.y=b.yaw;if(b.s){b.s.look(a*.92,.06);b.s.eyes(.75+.25*Math.sin(t*3));b.s.send(t+b.o,.55,.42);}}if(bears.own){bears.own.look(.5*Math.sin(t*.4));bears.own.eyes(.4);bears.own.send(t,.4,.4);}ryb.eyes(this.air===0?0:.3+.6*p);}
-  return{g,stacks,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,mouse,litter,knock:room.knock,crash:ryk.crash,drummer,poster,blanket:g.getObjectByName('blanket')};}
+    blocks[4].set(cart.s.x0,cart.s.x1,cart.s.z0,cart.s.z1);for(const b of bears){if(b.out){if(b.s){b.s.look(0,.3);b.s.eyes(0);b.s.send(0,0,.4);}continue;}const a=turn(t+b.o)*b.amp;b.yaw=b.ry+a;b.c.rotation.y=b.yaw;if(b.s){b.s.look(a*.92,.06);b.s.eyes(.75+.25*Math.sin(t*3));b.s.send(t+b.o,.55,.42);}}if(bears.own){bears.own.look(.5*Math.sin(t*.4));bears.own.eyes(.4);bears.own.send(t,.4,.4);}ryb.eyes(this.air===0?0:.3+.6*p);}
+  return{g,stacks,cart,empty,boxed,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,mouse,litter,knock:room.knock,crash:ryk.crash,drummer,poster,blanket:g.getObjectByName('blanket')};}
