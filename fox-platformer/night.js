@@ -283,7 +283,7 @@ function runCut(dt){const c=cut;if(!loaded&&wait<8){wait+=dt;$('dark').style.opa
 
 /* ---------- the camera ---------- */
 // what it may not go through: the walls, and the pieces of wall above the doors. free(): how much of its arm fits, 0 to 1
-const SOLID=[...walls.filter(s=>(s.top>2.2||s.hide)&&!s.rail),{x0:13.95,x1:14.05,z0:-6,z1:-5.04,y0:0,top:2.1},{x0:7.45,x1:8,z0:-2.85,z1:-.35,y0:1.75,top:2.5},{x0:3,x1:5,z0:-.12,z1:.05,y0:2.4,top:3.4},{x0:9.6,x1:11.6,z0:-.12,z1:.05,y0:2.4,top:3.4},{x0:14,x1:15,z0:-6.2,z1:-6,y0:2.15,top:3.4},{x0:43.9,x1:44.05,z0:-8.7,z1:-7.1,y0:2.3,top:3.4}];
+const SOLID=[...walls.filter(s=>s.top>2.2&&!s.rail),{x0:13.95,x1:14.05,z0:-6,z1:-5.04,y0:0,top:2.1},{x0:7.45,x1:8,z0:-2.85,z1:-.35,y0:1.75,top:2.5},{x0:3,x1:5,z0:-.12,z1:.05,y0:2.4,top:3.4},{x0:9.6,x1:11.6,z0:-.12,z1:.05,y0:2.4,top:3.4},{x0:14,x1:15,z0:-6.2,z1:-6,y0:2.15,top:3.4},{x0:43.9,x1:44.05,z0:-8.7,z1:-7.1,y0:2.3,top:3.4}];
 function free(yaw,c,s,px=0,pz=0){const n=Math.ceil(Math.hypot(c,s)/.12),dx=-Math.sin(yaw)*c,dz=-Math.cos(yaw)*c,r=.2,in_=k=>{const x=aim.x+px+dx*k,y=aim.y+1.15+s*k,z=aim.z+pz+dz*k;for(const w of SOLID)if(x>w.x0-r&&x<w.x1+r&&z>w.z0-r&&z<w.z1+r&&y<w.top+r&&y>w.y0-r)return true;return false;};
   for(let i=2;i<=n;i++)if(in_(i/n)){let a=(i-1)/n,b=i/n;for(let k=0;k<6;k++){const m=(a+b)/2;if(in_(m))b=m;else a=m;}return Math.max(.12,a);}return 1;} // the exact spot, not the nearest step: stepping shows as a shake
 // where he and the camera will be in a moment: it starts to come in before something is in the way, so it never has to jump
@@ -298,6 +298,9 @@ function film(dt){const up=innerWidth<innerHeight;let fov=up?64:52;
     if(fox.grounded||fox.y<gy)gy=fox.y;const a=1-Math.exp(-11*dt);aim.x+=(fox.x-aim.x)*a;aim.z+=(fox.z-aim.z)*a;aim.y+=(gy-aim.y)*(1-Math.exp(-8*dt));const l=1-Math.exp(-3*dt);lead[0]+=(fox.vx*.22-lead[0])*l;lead[1]+=(fox.vz*.22-lead[1])*l;
     const low=!st&&fox.z<-.1&&fox.x<END,c0=Math.cos(pitch)*dist,S0=low?Math.min(Math.sin(pitch)*dist,2.75-aim.y-1.15):Math.sin(pitch)*dist,s0=up_=blend||!dt?S0:up_+(S0-up_)*(1-Math.exp(-7*dt)),fit=st?1:soon(dt,yaw,c0,s0);if(blend){arm=fit;armV=0;}else{const w=fit<arm?8.5:4,e=Math.exp(-w*dt),d=arm-fit,q=(armV+w*d)*dt;armV=(armV-w*q)*e;arm=cl(fit+(d+q)*e,.1,1.05);}blend=0;const c=c0*arm,s=st?s0:mix(Math.min(1.55,2.72-aim.y-1.15),s0,arm),fx=Math.sin(yaw),fz=Math.cos(yaw);camera.position.set(aim.x-fx*c,aim.y+1.15+s,aim.z-fz*c);
     lk.set(aim.x+fx*1.4+lead[0],aim.y+(st?1.4:1.05),aim.z+fz*1.4+lead[1]);}
+  // a stack between him and the camera thins out, so he can hide right behind it and still see where the light is
+  for(const b of F.stacks){let on=false;if(!cut&&S.mode==='walk'&&S.step===3&&Math.abs(b.x0-fox.x)<9)for(let i=0;i<=12&&!on;i++){const x=mix(camera.position.x,fox.x,i/12),z=mix(camera.position.z,fox.z,i/12);on=x>b.x0-.15&&x<b.x1+.15&&z>b.z0-.15&&z<b.z1+.15;}
+    const k=dt?b.k+((on?.1:1)-b.k)*(1-Math.exp(-12*dt)):on?.1:1;if(k===b.k)continue;b.k=!on&&k>.99?1:k;const m=b.k<1?b.faded:b.solid;b.h.children.forEach((o,i)=>{o.material=m[i];m[i].opacity=b.k;});}
   if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
   if(S.shake>0){S.shake=Math.max(0,S.shake-dt*1.5);camera.position.y+=(Math.random()-.5)*S.shake*.3;camera.position.x+=(Math.random()-.5)*S.shake*.3;}
   const z=S.dz*S.dz;camera.lookAt(lk);if(z>.01)camera.rotateZ(Math.sin(clock*1.7)*.05*z);}

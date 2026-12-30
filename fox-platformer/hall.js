@@ -5,7 +5,7 @@ const N=Math.PI,E=N/2,mix=(a,b,k)=>a+(b-a)*k,cyl=(a,b,h,n=14)=>new THREE.Cylinde
 const BR=0xd8a850,IR=0x23252c;
 
 export function makeHall(renderer,g,K,{H,HIDE,SITS,solid}){
-  const R=roomMats(renderer,K),{wood,paint,cloth,cotton,brass,iron,glaze,chrome}=R,{tex,word,face,mesh,flare,pool,lit,std,rnd,bx}=K,S=new Set_(),DK=0x3a2219;
+  const stacks=[],R=roomMats(renderer,K),{wood,paint,cloth,cotton,brass,iron,glaze,chrome}=R,{tex,word,face,mesh,flare,pool,lit,std,rnd,bx}=K,S=new Set_(),DK=0x3a2219;
   // doors: every 5.1 m on both sides. His neighbor's stands open, so there is none there
   const near=[],far=[];for(let x=3.4;x<43;x+=5.1){if(Math.abs(x-14.5)>1.6)near.push(x);far.push(x+1.2);}
   const T=trims(paint,S,0x4a3424,0x5e4430,0x5a4430,1,3),W=.66;
@@ -48,10 +48,10 @@ export function makeHall(renderer,g,K,{H,HIDE,SITS,solid}){
         x.fillStyle='rgba(226,202,152,.5)';x.fillRect(206,0,100,h);x.fillStyle='rgba(255,255,255,.2)';x.fillRect(214,0,10,h);x.globalAlpha=.92;face(x,256,196,84,'#55300f','#a87e48');word(x,'ONE FOR EVERY ROOM',256,352,'900 52px "Arial Narrow",sans-serif','#40240c',470);x.fillStyle='#40240c';x.fillRect(34,384,444,5);word(x,'FUZZ TECH INDUSTRIES',256,416,'bold 31px sans-serif','#40240c',440);word(x,'THIS WAY UP',256,466,'900 26px sans-serif','#9a2c20',300);x.fillStyle='#9a2c20';for(const X of[84,428]){x.beginPath();x.moveTo(X-17,470);x.lineTo(X,446);x.lineTo(X+17,470);x.fill();x.fillRect(X-6,468,12,16);}x.globalAlpha=1;x.strokeStyle='rgba(50,28,10,.6)';x.lineWidth=4;x.strokeRect(2,2,w-4,h-4);},true),
       top=tex(256,256,(x,w,h)=>{x.fillStyle='#b48a52';x.fillRect(0,0,w,h);for(let i=0;i<h;i+=5){x.fillStyle='rgba(60,36,14,.06)';x.fillRect(0,i,w,2);}x.fillStyle='rgba(40,22,8,.75)';x.fillRect(0,126,w,4);x.fillStyle='rgba(230,208,160,.55)';x.fillRect(0,102,w,52);x.fillStyle='rgba(255,255,255,.2)';x.fillRect(0,108,w,6);for(let i=0;i<250;i++){x.fillStyle=`rgba(60,36,14,${rnd()*.12})`;x.fillRect(rnd()*w,rnd()*h,2+rnd()*18,1+rnd()*2);}});
     const a=calm(new THREE.MeshStandardMaterial({map:side,bumpMap:side,bumpScale:1.4,roughness:.92})),b=calm(new THREE.MeshStandardMaterial({map:top,bumpMap:top,bumpScale:1.4,roughness:.9})),geo=new THREE.BoxGeometry(.94,.84,.88),BX=[],put=(X,Y,Z,r)=>BX.push([geo,at(X,Y,Z,0,r)]);
-    for(const[i,[x,s]]of HIDE.entries()){const z0=s>0?H.z0:H.z1-1.8,z1=z0+1.8;put(x,.42,z0+.45,.04);put(x,.42,z0+1.34,-.05);put(x+.03,1.262,z0+.48,-.08);put(x-.02,1.262,z0+1.3,.1);solid(x-.5,x+.5,z0,z1,1.68,0,{hide:1});if(i%2===0)for(let k=0;k<7;k++)S.add(cotton,ball(.03+rnd()*.02,8),0xe8e4d8,x+.62+rnd()*.3,.03,z0+.4+rnd());}g.add(fuse(BX,a,[0,1,4,5]),fuse(BX,b,[2,3]));}
+    for(const[i,[x,s]]of HIDE.entries()){const z0=s>0?H.z0:H.z1-1.8,z1=z0+1.8;put(x,.42,z0+.45,.04);put(x,.42,z0+1.34,-.05);put(x+.03,1.262,z0+.48,-.08);put(x-.02,1.262,z0+1.3,.1);put(x-.02,2.104,z0+.46,.07);put(x+.02,2.104,z0+1.33,-.03);solid(x-.5,x+.5,z0,z1,2.52,0,{hide:1,rail:1});if(i%2===0)for(let k=0;k<7;k++)S.add(cotton,ball(.03+rnd()*.02,8),0xe8e4d8,x+.62+rnd()*.3,.03,z0+.4+rnd());const ma=calm(a.clone()),mb=calm(b.clone());for(const m of[ma,mb])m.transparent=true;const h=new THREE.Group();h.add(fuse(BX,a,[0,1,4,5]),fuse(BX,b,[2,3]));g.add(h);BX.length=0;stacks.push({x0:x-.55,x1:x+.55,z0,z1,h,solid:[a,b],faded:[ma,mb],k:1});}}
   // a cushion for each bear
   for(const[x,s]of SITS){const z=s>0?H.z0+.42:H.z1-.42;S.add(cloth,rb(.8,.075,.6,.035,3,4),0x5a2036,x,.04,z);for(const a of[-1,1])for(const b of[-1,1])S.add(cloth,ball(.028,8),0xc89a48,x+a*.4,.035,z+b*.3);}
-  S.build(g);
+  S.build(g);return stacks; // each stack is by itself, so one can thin out when it stands between the camera and Fox
 }
 
 /* ================= the fire escape: see-through steps and landings, held up off the wall ================= */
