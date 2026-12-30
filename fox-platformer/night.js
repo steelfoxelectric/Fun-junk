@@ -254,7 +254,7 @@ const RYKER=[
 const TW=F.tower.userData.at;
 const OUT=[
   {s:5,ez:1,p:[48.6,1.5,-9.2],l:[45.2,1.05,-8.2],q:[49.2,1.5,-9.4],m:[45.2,1.0,-8.2],p2:[61.5,-.6,-10.5],l2:[44,-3,-20],q2:[68,-.6,-11],m2:[44,-3,-19],f(t,dt){stand(45.3,0,-8,E,dt);},say:[[1.3,'FOX','Oh, man. Everybody\u2019s got one.']]},
-  {s:4.4,p:[43.2,2.5,-3.6],l:[90,14,-24],q:[42.6,2.4,-4.6],m:[90,17,-24],f(t,dt){stand(45.6,0,-8.1,1.95,dt,{head:-.05});},say:[[1.4,'FOX','Fuzz Tech must be stopped.']]}];
+  {s:6.8,p:[43.2,2.5,-3.6],l:[90,14,-24],q:[42.6,2.4,-4.6],m:[90,17,-24],f(t,dt){stand(45.6,0,-8.1,1.95,dt,{head:-.05});},say:[[1.1,'FOX','It looks like the signal is coming from Fuzz Tech.'],[4,'FOX','We should go check it out.']]}];
 // the bear's hops: from a to b, h high. He squashes before he goes and as he lands. Returns the stretch
 const hopTo=(t,t0,d,a,b,h,out)=>{const k=cl((t-t0)/d),e=t-t0-d,q=k<=0?-.16*ease((t-t0+.22)/.22):k<1?.13*Math.sin(N*k):-.2*Math.exp(-e*9)*Math.cos(e*20);if(t>t0-.22)out.set(mix(a[0],b[0],k),mix(a[1],b[1],k)+4*h*k*(1-k),mix(a[2],b[2],k));return t>t0-.22?q:0;};
 const LEAVE=[
