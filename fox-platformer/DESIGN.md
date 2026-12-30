@@ -680,7 +680,11 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 - No exclamation marks or jokes in the messages: "Timber!" is now "The sign is down. Walk across it".
 
 **Volt's call and "Look up", polished** (Dec 30):
-- **The call is a scene** (`inside.js`): he comes in, the back door closes behind him (on the bear, if one is after him), and the talk is played on his face in the service corridor. A hand on the earmuff while she talks, a look back at the door for "What's with the bears?", head back for "Look up." On "Okay. In and out." he sets off; the crash stops him.
+- **The call is a scene** (`inside.js`): he comes in, the back door closes behind him (on the bear, if one is after him), and the talk is played on his face in the service corridor. A hand on the earmuff while she talks, a look back at the door for "What's with the bears?", and her answer is "It’s not the bears. It’s the tower." (he is indoors, so nobody says "Look up"). On "Okay. In and out." he sets off; the crash stops him.
 - The lights follow the route: white if the power is on, dim red emergency light with a warm key on his face if it is off.
 - **The talk box is a strip on a phone held sideways** (every chapter), and during the tower scene it is small with no shade over the picture. The bear and the sleeper must both show above it.
 - Speech bubbles and z's from the yard are hidden once the door is nearly down; rain stops at the back wall.
+- **Who wants it quiet:** "What for?" / "Big Brother wants it quiet." Never "they": after a line about the bears it sounds like the bears.
+- The light on his face in the corridor is low on purpose: at full quality on a phone a stronger one bleaches his fur. Check it with `?q=3&hd=1`.
+- **Breaker box doors open to the right**, away from the camera that follows him in from the left, so he can be seen pulling the lever.
+- **The burnt bear misses the window the first time** (`slip` in stowaway.js): paws on the sill, off the sill, flat on his back. Then he gets in as before.

@@ -103,9 +103,9 @@ export function breakerBox(led,{pipes=1,ground=true}={}){const g=new THREE.Group
   k.box(DARK,.56,.98,.02,0x15181c,0,-.13,.076);k.box(METAL,.6,.02,.03,0xc0c8ce,0,.37,.08);k.box(METAL,.6,.02,.03,0xc0c8ce,0,-.63,.08);
   for(let i=0;i<9;i++)for(const s of[-1,1]){const y=.285-i*.0965,off=i===6&&s>0;k.box(DARK,.25,.088,.06,0x1e2127,s*.133,y,.105);k.box(DARK,.1,.05,.02,0x0a0b0d,s*.075,y,.13);k.box(DARK,.045,.032,.05,off?0xd8581c:0xd4d8da,s*(off?.1:.052),y,.145);if((i*3+(s>0))%4===0)k.box(DARK,.022,.022,.02,i%2?0x2a6ad8:0xe8d23a,s*.2,y,.138);} // one has tripped
   k.box(DARK,.44,.27,.09,0x17191e,0,.575,.12);k.box(METAL,.16,.24,.02,0x3a4046,0,.575,.168);for(const s of[-1,1])k.add(METAL,tube(.02,.03,10),0xb8a070,s*.17,.655,.17,E); // the main
-  // the door, swung right back, with the list of circuits inside it
-  const D=new THREE.Matrix4().makeRotationY(-2.55).setPosition(-W/2,0,.13);k.m=D;k.box(PAINT,W,H,.025,C,W/2,0,0);for(const s of[-1,1]){k.box(PAINT,W,.03,.05,C,W/2,s*(H/2-.015),-.02);k.box(PAINT,.03,H,.05,C,s>0?W-.015:.015,0,-.02);}k.box(METAL,.05,.16,.03,0xd0d6da,W-.08,0,-.03);for(const s of[-.6,.6])k.add(METAL,tube(.022,.18,8),0xb0b8be,0,s,0);k.m=null;
-  const dg=new THREE.Group();dg.applyMatrix4(D);g.add(dg);const card=pic(.5,.92,1.56,.52,0,-.028,dg);card.rotation.y=Math.PI;
+  // the door, swung right back to the right: he comes from the left with the camera behind him, and it must not stand in front of him. With the list of circuits inside it
+  const D=new THREE.Matrix4().makeRotationY(2.55).setPosition(W/2,0,.13);k.m=D;k.box(PAINT,W,H,.025,C,-W/2,0,0);for(const s of[-1,1]){k.box(PAINT,W,.03,.05,C,-W/2,s*(H/2-.015),-.02);k.box(PAINT,.03,H,.05,C,s>0?.015-W:-.015,0,-.02);}k.box(METAL,.05,.16,.03,0xd0d6da,.08-W,0,-.03);for(const s of[-.6,.6])k.add(METAL,tube(.022,.18,8),0xb0b8be,0,s,0);k.m=null;
+  const dg=new THREE.Group();dg.applyMatrix4(D);g.add(dg);const card=pic(.5,.92,1.56,-.52,0,-.028,dg);card.rotation.y=Math.PI;
   // pipes out of the top into a wiring trough; one big pipe leaves that and turns back into the wall. A bare copper ground out of the bottom
   if(pipes){const T=H/2+pipes,R=T+.24,y=T+.12;k.box(PAINT,1.16,.24,.2,0x59636a,0,y,-.04);k.box(PAINT,1.1,.18,.02,0x6e777e,0,y,.066);for(const x of[-.5,.5])for(const s of[-.06,.06])k.add(METAL,tube(.014,.02,8),0xc8d0d6,x,y+s,.08,E);
     k.add(METAL,tube(.07,.34,12),0x474f56,.36,R+.17,-.03);k.add(METAL,tube(.095,.07,10),0x6a737a,.36,R+.035,-.03);k.add(METAL,tube(.095,.07,10),0x6a737a,.36,R+.32,-.03);

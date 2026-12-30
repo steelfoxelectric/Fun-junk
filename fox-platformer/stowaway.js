@@ -31,6 +31,16 @@ export function makeStowaway(bear,tk){
     down(t){const k=cl((t-1.45)/.55),g=t-2,land=g>0?Math.exp(-g*5)*Math.cos(g*13):0;put(mix(ROOF[0],G[0]-.5,k),mix(ROOF[1],G[1],k)+4*.26*k*(1-k)-.1*land*(g>0),mix(ROOF[2],G[2],k));bear.rotation.y=mix(.25*ease((t-1.2)/.3),E,ease((t-1.3)/.35))*(1-ease((t-1.95)/.3));
       if(k>0)legs(g>0?.75*Math.max(0,land)+.05:mix(1.2,.1,ease(k*1.3)));const up=Math.sin(N*k);if(k>0&&k<1){turn('armL',-.5*up,0,-1.4*up);turn('armR',-.5*up,0,1.4*up);}turn('chest',.35*Math.max(0,land));
       turn('head',0,.95*ease((t-2.3)/.16)-1.9*ease((t-2.68)/.2));if(b&&t<1.45)turn('head',.12*ease((t-.7)/.3));return 0;},
+    // 0..3.9: his first go at the window. Paws on the sill, paws off the sill, flat on his back. He looks at it, and gets up
+    slip(t){const j=cl((t-.75)/.3),off=ease((t-1.12)/.3),f=cl((t-1.32)/.4),fall=f*f,g=t-1.72,land=g>0?Math.exp(-g*6)*Math.cos(g*15):0,up=ease((t-2.75)/.75),lie=fall*(1-up);
+      const top=mix(G[1],HANG[1]-.03,Math.sin(E*j)),y=mix(top-.16*off,.27,fall)-.09*ease((t-.35)/.3)*(1-ease((t-.72)/.1));
+      put(G[0],mix(y,G[1],up)+.05*Math.max(0,land)*lie+.1*Math.sin(N*up),mix(mix(mix(G[2],HANG[2],j),-1.98,ease(f)),G[2],up));
+      bear.rotation.set(0,-E,1.38*lie+.1*land*lie);
+      const cr=ease((t-.35)/.3)*(1-ease((t-.74)/.1)),run=(t>1.0&&t<1.75?1:0)*Math.sin(t*24),sit=ease((t-1.72)/.15)*(1-ease((t-2.75)/.4));legs(.95*cr+.08+.75*sit+.6*Math.sin(N*up),.6*run+.16*land*sit,-.6*run-.12*land*sit);
+      turn('head',-.5*ease((t-.1)/.25)*(1-ease((t-1.3)/.2))-.45*ease((t-3.3)/.3),.35*ease((t-2.0)/.2)*(1-ease((t-2.6)/.2)));
+      const sw=ease((t-1.35)/.15)*(1-ease((t-2.7)/.3));turn('armL',-.3*sw,0,-1.1*sw);turn('armR',-.3*sw,0,1.1*sw);
+      const h=ease((t-.7)/.2)*(1-ease((t-1.3)/.08));if(h>0)for(const[s,z]of[['L',.19],['R',-.19]]){T.set(G[0]-z*.8,1.27-.14*off,-.93-.08*off);tk.localToWorld(T);bear.updateWorldMatrix(true,false);bear.worldToLocal(T);reach(s,a.copy(T),h,[-.6,-.5,z>0?1:-1]);}
+      return t>1.05&&t<1.7?.01*Math.exp(-(t-1.05)*6)*Math.sin((t-1.05)*20):0;},
     // 0..5: the window. Returns how much the car rocks
     window(t){const j=cl((t-.75)/.36),slip=.07*ease((t-1.62)/.1)*(1-ease((t-1.9)/.25)),h=ease((t-2.15)/.65),kick=ease((t-2.6)/.3)*(1-ease((t-4)/.15)),in_=cl((t-3.95)/.42),gone=in_*in_,sway=t>1.1&&t<2.2?.05*Math.sin((t-1.1)*11):0;
       put(G[0],mix(mix(G[1],HANG[1],Math.sin(E*j)),1.4,h)-slip-.52*gone-.09*ease((t-.35)/.3)*(1-ease((t-.72)/.1)),mix(mix(G[2],HANG[2],j),-.98,h)+.07*ease((t-2.8)/1.1)+.95*gone);

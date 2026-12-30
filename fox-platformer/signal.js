@@ -1,4 +1,4 @@
-// "Look up." In the middle of Volt's call at the end of Chapter 1 the picture leaves the alley: up the tower to its mast, out over the roofs with the signal, along a street of bedrooms, and into one of them.
+// "It's the tower." In the middle of Volt's call at the end of Chapter 1 the picture leaves the alley: up the tower to its mast, out over the roofs with the signal, along a street of bedrooms, and into one of them.
 // The signal is red from the tower to the bear to the bed: one thing, one color. It says the whole plot without a sound, so the music stops for it (hush).
 // It is a small world of its own, built when the call starts and only drawn while it is on. radio.js tells it which line has begun (CUES in index.html).
 import * as THREE from 'three';

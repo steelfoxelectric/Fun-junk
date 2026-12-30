@@ -1,4 +1,4 @@
-// The end of Chapter 1: Fox gets in, the door comes down behind him, and Volt calls. The call is played in the corridor, on his face; signal.js takes over for "Look up."
+// The end of Chapter 1: Fox gets in, the door comes down behind him, and Volt calls. The call is played in the corridor, on his face; signal.js takes over for "It's the tower."
 // index.html starts it, tells it which line has begun, and lets it place the camera last.
 import * as THREE from 'three';
 const N=Math.PI,E=N/2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=k=>{k=cl(k);return k*k*(3-2*k);};
@@ -9,7 +9,6 @@ export function makeInside({fox,camera,parts,MO,hall,light,step,sfx}){
     in:{p:[24.15,1.75,-1.05],l:[20.6,1.0,.12],q:[24.2,1.7,-.75],m:[20.8,.78,.04],d:.1},
     face:{p:[23.05,1.3,.62],l:[STAND,1.02,-.02],q:[23.35,1.32,.55],m:[STAND,.86,0],d:.1},
     side:{p:[22.85,1.42,-.95],l:[STAND,1.0,.02],q:[23.1,1.42,-.95],m:[STAND,.86,.02],d:.09},
-    low:{p:[22.9,.62,-.5],l:[STAND-.05,1.12,0],q:[23.15,.6,-.5],m:[STAND-.05,.98,0],d:.06},
     past:{p:[20.4,1.62,.95],l:[23.6,1.12,-.3],q:[20.4,1.7,.8],m:[23.6,1.15,-.1],d:.05}};
   // what he does while each line is said: [shot, acting(t)]. ear: hand on the cup. look: + is his left
   const A={
@@ -19,8 +18,8 @@ export function makeInside({fox,camera,parts,MO,hall,light,step,sfx}){
     q1:['face',t=>({look:-.22+.2*ease(t/.4),nod:.05*Math.sin(t*8)*ease(t/.2)*(1-ease((t-1)/.3))})],
     q2:['side',t=>({ear:ease(t/.4),nod:.05*ease((t-.8)/.4)})],
     q3:['side',t=>({ear:1-ease(t/.4),look:1.15*ease((t-.15)/.35)*(1-ease((t-1.35)/.4))})], // back at the door, and what's on the other side of it
-    r3:['low',t=>({up:-.62*ease((t-.55)/.6)})],
-    r7:['face',t=>({up:-.3*(1-ease(t/.45)),look:-.1*ease((t-.4)/.4)})],
+    r3:['side',t=>({ear:ease((t-.1)/.35),nod:.05*ease((t-.3)/.3),look:-.12*ease((t-1.4)/.3)})], // he is indoors: she tells him, and the picture shows it
+    r7:['face',t=>({look:-.14*ease((t-.2)/.4)})],
     r8:['side',t=>({ear:ease(t/.4)})],
     r9:['side',t=>({ear:1-ease((t-1.9)/.5),nod:.12*Math.sin(N*cl((t-1.7)/.6))})],
     t1:['past',t=>({nod:.02,look:-.12*ease(t/.4),on:t})], // off he goes
@@ -40,7 +39,7 @@ export function makeInside({fox,camera,parts,MO,hall,light,step,sfx}){
       if(all>.45&&!thud){close=Math.max(0,close-dt/.75);if(close===0){thud=true;sfx('thud',.6);}}
       // the bang: the lights drop out and stutter back
       const j=act.jolt,f=j===undefined?1:j<.12?.15:j<.2?.9:j<.34?.2:1;
-      hall.userData.set(power,power?f:f*.7);light.color.setHex(power?0xd4e6ff:0xffc9b0);light.position.set(22.7,2.5,.5);light.intensity=(power?21:17)*f;},
+      hall.userData.set(power,power?f:f*.7);light.color.setHex(power?0xd4e6ff:0xffc9b0);light.position.set(23.3,2.6,.7);light.intensity=(power?7:9)*f;},
     // after motion.js has posed him
     pose(){if(!on)return;const h=parts.head.rotation,b=parts.body.rotation;h.y+=(act.look||0)*.8;b.y+=(act.look||0)*.25;h.x+=(act.nod||0)+(act.up||0);b.x+=(act.up||0)*.22;MO.ear=act.ear||0;},
     film(shake=0){if(!on)return false;const s=SH[A[key][0]],up=innerWidth<innerHeight,p=up?s.q:s.p,l=up?s.m:s.l,k=Math.min(s.d,s.d*t/4),a=.004;
