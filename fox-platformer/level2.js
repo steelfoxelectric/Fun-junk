@@ -55,6 +55,7 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,solid,board,T,face,si
   // the long table is where it gets put right: a lamp, a machine and a pile of yesterdays at every chair
   for(const X of[2.35,4.55,6.1]){rk.box(PAINT,.5,.13,.36,0x2f3a34,X,1.03,6.5);rk.box(PAINT,.44,.12,.2,0x2f3a34,X,1.12,6.6);rk.add(DARK,new THREE.CylinderGeometry(.035,.035,.6,12),0x101214,X,1.22,6.66,0,0,E);for(let j=0;j<3;j++)rk.box(PAINT,.38,.02,.05,0xb8b09a,X,1.105-j*.012,6.44-j*.055);rk.box(PAINT,.3,.24,.012,0xe4dfd0,X,1.32,6.68);}
   for(const X of[1.35,5.35]){rk.add(METAL,new THREE.CylinderGeometry(.1,.12,.03,18),0x8a7040,X,.98,6.75);rk.add(METAL,new THREE.CylinderGeometry(.012,.012,.42,8),0x8a7040,X,1.18,6.75);rk.add(PAINT,new THREE.CylinderGeometry(.07,.17,.13,18),0x2f6a4c,X,1.4,6.72);rk.box(PAINT,.32,.1,.42,0xd6d0be,X+.42,1.02,6.75);}
+  rk.add(PAINT,new THREE.SphereGeometry(.075,16,12),0xc8e040,6.3,.077,4.62);
   rk.build(scene);
   // the city, in light, with a pin in every home
   const holo=new THREE.Group();holo.position.set(4,1.05,0);scene.add(holo);

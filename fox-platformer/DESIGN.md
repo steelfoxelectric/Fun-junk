@@ -241,12 +241,12 @@ The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bed
 
 ## The story: The Night Shift (agreed Dec 26)
 - Fuzz Tech gives every home a free bear. By day it listens for noise. At night it plays the lullaby, and the people under it walk to the factory and build more bears. In three days every home has one and the city is quiet for good.
-- The Founder is a name nobody has met. Always "the Founder" and "they" until the last chapter. Who it is stays a secret until then (owner, Dec 30): never written in these files, because they are public. Small clues are allowed on paper and walls, played straight; no character ever notices one.
+- Nobody has met Big Brother. Always "Big Brother" and "they" until the last chapter. Who it is stays a secret until then (owner, Dec 30): never written in these files, because they are public. Small clues are allowed on paper and walls, played straight; no character ever notices one.
 - Everybody plays it straight. Sad or eerie first, funny second. Personal touches live in the background and never drive the plot (would a stranger enjoy it?).
 - **Signs** (`signs.js`, one shared picture): SILENCE IS COMPLIANCE, INDOOR VOICES ONLY, QUIET HOURS ARE NOW 24 HOURS, REPORT ALL NOISE, HE HEARS EVERYTHING. One small "No rabbits", on the bus stop in Chapter 5. That is the only one.
 - **Company notices** (`notice(chapter, width)` in signs.js): wide signs in the posters' colours, each line used once in the whole game. They replaced a running "QUIET BEGINS IN" clock on Dec 26: the owner felt timed by it and likes the propaganda better. **Nothing on a wall may tick down unless the player really is being timed.**
 - **Chapter 5:** the sleepwalkers march in step, one way. They go into Collection Point 4 with nothing and come out with a box. The end of the street is Factory Road, and the factory is lit up behind it. Nobody explains any of it.
-- Open: who the Founder is, Chapters 6 and 7 (next to build, in that order), the changed voice lines (listed for the owner, not in the game). Build everything first, then record once (owner, Dec 26).
+- Open: Chapters 6 and 7 (next to build, in that order), the changed voice lines (listed for the owner, not in the game). Build everything first, then record once (owner, Dec 26).
 
 ## The Long Way Down (Dec 26, `fall.html`, `fall.js`)
 Between Chapters 4 and 5 you play Volt for the first time. About a minute of play, on its own page with its own world; `glow.js` gives it the same finish as `visuals.js`. The chapter row shows it as V. It opens when Chapter 4 is beaten and Chapter 5 never waits for it, so no saved place is lost.
@@ -449,15 +449,18 @@ Eight posters in one picture, after 1984: polite orders from a company that want
 
 ### After 1984 (owner, Dec 30)
 Nods to the book, as things that would really be there; nobody ever mentions one, and each is used once. Parody, never the book's own sentences.
-- **Street, opening shot** (`signs.js`): "Big Bear is listening", as tall as the building at the end, eyes that follow the camera (`bigBear`); three banners, "Sleep is strength" (the owner's), "Noise is war", "Quiet is freedom" (`banner`); a wall clock with thirteen hours, nearly nine (`clock13`).
-- **Chapter 2** (`orwell.js`): Victory Cocoa by the staff entrance; Room 101, lit, with somebody behind the glass who turns up wherever Fox stands; a telescreen across from it; the memory hole in the back office, beside the staff photo marked REMOVED, and typewriters on the long table where yesterday gets put right; "2 + 2 = 5" on the packing tally, with the thirteen-hour clock.
+- **Street, opening shot** (`signs.js`): "Big Brother is listening", as tall as the building at the end, eyes that follow the camera (`bigBear`); three banners, "Sleep is strength" (the owner's), "Silence is peace", "Noise is treason" (`banner`); a wall clock with thirteen hours, nearly nine (`clock13`).
+- **Chapter 2** (`orwell.js`): Victory Chamomile by the staff entrance (and a shop on the street); Room 101, lit, with somebody behind the glass who turns up wherever Fox stands; a telescreen across from it; the memory hole in the back office, beside the staff photo marked REMOVED, and typewriters on the long table where yesterday gets put right; "2 + 2 = 5" on the packing tally, with the thirteen-hour clock.
 
 **The ending is 1984 backwards (owner's idea, Dec 30; the direction is settled, the details below are proposed and not approved).** In the book the man is worn down until he loves the thing he hated. Here they win, and every nod planted early is undone late, in the background, with nobody pointing at it:
 - **Room 101** is opened. In the book it is where he gives up the person he cares about. Here Fox is offered what he wanted in the first scene, perfect quiet for good, if he leaves Ryker asleep. He says no.
 - The tally is corrected to 4. The memory hole blows everything back out. Nine o'clock comes and nobody goes quiet. The street from the opening shot again, the same camera move, lights on and people out.
 - The last scene mirrors the first: same bed, same drums, and he falls asleep. It has to read as his own choice, or it looks like he gave in too.
 
-**Big Bear and the Founder (proposed, not approved).** Big Bear is the face: posters, screens, slogans. The Founder is the hand: signatures, orders, complaints. The city thinks Big Bear runs Fuzz Tech, and so does Fox. Nobody has ever met him. The two names are never explained side by side before the ending.
+**One villain, one name (owner, Dec 30).** The leader of Fuzz Tech is Big Brother, everywhere: the posters, the orders, the smudged signature on the list. "The Founder" is gone; do not use it. The posters show a huge stern bear and everybody, Fox included, takes that for the truth. Nobody says they have met him. Who it really is stays out of these files until the ending is built.
+- **Small things left lying about (owner, Dec 30: "little hidden things ... but not too obvious").** One per place, never lit up, never mentioned, and never explained here: on the street, by the kerb; on the office floor by the long table; low on the wall in the freight elevator; the rows on the complaint list, and its corner. One or two more in each later chapter. If one makes a player stop and ask what on earth it is, cut it. **The last character has to look right up close on a phone:** build and test that model before the chapter around it. For the last Room 101 there is a second idea to weigh: it is full of drums, the thing Fox is meant to dread, and he finds he does not mind.
+
+**Volt (settled with the owner, Dec 30).** She built the sleep signal. She thought it was a gentle thing to help people sleep; when she saw it used to silence a whole city she quit, and now she is a voice on the radio. The earmuffs were hers because she is the one who knew they would be needed. The hum is only the tower's signal: **it is not her voice** (that idea is out: too much to explain). In the book the two of them give each other up; here she is the one who could, and does not. Already planted: Chapter 2, "used to work here", and she goes quiet when Fox asks who built something. Keep it to one plain admission, later; no speech.
 
 ### The lane teaches the breaker box (Chapter 1)
 - **Box 1, the gate:** live and held shut by a magnet. Cut the power, it slides open. The little one on its charger nods off.
@@ -570,7 +573,7 @@ Why isn't Fox asleep, with bears everywhere? He already had earmuffs on, because
 
 ## The new story, Chapter 2 (Dec 27)
 Fox breaks in to find the off switch, and finds out how the bears chose their first homes.
-- **The map table** shows the control room at the top of the tower, then a sheet of paper: every noise complaint from his street, all filed by one person. "Who complained?" "The Founder." "About which one?" "All of them." The last thing on it is the signature, a smudge (`INK`). `FOUND` in `level2.js`; the sheet is `#list` in `style.css`. The rows are read, never spoken, and nobody remarks on what is odd about them. **None of it is Fox's fault (owner, Dec 30): the Founder wants quiet, and he was only a loud man on a list.**
+- **The map table** shows the control room at the top of the tower, then a sheet of paper: every noise complaint from his street, all filed by one person. "Who complained?" "Big Brother." "About which one?" "All of them." The last thing on it is the signature, a smudge (`INK`). `FOUND` in `level2.js`; the sheet is `#list` in `style.css`. The rows are read, never spoken, and nobody remarks on what is odd about them. **None of it is Fox's fault (owner, Dec 30): Big Brother wants quiet, and he was only a loud man on a list.**
 - **"Leave quietly." "I'm on the list, Volt."** Then the alarm goes and they all get up.
 - **The board over the line** says whose bears are being packed: his street, every other street, everywhere.
 - **The freight elevator** replaces the loading bay and the street behind it. He presses the top button and it stops at 2, at the showroom. That is why Chapter 3 is where it is. The chapter ends in the elevator; there is no call.

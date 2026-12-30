@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {Kit,METAL,DARK,PAINT,side,poly} from './props.js';
 import {coneMat,coneTick,NOISE,noiseTex} from './haze.js';
-const E=Math.PI/2,N=Math.PI,NAMES=['WARM MILK CO.','PILLOW KING','SOCKS & SONS','THE NAP ROOM','SLOW FOOD','CLOCKS, SILENT','SOFT BREAD','NIGHTCAPS','HUSH SHOES','DREAM LAUNDRY','BIG BLANKET','DECAF ONLY','QUIET BIKES','LAMPS, DIMMED','SHEEP, COUNTED','THE LONG BATH'];
+const E=Math.PI/2,N=Math.PI,NAMES=['WARM MILK CO.','PILLOW KING','SOCKS & SONS','THE NAP ROOM','NIGHTCAPS','CLOCKS, SILENT','SOFT BREAD','VICTORY CHAMOMILE','HUSH SHOES','DREAM LAUNDRY','BIG BLANKET','DECAF ONLY','QUIET BIKES','LAMPS, DIMMED','SHEEP, COUNTED','THE LONG BATH'];
 export const LAMPS=[-23,-37,-57.5,-76.5,-89.5,-109,-124,-139.5,-153.2,-168.4];
 // old walls: damp at the foot, soot under the ledges, streaks where the rain runs, patches of newer brick. Blue-ish house colours turn the red brick into slate
 export function weather(m,key){m.onBeforeCompile=s=>{s.uniforms.uNz=noiseTex;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;vWN=mat3(modelMatrix)*normal;');

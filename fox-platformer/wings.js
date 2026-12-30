@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK} from './props.js';
 import {posters,notice,watcher,clock13} from './signs.js';
-import {room101,cocoa,tally} from './orwell.js';
+import {room101,tea,tally} from './orwell.js';
 import {makeTurret} from './turret.js';
 import {D} from './hard.js';
 // the freight elevator, and what is behind its far doors when it stops too early: the showroom
@@ -14,8 +14,9 @@ function lift(g,toy){const K=new Kit(),A=X1,B=X1+5,add=(w,h,m,x,y,z,ry=0,rx=0)=>
   const pad=new THREE.MeshLambertMaterial({map:tex(512,384,(x,w,h)=>{x.fillStyle='#59636f';x.fillRect(0,0,w,h);for(let i=0;i<4;i++){x.fillStyle=i%2?'#4d5762':'#535d69';x.fillRect(i*128+3,8,122,h-60);x.strokeStyle='#363e47';x.lineWidth=3;for(let k=1;k<4;k++){x.beginPath();x.moveTo(i*128+6,k*80);x.lineTo(i*128+122,k*80);x.stroke();}}x.fillStyle='#c8921c';x.fillRect(0,h-46,w,16);x.fillStyle='#2a3038';x.fillRect(0,h-30,w,30);})});
   for(const s of[-1,1])add(5,4.3,pad,A+2.5,2.15,s*2.5,s<0?0:Math.PI);add(5,5,new THREE.MeshLambertMaterial({color:0x2b323b}),A+2.5,.012,0,0,-Math.PI/2);add(5,5,new THREE.MeshLambertMaterial({color:0x59636f}),A+2.5,4.3,0,0,Math.PI/2);
   add(2.6,1.1,new THREE.MeshBasicMaterial({color:0xfff0d0}),A+2.5,4.28,0,0,Math.PI/2);for(const s of[-1,1]){K.box(METAL,4.6,.09,.09,0xb8c2cc,A+2.5,1.05,s*2.4);K.box(PAINT,.24,4.3,.9,0x6e7a8a,B-.1,2.15,s*2.1);}K.box(PAINT,.24,1,5,0x6e7a8a,B-.1,3.8,0);K.build(g);
-  // the buttons by the door: he wants the top one
-  const btn=[new THREE.MeshBasicMaterial({color:0x4a3a18}),new THREE.MeshBasicMaterial({color:0x2a3038}),new THREE.MeshBasicMaterial({color:0x2a3038})];btn.forEach((m,i)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.04,16),m);q.position.set(B-.24,1.7-i*.19,2);q.rotation.z=Math.PI/2;g.add(q);});
+  // the buttons by the door: he wants the top one. There is a second set further down
+  const K2=new Kit();  const btn=[new THREE.MeshBasicMaterial({color:0x4a3a18}),new THREE.MeshBasicMaterial({color:0x2a3038}),new THREE.MeshBasicMaterial({color:0x2a3038})];btn.forEach((m,i)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.04,16),m);q.position.set(B-.24,1.7-i*.19,2);q.rotation.z=Math.PI/2;g.add(q);});
+  for(const z of[2])K2.box(PAINT,.05,.62,.26,0x39434f,B-.225,.42,z);for(let i=0;i<3;i++)K2.add(METAL,new THREE.CylinderGeometry(.06,.06,.04,16),i?0x2a3038:0xc8921c,B-.26,.6-i*.19,2,0,0,Math.PI/2);K2.build(g);
   const show=tex(256,96,()=>{}),floor=s=>{const x=show.image.getContext('2d');x.fillStyle='#080a0e';x.fillRect(0,0,256,96);x.fillStyle='#ffb040';x.textAlign='center';x.textBaseline='middle';x.font='900 74px "Arial Narrow",sans-serif';x.fillText(s,128,52);show.needsUpdate=true;};add(1.05,.4,new THREE.MeshBasicMaterial({map:show}),B-.24,3.72,0,-Math.PI/2);floor('B');
   const doors=[-1,1].map(s=>{const q=new THREE.Group(),k=new Kit();k.box(METAL,.1,3.3,1.66,0x8a95a2,0,1.65,0);k.box(DARK,.12,3.3,.03,0x20262e,0,1.65,-s*.82);k.box(PAINT,.11,.3,1.62,0xc8921c,0,.5,0);k.build(q);q.position.set(B-.1,0,s*.83);g.add(q);return q;});
   // the showroom: bear wallpaper, red carpet, warm lights, and bears on stands, all of them looking this way
@@ -66,7 +67,7 @@ export function makeWings(o){
       x.textAlign='left';x.font='bold 17px sans-serif';x.fillStyle=up?'#ff8a70':'#bfe4ff';x.fillText('HOME '+(204+i*37),X+10,Y+138);x.textAlign='right';x.fillText(up?'AWAKE. REPORTED':'ASLEEP',X+180,Y+138);}
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshBasicMaterial({map:t});for(const s of[-1,1])for(const X of[56.6,68.6]){const q=add(new THREE.PlaneGeometry(6.6,2.48),m,P,X,3.3,s*(PW-.06));q.rotation.y=s<0?0:N;pk.box(METAL,6.9,2.76,.05,0x2c343e,X,3.3,s*(PW-.02));}}
   /* ---- after 1984 ---- */
-  const r101=room101(W,lk,-46.7,HW-.1,-1);cocoa(W,lk,-83.4,-HW,1);block(-84.1,-82.7,-HW,-HW+.66,2.25);
+  const r101=room101(W,lk,-46.7,HW-.1,-1);tea(W,lk,-83.4,-HW,1);block(-84.1,-82.7,-HW,-HW+.66,2.25);
   const eye=watcher(2.9,1.63);eye.g.position.set(-46.7,2.5,-HW+.1);W.add(eye.g);lk.box(METAL,3.1,1.83,.08,0x20262e,-46.7,2.5,-HW+.05);lk.box(METAL,.5,.07,.14,0x59636f,-46.7,1.52,-HW+.07);
   tally(P,pk,31.2,2.75,-PW,1);{const c=clock13(.62);c.position.set(36.6,4,-PW+.17);P.add(c);pk.add(DARK,new THREE.CylinderGeometry(.67,.67,.15,36),0x2a3040,36.6,4,-PW+.08,E);}
   /* ---- lasers ---- */

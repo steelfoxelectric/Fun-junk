@@ -33,7 +33,7 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   m2:["This is my street.",-1,1.3,0.6,'fox'],
   m3:["Noise complaints. They started with the loud ones.",-1,2.9,0.6],
   m4:["Who complained?",-1,1.3,0.6,'fox'],
-  m5:["The Founder.",-1,1.2,0.6],
+  m5:["Big Brother.",-1,1.2,0.6],
   m6:["About which one?",-1,1.4,0.6,'fox'],
   m7:["All of them.",-1,1.3,0.6],
   got:["Leave quietly.",-1,1.2,0.6],
