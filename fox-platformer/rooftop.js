@@ -35,10 +35,10 @@ export function initRoof({scene,solids,solid,bx,mat,neonMat,signs,sign,emit,sfx,
   let up=true,a=0,va=0,spark=2,told=false,V=null,seen=0,gone=false,took=false;
   const R={get up(){return up;},get down(){return solids.includes(plank);},get gone(){return gone;},get volt(){return V;},HX,HZ,GIFT,
     reset(){up=true;a=va=0;told=gone=took=false;seen=0;sg.rotation.z=0;legs.visible=false;gift.visible=false;const i=solids.indexOf(plank);if(i>=0)solids.splice(i,1);},
-    hit(px,pz){if(up&&Math.hypot(px-HX+.6,pz-HZ)<3.7){up=false;va=.5;sfx('creak');toast('Timber!');}},
+    hit(px,pz){if(up&&Math.hypot(px-HX+.6,pz-HZ)<3.7){up=false;va=.5;sfx('creak');toast('The sign is down. Walk across it');}},
     update(dt,time){const fox=getFox();
       if(up){if((spark-=dt)<0){spark=.5+Math.random()*1.6;for(let i=0;i<6;i++)emit('elec',HX,HY+.1,HZ+(Math.random()-.5)*1.6,-Math.random()*3,Math.random()*2.5,(Math.random()-.5)*2,.4,.09,9);}
-        if(!told&&Math.hypot(fox.x+6,fox.z-HZ)<5.5){told=true;toast('That sign is hanging on by one bolt\u2026');}}
+        if(!told&&Math.hypot(fox.x+6,fox.z-HZ)<5.5){told=true;toast('That sign is loose');}}
       else if(a<Math.PI/2||va){va+=5.2*Math.max(.12,Math.sin(a))*dt;a+=va*dt;
         if(a>=Math.PI/2){a=Math.PI/2;if(R.down)va=Math.abs(va)>.25?-va*.22:0;else{va*=-.22;solids.push(plank);legs.visible=true;sfx('thud');sfx('clang');quake(.6);
           if(fox.x>plank.x0-.38&&fox.x<plank.x1+.38&&fox.z>plank.z0-.38&&fox.z<plank.z1+.38&&fox.y<HY){fox.y=HY;fox.vy=4;fox.grounded=false;}
@@ -46,7 +46,7 @@ export function initRoof({scene,solids,solid,bx,mat,neonMat,signs,sign,emit,sfx,
         sg.rotation.z=a;}
       if(gift.visible){gift.rotation.y+=dt*2;gift.position.set(GIFT.x,GIFT.y+Math.sin(time*3)*.1,GIFT.z);if(!took&&Math.hypot(fox.x-GIFT.x,fox.z-GIFT.z)<1.2&&fox.y>3){took=true;gift.visible=false;onGift();}}
       const d=Math.hypot(fox.x-LEDGE.x,fox.y-LEDGE.y,fox.z-LEDGE.z);
-      if(!gone&&d<8.6){gone=true;seen=.55;sfx('zap');gift.visible=true;toast('Who was that? She left you something');}
+      if(!gone&&d<8.6){gone=true;seen=.55;sfx('zap');gift.visible=true;toast('Somebody left you something');}
       seen=Math.max(0,seen-dt);
       if(V){const show=d<27&&(!gone||seen>0);V.root.visible=show;if(show){const w=Math.atan2(fox.x-LEDGE.x,fox.z-LEDGE.z);
           V.root.rotation.y=w+.45;V.parts.head.rotation.set(.22+Math.sin(time*.9)*.03,-.45+Math.sin(time*.6)*.05,0);V.parts.tail.rotation.set(Math.sin(time*1.1)*.06,Math.sin(time*1.4)*.16,0);

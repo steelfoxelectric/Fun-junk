@@ -51,7 +51,7 @@ import {D,pips} from './hard.js';
 import {makeScenes,lookFrom} from './scenes.js';
 import {PILES,LANE_IN as IN} from './alley.js';
 import {liveWater} from './haze.js';
-import {breakerBox,Kit,METAL,DARK} from './props.js';
+import {breakerBox,Kit,METAL,DARK,serviceHall} from './props.js';
 import {makeLane} from './lane.js';
 import {makeOpening} from './opening.js';
 import {earmuffs} from './earmuffs.js';
@@ -64,7 +64,7 @@ const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Ma
 /* ---------- tuning ---------- */
 const G=24, JUMP=8.7, RUN=6.4, ACC=30, FRIC=17, AIRACC=11, FR=0.38;
 const LANE={x0:11,x1:16.5};
-const PATROL=[[4.4,-1],[-3.4,-5.6],[-5.4,-9,-1.75,3.2],[4.4,-6.2],[5.2,3.2],[12.5,0]],PATROL_SPEED=2.8,KO_TIME=9,HUNT_TIME=12,BREAK=[-10.8,-10.2]; // his round: out through the yard, right up to the breaker, then back up the lane. Third and fourth numbers: which way he turns to look, and for how long
+const PATROL=[[4.4,-1],[-3.4,-5.6],[-5.4,-9,-1.75,3.2],[4.4,-6.2],[5.2,3.2],[12.5,0]],PATROL_SPEED=2.8,KO_TIME=9,HUNT_TIME=12,BREAK=[-10.45,-10.8]; // his round: out through the yard, right up to the breaker, then back up the lane. Third and fourth numbers: which way he turns to look, and for how long
 const CONE_FULL={L:9,half:38*Math.PI/180}, CONE_SHORT={L:3.4,half:30*Math.PI/180};
 const R_KO=2.8,R_FLEE=5.2,FUSE_AFTER=0.35;
 const SLEEP=12,WAKE=1.4,CHECK_SPEED=3.2;
@@ -169,7 +169,7 @@ bx(.3,3.6,3,mat(0x464c58),0,1.8,0,door);bx(.34,.14,2.2,mat(0x181b22),0,2.6,0,doo
 const lockM=new THREE.MeshBasicMaterial({color:0xff2040});bx(.4,.3,.3,lockM,-.05,1.7,1.1,door);
 door.position.set(DOORX,0,0);
 bx(.5,.18,3.6,cyanN,19.75,3.7,0);bx(.5,3.7,.18,cyanN,19.75,1.85,-1.7);bx(.5,3.7,.18,cyanN,19.75,1.85,1.7);
-const beyond=bx(.1,3.6,3,new THREE.MeshBasicMaterial({color:0x30ff80}),21.6,1.8,0);
+const beyond=serviceHall(4.7);beyond.position.set(19.78,0,0);scene.add(beyond);
 // breaker panel (ground level, back wall)
 const PANEL={x:-11,z:-11.7,y:1.6};
 const panel=new THREE.Group();panel.position.set(PANEL.x,PANEL.y,PANEL.z);scene.add(panel);
@@ -283,7 +283,7 @@ const edgeOf=g=>{const e=new THREE.BufferGeometry();e.setAttribute('position',g.
 const edge=new THREE.LineLoop(edgeFull,edgeM);edge.frustumCulled=false;edge.layers.set(1);cone.add(edge);
 function sprite(txt,col,s){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.font='bold 54px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=6;x.strokeStyle='#000';x.strokeText(txt,32,34);x.fillStyle=col;x.fillText(txt,32,34);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));m.scale.set(s,s,1);m.visible=false;m.renderOrder=9;scene.add(m);return m;}
-const spEx=sprite('!','#ff3d6e',1),spQ=sprite('?','#8ff3ff',.9),spZ=sprite('Z','#8ff3ff',.9);
+const spEx=sprite('!','#ff3d6e',1),spQ=sprite('?','#8ff3ff',.9),spZ=new THREE.Group(),zs=[0,1,2].map(i=>{const q=sprite('z','#a8dcec',1);spZ.add(q);q.visible=true;return q;});scene.add(spZ);spZ.visible=false;
 const stars=new THREE.Group();scene.add(stars);stars.visible=false;
 for(let i=0;i<3;i++)mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshBasicMaterial({color:0xffe45e}),Math.cos(i*2.09)*.5,0,Math.sin(i*2.09)*.5,stars);
 const gShadow=new THREE.Mesh(SHG,shadowM);gShadow.scale.setScalar(1.3);gShadow.rotation.x=-Math.PI/2;scene.add(gShadow);
@@ -666,7 +666,10 @@ function update(dt){
   updParts(dt);updFx(dt);
 }
 
+let pushing=false;const ease01=k=>{k=clamp(k,0,1);return k*k*(3-2*k);};
 function updateGuard(dt){
+  fox.held=guard.state==='hug';
+  if(guard.state!=='reset'){guard.hop=0;guard.hops=0;if(pushing){pushing=false;pBox.userData.hold=null;}}
   const g=guard,S=g.state;g.t+=dt;const hunt=()=>{g.state='search';g.timer=HUNT_TIME;g.scan=0;way=null;};let spd=0;const face=(to,w)=>{g.hv+=(w*w*angDiff(g.h,to)-2*w*g.hv)*dt;g.h+=g.hv*dt;}; // turns ease in and out
   if(S==='ko'&&g.koT<.8&&(g.koT+=dt)>=.8){sfx('thud');shake=Math.max(shake,.45);} // lands after being blown over
   if(S==='ko'){if(g.downT>0&&(g.downT-=dt)<=0){g.state='wake';g.timer=WAKE;toast('He\u2019s rebooting. Get out of sight');}} // he never stays down for long
@@ -683,7 +686,7 @@ function updateGuard(dt){
     if(g.state==='flee'){}else if(!away&&g.timer<8.6&&fox.inv<=0&&fox.y<1.4&&d<(fox.grounded&&fox.y>.5?1.8:1.12)&&!(fox.y>.5&&!fox.grounded)){g.state='hug';g.timer=.85;g.hug=true;g.vx=g.vz=g.sp=0;g.h=Math.atan2(fox.x-g.x,fox.z-g.z);fox.vx=fox.vy=fox.vz=0;sfx('thud',.6);shake=Math.max(shake,.3);if(navigator.vibrate)try{navigator.vibrate([30,60,30,60,30]);}catch(_){}}
     else if(g.timer<=0||g.lost>2.4){g.state=power?'home':'check';g.calm=2.5;if(power)toast('You lost him');}
   }else if(S==='hug'){ // he has you: a squeeze, then he drops you and it costs a pip
-    const a=g.h,k=.72;g.timer-=dt;fox.x=clamp(g.x+Math.sin(a)*k,-19.5,19.2);fox.z=clamp(g.z+Math.cos(a)*k,-10.9,10.9);unstick();fox.y=.28+Math.sin(g.t*22)*.03;fox.vx=fox.vy=fox.vz=0;fox.grounded=false;fox.ry=a+Math.PI;fox.anim+=dt*16;
+    const a=g.h,k=.54;g.timer-=dt;fox.x=clamp(g.x+Math.sin(a)*k,-19.5,19.2);fox.z=clamp(g.z+Math.cos(a)*k,-10.9,10.9);unstick();fox.y=.28+Math.sin(g.t*22)*.03;fox.vx=fox.vy=fox.vz=0;fox.grounded=false;fox.ry=a+Math.PI;fox.anim+=dt*16;
     if(g.timer<=0){fox.y=0;hurtFox(g.x,g.z);g.state='alert';g.timer=1.1;g.prev=power?'home':'check';g.calm=3.5;}
   }else if(S==='home'||S==='return'){
     spd=guardGo(LANE.x0,0,CHECK_SPEED,dt,face,'home');if(Math.hypot(g.x-LANE.x0,g.z)<.12){g.vx=g.vz=0;g.state='patrol';g.wp=0;g.look=null;g.pause=.6;}
@@ -699,10 +702,12 @@ function updateGuard(dt){
   }else if(S==='wake'){
     g.vx=0;g.timer-=dt;if(g.timer<=0){if(g.doorWoke){g.state='alert';g.timer=.45;g.prev='chase';}else if(power)hunt();else g.state='check';g.doorWoke=false;}
   }else if(S==='check'){
-    spd=guardGo(BREAK[0],BREAK[1],CHECK_SPEED,dt,face,'breaker');if(Math.hypot(g.x-BREAK[0],g.z-BREAK[1])<.15){g.vx=g.vz=0;g.state='reset';g.timer=1.3;}
+    spd=guardGo(BREAK[0],BREAK[1],CHECK_SPEED,dt,face,'breaker');if(Math.hypot(g.x-BREAK[0],g.z-BREAK[1])<.15){g.vx=g.vz=0;g.state='reset';g.timer=1.5;}
   }else if(S==='reset'){
-    g.timer-=dt;face(0,6);
-    if(g.timer<=0){restorePower();g.state='return';}
+    // the lever is over his head too. He swings the baton at it, misses, and jumps for it
+    g.timer-=dt;face(Math.PI,11);const u=1.5-g.timer,arc=(a,b)=>u>a&&u<b?4*(u-a)*(b-u)/(b-a)**2:0;g.hop=.24*arc(.45,.8)+.84*arc(.92,1.48);g.arm=.5+.95*ease01(u/.35)-.5*ease01((u-.82)/.1)+.6*ease01((u-.95)/.14);
+    if(u>1.04){pBox.userData.hold=ease01((u-1.04)/.16);pushing=true;}for(const[a,n]of[[.8,1],[1.48,2]])if(u>=a&&(g.hops|0)<n){g.hops=n;sfx('stomp',.35);}
+    if(g.timer<=0){pBox.userData.hold=null;pushing=false;restorePower();g.state='return';}
   }
   // sight
   g.calm=Math.max(0,g.calm-dt);
@@ -722,7 +727,7 @@ function drawGuard(dt){ // what you see of him; runs in cut scenes too
   stars.visible=ko;stars.rotation.y+=dt*4;
   if(ko){spEx.visible=false;}
   const sy=ko?1.3:(asleep?2.15:2.8);
-  spEx.position.set(g.x,sy,g.z);spQ.position.set(g.x,sy,g.z);spZ.position.set(g.x,sy+Math.sin(g.t*2)*.15,g.z);stars.position.set(g.x,1.1,g.z);
+  spEx.position.set(g.x,sy,g.z);spQ.position.set(g.x,sy,g.z);spZ.position.set(g.x,1.75,g.z);if(asleep)zs.forEach((q,i)=>{const k=(g.t*.32+i/3)%1;q.position.set(Math.sin(k*5+i)*.16+k*.3,k*1.25,0);q.scale.setScalar(.26+.5*k);q.material.opacity=Math.min(1,k*6)*(1-k)**.7*.9;});stars.position.set(g.x,1.1,g.z);
   gShadow.position.set(g.x,.025,g.z);gShadow.visible=!ko;
   if(card.visible){card.position.set(cardX,.5+Math.sin(g.t*3)*.1,cardZ);card.rotation.y+=dt*2;}
 }
@@ -740,7 +745,7 @@ function animate(dt,t){
   pLed.color.setHex(power?0x30ff60:0xff2020);pBox.userData.set(power,.02);drawLane(dt>0?dt:0,t);beacon.visible=power&&state==='play'&&Math.hypot(fox.x-PANEL.x,fox.z-PANEL.z)>4.5;beacon.material.opacity=.11+.04*Math.sin(t*4);
   door.position.y=doorOpen*3.7;
   lockM.color.setHex((doorOpen>0||doorUnlocked())&&lockShown?0x30ff80:0xff2040);
-  beyond.visible=doorOpen>0;
+  beyond.visible=doorOpen>0;if(beyond.visible)beyond.userData.set(power);
   pick.rotation.y=t*2;pick.position.y=3.8+Math.sin(t*3)*.12;
   updAim(t);
   // fox

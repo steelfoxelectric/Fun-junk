@@ -671,3 +671,10 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 - **No switch moves by itself** (`hands.js`): USE makes Fox walk up, hop, hang on to the breaker's lever and come down with it; the power goes when he lands. The steam valve he takes with both hands and heaves round. The hands are placed on the lever in `cast.js` (`M.grab`); the box gives the spot (`userData.knob`) and is moved by him (`userData.hold`). Being hit or caught calls it off. Same for the breaker in the yard. Anything new he switches should go through it.
 - **Steam** is a jet from each nozzle that slows, opens and curls up; every puff has its own age, turn and strength, so it never looks like a row of balls.
 - A tip never shows while another message is up.
+
+**The yard, polished** (Dec 30):
+- **The bear puts the power back himself:** he faces the box, swings his baton at the lever, misses, and jumps for it. The power comes on when he lands, and the lever moves with the baton (`reset` in `updateGuard`). Knock him out halfway and it stays off.
+- **A hug is a hug:** close in, arms round him, Fox's arms pinned and his feet going (`f.held` in `motion.js`).
+- **Behind the back door** is a service corridor (`serviceHall` in props.js), cold white with the power on, red emergency light with it off. Chapters 2 to 5 still have the flat green board behind their doors (`beyond` in squad.js): swap it when each one gets its pass.
+- The porch over the door steps out of the way when the camera is up in it (back to the door, the whole picture used to go white).
+- No exclamation marks or jokes in the messages: "Timber!" is now "The sign is down. Walk across it".

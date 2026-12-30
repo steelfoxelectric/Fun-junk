@@ -84,7 +84,7 @@ export function dressAlley({scene,own,renderer,U,bulbs,wireBear,noRefl,camera,so
   const cool=new THREE.MeshBasicMaterial({color:0xcfe4ff});cool.userData.c=new THREE.Color(0xcfe4ff).multiplyScalar(1.7);bulbs.push(cool);
   const glow=(w,h,d,x,y,z,m=cool)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);own.add(q);return q;};
   // a porch over the door, lit from under
-  K.box(PAINT,1.5,.16,5.2,0x232c3c,EX-.72,4.02,0);K.box(METAL,.06,.2,5.24,0x8fa4c0,EX-1.47,4.02,0);glow(1,.03,4.4,EX-.75,3.925,0);
+  {const P=part(EX-1.5,EX,3.9,4.1,-2.6,2.6);P.box(PAINT,1.5,.16,5.2,0x232c3c,EX-.72,4.02,0);P.box(METAL,.06,.2,5.24,0x8fa4c0,EX-1.47,4.02,0);near[near.length-1].g.add(glow(1,.03,4.4,EX-.75,3.925,0));} // with your back to the door the camera is up in it
   for(const z of[-9.7,-5,5,9.7])glow(.03,8.4,.05,EX-.03,5.2,z);for(const s of[-1,1])glow(.03,.05,9.8,EX-.03,.3,s*6.8); // thin cold lines: nothing else in the alley is this tidy
   const name=canvas(2048,512,(x,w,h)=>{x.fillStyle='#fff';x.strokeStyle='#fff';wireBear(x,250,268,190,6);x.textAlign='left';x.textBaseline='middle';x.font='bold 224px sans-serif';x.fillText('FUZZ TECH',500,178,1500);x.font='bold 112px sans-serif';x.fillText('I N D U S T R I E S',508,362,1484);});
   const signM=new THREE.MeshBasicMaterial({map:name,transparent:true,depthWrite:false,color:0xbfe0ff});signM.fog=false;signM.userData.c=new THREE.Color(0x9fd0ff).multiplyScalar(2.1);bulbs.push(signM);
