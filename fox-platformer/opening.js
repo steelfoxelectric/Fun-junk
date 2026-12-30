@@ -1,15 +1,13 @@
-// How the game opens: Fox drives into the alley, right under the tower. The hum slides off his earmuffs, and Volt comes on in them. He walks off, and the bear he burned climbs down off the roof and takes the passenger seat. Then the first job: a fence with nothing dangerous about it, and a breaker box that opens it.
+// How the game opens: Fox drives into the alley, right under the tower. Volt comes on in his earmuffs. He walks off, and the bear he burned climbs down off the roof and takes the passenger seat. Then the first job: a fence with nothing dangerous about it, and a breaker box that opens it.
 // The scene is a list of shots (SHOTS). The SKIP button ends it early. ?nocut and ?yard start without it. His lines are words on screen until they are recorded.
 import {canSkip,noSkip} from './skip.js';
 import {car as car_} from './sound.js';
 import * as THREE from 'three';
 import {softBeam} from './soft.js';
-import {headRings} from './earmuffs.js';
 import {makeStowaway} from './stowaway.js';
 import {Kit,METAL,DARK,breakerBox,wagon} from './props.js';
 import {makeWagon,makeDriver,doorSign,parkSign} from './things.js';
 const N=Math.PI,E=N/2,ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-const HEADP=[.08,1.36,-.36]; // where his head is at the wheel
 const SEAT=1.265; // high enough that he sits on the seat
 export const CAR={x:-171,z:4.18};
 export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,camera,renderer,beamG,gate,shake,hush}){
@@ -25,7 +23,6 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
   const eye=flare(0xff2a1c,.17,.2,.31,-.125,bear);
   // in the talk the camera is right at the windshield: without this it looks up over the roof, at the rack
   const brow=add(new THREE.PlaneGeometry(.72,1.7).rotateX(E),new THREE.MeshBasicMaterial({color:0x10131a,side:THREE.DoubleSide}),.86,1.5,0,tk);brow.visible=false;
-  const rings=headRings(tk),signal=(T,k,off)=>rings.at(HEADP,T,k,off);
   // his keys, on the dash by the wheel
   const keys=new THREE.Group();keys.position.set(.74,1.2,-.1);tk.add(keys);{const k=new Kit();k.add(METAL,new THREE.TorusGeometry(.045,.007,6,18),0xd8dee6,0,0,0,E,0,0);for(const[a,c]of[[-.5,0xd0a850],[.15,0xc8d0d8]]){k.m=new THREE.Matrix4().makeRotationY(a);k.box(METAL,.05,.008,.05,c,.08,0,0);k.box(METAL,.09,.008,.018,c,.14,0,0);k.m=null;}k.box(DARK,.05,.012,.11,0xff6a20,-.03,.002,.09);k.build(keys);}
   Promise.all([makeWagon(renderer,false,doorSign(),-.36),makeDriver(renderer,false,spotT)]).then(([c,d])=>{tk.remove(simple);tk.add(c.root);bear.remove(stand);bear.add(d);way.load(d.userData.bones);bear.updateMatrixWorld(true);d.userData.bones.head.attach(eye);car=c;c.root.traverse(m=>{if(m.isMesh&&m.material.opacity===.2)glass=m;});ready=true;}).catch(e=>{console.warn('wagon:',e);ready=true;});
@@ -62,8 +59,8 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
   const at=()=>{tk.position.set(C,0,Z);park();fox.x=C-.02;fox.z=Z-.36;fox.y=.08;fox.vx=fox.vz=0;fox.ry=E;act='sit';};
   const SHOTS=[
     {s:5.7,p:[C-12.5,1.3,1.35],l:[C-4,1.4,3.0],q:[C-12.5,1.3,1.35],m:[C-4,1.7,3.0],p2:[C-10.2,1.6,1.2],l2:[C+3,2.5,3.2],q2:[C-10.8,1.6,1.2],m2:[C+3,3,3.2],f:drive,on:true},
-    // right under the tower. The bears' signal closes in on him, slides off his earmuffs and is gone. Only then does somebody come on in them: with the rings still going it looks as if she is the signal
-    {k:'on',s:9.1,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t0){at();signal(t0+1,.9*(1-ease((t0-1.6)/.7)),true);const t=t0-1.5;look=.7*ease((t-1.5)/.2)*(1-ease((t-2.1)/.25))-.6*ease((t-2.35)/.25)*(1-ease((t-3.2)/.35));nod=.05*Math.sin(t*9)*ease((t-3.7)/.2)*(1-ease((t-6.4)/.3));},say:[[2.9,'Hello? Can you hear me?','VOLT'],[5.2,'What the\u2026 who is this? How are you in my earmuffs?']]},
+    // right under the tower. A quiet moment, then somebody comes on in his earmuffs. No red rings anywhere near this: they made it look as if she was the signal
+    {k:'on',s:7.9,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t0){at();const t=t0-.3;look=.7*ease((t-1.5)/.2)*(1-ease((t-2.1)/.25))-.6*ease((t-2.35)/.25)*(1-ease((t-3.2)/.35));nod=.05*Math.sin(t*9)*ease((t-3.7)/.2)*(1-ease((t-6.4)/.3));},say:[[1.7,'Hello? Can you hear me?','VOLT'],[4,'What the\u2026 who is this? How are you in my earmuffs?']]},
     {k:'why',s:7.6,p:[C+.8,1.4,Z+.35],l:[C,1.28,Z-.32],q:[C+.9,1.4,Z+.4],m:[C,1.26,Z-.32],f(t){at();look=-.3*ease((t-.1)/.4)+.3*ease((t-3.5)/.3);nod=.05*Math.sin(t*8)*ease((t-3.6)/.2)*(1-ease((t-6)/.3));},say:[[.4,'There\u2019s a radio in them. Where\u2019d you get those?','VOLT'],[3.6,'Yard sale. Lady was kinda annoying, but I got a good deal.']]},
     {k:'mine',s:9.4,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t){at();look=-.25*ease((t-2.6)/.3)*(1-ease((t-5.8)/.12));nod=.14*ease((t-1.4)/.4)*(1-ease((t-2.6)/.3))+.07*Math.sin(Math.PI*cl((t-3.1)/.7,0,1))-.12*ease((t-5.8)/.12)*(1-ease((t-6.9)/.5));},say:[[.9,'\u2026That was me.','VOLT'],[3,'Ahh, that adds up. Want them back?'],[5.8,'No! They\u2019re the only thing keeping you awake right now.','VOLT']]},
     // his boots find the street
@@ -81,8 +78,8 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
   const CUES={climb:[[2,'thud',.3]],window:[[1.1,'thud',.35],[1.62,'settle',.4],[2.2,'settle',.5],[3.95,'whoosh',.3],[4.3,'thud',.6]],belt:[[.72,'settle',.7],[2.62,'tick',.8],[3.42,'tick',.8],[7,'tick',1]]};
   const v=new THREE.Vector3(),v2=new THREE.Vector3();let look=0,nod=0,up_=0;const park=()=>{tk.rotation.set(0,0,0);if(car)car.roll(WAY);};
   let i=-1,t=0,age=0,wait=0,skipA=false,B=0,done=null,tock=-1;
-  const LAST=SHOTS.length-1,shot=()=>SHOTS[i],cue=n=>{if(fresh)fresh();i=n;t=0;look=nod=up_=0;const k=SHOTS[n].k;if(glass)glass.visible=!k&&n!==LAST;brow.visible=!!k;if(SHOTS[n].n==='out')sfx('cardoor');rings.hide();quiet();for(const s of SHOTS){s.a=s.d=s.e=s.g=false;s.n_=s.c=0;}};
-  const end=()=>{i=-1;brow.visible=false;rings.hide();if(glass)glass.visible=true;setBear('seat',99,.12);quiet();act='';tk.position.set(C,0,Z);park();lights(0,false,false);hush(false);dark.style.opacity=0;noSkip(skip);fox.x=IN.start;fox.z=3;fox.y=0;fox.vx=fox.vz=0;fox.ry=E;const f=done;done=null;if(f)f();};
+  const LAST=SHOTS.length-1,shot=()=>SHOTS[i],cue=n=>{if(fresh)fresh();i=n;t=0;look=nod=up_=0;const k=SHOTS[n].k;if(glass)glass.visible=!k&&n!==LAST;brow.visible=!!k;if(SHOTS[n].n==='out')sfx('cardoor');quiet();for(const s of SHOTS){s.a=s.d=s.e=s.g=false;s.n_=s.c=0;}};
+  const end=()=>{i=-1;brow.visible=false;if(glass)glass.visible=true;setBear('seat',99,.12);quiet();act='';tk.position.set(C,0,Z);park();lights(0,false,false);hush(false);dark.style.opacity=0;noSkip(skip);fox.x=IN.start;fox.z=3;fox.y=0;fox.vx=fox.vz=0;fox.ry=E;const f=done;done=null;if(f)f();};
   const skip=()=>{if(i>=0&&age>.2&&!skipA){noSkip(skip);skipA=true;B=.3;dark.style.opacity=1;}};
   const lights=(on,turn,stop)=>{for(const m of blink)m.material.opacity=turn?.95:0;for(const m of brake)m.material.opacity=stop?.9:on*.35;for(const m of head)m.material.opacity=on*.8;beam.material.opacity=on*.34;if(car)car.lights(on>0||!!turn);};
   // where the bear is (stowaway.js): on the ladder on the roof, on his way down, at the window, or in the seat

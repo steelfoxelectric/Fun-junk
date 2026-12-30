@@ -55,8 +55,8 @@ export function initMotion({foxG,fox,gg,bear}){
     wd.set(lean+whip*.28+max(0,sq)*.7,-c*mix(.13,.24,jog)*m+whip*-.45,roll-over*1.1+sin(T*.9)*.018*idle+wt*.02);fox.body.rotation.copy(wd);
     const Y=1-sq*.55+br*.012*idle,X=1+sq*.3;fox.body.scale.set(X,Y,X);
     tmp.copy(HIP).multiply(fox.body.scale).applyEuler(wd);fox.body.position.set(HIP.x-tmp.x+over+sin(T*.9)*.012*idle,HIP.y+hip-tmp.y,HIP.z-tmp.z);
-    // head stays level, looks into turns, glances about when idle
-    const glance=idle>.9?(sin(T*.55)+sin(T*.83+1)>.9?.55:sin(T*.55)+sin(T*.83+1)<-.9?-.5:0):0;
+    // head stays level, looks into turns, glances about when idle. Not in a scene (hold): it would pile up on the acting
+    const glance=idle>.9&&!M.hold?(sin(T*.55)+sin(T*.83+1)>.9?.55:sin(T*.55)+sin(T*.83+1)<-.9?-.5:0):0;
     fox.head.rotation.set(-lean*.75+mid*.025*m+S.hx.to(sq*.9-up*air*.22,dt)+br*.015*idle,S.hy.to(cl(yr*.09,-.5,.5)+glance*(1-ear)-ear*.45,dt)+c*mix(.11,.19,jog)*m,-roll*.6+over*.8+wt*.035-ear*.16);
     // arms: opposite the legs, elbows bent; the throw whips over the top and follows through
     const A=(q,o,sd,n)=>{const F=sin(o)*mix(.52,.98,jog)*m+run*.12*g+air*(mix(.45,1.0,max(0,-up))+max(0,up)*1.1*(1-run*.45))+idle*(.06+br*.03);q.rotation.set(-F,0,sd*(.1+.1*run*g+air*mix(.35,1.05,max(0,-up))+br*.02*idle));bend[n].value.x=-(m*mix(.42,1.4,jog)+brk*.5+max(0,hit)*.9+m*.25*sin(o-.5)+air*mix(.95,.4,max(0,-up))+idle*.28);};
