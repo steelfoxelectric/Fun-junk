@@ -28,15 +28,17 @@ export function makeRykerRoom(renderer,g,K,{DR,solid}){
   for(const s of[-1,1])S.add(chrome,cyl(.009,.009,.36,8),CH,x+s*.38,.17,z+.4,.35,0,s*.42).add(chrome,cyl(.012,.012,.2,8),CH,x+s*.11,.78,z+.13,.2,0,-s*.35);S.add(chrome,cyl(.016,.016,.16,10),CH,x,.78,z+.15);
   // cymbals: turned, with grooves you can see
   const cym=(X,Y,Z,r,a,o={},S=S0)=>{const L=[[.006,.03],[.02,.03],[.04,.022],[.052,.006]];for(let i=1;i<=22;i++)L.push([.052+(r-.052)*i/22,.006-.022*(i/22)**1.6+(i%2?.0012:0)]);L.push([r,-.019],[.05,.002]);S.M=mat(X,Y,Z,a,0,a*.6);S.add(R.bronze,lathe(L.reverse(),44),0xe0a840);if(!o.flat){S.add(cloth,cyl(.014,.014,.012,10),0x5a2028,0,.038,0).add(chrome,cyl(.006,.006,.06,6),CH,0,.05,0).add(chrome,rb(.04,.012,.01,.004,1),CH,0,.062,0);}S.M=null;};
-  cym(0,1.14,0,.25,.18,{},T);stand(0,0,1.14,.42,T); // this one can be knocked over
-  cym(x+.72,1.2,z+.12,.29,-.2);stand(x+.72,z+.12,1.2);cym(x-.82,.84,z-.3,.19,.02);cym(x-.82,.815,z-.3,.19,.02,{flat:1});S.add(chrome,cyl(.006,.006,1.02,8),CH,x-.82,.53,z-.3);stand(x-.82,z-.3,.8,.34);
+  // each one hangs on its own, so it can swing when it is hit
+  const swings=[],hung=(X,Y,Z,r,a,o)=>{const h=new THREE.Group(),q=new Set_();h.position.set(X,Y,Z);cym(0,0,0,r,a,o,q);q.build(h);swings.push(h);return h;};
+  const crashC=hung(0,1.14,0,.25,.18);stand(0,0,1.14,.42,T); // this one can be knocked over
+  g.add(hung(x+.72,1.2,z+.12,.29,-.2));stand(x+.72,z+.12,1.2);g.add(hung(x-.82,.84,z-.3,.19,.02));cym(x-.82,.815,z-.3,.19,.02,{flat:1});S.add(chrome,cyl(.006,.006,1.02,8),CH,x-.82,.53,z-.3);stand(x-.82,z-.3,.8,.34);
   for(const[X,Z,r]of[[x-.82,z-.52,.1],[x+.02,z-.1,0]]){S.add(chrome,rb(.1,.012,.28,.01,2),CH,X,.05,Z,-.22,r).add(iron,rb(.075,.006,.2,.003,1),IR,X,.058,Z,-.22,r).add(iron,rb(.11,.016,.32,.006,1),IR,X,.012,Z,0,r);}S.add(chrome,cyl(.006,.006,.24,6),CH,x+.02,.16,z+.04,-.2).add(cotton,ball(.032,12),0xe8e2d4,x+.02,.3,z+.05);
   S.add(cloth,rb(.4,.1,.4,.045,3,4,.012),0x2a2228,x,.462,z-.78).add(chrome,cyl(.19,.19,.02,30),CH,x,.41,z-.78).add(chrome,cyl(.018,.018,.34,12),CH,x,.24,z-.78);legs(x,z-.78,.3,.22);
   // the sticks, where they fell
   const stick=lathe([[0,-.21],[.0085,-.205],[.0085,.1],[.0055,.17],[.004,.182],[.0075,.192],[.0075,.2],[0,.21]],10);const fell=new THREE.Group(),FS=new Set_();g.add(fell);FS.add(wood,stick,0xe0b884,x-.3,.752,z-.22,E*.96,.5,0).add(wood,stick,0xe0b884,x+.16,.02,z-.62,E,1.9,0);FS.build(fell);
   // and while he is still playing, one in each hand (the thick end sits in the fist)
   const held=[0,1].map(()=>{const h=new THREE.Group(),q=new Set_();q.add(wood,stick,0xe0b884,0,0,.15,E);q.build(h);h.visible=false;g.add(h);return h;});
-  mesh(new THREE.CircleGeometry(.335,40),std(0xffffff,{roughness:.55,map:tex(512,512,q=>{q.fillStyle='#ded5bf';q.fillRect(0,0,512,512);for(let i=0;i<900;i++){q.fillStyle=`rgba(80,50,30,${rnd()*.06})`;q.beginPath();q.arc(rnd()*512,rnd()*512,rnd()*18,0,7);q.fill();}const h=q.createRadialGradient(256,300,20,256,300,120);h.addColorStop(0,'rgba(90,60,40,.25)');h.addColorStop(1,'rgba(90,60,40,0)');q.fillStyle=h;q.fillRect(0,0,512,512);q.strokeStyle='#7a1a1c';q.lineWidth=9;q.beginPath();q.arc(256,256,226,0,7);q.stroke();q.lineWidth=3;q.beginPath();q.arc(256,256,212,0,7);q.stroke();
+  const skin=mesh(new THREE.CircleGeometry(.335,40),std(0xffffff,{roughness:.55,map:tex(512,512,q=>{q.fillStyle='#ded5bf';q.fillRect(0,0,512,512);for(let i=0;i<900;i++){q.fillStyle=`rgba(80,50,30,${rnd()*.06})`;q.beginPath();q.arc(rnd()*512,rnd()*512,rnd()*18,0,7);q.fill();}const h=q.createRadialGradient(256,300,20,256,300,120);h.addColorStop(0,'rgba(90,60,40,.25)');h.addColorStop(1,'rgba(90,60,40,0)');q.fillStyle=h;q.fillRect(0,0,512,512);q.strokeStyle='#7a1a1c';q.lineWidth=9;q.beginPath();q.arc(256,256,226,0,7);q.stroke();q.lineWidth=3;q.beginPath();q.arc(256,256,212,0,7);q.stroke();
     q.save();q.translate(256,236);q.rotate(-.06);word(q,'RYKER',0,0,'900 136px "Arial Narrow",sans-serif','#7a1a1c',400);q.restore();word(q,'LOUDER',256,342,'bold 50px sans-serif','#2a1a18',300);q.fillStyle='#2a1a18';q.fillRect(120,300,272,5);})}),x,.38,z+.513,g);
 
   /* ---- the rug under it ---- */
@@ -86,8 +88,8 @@ export function makeRykerRoom(renderer,g,K,{DR,solid}){
   const pz=tex(256,256,(q,w,h)=>{q.fillStyle='#cbb48a';q.fillRect(0,0,w,h);q.strokeStyle='#8c2a24';q.lineWidth=8;q.strokeRect(14,14,w-28,h-28);word(q,'PIZZA',128,112,'900 72px "Arial Narrow",sans-serif','#8c2a24',200);word(q,'still hot when he stopped',128,166,'italic 18px serif','#5a4028',210);});
   {const m=std(0xffffff,{map:pz}),b=mesh(new THREE.BoxGeometry(.44,.045,.44),m,13.95,.024,-1.35,g);b.rotation.y=.4;for(const[X,Z,c,a]of[[14.18,-1.62,0xb03028,0],[13.62,-1.0,0x2f6a8a,1],[13.6,-1.56,0xb03028,0]])S.add(chrome,lathe([[0,0],[.026,0],[.032,.008],[.032,.105],[.027,.117],[.0,.116]],18),c,X,a?.032:0,Z,a?E:0,a*.8);}
   for(let i=0;i<4;i++)S.add(cotton,rb(.2,.003,.28,.001,1),0xe6dfcc,12.35+[0,.2,.08,.36][i],.018+i*.003,-3.0+[0,.12,.3,.36][i],0,[.3,-.5,1.1,.1][i]);
-  const inF=new THREE.Group();g.add(inF);S.build(g);F.build(inF);const crash=new THREE.Group();crash.position.set(x-.72,0,z+.12);crash.rotation.order='YXZ';crash.rotation.y=-.9;g.add(crash);T.build(crash);
-  return{sticks:held,playing(v){fell.visible=!v;for(const h of held)h.visible=v;},front(v){inF.visible=v;},crash(k){crash.rotation.x=k*1.36;crash.position.y=.02*k;}};
+  const inF=new THREE.Group();g.add(inF);S.build(g);F.build(inF);const crash=new THREE.Group();crash.position.set(x-.72,0,z+.12);crash.rotation.order='YXZ';crash.rotation.y=-.9;g.add(crash);T.build(crash);crash.add(crashC);
+  return{sticks:held,swings,kicked(k){skin.position.z=z+.513+.014*k;skin.scale.setScalar(1+.012*k);},playing(v){fell.visible=!v;for(const h of held)h.visible=v;},front(v){inF.visible=v;},crash(k){crash.rotation.x=k*1.36;crash.position.y=.02*k;}};
 }
 
 /* ================= the balconies: 2 to 6.2 and 8.4 to 12.6, z 0 to 2, three floors up ================= */

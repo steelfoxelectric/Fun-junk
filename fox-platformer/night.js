@@ -174,12 +174,12 @@ function pickUp(t,dt,g,A,from,fx,fz,ry){ty=ry;const c=ease((t-.05)/.38),u=ease((
     after(){const w=.15+.1*(1-c),X=w*Math.cos(ry),Z=-w*Math.sin(ry);reachTo('R',[x+X,y,z+Z],c);reachTo('L',[x-X,y,z-Z],c);}});
   if(t>.42){hold(-1,g);thrown.position.set(x,y,z);thrown.rotation.set(0,from+d*u,.22*sw);}return u;}
 // a camera that never stops: [when, where (x, y, z), looking at (x, y, z)], eased through every point
-const PULL=[[0,14.9,1.86,-1.75,16.5,1.86,-1.75],[1.5,14.6,1.85,-1.75,16.5,1.84,-1.8],[3,12.4,1.74,-1.66,15.2,1.5,-2.7],[4.4,9.75,1.62,-1.6,11.7,1.15,-3.6],[6,8.95,1.6,-1.65,11.2,1.08,-3.75],[6.7,6.95,1.6,-1.75,8.1,1.54,-1.75],[7.5,5.7,1.61,-2.05,7.85,1.5,-1.78],[9.6,4.75,1.62,-2.5,7.8,1.5,-1.8]];
+const PULL=[[0,14.9,1.86,-1.75,16.5,1.86,-1.75],[1.5,14.6,1.85,-1.75,16.5,1.84,-1.8],[2.9,12.7,1.72,-1.7,14.6,1.4,-3],[4,11.45,1.56,-1.95,11.2,1.02,-4.1],[6,10.75,1.5,-2.0,10.95,1.0,-4.2],[7.1,9.1,1.58,-1.72,10.9,1.12,-3.7],[7.8,6.95,1.6,-1.75,8.1,1.54,-1.75],[8.6,5.7,1.61,-2.05,7.85,1.5,-1.78],[10.6,4.75,1.62,-2.5,7.8,1.5,-1.8]];
 const GL=[0,0,0,0,0,0],glide=(K,t)=>{let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1],d=b[0]-a[0],u=cl((t-a[0])/d),z=K[i-1]||a,y=K[i+2]||b,u2=u*u,u3=u2*u;for(let n=1;n<7;n++){const m0=i?(b[n]-z[n])/(b[0]-z[0])*d:0,m1=K[i+2]?(y[n]-a[n])/(y[0]-a[0])*d:0;GL[n-1]=(2*u3-3*u2+1)*a[n]+(u3-2*u2+u)*m0+(3*u2-2*u3)*b[n]+(u3-u2)*m1;}return GL;};
 const OPEN=[
   // One unbroken move, straight back: the poster telling everybody to be quiet, Ryker not being quiet, through the wall, and Fox's kitchen jumping to the same beat.
   // We have to see who is making the noise before we ever see the tower, or the tower seems to be playing it
-  {s:9.6,path:PULL,f(t){const X=glide(PULL,t)[0],in_=X>7.95;drumK=in_?.95:1;room_=in_||null;tired=reach=0;quiet_(t);const p=drumPos(),h=beatAt(t);F.drummer(true,p<0?t/.115:p,h);F.poster(t,h);
+  {s:10.6,path:PULL,f(t){const X=glide(PULL,t)[0],in_=X>7.95;drumK=in_?.95:1;room_=in_||null;tired=reach=0;quiet_(t);const p=drumPos(),h=beatAt(t);F.drummer(true,p<0?t/.115:p);F.poster(t,h);
     if(t>4)$('dark').style.opacity=Math.min(cl((8.62-X)/.14),cl((X-7.3)/.14));
     if(!in_&&X<7.3&&h>.7&&t-this.d>.3){this.d=t;for(let i=0;i<4;i++)FX.burst(7.45,2.7,-2.7+Math.random()*2.3,2,.35,0x8088a8);sfx('rattle',.25);}},do(){this.d=-1;F.crash(0);}},
   {s:3.6,p:[2.5,2.05,-3.05],l:[.95,.82,-4.75],q:[2.3,2.7,-2.6],m:[.95,.8,-4.75],p2:[2.3,1.95,-3.2],l2:[.9,.84,-4.75],q2:[2.15,2.55,-2.75],m2:[.9,.82,-4.75],f(t){drumK=.9;lie(0,Math.sin(t*2.2)*.12,beatAt(t));},say:[[.7,'FOX','Every night, Ryker.']]},
