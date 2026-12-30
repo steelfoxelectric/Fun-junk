@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK} from './props.js';
 import {posters,notice,watcher,clock13} from './signs.js';
-import {room101,tea,tally} from './orwell.js';
+import {room101,tea,tally,monitors,backDoor} from './orwell.js';
 import {makeTurret} from './turret.js';
 import {D} from './hard.js';
 // the freight elevator, and what is behind its far doors when it stops too early: the showroom
@@ -59,7 +59,7 @@ export function makeWings(o){
   const plate=(p,w,h,x,y,z,ry,a,b,bg='#0c1420',fg='#dfeaf4')=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d'),H=c.height;g.fillStyle=bg;g.fillRect(0,0,512,H);g.fillStyle='#ff3d5e';g.fillRect(0,0,512,H*.05);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=`bold ${H*.3}px sans-serif`;g.fillText(a,256,H*.38,480);g.font=`${H*.17}px sans-serif`;g.fillText(b,256,H*.74,480);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}),p,x,y,z);m.rotation.y=ry;if(p===W||y>4.2)over.push([m,x]);};
   plate(W,2.6,.8,LOW[0]-.2,4.1,0,-E,'STAFF ENTRANCE','Please yawn quietly.');plate(W,2.6,.8,-68,4.1,0,-E,'SCAN ZONE','Lift your feet.');plate(W,2.6,.8,DW-.56,4.4,0,-E,'BACK OFFICE','Planning. Do not wake.');
   plate(P,4.2,1.2,23.6,5.3,0,-E,'PACKING','One bear in every box. One box in every home.');plate(P,2.6,.75,PRESS[0]-1.35,5.3,0,-E,'BOX PRESS','Please stay inside the box.');plate(P,4.2,1.2,GATES[0]-.35,5.3,0,-E,'SHIPPING','Every home, on time.');
-  const clock=(p,w,x,y,z,ry)=>{const q=notice(2,w);q.position.set(x,y,z);q.rotation.y=ry;p.add(q);return q;};over.push([clock(W,3.2,-47.6,4.55,0,-E),-47.6]);clock(P,3,GATES[0]-.4,3.2,-3.9,-E);
+  const clock=(p,w,x,y,z,ry)=>{const q=notice(2,w);q.position.set(x,y,z);q.rotation.y=ry;p.add(q);return q;};over.push([clock(W,3.2,-47.6,4.55,0,-E),-47.6]);over.push([clock(P,3,GATES[0]-.4,3.2,-3.9,-E),GATES[0]-.4]);
   plate(P,4.2,1.2,GATES[0]+3.4,5.3,0,-E,'EYE TEST','Each bear must find you before it ships.');
   // what the bears already out there can see
   {const c=document.createElement('canvas');c.width=1024;c.height=384;const x=c.getContext('2d');x.fillStyle='#04080f';x.fillRect(0,0,1024,384);x.textAlign='left';x.font='bold 26px sans-serif';x.fillStyle='#8fe6ff';x.fillText('BEARS IN THE FIELD: 1,100',20,34);x.textAlign='right';x.fillStyle='#ff5a4a';x.fillText('\u25CF WATCHING',1004,34);
@@ -69,6 +69,7 @@ export function makeWings(o){
   /* ---- after 1984 ---- */
   const r101=room101(W,lk,-46.7,HW-.1,-1);tea(W,lk,-83.4,-HW,1);block(-84.1,-82.7,-HW,-HW+.66,2.25);
   const eye=watcher(2.9,1.63);eye.g.position.set(-46.7,2.5,-HW+.1);W.add(eye.g);lk.box(METAL,3.1,1.83,.08,0x20262e,-46.7,2.5,-HW+.05);lk.box(METAL,.5,.07,.14,0x59636f,-46.7,1.52,-HW+.07);
+  const cams=monitors(W,-29.75,2.72,-HW+.86,-E+.62);backDoor(W,lk,X0+.72);
   tally(P,pk,31.2,2.75,-PW,1);{const c=clock13(.62);c.position.set(36.6,4,-PW+.17);P.add(c);pk.add(DARK,new THREE.CylinderGeometry(.67,.67,.15,36),0x2a3040,36.6,4,-PW+.08,E);}
   /* ---- lasers ---- */
   const post=(k,x,w,ys)=>{for(const s of[-1,1]){k.box(PAINT,.24,ys.at(-1)+.3,.18,0x20262e,x,(ys.at(-1)+.3)/2,s*(w-.1));for(const y of ys)k.box(METAL,.12,.12,.08,0x9aa6b2,x,y,s*(w-.22));}k.box(DARK,.9,.02,w*2-.1,0xc8921c,x,.015,0);k.box(DARK,.7,.022,w*2-.1,0x14161a,x,.016,0);};
@@ -82,7 +83,9 @@ export function makeWings(o){
   /* ---- the wind ---- */
   const fans=[-1.25,1.25].map(z=>{const hk_=new Kit(),hg=new THREE.Group();W.add(hg);over.push([hg,AIR[1]]);hk_.add(METAL,new THREE.CylinderGeometry(1,1,1,22,1,true),0x7d8894,AIR[1]+.4,4.15,z,0,0,E,.95,1.9,.95);hk_.box(METAL,.1,.8,.1,0x59636f,AIR[1]+.4,5.3,z);hk_.add(METAL,new THREE.TorusGeometry(1,.06,6,24),0xc8921c,AIR[1]-.55,4.15,z,0,E,0,.95,.95,1);hk_.build(hg);const g=new THREE.Group(),k=new Kit();for(let i=0;i<7;i++)k.box(METAL,.05,.8,.26,0xb8c2cc,0,Math.cos(i*N*2/7)*.46,Math.sin(i*N*2/7)*.46,i*N*2/7,.5,0);k.add(DARK,CY,0x14181e,0,0,0,0,0,E,.16,.3,.16);k.build(g);g.position.set(AIR[1]-.3,4.15,z);W.add(g);over.push([g,AIR[1]]);return g;});
   const gustM=haze(0xcfe8ff,.0),gust=new THREE.InstancedMesh(BOX,gustM,46),gp=Array.from({length:46},()=>[Math.random(),Math.random()*3+.2,(Math.random()-.5)*4.6,.8+Math.random()*.6]),M=new THREE.Matrix4();gust.frustumCulled=false;gust.layers.set(1);W.add(gust);
-  for(const[x,z]of SHELTER){block(x-.6,x+.6,z-1,z+1,1.7);lk.box(PAINT,1.2,1.66,2,0x55606c,x,.85,z);lk.box(METAL,1.26,.08,2.06,0x8a95a2,x,1.68,z);for(let i=0;i<4;i++)lk.box(DARK,.02,.05,1.5,0x14181e,x-.61,.5+i*.25,z);}
+  // his two shelters. The wind pins him to the far side of them, so they go glassy while they stand between him and the camera, and the camera takes no notice of them
+  const lees=SHELTER.map(([x,z])=>{block(x-.6,x+.6,z-1,z+1,1.7,true);const g=new THREE.Group(),k=new Kit();k.box(PAINT,1.2,1.66,2,0x55606c,0,.85,0);k.box(METAL,1.26,.08,2.06,0x8a95a2,0,1.68,0);for(let i=0;i<4;i++)k.box(DARK,.02,.05,1.5,0x14181e,-.61,.5+i*.25,0);
+    for(const s of[-1,1]){k.box(DARK,1.24,.1,.1,0xc8921c,0,.06,s*.98);k.box(METAL,.3,.2,.06,0x8a95a2,0,1.3,s*1.01);}k.build(g);g.position.set(x,0,z);W.add(g);const ms=[];g.traverse(m=>{if(m.isMesh){m.material=m.material.clone();ms.push(m.material);}});return{x,z,ms,a:1,w:.75,d:1.15};});
   /* ---- the way into the office, the way out of it ---- */
   const slab=(p,w,h,d,c)=>{const g=new THREE.Group(),k=new Kit();k.box(PAINT,w,h,d,c,0,h/2,0);const n=Math.max(1,Math.round(d/3));for(let i=0;i<n;i++)for(const s of[-1,1]){const z=(i+.5)*d/n-d/2;k.box(METAL,.04,h*.34,d/n*.72,0x6b7682,s*(w/2+.01),h*.68,z);k.box(METAL,.04,h*.34,d/n*.72,0x6b7682,s*(w/2+.01),h*.27,z);}k.box(DARK,w+.04,.24,d,0xc8921c,0,.12,0);k.build(g);p.add(g);return g;};
   const inD=slab(W,.24,3.6,3,0x3c4854);inD.position.set(DW-.1,0,0);const inS={x0:DW-.5,x1:DW+.3,z0:-1.5,z1:1.5,top:9},outS={x0:DE-.6,x1:DE+.6,z0:-1.5,z1:1.5,top:9};
@@ -104,7 +107,7 @@ export function makeWings(o){
   const gates=GATES.slice(0,1).map((x,i)=>{const g=slab(P,.34,4.5,14,0x4a5662);g.position.x=x;for(const s of[-1,1])pk.box(PAINT,.7,6.4,.3,0xc8921c,x,3.2,s*(PW-.12));const top=box(P,wall,.3,1.9,14,x,5.45,0);const led=new THREE.MeshBasicMaterial({color:0xffb040});pk.box(PAINT,.3,.9,.6,0x39434f,x-.55,1.3,5.9);box(P,led,.05,.2,.3,x-.72,1.5,5.9);pk.add(METAL,CY,0xc22a1c,x-.74,1.1,5.9,0,0,E,.09,.1,.09);return{g,top,x,led,y:4.4,k:0,lift:0,s:{x0:x-.3,x1:x+.3,z0:-PW,z1:PW,top:4.6}};});
   over.push([box(P,wall,.3,1.9,14,GATES[1],5.45,0),GATES[1]]);for(const s of[-1,1])pk.box(PAINT,.7,6.4,.3,0x6e7a8a,GATES[1],3.2,s*(PW-.12));
   // stacked stock, some of it cover from the sentry
-  const crate=(x,z,w,d,h)=>{const gap=PW-Math.abs(z)-d/2;if(gap<.8){d+=gap;z+=Math.sign(z)*gap/2;} /* beside a wall it reaches the wall: no slot for him to be shoved into */ block(x-w/2,x+w/2,z-d/2,z+d/2,h);const q=box(P,o.crateM,w,h,d,x,h/2,z);box(P,o.crateTop,w+.05,.06,d+.05,x,h,z);return q;};
+  const crate=(x,z,w,d,h)=>{const gap=PW-Math.abs(z)-d/2;if(gap<.8){d+=gap;z+=Math.sign(z)*gap/2;} /* beside a wall it reaches the wall: no slot for him to be shoved into */ const tall=h>1.5&&Math.abs(z)<3;block(x-w/2,x+w/2,z-d/2,z+d/2,h,tall);const a=tall?o.crateM.clone():o.crateM,b=tall?o.crateTop.clone():o.crateTop;if(tall)lees.push({x,z,ms:[a,b],a:1,w:w/2+.15,d:d/2+.15}); /* cover from the sentry: glassy too, once he has come round it */ const q=box(P,a,w,h,d,x,h/2,z);box(P,b,w+.05,.06,d+.05,x,h,z);return q;};
   for(const a of[[52.6,-2,1.4,3.2,1.8],[56.2,1.6,1.4,3.6,2.2],[59.8,-1.8,1.4,3.6,3],[68.4,-2.6,1.4,6.4,1],[68.4,4.6,1.4,3,1],[72.4,2.4,1.4,6.6,1],[72.4,-5.2,1.4,2.6,1],[75.6,-5.4,2.4,2.4,1.9],[75.8,5.5,2.2,2.2,1.9],[31.4,5.7,2,1.8,1.4],[34.6,-5.6,1.8,2,1],[22.4,5.6,2,2,1.4],[22.4,-5.8,1.8,1.8,1]])crate(...a);
   const sentry=makeTurret({g:P,fox,solids,emit,sfx,camera,hurt:(x,z)=>hurt(fox.x-x,fox.z-z,'dart'),at:[GATES[1]-.7,4.6,0],dir:-1,lead:1,aim:.55,forget:.7});
   /* ---- the cage on the map table and its two switches ---- */
@@ -125,6 +128,7 @@ export function makeWings(o){
   const NOW=['HOLLER STREET','EVERY OTHER STREET','EVERYWHERE'],bd=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d'),tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(5.6,1.4),new THREE.MeshBasicMaterial({map:tx}),P,31.5,4.75,0);m.rotation.y=-E;over.push([m,31.5]);let was='';
     return s=>{if(s===was)return;was=s;x.fillStyle='#07090d';x.fillRect(0,0,1024,256);x.strokeStyle='#c8921c';x.lineWidth=10;x.strokeRect(5,5,1014,246);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#9fb0c0';x.font='bold 44px sans-serif';x.fillText('NOW PACKING FOR',512,58);x.fillStyle='#ffb040';x.font='900 112px "Arial Narrow",sans-serif';x.fillText(s,512,162,950);tx.needsUpdate=true;};})();bd(NOW[0]);let flip=0,hello=false;
   function update(dt){if(!hello&&fox.x>-86.4&&fox.x<-70){hello=true;o.chat('v1','v2','v3');}t+=dt;if(o.power())pt+=dt;checkpoint();const live=o.power(),f=fox,hit=f.inv<=0&&!o.away();
+    if(f.x<-19&&f.x>-50)cams.update(t,live);
     if(f.x<-34&&f.x>-62){r101.update(f.x);eye.look(f.x,f.y+1,f.z,t);}
     if(inOpen)inK=Math.min(1,inK+dt/1.1);if(away)endK=Math.min(1,endK+dt/1.1);
     // the west hall
@@ -159,6 +163,7 @@ export function makeWings(o){
     for(const[m,x]of over)m.visible=!(c.x<x+.6&&fox.x>x-.3||c.x>x-.6&&fox.x<x+.3);for(const q of gates)q.s.thin=fox.x>q.x; // once he is through, the camera may stay on the other side of it
    
     inD.position.y=inK*3.65;inD.visible=!(inK>.5&&(c.x-DW)*(fox.x-DW)<.1);{const k=shut?0:endK;endD.scale.y=Math.max(.02,1-k);endD.position.y=k*4.2;}outG.visible=endK>0;{const d=Math.max(0,Math.min(.05,T0-lastN));lastN=T0;if(flip>0){flip+=d;const w=flip>3.3?2:flip>1.7?1:0;if(bd.k!==w){if(w)sfx('tick',.6);bd.k=w;bd(NOW[w]);}}if(shut)car.update(d);}const live=o.power();
+    for(const q of lees){const cx=c.x-q.x,cz=c.z-q.z,fx=fox.x-q.x,fz=fox.z-q.z;let hit=false;for(let i=0;i<=8&&!hit;i++){const u=i/12;hit=Math.abs(fx+(cx-fx)*u)<q.w&&Math.abs(fz+(cz-fz)*u)<q.d;}q.a+=((hit?.2:1)-q.a)*.16;const see=q.a<.985;for(const m of q.ms){m.opacity=see?q.a:1;if(m.transparent!==see){m.transparent=see;m.depthWrite=!see;m.userData.r??=[m.roughness,m.metalness];m.roughness=see?1:m.userData.r[0];m.metalness=see?0:m.userData.r[1];m.needsUpdate=true;} /* glass with a shine on it would hide him again */}}
     if(W.visible){const s=.75+.25*Math.sin(T0*13);for(const b of lows)b.visible=live;lowM.opacity=s;const q=curtain();for(const b of cur)b.visible=q===2||q===1&&Math.sin(T0*60)>.2;curM.opacity=q===2?1:.35;
       rolls.forEach((b,i)=>{b.position.x=between(ROLL[i],pt,3.6);b.children[0].visible=b.children[1].visible=live;});for(const g of fans)g.rotation.x+=(.02+.5*calm);
       gustM.opacity=.26*calm;gust.visible=calm>.02;if(gust.visible){gp.forEach(([k,y,z,l],i)=>{const u=((T0*1.25*l+k)%1);M.makeScale(1.1*l,.014,.014).setPosition(AIR[1]-u*11,y,z);gust.setMatrixAt(i,M);});gust.instanceMatrix.needsUpdate=true;}}

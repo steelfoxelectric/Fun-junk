@@ -1,0 +1,9 @@
+How assets/cam4.jpg was made (the security screens in Chapter 2, orwell.js monitors()).
+
+It is a sheet of 8 x 9 pictures, 256 x 144 each. The first 64 are the burnt bear stuck in his seat belt, 0.2 s apart: stowaway.js stuck(t), t = 0 to 12.6.
+The last row is three stills: the office, the packing line, the showroom.
+
+To film him again: open index.html?q=1&hd=1 at 512 x 288, start the opening, seek to the shot called 'belt', and put
+  OPEN.way.seat = () => OPEN.way.stuck(T)
+with the camera at (1.4, 1.69, .2) looking at (.1, 1.15, .1), in the car's own space. Take a picture for each T.
+Crop to the middle (10 % to 80 %), take most of the color out, put CAM 04 STREET PARKING along the bottom, and lay them out in rows of eight.

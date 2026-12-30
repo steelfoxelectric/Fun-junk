@@ -2,7 +2,7 @@
 // Everything here is in the car's own space: nose along +x, the driver's side is -z. The bear faces his own +x.
 import * as THREE from 'three';
 const N=Math.PI,E=N/2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=k=>{k=cl(k);return k*k*(3-2*k);},mix=(a,b,k)=>a+(b-a)*k,V=(...a)=>new THREE.Vector3(...a);
-const SEAT=[.2,1.265,.38],ROOF=[-.75,2.45,.1],G=[.27,.53,-1.42],HANG=[.27,.95,-1.14],ANCHOR=V(-.34,.17,.46),HOME=V(-.08,.0,.44),BUCKLE=V(.1,-.3,-.25);
+const SEAT=[.2,1.265,.38],ROOF=[-.75,2.45,.1],G=[.27,.53,-1.42],HANG=[.27,.95,-1.14],ANCHOR0=V(),ANCHOR=V(-.34,.17,.46),HOME=V(-.08,.0,.44),BUCKLE=V(.1,-.3,-.25);
 const WORN=[[-.13,.115,.31],[-.02,.115,.285],[.1,.085,.25],[.155,.03,.18],[.235,-.04,.09],[.235,-.11,.0],[.205,-.17,-.09],[.175,-.24,-.17],[.1,-.3,-.25]].map(p=>V(...p)); // how the strap lies on him once it is done up
 export function makeStowaway(bear,tk){
   let b=null,rest=null;const n=31,geo=new THREE.PlaneGeometry(1,1,n-1,1),mat=new THREE.MeshLambertMaterial({color:0x8b93a2,side:THREE.DoubleSide}),strap=new THREE.Mesh(geo,mat),clip=new THREE.Group();strap.frustumCulled=false;
@@ -24,8 +24,23 @@ export function makeStowaway(bear,tk){
   const round=p=>{for(const[y,rx,ry,rz]of[[-.12,.25,.34,.35],[.3,.27,.25,.27]]){const k=Math.hypot(p.x/rx,(p.y-y)/ry,p.z/rz);if(k<1){const w=Math.sqrt(Math.max(0,1-((p.y-y)/ry)**2)),m=w/Math.max(.05,Math.hypot(p.x/rx,p.z/rz));p.x*=m;p.z*=m;}}return p;}; // it goes round him, not through him
   const tan=V(),out=V(),side=V();
   function belt(v){strap.visible=clip.visible=true;way.getPoint(v,paw);const w=ease((v-.35)/.5);near.value=.012+.05*w;for(let i=0;i<pts.length;i++)round(pts[i].lerpVectors(ANCHOR,paw,(i+1)/pts.length)).lerp(WORN[i],w);if(w>=1)paw.lerp(BUCKLE,ease((v-.85)/.15));pts[pts.length-1].copy(paw);line.updateArcLengths();
-    const P=geo.attributes.position;for(let i=0;i<n;i++){const k=i/(n-1);line.getPoint(k,a);line.getTangent(k,tan);out.set(Math.max(.12,a.x),.0,a.z*.6).normalize();side.crossVectors(tan,out).normalize().multiplyScalar(.036);for(const r of[0,1]){const m=r?1:-1;P.setXYZ(i+r*n,a.x+m*side.x,a.y+m*side.y,a.z+m*side.z);}}P.needsUpdate=true;geo.computeVertexNormals();clip.position.copy(paw);}
+    lay(line);clip.position.copy(paw);}
+  const LINE2=new THREE.CatmullRomCurve3([ANCHOR0,...pts]);
+  function lay(line){const P=geo.attributes.position;for(let i=0;i<n;i++){const k=i/(n-1);line.getPoint(k,a);line.getTangent(k,tan);out.set(Math.max(.12,a.x),.0,a.z*.6).normalize();side.crossVectors(tan,out).normalize().multiplyScalar(.036);for(const r of[0,1]){const m=r?1:-1;P.setXYZ(i+r*n,a.x+m*side.x,a.y+m*side.y,a.z+m*side.z);}}P.needsUpdate=true;geo.computeVertexNormals();}
+  // the same strap when he is trying to get out of it: both ends stay with the car while he moves, and the middle goes round him
+  const SEATED=()=>{put(SEAT[0]-.04,SEAT[1]-.17,SEAT[2]-.02,.94);bear.updateMatrix();},home=new THREE.Matrix4(),inv=new THREE.Matrix4();
+  function tight(slack=0){strap.visible=clip.visible=true;near.value=.062;bear.updateMatrix();inv.copy(bear.matrix).invert();const fix=v=>v.applyMatrix4(home).applyMatrix4(inv);
+    ANCHOR0.copy(ANCHOR);fix(ANCHOR0);paw.copy(BUCKLE);fix(paw);for(let i=0;i<pts.length;i++)pts[i].copy(WORN[i]);for(let i=0;i<pts.length;i++){const k=i/(pts.length-1),e=Math.max(0,k*2-1.1);pts[i].lerp(paw,e*e*1.2>1?1:e*e*1.2);round(pts[i]);pts[i].x+=slack*Math.sin(N*k);}pts[pts.length-1].copy(paw);LINE2.updateArcLengths();lay(LINE2);clip.position.copy(paw);}
   return{load,
+    // 0..12.8, and round again: he is parked, he wants to get out, and the belt has him. For the security camera in Chapter 2 (tools/film_monitor.txt)
+    stuck(t){SEATED();home.copy(bear.matrix);const on=(a,b,r=.25)=>ease((t-a)/r)*(1-ease((t-b)/r)),jerk=x=>t>x?Math.exp(-(t-x)*7)*Math.sin((t-x)*26):0;
+      const pull=on(.5,.75,.12)+on(1.25,1.5,.12)+on(1.9,2.5,.12),look=on(2.7,3.7),go=ease((t-4)/.5)*(1-ease((t-6.7)/.13)),strain=go*(t>4.6&&t<6.7?Math.sin(t*22):0),snap=jerk(6.75),reel=ease((t-9.5)/.12)*(1-ease((t-12.1)/.6)),slump=ease((t-10.2)/.5)*(1-ease((t-12.2)/.5)),cam=on(10.9,12,.3);
+      bear.position.y+=.03*pull+.07*go-.03*reel-.04*slump;bear.position.z+=-.3*go+.03*snap;bear.position.x+=.04*pull-.05*reel+.03*go;bear.rotation.set(-.62*go-.03*strain+.2*snap,.25*go,-.12*pull+.14*reel);
+      legs(1.25,.25*strain,-.25*strain);turn('spine',.1*slump,0,0);turn('chest',.08*slump);
+      turn('head',.34*look+.3*on(7.4,9.9)+.42*slump*(1-cam)-.42*cam-.25*pull,-.45*go+.32*look+.25*on(7.4,9.9)-.12*cam,.05*snap+.05*strain);
+      tight(.0);
+      const L=[-.2,-1,.8],R=[-.2,-1,-.8];if(go>.02){bear.updateMatrix();inv.copy(bear.matrix).invert();a.set(.4,1.27,-.52).applyMatrix4(inv);reach('R',a,go,R);a.set(.48,1.22,-.34).applyMatrix4(inv);reach('L',a,go*.9,L);}
+      else{const k=Math.max(ease((t-.05)/.3)*(1-ease((t-3.8)/.2)),on(7.7,9.55));if(k>.02){a.copy(paw);a.x+=.05+.05*pull;a.y+=.05*pull;reach('R',a,k,R);a.set(.26+.14*pull,-.02+.06*pull,.02);reach('L',a,k*(t<4?1:0),L);}}},
     roof(y){put(...ROOF);bear.rotation.y=y;},
     // 0..3.1: sits, slides off, lands on his feet, looks one way and then the other
     down(t){const k=cl((t-1.45)/.55),g=t-2,land=g>0?Math.exp(-g*5)*Math.cos(g*13):0;put(mix(ROOF[0],G[0]-.5,k),mix(ROOF[1],G[1],k)+4*.26*k*(1-k)-.1*land*(g>0),mix(ROOF[2],G[2],k));bear.rotation.y=mix(.25*ease((t-1.2)/.3),E,ease((t-1.3)/.35))*(1-ease((t-1.95)/.3));
