@@ -3,7 +3,7 @@
 // Rooms are walls you can only see from inside, so the camera can stand outside one and still look in.
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK,parkedCars} from './props.js';
-import {posters} from './signs.js';
+import {posters,notice} from './signs.js';
 import {makeMouse} from './mouse.js';
 import {makeWagon,doorSign} from './things.js';
 import {makeRyker,GRIP_AT} from './ryker.js';
@@ -85,6 +85,12 @@ export function makeFlat(renderer,scene,K,X){
     k.box(METAL,.12,6,.12,0x3a4258,16.2,STREET+3,4.0);k.box(METAL,.09,.09,1.9,0x3a4258,16.2,STREET+6,4.9);k.box(DARK,.26,.12,.6,0x2a3040,16.2,STREET+5.98,5.8);pool(0xffb468,11,9,15.6,STREET+.04,6.6,g,.5);flare(0xffc080,1.6,16.2,STREET+5.8,5.8,g,.5);}
   K.block([[74,-52,16,24,20],[74,-28,16,17,20],[75,10,18,28,22],[74,35,16,20,20],[74,-78,16,30,22],[20,26,24,18,18],[48,30,22,26,20],[-8,27,26,22,18],[98,-20,20,20,26],[102,-58,20,36,26],[100,14,20,46,24],[53,-78,22,26,18],[28,-62,26,20,30],[122,-70,18,50,18],[128,-30,18,22,18],[150,-52,20,24,20],[160,-14,20,44,20]].map(a=>[...a,0,STREET]),g,{ground:STREET,bears:.5,shops:1});
   {const L=[];L.push([4,END+.05,STREET+1.9,-20.4,E,1.7],[1,END+.05,STREET+1.9,-31.5,E,1.7]);g.add(posters(L,.45));}
+  // the street the night opens on. What a quiet city says to itself: one sign on legs by the kerb, one on the wall on the way up, paper on the bricks, and a sheet of it that got loose
+  {const a=notice(0,4.4);a.position.set(9.4,STREET+2.75,3.35);a.rotation.y=-E;g.add(a);k.box(DARK,.1,1.8,4.56,0x2a3040,9.47,STREET+2.75,3.35);for(const z of[1.75,4.95])k.box(METAL,.1,3.6,.1,0x3a4258,9.5,STREET+1.8,z);
+    const b=notice(0,5.2);b.position.set(6.6,-5.2,.16);g.add(b);k.box(DARK,5.36,2.1,.1,0x2a3040,6.6,-5.2,.1);
+    g.add(posters([[0,-1.5,STREET+2.3,.06,0,1.9],[2,4.5,STREET+2.3,.06,0,1.9],[5,7.5,STREET+2.3,.06,0,1.9],[4,13.5,STREET+2.3,.06,0,1.9],[1,19.5,STREET+2.3,.06,0,1.9]],.3));}
+  const sheet_=posters([[7,0,0,0,0,.62]],.25);sheet_.material.side=THREE.DoubleSide;sheet_.visible=false;g.add(sheet_);
+  const litter=t=>{sheet_.visible=t>0&&t<9;if(sheet_.visible){const h=Math.abs(Math.sin(t*1.15));sheet_.position.set(17-2.3*t+.5*Math.sin(t*1.7),STREET+.12+.5*h*h,8.6+.8*Math.sin(t*.8));sheet_.rotation.set(-E+1.5*h*Math.sin(t*2.1),t*.7,.9*h*Math.sin(t*3.3));}};
   // the walls you bump into
   for(const[x0,x1,z0,z1]of[[-.4,0,-6.2,0],[8,8.5,-6.2,0],[16.5,17,-6.2,0],[-.4,14,-6.2,-6],[15,44.05,-6.2,-6],[-.4,3,-.12,.05],[5,9.6,-.12,.05],[11.6,44.05,-.12,.05],[0,44.05,-10,-9.6],[.6,1,-9.6,-6.2],[43.9,44.05,-9.6,-8.7],[43.9,44.05,-7.1,-6.2]])solid(x0,x1,z0,z1,3.4,-.3,{wall:1});solid(-60,44.05,-60,0,-.3,STREET-1,{wall:1});
   k.build(g);K.sky(g);const tower=K.tower(g,300,STREET-6,-96,1);
@@ -147,4 +153,4 @@ export function makeFlat(renderer,scene,K,X){
     if(inA.visible)room.update(t,lit_);
     const p=K.pulse(t,300);tower.userData.tip.scale.setScalar(7+15*p);tower.userData.air.set(t,this.air??1);
     for(const b of bears){const a=turn(t+b.o)*1.3*(b.z<-8?1:-1);b.yaw=b.ry+a;b.c.rotation.y=b.yaw;if(b.s){b.s.look(a*.92,.06);b.s.eyes(.75+.25*Math.sin(t*3));b.s.send(t+b.o,.55,.42);}}if(bears.own){bears.own.look(.5*Math.sin(t*.4));bears.own.eyes(.4);bears.own.send(t,.4,.4);}ryb.eyes(this.air===0?0:.3+.6*p);}
-  return{g,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,mouse,knock:room.knock,crash:ryk.crash,drummer,poster,blanket:g.getObjectByName('blanket')};}
+  return{g,front(v){wallF.visible=v;room.front(v);ryk.front(v);},linen:roomMats(renderer,K).cotton,solids,ramps,bears,sees,update,gift,ryb,paw,car,get wagon(){return wagon;},get ryker(){return ryker;},rk,tower,ready,A,B,L1,L2,DR,spread:room.spread,mouse,litter,knock:room.knock,crash:ryk.crash,drummer,poster,blanket:g.getObjectByName('blanket')};}

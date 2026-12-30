@@ -29,7 +29,8 @@ export function watcher(w,h){const g=new THREE.Group(),c=document.createElement(
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const m=new THREE.MeshBasicMaterial({map:t});g.add(new THREE.Mesh(new THREE.PlaneGeometry(w,h),m));const k=w/768,E=[326,442].map((X,i)=>{const e=new THREE.Mesh(new THREE.CircleGeometry(13*k,16),new THREE.MeshBasicMaterial({color:i?0xff2010:0x120406}));e.position.set((X-384)*k,(216-152)*k,.012);g.add(e);return[e,e.position.x,e.position.y];});
   const v=new THREE.Vector3();return{g,look(x,y,z,t){g.worldToLocal(v.set(x,y,z));const d=Math.max(1,v.length()),a=Math.max(-1,Math.min(1,v.x/d*2.2))*15*k,b=Math.max(-1,Math.min(1,v.y/d*2))*8*k;for(const[e,X,Y]of E)e.position.set(X+a,Y+b,.012);const s=t%4.3<.13?.08:1;for(const[e]of E)e.scale.y=s;m.color.setScalar(t%7.1<.09?.55:1.25);}};}
 // company notices: wide signs in the posters' colours, each one said once in the whole game. notice(chapter, width) hands out that chapter's next line
-const SAY={1:[['THE TOWER LOVES YOU','Please love it quietly.'],['THINKING OUT LOUD','IS STILL OUT LOUD']],
+const SAY={0:[['QUIET BEGINS AT 9','Please finish your sentence.'],['THANK YOU FOR NOT HUMMING','We do that for you.']],
+  1:[['THE TOWER LOVES YOU','Please love it quietly.'],['THINKING OUT LOUD','IS STILL OUT LOUD']],
   2:[['LAUGHTER REQUIRES A PERMIT','Allow 6 to 8 weeks.'],['YOUR BEAR HAS NOTICED','A change in your tone.'],['NOBODY IS WATCHING YOU','He is only a bear.']],
   3:[['IF YOU CAN READ THIS','You are awake. Stay where you are.'],['BEDTIME IS MANDATORY','So is enjoying it.']],
   4:[['YOUR OPINION MATTERS','It has been removed.'],['SILENCE IS FREE','Speech is billed monthly.'],['A QUIET CITY IS A HAPPY CITY','Happiness is checked at 9.']],

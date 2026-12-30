@@ -151,7 +151,7 @@ const beatAt=t=>{const h=drumHit();if(h>=0)return h;const q=(t/.448)%1;return Ma
 const wind_=t=>{tired=cl((t-3.5)/6)**1.25;drumK=t<9.8?1-.5*tired:0;}; // the drummer next door runs down
 // the scene before anybody is awake: Fox under his pillow, the bear just a toy
 let reach=1e4,air=1;const quiet_=t=>{air=0;lie(0,0,beatAt(t));clockG.position.y=.87+.012*beatAt(t);F.gift.look(0,.1);F.gift.eyes(0);F.gift.mast(0);F.gift.droop(0);F.spread(0);on_=0;};
-const BX=STAND.x+.02,BZ=STAND.z;let tired=0,drumK=0,room_=null,thru=null; // thru: on the way from his room to Fox's. [the kitchen's own light, the flat's usual light, the fire]
+const BX=STAND.x+.02,BZ=STAND.z;let tired=0,drumK=0,room_=null,thru=null,outside=null;const glow=flare(0xff9448,4.2,10.6,1.25,.35,F.g,0); // outside: 1 on the street .. 0 in Ryker's room, for the opening. thru: on the way from his room to Fox's. [the kitchen's own light, the flat's usual light, the fire]
 // // room_: true while we are in there with him, so the wall is not in the way
 // over his shoulder and into the fire. He does it twice tonight, the same way both times
 // how each one ends up sitting in the fire: the close-up after the throw starts from exactly this
@@ -186,13 +186,16 @@ function pickUp(t,dt,g,A,from,fx,fz,ry){ty=ry;const c=ease((t-.05)/.38),u=ease((
     after(){const w=.15+.1*(1-c),X=w*Math.cos(ry),Z=-w*Math.sin(ry);reachTo('R',[x+X,y,z+Z],c);reachTo('L',[x-X,y,z-Z],c);}});
   if(t>.42){hold(-1,g);thrown.position.set(x,y,z);thrown.rotation.set(0,from+d*u,.22*sw);}return u;}
 // a camera that never stops: [when, where (x, y, z), looking at (x, y, z)], eased through every point
-const PULL=[[0,14.9,1.86,-1.75,16.5,1.86,-1.75],[2.7,14.6,1.85,-1.75,16.5,1.84,-1.8],[4.7,12.7,1.72,-1.7,14.6,1.4,-3],[6.3,11.45,1.56,-1.95,11.2,1.02,-4.1],[9.9,10.75,1.5,-2.0,10.95,1.0,-4.2],[11.5,9.6,1.55,-.55,10.7,1.15,-4.0],[13,8.75,1.55,.42,9.6,1.22,-4],[14.3,8.42,1.55,.9,8.62,1.28,-4],[15.6,8.2,1.55,.88,8.36,1.28,-4],[16.4,7.88,1.55,.9,8.03,1.25,-4],[17.7,6.7,1.55,-.2,7.6,1.3,-2.6],[19,5.6,1.6,-1.1,7.4,1.35,-2.3],[20.3,4.9,1.7,-1.5,6.4,1.2,-3.9],[21.5,4.0,1.85,-1.95,3.9,1.1,-5],[23.5,2.5,2.05,-3.05,.95,.82,-4.75]],PULLUP=PULL.map(k=>k[0]===11.5?[11.5,9.6,1.55,-.55,11.2,1.15,-4]:k[0]===13?[13,8.75,1.55,.42,10.7,1.15,-3.8]:k[0]===23.5?[23.5,2.3,2.7,-2.6,.95,.8,-4.75]:k); // it ends where the next shot begins, upright or not
+const UPR={0:[0,-7.5,-10.2,12.4,12.5,-8.9,3.6],3.6:[3.6,-1.6,-10.2,12,12.8,-8.6,3.2],5.8:[5.8,4,-9,13.4,9.4,-7,1],8:[8,7.6,-5,14.2,7.9,-3.6,0],10:[10,9.6,.2,11.8,10,.8,-.5]},PULL=[[0,-6,-10.3,11.2,20,-9.4,5.4],[3.6,.6,-10.3,10.4,21,-9.2,4.6],[5.8,5.4,-9.3,11,14.5,-7.4,1.4],[8,8.9,-5.2,11.6,9.6,-3.4,0],[10,10.2,.2,9.8,10.5,.9,-.5],[11.7,10.6,1.6,5,10.7,1.15,-2.8],[13.2,10.65,1.62,.7,10.9,1.06,-4.2],[14.7,10.7,1.5,-1.55,10.95,1.02,-4.2],[17.4,10.75,1.5,-2.0,10.95,1.0,-4.2],[19,9.6,1.55,-.55,10.7,1.15,-4.0],[20.5,8.75,1.55,.42,9.6,1.22,-4],[21.8,8.42,1.55,.9,8.62,1.28,-4],[23.1,8.2,1.55,.88,8.36,1.28,-4],[23.9,7.88,1.55,.9,8.03,1.25,-4],[25.2,6.7,1.55,-.2,7.6,1.3,-2.6],[26.5,5.6,1.6,-1.1,7.4,1.35,-2.3],[27.8,4.9,1.7,-1.5,6.4,1.2,-3.9],[29,4.0,1.85,-1.95,3.9,1.1,-5],[31,2.5,2.05,-3.05,.95,.82,-4.75]],PULLUP=PULL.map(k=>UPR[k[0]]||(k[0]===19?[19,9.6,1.55,-.55,11.2,1.15,-4]:k[0]===20.5?[20.5,8.75,1.55,.42,10.7,1.15,-3.8]:k[0]===31?[31,2.3,2.7,-2.6,.95,.8,-4.75]:k)),IN=13.4; // it ends where the next shot begins, upright or not. IN: through his balcony door
 const GL=[0,0,0,0,0,0],glide=(K,t)=>{let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1],d=b[0]-a[0],u=cl((t-a[0])/d),z=K[i-1]||a,y=K[i+2]||b,u2=u*u,u3=u2*u;for(let n=1;n<7;n++){const m0=i?(b[n]-z[n])/(b[0]-z[0])*d:0,m1=K[i+2]?(y[n]-a[n])/(y[0]-a[0])*d:0;GL[n-1]=(2*u3-3*u2+1)*a[n]+(u3-2*u2+u)*m0+(3*u2-2*u3)*b[n]+(u3-u2)*m1;}return GL;};
 const OPEN=[
-  // One unbroken move: the poster telling everybody to be quiet, Ryker not being quiet, sideways past the end of the wall, Fox's cupboards jumping to the same beat, and across to Fox in bed.
-  // Past the wall, never through it: looked at through a hole it reads as a window. We have to see who is making the noise before we ever see the tower, or the tower seems to be playing it
-  {s:23.5,path:PULL,pathUp:PULLUP,f(t){const X=glide(PULL,t)[0],in_=X>8.25;thru=[ease((t-11.5)/2),ease((t-17.9)/1.1),ease((t-18.8)/1.2)];drumK=in_?.95:1;room_=in_||null;tired=reach=0;quiet_(t);const p=drumPos(),h=beatAt(t);F.drummer(true,p<0?t/.115:p);F.poster(t,h);F.mouse.update(t,h,camera.position.x,camera.position.z);
-     if(X<7.6&&t<20.5&&h>.7&&t-this.d>.3){this.d=t;for(let i=0;i<4;i++)FX.burst(7.45,2.7,-2.7+Math.random()*2.3,2,.35,0x8088a8);sfx('rattle',.25);}},do(){this.d=-1;F.crash(0);}},
+  // One unbroken move: a street that does as it is told, up past all those windows, in at the only one that does not, sideways past the end of the wall, Fox's cupboards jumping to the same beat, and across to Fox in bed.
+  // Nothing on the street moves but the rain and a sheet of paper. The drums start as a thud somewhere up there and get clearer all the way, so by the tower we know exactly who is making the noise.
+  // Past the wall, never through it: looked at through a hole it reads as a window
+  {s:31,path:PULL,pathUp:PULLUP,f(t){const G=glide(PULL,t),X=G[0],up=cl((G[1]+10.3)/11.8),in_=t<IN||X>8.25;outside=t<IN+.6?1-ease((t-IN+.9)/1.5):null;thru=[ease((t-19)/2),ease((t-25.4)/1.1),ease((t-26.3)/1.2)];tired=reach=0;quiet_(t);
+     drumK=t<2.6?0:t<IN?.07+.8*up*up*(.45+.55*ease((t-9)/4)):in_?.95:1;room_=t<IN?(t<11?-1:0):in_||null;wind(t<IN?.13*(1-ease((t-10)/3)):0);F.litter(t);
+     const p=drumPos(),h=beatAt(t);F.drummer(true,p<0?t/.115:p);F.poster(t,h);F.mouse.update(t,h,camera.position.x,camera.position.z);glow.material.opacity=t<IN?(.16+.4*h)*(1-ease((t-11)/1.6)):0;
+     if(t>19&&X<7.6&&t<28&&h>.7&&t-this.d>.3){this.d=t;for(let i=0;i<4;i++)FX.burst(7.45,2.7,-2.7+Math.random()*2.3,2,.35,0x8088a8);sfx('rattle',.25);}},do(){this.d=-1;F.crash(0);}},
   {s:5,p:[2.5,2.05,-3.05],l:[.95,.82,-4.75],q:[2.3,2.7,-2.6],m:[.95,.8,-4.75],p2:[2.3,1.95,-3.2],l2:[.9,.84,-4.75],q2:[2.15,2.55,-2.75],m2:[.9,.82,-4.75],f(t){drumK=.9;lie(0,Math.sin(t*2.2)*.12,beatAt(t));},say:[[1.6,'FOX','Every night, Ryker.']]},
   // the gift by the bed. A toy, that is all, and not for long: nothing about it moves
   {s:3.6,p:[2.0,1.36,BZ+1.25],l:[BX+.05,1.16,BZ],q:[1.85,1.4,BZ+1.45],m:[BX+.05,1.12,BZ],f(t){drumK=.9;quiet_(t);}},
@@ -247,7 +250,7 @@ const RYKER=[
   // off the amp
   {s:1.6,p:[12.2,1.55,-3.5],l:[13.1,1.2,-5.4],q:[12.3,1.65,-2.8],m:[13.1,1.2,-5.4],f(t,dt){redOn=1;pickUp(t,dt,F.ryb.g,[13.5,.96,-5.5],-.5,12.72,-5.46,E);F.ryb.look(-.35*(1-ease((t-.5)/.4)),0);if(t>.4&&!this.a){this.a=1;sfx('settle',.6);}},do(){this.a=0;}},
   // off the balcony with it. Over the rail, and all the way down
-  {s:1.5,p:[8.3,1.62,3.35],l:[10.65,1.15,1.45],q:[8.0,1.9,4.4],m:[10.6,1.15,1.35],f(t,dt){redOn=0;toss(t,dt,this,F.ryb.g,false);},do(){this.a=this.b=0;},say:[[.7,'FOX','Die, weirdo bear!']]},
+  {s:1.5,p:[8.3,1.62,3.35],l:[10.65,1.15,1.45],q:[8.0,1.9,4.4],m:[10.6,1.15,1.35],f(t,dt){redOn=0;toss(t,dt,this,F.ryb.g,false);},do(){this.a=this.b=0;},say:[[.7,'FOX','To Gehenna!!']]},
   {s:2.5,keep:true,p:[9.7,2.7,1.5],l:[10.75,-7,5.6],q:[9.8,3.0,1.5],m:[10.7,-7,5.6],f(t,dt){toss(t+1.5,dt,this,F.ryb.g,false);},do(){this.a=1;this.b=0;}},
   // back to Ryker. Still out: it was never only the one bear
   {s:3.6,p:[RX+1.95,1.72,RZ-1.05],l:[RX-.3,1.08,RZ-.42],q:[RX+2.5,1.9,RZ-1.0],m:[RX-.3,1.08,RZ-.42],p2:[RX+1.8,1.66,RZ-1.0],l2:[RX-.3,1.08,RZ-.42],q2:[RX+2.35,1.84,RZ-.95],m2:[RX-.3,1.08,RZ-.42],f(t,dt){ry_=0;low=1;burnt.visible=false;F.ryb.g.visible=false;foxG.visible=true;const k=ease((t-.4)/.3)*(1-ease((t-2.7)/.35)),h=.7*ease((t-.8)/.15)*(1-ease((t-2)/.25));shakeR(t,h);stand(at_R.x,0,at_R.z,1.25,dt,{nod:.12,...onHim(t,k,h)});redOn=0;},say:[[.35,'FOX','Ryker?']]},
@@ -268,10 +271,10 @@ const LEAVE=[
       for(const[n,T,v]of[['a',.67,.15],['b',1.37,.35],['c',2.2,.45]])if(t>T&&!this[n]){this[n]=1;sfx('thud',v);}if(t>.3)motor(cl(.12+d*.3),1);},do(){this.a=this.b=this.c=0;}}];
 const HP=new THREE.Vector3();
 function play(list,then){$('bNos').style.display='none';loose();cut={list,i:-1,t:0,age:0,then,out:0,said:0};S.mode='cut';$('bUse').style.display='none';$('ammo').textContent='';document.body.classList.add('cine');canSkip(skip);shy=null;S.dz=0;burnt.visible=false;if(list===OPEN)char(0);if(list===OPEN||list===OUT){hush(true,list===OPEN?0:.5);}mood(true,0);next();clear();}
-function next(){room_=thru=null;F.drummer(false);M.reset();rings.hide();lift(0);cut.i++;cut.t=0;cut.said=0;const s=cut.list[cut.i];if(!s.keep)quiet();if(s.do)s.do();}
+function next(){room_=thru=outside=null;glow.material.opacity=0;F.litter(0);wind(0);F.drummer(false);M.reset();rings.hide();lift(0);cut.i++;cut.t=0;cut.said=0;const s=cut.list[cut.i];if(!s.keep)quiet();if(s.do)s.do();}
 // afterwards his bear is gone from the amp and the cymbal stays where it fell
 function rykerDone(done){const g=F.ryb.g;if(!F.ryb.send)return;if(ryAt)shakeR(0,0);F.crash(done?1:0);ry_=done?0:1;if(g.parent!==F.g)F.g.attach(g);g.position.set(13.5,.96,-5.5);g.rotation.set(0,-.5,0);g.scale.setScalar(.36);F.ryb.droop(.2);g.children.length&&(g.visible=!done);}
-function over(){loose();thru=null;rings.hide();lift(0);const cut_=cut.list,f=cut.then;cut=null;on_=redOn=flash=lids=0;drumK=0;if(cut_===RYKER)rykerDone(true);quiet();noSkip(skip);hush(false);document.body.classList.remove('cine');foxG.visible=true;burnt.visible=false;F.car.position.z=CARP.z;F.paw.visible=false;F.spread(1);thrown.visible=false;fox.arm=0;talk=0;$('dark').style.opacity=0;f();}
+function over(){loose();thru=outside=null;glow.material.opacity=0;F.litter(0);wind(0);rings.hide();lift(0);const cut_=cut.list,f=cut.then;cut=null;on_=redOn=flash=lids=0;drumK=0;if(cut_===RYKER)rykerDone(true);quiet();noSkip(skip);hush(false);document.body.classList.remove('cine');foxG.visible=true;burnt.visible=false;F.car.position.z=CARP.z;F.paw.visible=false;F.spread(1);thrown.visible=false;fox.arm=0;talk=0;$('dark').style.opacity=0;f();}
 const skip=()=>{if(cut&&cut.age>.2&&!cut.out&&!S.paused){noSkip(skip);cut.out=.3;$('dark').style.opacity=1;}};
 let loaded=false,wait=0;ready.then(()=>{loaded=true;});
 function runCut(dt){const c=cut;if(!loaded&&wait<8){wait+=dt;$('dark').style.opacity=1;return;}c.age+=dt;c.t+=dt;if(c.out){if((c.out-=dt)<=0)over();return;}const s=c.list[c.i];const last=c.i===c.list.length-1&&(c.list===LEAVE||c.list===OUT);$('dark').style.opacity=c.i===0&&c.list===OPEN?1-ease(c.t/1.1):last?ease((c.t-s.s+.5)/.45):0;s.f(c.t,dt);const w=s.say&&s.say[c.said];if(w&&c.t>w[0]){c.said++;say(w[1],w[2]);talk=.5+w[2].length*.055;c.read=talk+1.1;}if(c.read>0&&(c.read-=dt)<=0)quiet();talk=Math.max(0,talk-dt);if(c.t>=s.s){if(c.i+1<c.list.length){next();runCut(1/120);}else over();}}
@@ -328,14 +331,16 @@ function draw(dt){K.U.uT.value=clock;smoke.update(dt);M.hold=!!cut;if(hero&&hero
     hemi.intensity=1.2;moon.intensity=.9;const l=R.spot(C.s+3,-C.o*.3);lamp(near,l[0],5,l[1],0xffc080,15);warm.intensity=0;lamp(redL,C.x-Math.cos(C.h)*1.6,3.6,C.z-Math.sin(C.h)*1.6,0xff5030,1.6);}
   if(S.on==='flat')foxG.scale.setScalar(1);
   F.mouse.g.visible=!!thru||camera.position.z>0;near.distance=11;if(thru){const[a,b,c]=thru;if(b>0)lamp(near,2.9,2.6,-2.6,0xffc890,8*b);else{lamp(near,12.3+a,2.35,-2.2,0xffbe88,15+7*a);near.distance=11-5.2*a;}/* or it shines through the wall onto the stove */if(c>0)warm.intensity*=c;else lamp(warm,4.6,2.45,-1.7,0xffc890,7*a*(1-b));}
+  // out on the street: the street lamp, then his own light coming out through the balcony door and jumping with the drum
+  if(outside!==null){const w=outside,k=cl((camera.position.y+9)/7);hemi.intensity=mix(.95,1.35,w);moon.intensity=mix(.35,1.05,w);if(k<1)lamp(near,15.6,STREET+5,6.4,0xffc890,22*(1-k)*(1-k));else lamp(near,12.3,2.35,-2.2,0xffbe88,15*ease((camera.position.y+2)/2.5));lamp(warm,10.6,1.5,.7,0xffa860,w*k*(1.6+2.4*beatAt(cut?cut.t:0)));}
   if(S.fade>0&&!cut){S.fade-=dt*2;if(!S.fall&&!S.lost&&!S.done)$('dark').style.opacity=cl(S.fade);}
-  film(dt);F.front(!(S.on==='flat'&&(cut||fox.z<-.1)&&camera.position.z>0&&lk.z<-.05&&lk.x<END-.5&&lk.y>-1));
+  film(dt);F.front(outside!==null||!(S.on==='flat'&&(cut||fox.z<-.1)&&camera.position.z>0&&lk.z<-.05&&lk.x<END-.5&&lk.y>-1));
   if(S.on==='flat'){const x=cut?lk.x:fox.x,z=cut?lk.z:fox.z,y=cut?lk.y:fox.y;
     if(x>END-.4)FX.light(x+7,Math.max(y,STREET)+8,z+5,x-.5,Math.max(y-1,STREET),z,0xb8c4ff,58,.62,!!cut);
     else if(z<-6.1)FX.light(x-1.6,2.93,-7.9,x+.9,0,-7.9,0xffd0a0,6,1.12,!!cut);
     else if(z>.1)FX.light(x-3.5,7,5.5,x,0,.4,0x9fb8ff,20,.6,!!cut);
     else if(thru&&thru[1]>0)FX.light(4.9,4.4,3.4,2.9,.3,-3.7,0x9fb8ff,34*thru[1],.62,!!cut);
-    else if(thru||x>8.2)FX.light(12.2,4.6,3.6,11.6,.3,-3.4,0xa8b8ff,95,.62,!!cut);
+    else if(thru||x>8.2)FX.light(12.2,4.6,3.6,11.6,.3,-3.4,0xa8b8ff,95*(1-.88*(outside||0)),.62,!!cut);
     else FX.light(4.9,4.4,3.4,2.9,.3,-3.7,0x9fb8ff,cut?34:46,.62,!!cut);
     FX.embers(dt,FIRE.x,.35,-5.5,x<8.3?1:0);}
   else FX.key.intensity=0;
