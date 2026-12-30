@@ -1,0 +1,60 @@
+// The backs of the shops: what hangs on the walls of the lane in Chapter 1. This lane runs behind the street you drove down in Quiet Night, so the names on the doors are the names you passed.
+// Looks only, and nothing sticks out further than Fox's elbow. Everything finds its own free piece of wall, so posters, pipes and boxes can move without checking this file.
+import * as THREE from 'three';
+import {Kit,METAL,DARK,PAINT,side,poly} from './props.js';
+import {coneMat,coneTick,NOISE,noiseTex} from './haze.js';
+const E=Math.PI/2,N=Math.PI,NAMES=['WARM MILK CO.','PILLOW KING','SOCKS & SONS','THE NAP ROOM','SLOW FOOD','CLOCKS, SILENT','SOFT BREAD','NIGHTCAPS','HUSH SHOES','DREAM LAUNDRY','BIG BLANKET','DECAF ONLY','QUIET BIKES','LAMPS, DIMMED','SHEEP, COUNTED','THE LONG BATH'];
+export const LAMPS=[-23,-37,-57.5,-76.5,-89.5,-109,-124,-139.5,-153.2,-168.4];
+// old walls: damp at the foot, soot under the ledges, streaks where the rain runs, patches of newer brick. Blue-ish house colours turn the red brick into slate
+export function weather(m,key){m.onBeforeCompile=s=>{s.uniforms.uNz=noiseTex;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;vWN=mat3(modelMatrix)*normal;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+    varying vec3 vWP;varying vec3 vWN;${NOISE}`)
+  .replace('#include <color_fragment>',`#include <color_fragment>
+    float wDamp=0.;{vec2 u=vec2(abs(vWN.x)>.6?vWP.z:vWP.x,vWP.y);
+    float L_=dot(diffuseColor.rgb,vec3(.35,.5,.15)),sl=smoothstep(-.02,.07,vColor.b-vColor.r);diffuseColor.rgb=mix(diffuseColor.rgb,L_*vec3(1.02,1.12,1.3)*1.25,sl*.86);
+    float big=vn(u*vec2(.32,.45)+3.),mid=vn(u*1.7);diffuseColor.rgb*=1.02+.7*big;diffuseColor.rgb*=.86+.28*mid;
+    float run=vn(vec2(u.x*5.3+.6*vn(u*.7),u.y*.3+7.))*vn(vec2(u.x*.9+3.,2.))*vn(vec2(u.x*13.,u.y*.6));diffuseColor.rgb*=1.-.55*smoothstep(.14,.4,run);
+    float soot=smoothstep(.75,.0,abs(u.y-2.75))*smoothstep(.35,.7,vn(vec2(u.x*.8,4.)));diffuseColor.rgb*=1.-.38*soot;
+    wDamp=smoothstep(1.5+.9*(vn(vec2(u.x*.9,1.))-.5),.05,u.y);diffuseColor.rgb*=1.-.4*wDamp;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.055,.03),smoothstep(.52,.75,vn(u*vec2(2.1,3.)+11.))*smoothstep(1.3,.1,u.y)*.7);}`)
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.055,.062,.10);')
+  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=1.-.45*wDamp;');};m.customProgramCacheKey=()=>'weather'+(key||'');return m;}
+export function dressLane({IN,L,K,Lay,laneG,own,slab,face,turn,run,std,conc,taken,canvas,rr,rnd,near,tube}){
+  const at=(f,x,da,y,o)=>face[f]((f==='a'?x:-x)+da,y,o),bx=(f,x,da,y,o,W,H,D,m,c,rz=0)=>{const p=at(f,x,da,y,o);K.box(m,W,H,D,c,...p,0,turn[f],rz);},cyl=new THREE.CylinderGeometry(1,1,1,14),pipe=(f,x,da,y,o,r,h,c,rz=0)=>{const p=at(f,x,da,y,o);K.add(METAL,cyl,c,...p,0,turn[f],rz,r,h,r);};
+  const free=(f,x,w)=>taken[f].every(([a,b])=>x+w<a||x-w>b),use=(f,x,w)=>taken[f].push([x-w,x+w]);
+  // painted ground floors: some of the houses gave up on brick
+  const plaster=weather(conc.clone(),'p');for(const[f,a0,a1,c]of[['a',-170.4,-154.6,0x6b7f78],['b',138,153.4,0x8c7a62],['a',-120.4,-103.6,0x7c5a54],['b',86.6,101.4,0x566a80],['a',-85.4,-69.6,0x857c68],['b',52.6,65.4,0x5d7468],['a',-51.4,-36.6,0x6a5a74],['b',21,32.4,0x7a6a58]]){slab(f,plaster,a0,a1,.9,3.18,.022,c,2.6);slab(f,conc,a0,a1,1.42,1.5,.031,0x4a4a4c,2.6);}
+  // name plates, all in one picture
+  const plate=canvas(1024,640,(x,w,h)=>{const bg=['#1f3a36','#4a1f22','#1e2c48','#3a3226'],P=(i,t,fs,b,c)=>{const X=(i%2)*512,Y=(i>>1)*64;x.fillStyle=b;x.fillRect(X,Y,512,64);x.strokeStyle=c;x.globalAlpha=.7;x.lineWidth=3;x.strokeRect(X+7,Y+7,498,50);x.globalAlpha=1;x.fillStyle=c;x.font=fs;x.textAlign='center';x.textBaseline='middle';x.fillText(t,X+256,Y+34,460);for(let k=0;k<70;k++){x.fillStyle=`rgba(${k%3?'10,8,8':'150,90,50'},${rnd()*.5})`;x.fillRect(X+rnd()*512,Y+rnd()*64,1+rnd()*7,1+rnd()*2);}};
+    NAMES.forEach((n,i)=>P(i,n,(i%3===1?'italic 700 38px Georgia,serif':i%3===2?'900 40px "Arial Narrow",sans-serif':'700 36px Georgia,serif'),bg[(i*7)%4],'#e6d9b8'));P(16,'NO KNOCKING','700 40px "Arial Narrow",sans-serif','#cfc6b0','#2a2420');P(17,'BELL REMOVED','700 40px "Arial Narrow",sans-serif','#cfc6b0','#2a2420');P(18,'DELIVERIES ON TIPTOE','700 36px "Arial Narrow",sans-serif','#cfc6b0','#2a2420');P(19,'GAS','700 40px sans-serif','#c8a01c','#14120c');}),pm=std({map:plate,roughness:.55,emissive:0xffffff,emissiveMap:plate,emissiveIntensity:.16});
+  const sign=(f,x,da,y,o,W,H,i)=>{const p=at(f,x,da-W/2,y-H/2,o),u=(i%2)/2,v=1-((i>>1)+1)/10;L.quad(pm,p,run[f].map(q=>q*W),[0,H,0],0xffffff,1,[u+.004,v+.004,u+.496,v+.096]);};
+  const dim=new THREE.MeshBasicMaterial({color:0xffc27a});dim.color.multiplyScalar(1.2);const bulbs=[];
+  let nn=0;const doors=[],DC=[0x2c4a44,0x55282a,0x2a3a58,0x4c4a44,0x4a3a28];
+  const door=(f,x)=>{const c=DC[nn%5],i=nn%16;use(f,x,1.05);doors.push([f,x,i]);
+    bx(f,x,0,1.16,.05,1.34,2.32,.1,DARK,0x15161a);bx(f,x,0,1.14,.085,1.1,2.14,.06,PAINT,c);for(const y of[.62,1.62])bx(f,x,0,y,.118,.86,.78,.012,PAINT,new THREE.Color(c).multiplyScalar(.72).getHex());bx(f,x,0,.2,.12,1.06,.26,.014,METAL,0x6d757c);
+    for(const s of[-1,1])bx(f,x,s*.62,1.16,.09,.12,2.36,.16,METAL,0x3a424b);bx(f,x,0,2.36,.1,1.36,.12,.2,METAL,0x3a424b);bx(f,x,.42,1.08,.16,.05,.2,.05,METAL,0xb9a36a);bx(f,x,0,.04,.24,1.4,.08,.42,DARK,0x4a4b50);for(const y of[.45,1.15,1.9])bx(f,x,-.55,y,.12,.05,.14,.03,METAL,0x8a949c);
+    sign(f,x,0,2.72,.03,1.7,.34,i);bx(f,x,0,2.72,.012,1.76,.4,.02,METAL,0x2a3038);sign(f,x,0,1.62,.127,.62,.12,16+nn%3);
+    // a caged lamp over it, mostly still working
+    bx(f,x,0,3.0,.1,.1,.1,.2,METAL,0x2c333b);if(nn%4!==2)bulbs.push([...at(f,x,0,2.98,.24),.05]);nn++;};
+  const vent=(f,x)=>{use(f,x,.6);bx(f,x,0,1.75,.04,.92,.7,.08,METAL,0x343c44);for(let i=0;i<6;i++)bx(f,x,0,1.5+i*.1,.09,.8,.035,.03,METAL,0x59636c);};
+  const meter=(f,x)=>{use(f,x,.65);for(const d of[-.28,.28]){bx(f,x,d,1.3,.13,.36,.46,.2,PAINT,0x7a8288);bx(f,x,d,1.38,.235,.2,.14,.01,DARK,0xd8d2c0);pipe(f,x,d,.72,.12,.03,.72,0x8a7a3a);}pipe(f,x,0,1.86,.12,.03,1.0,0x8a7a3a,E);pipe(f,x,.5,2.5,.12,.03,1.3,0x8a7a3a);sign(f,x,0,2.08,.03,.5,.1,19);};
+  const blind=(f,x)=>{use(f,x,.85);slab(f,conc,(f==='a'?x:-x)-.72,(f==='a'?x:-x)+.72,1.0,1.12,.12,0x7a7672,2.6);slab(f,conc,(f==='a'?x:-x)-.66,(f==='a'?x:-x)+.66,2.5,2.68,.08,0x7a7672,2.6);bx(f,x,0,1.8,.02,1.2,1.38,.03,DARK,0x20232a);for(let i=0;i<7;i++)bx(f,x,-.54+i*.18,1.8,.07,.028,1.36,.028,METAL,0x3a3230);for(const y of[1.3,2.3])bx(f,x,0,y,.07,1.2,.035,.03,METAL,0x3a3230);};
+  const conduit=(f,x)=>{use(f,x,.45);pipe(f,x,-.12,2.05,.06,.025,1.9,0x6a737a);pipe(f,x,.1,2.05,.06,.025,1.9,0x6a737a);bx(f,x,0,1.0,.08,.44,.34,.15,METAL,0x515b64);bx(f,x,0,3.08,.08,.44,.2,.15,METAL,0x515b64);for(const y of[1.7,2.5])bx(f,x,0,y,.045,.36,.05,.07,METAL,0x39424a);};
+  // doors first, then whatever fits between
+  for(const f of['a','b']){let last=-999;for(let x=-179;x<-22;x+=.5)if(x-last>8.5&&free(f,x,1.05)&&!(x>-54.6&&x<-51.4)&&!(x>-74.4&&x<-71.6)){door(f,x);last=x;}}
+  let k=0;const kinds=[vent,blind,meter,conduit];for(const f of['a','b'])for(let x=-179;x<-22;x+=.5){const g=kinds[k%4];if(free(f,x,[.6,.85,.65,.45][k%4]+.25)&&rnd()<.4){g(f,x);k++;}}
+  // lights: a bulb in every cage, and the air lit up under the ten lamps that still work
+  {const g=new THREE.SphereGeometry(1,8,6),q=new THREE.InstancedMesh(g,dim,bulbs.length),M=new THREE.Matrix4();bulbs.forEach(([x,y,z,r],i)=>q.setMatrixAt(i,M.makeScale(r,r*1.3,r).setPosition(x,y,z)));q.frustumCulled=false;laneG.add(q);}
+  // and what each cage throws on the wall and the stones under it
+  {const t=canvas(128,128,(x)=>{const g=x.createRadialGradient(64,64,2,64,64,64);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.3,'rgba(255,255,255,.4)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}),m=new THREE.MeshBasicMaterial({map:t,color:0xff9a44,transparent:true,opacity:.32,depthWrite:false,blending:THREE.AdditiveBlending}),q=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),m,bulbs.length*2),o=new THREE.Object3D();
+    bulbs.forEach(([x,,z],i)=>{const a=z<3;o.rotation.set(0,a?0:N,0);o.position.set(x,2.45,a?.66:5.34);o.scale.set(3.4,3.2,1);o.updateMatrix();q.setMatrixAt(i*2,o.matrix);o.rotation.set(-E,0,0);o.position.set(x,.05,a?1.3:4.7);o.scale.set(3.2,2.4,1);o.updateMatrix();q.setMatrixAt(i*2+1,o.matrix);});q.frustumCulled=false;q.layers.set(1);laneG.add(q);}
+  const cone=coneMat(0xffb868,.2,{fall:1.5,floor:.0,wall:.5}),cg=new THREE.CylinderGeometry(.16,1.6,4.2,32,1,true).translate(0,-2.05,0),cq=new THREE.InstancedMesh(cg,cone,LAMPS.length),M=new THREE.Matrix4();LAMPS.forEach((x,i)=>cq.setMatrixAt(i,M.makeTranslation(x,4.5,1.3)));cq.frustumCulled=false;cq.layers.set(1);laneG.add(cq);
+  // washing across the lane, and cables
+  const lines=[],cloth=std({roughness:.9,side:THREE.DoubleSide}),SOCK=side(poly([[-.09,0],[.09,0],[.09,-.34],[.24,-.44],[.24,-.52],[.16,-.56],[-.02,-.54],[-.09,-.42]]),.03,.008,1).rotateY(E),SHIRT=side(poly([[-.12,0],[.12,0],[.36,-.12],[.3,-.3],[.2,-.24],[.2,-.72],[-.2,-.72],[-.2,-.24],[-.3,-.3],[-.36,-.12]]),.03,.008,1).rotateY(E),SHEET=new THREE.PlaneGeometry(1.5,1.15,10,4).translate(0,-.575,0).rotateY(E);{const p=SHEET.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,.05*Math.sin(p.getZ(i)*9)*(.4-p.getY(i)));SHEET.computeVertexNormals();}
+  const wash=(x,y,L_)=>{const g=new THREE.Group(),kk=new Kit();g.position.set(x,y,3);const sag=z=>-.22*(1-(z/2.5)**2);const c=new THREE.CatmullRomCurve3([-2.5,-1.2,0,1.2,2.5].map(z=>new THREE.Vector3(0,sag(z),z)));kk.add(DARK,new THREE.TubeGeometry(c,16,.012,5),0x8a8f98);for(const[z,geo,col,s=1]of L_){kk.add(cloth,geo,col,0,sag(z),z,0,0,0,1,s,s);for(const d of geo===SHEET?[-.6,.6]:[-.05,.05])kk.box(DARK,.03,.07,.025,0xb08a58,0,sag(z)+.01,z+d);}kk.build(g);laneG.add(g);lines.push([g,x]);},sock=(n,cs)=>Array.from({length:n},(_,i)=>[-1.9+i*3.8/(n-1),SOCK,cs[i%cs.length],1.25]);
+  const sx=(doors.find(d=>d[2]===2)||[0,-150])[1];wash(sx,6.3,sock(9,[0xc8402c,0xd8d2c4,0x3f6fae,0xd8a83c]));wash(sx+1.1,7.5,sock(7,[0xd8d2c4,0x5a8a6a,0xb84a6a]));
+  for(const[x,y,q]of[[-158.6,6.6,[[-1.3,SHEET,0xb8b4aa],[.7,SHIRT,0x6a84a8,1.2],[1.6,SHIRT,0xa85a4a,1.2]]],[-134.4,6.9,[[-1.5,SHIRT,0xb0a890,1.2],[-.4,SHIRT,0x54708a,1.2],[1.1,SHEET,0x8a6a78]]],[-117,6.6,[[-1.2,SHEET,0x7f96a8],[.6,SHEET,0xb0a890]]],[-96.6,6.5,[[-1.6,SHIRT,0x9a4a3a,1.2],[-.6,SHIRT,0xb8b4aa,1.2],[.5,SHIRT,0x4a6a5a,1.2],[1.6,SHIRT,0xb89a4a,1.2]]],[-69.4,7.2,[[-.9,SHEET,0x9a9aa8],[1,SHEET,0x7a5a5a]]],[-45.4,6.7,[[-1.4,SHIRT,0x6a84a8,1.2],[0,SHEET,0xb0a890],[1.5,SHIRT,0x9a4a3a,1.2]]],[-28.6,6.9,[[-1.2,SHEET,0x8a96a8],[.9,SHIRT,0xb8b4aa,1.2]]]])if(Math.abs(x-sx)>2)wash(x,y,q);
+  for(const[x,y,d]of[[-172,7.4,2],[-149,8.2,-1.6],[-141,7.2,1.2],[-111,7.8,-2],[-100,8.3,1.5],[-83,7.5,-1.4],[-62,8.4,1.8],[-39,7.6,-1.6]])tube([[x,y,.55],[x+d*.5,y-.5,3],[x+d,y+.2,5.45]],.02,0x0c0e13);
+  // paper and leaves that blew in, against the walls
+  const pq=new THREE.InstancedMesh(new THREE.PlaneGeometry(.26,.19).rotateX(-E),std({roughness:.95,side:THREE.DoubleSide,vertexColors:false}),90),q=new THREE.Quaternion(),e=new THREE.Euler(),P=new THREE.Vector3(),S=new THREE.Vector3(),col=new THREE.Color();for(let i=0;i<90;i++){const s=i%3?.45:1,x=rr(-178,-22);pq.setMatrixAt(i,M.compose(P.set(x>IN.water.x0&&x<IN.water.x1?x-18:x,.03+rr(0,.02),rnd()<.5?rr(.62,1.3):rr(4.7,5.4)),q.setFromEuler(e.set(rr(-.12,.12),rr(0,6),rr(-.12,.12))),S.set(s,1,s)));pq.setColorAt(i,col.setHex([0x9a9486,0x6a4a24,0x7a3a1c][i%3]));}pq.frustumCulled=false;laneG.add(pq);
+  return{doors,update(t,f,cx){cone.opacity=.04+.12*f;coneTick(cone,t);for(const[g,x]of lines){g.visible=x-cx>4.2&&x-cx<70||x-cx<-1&&x-cx>-30;g.rotation.z=.05*Math.sin(t*.9+x)+.03*Math.sin(t*2.1+x*2);}}};
+}

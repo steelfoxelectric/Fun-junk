@@ -5,13 +5,13 @@ import * as THREE from 'three';
 import {Kit,METAL,DARK} from './props.js';
 import {makeTurret} from './turret.js';
 import {D} from './hard.js';
+import {liveWater} from './haze.js';
 const N=Math.PI;
 export function makeLane({scene,IN,fox,solids,emit,sfx,toast,jolt,camera,plainSink}){
   const W=IN.water,S=IN.shut,g=new THREE.Group();scene.add(g);const near=x=>Math.abs(fox.x-x);
   const add=(geo,m,x,y,z,p=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;},glow=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending});
   // the water: always live, so you go over it
-  const wc=document.createElement('canvas');wc.width=1024;wc.height=300;{const x=wc.getContext('2d');x.fillStyle='#02070e';x.fillRect(0,0,1024,300);x.lineCap='round';for(let i=0;i<26;i++){let a=Math.random()*1024,b=Math.random()*300;x.strokeStyle=i%3?'rgba(70,150,255,.35)':'rgba(190,235,255,.75)';x.lineWidth=i%3?5:1.6;x.beginPath();x.moveTo(a,b);for(let j=0;j<9;j++)x.lineTo(a+=(Math.random()-.4)*52,b+=(Math.random()-.5)*46);x.stroke();}}
-  const wetM=glow(0x9fd4ff,.5);wetM.map=new THREE.CanvasTexture(wc);const wetD=add(new THREE.PlaneGeometry(W.x1-W.x0,IN.z1-IN.z0).rotateX(-N/2),wetM,(W.x0+W.x1)/2,.045,(IN.z0+IN.z1)/2);
+  const wetD=liveWater(W.x1-W.x0,IN.z1-IN.z0),wetM=wetD.material;wetD.position.set((W.x0+W.x1)/2,.045,(IN.z0+IN.z1)/2);g.add(wetD);
   // steam: soft puffs that shoot in from both sides
   const pc=document.createElement('canvas');pc.width=pc.height=64;{const x=pc.getContext('2d'),q=x.createRadialGradient(32,32,2,32,32,32);q.addColorStop(0,'rgba(255,255,255,.9)');q.addColorStop(.4,'rgba(255,255,255,.4)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(0,0,64,64);}
   const pt=new THREE.CanvasTexture(pc),jets=IN.steam.map(q=>{const m=new THREE.SpriteMaterial({map:pt,color:0xc4ccd8,transparent:true,opacity:0,depthWrite:false,fog:false}),L=[];for(let i=0;i<11;i++){const s=new THREE.Sprite(m);s.position.set(q.x,1.1,3);g.add(s);s.layers.set(1);L.push(s);}return{m,L,f:0};});

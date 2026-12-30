@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK} from './props.js';
 import {D} from './hard.js';
+import {coneMat,coneTick} from './haze.js';
 const R=2,E=Math.PI/2,LINES=['You should be in bed.','Please lie down.','It is past curfew.','This will not hurt.'];
 export function makeTurret({g,at,dir,fox,solids,emit,sfx,hurt,camera,lead=0,aim=.8,forget=1.5}){ // lead: aims this much ahead of a running Fox; aim: seconds from lock to dart; forget: seconds behind cover until it gives up
   const add=(geo,m,p)=>{const o=new THREE.Mesh(geo,m);p.add(o);return o;},glow=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending});
@@ -18,7 +19,7 @@ export function makeTurret({g,at,dir,fox,solids,emit,sfx,hurt,camera,lead=0,aim=
   {const k=new Kit();k.add(METAL,C,0x2a323c,0,-.15,.46,E,0,0,.065,.26,.065);k.add(DARK,C,black,0,-.15,.592,E,0,0,.045,.01,.045);k.build(jaw);}
   const eyeM=new THREE.MeshBasicMaterial({color:0xff3a28,toneMapped:false}),eye=add(new THREE.SphereGeometry(.095,14,10),eyeM,head);eye.position.set(.19,.1,.36);
   const litM=glow(0xffffff,.4),rimM=glow(0xffffff,.8),lit=add(new THREE.CircleGeometry(R,32).rotateX(-E),litM,g),rim=add(new THREE.RingGeometry(R-.06,R,40).rotateX(-E),rimM,g);
-  const beamM=glow(0xffffff,.07);beamM.side=THREE.DoubleSide;const beam=add(new THREE.CylinderGeometry(.05,R,1,24,1,true).translate(0,-.5,0).rotateX(-E),beamM,g);
+  const beamM=coneMat(0xffffff,.07,{fall:.7,floor:.45});const beam=add(new THREE.CylinderGeometry(.05,R,1,24,1,true).translate(0,-.5,0).rotateX(-E),beamM,g);
   // what it says
   const sc=document.createElement('canvas');sc.width=512;sc.height=96;const st=new THREE.CanvasTexture(sc);st.colorSpace=THREE.SRGBColorSpace;const say=new THREE.Sprite(new THREE.SpriteMaterial({map:st,transparent:true,depthTest:false,toneMapped:false}));say.renderOrder=10;say.layers.set(1);say.visible=false;g.add(say);let sayT=0,line=0;
   const speak=s=>{const x=sc.getContext('2d');x.clearRect(0,0,512,96);x.font='bold 32px ui-monospace,Menlo,monospace';const w=Math.min(500,x.measureText(s).width+40);x.fillStyle='rgba(8,9,20,.9)';x.fillRect(256-w/2,14,w,60);x.strokeStyle='#6fd8d0';x.lineWidth=3;x.strokeRect(256-w/2,14,w,60);x.fillStyle='#dff6f4';x.textAlign='center';x.textBaseline='middle';x.fillText(s,256,45,460);st.needsUpdate=true;sayT=2.2;sfx('talk',.7);};
@@ -52,7 +53,7 @@ export function makeTurret({g,at,dir,fox,solids,emit,sfx,hurt,camera,lead=0,aim=
       r+=((mode==='lock'?.55:1)-r)*.12;const blink=mode==='lock'&&Math.sin(t*(lock<.4?46:20))>0,c=mode==='lock'?hot:cold;
       eyeM.color.setHex(!on?0x2a0a08:blink?0xffffff:0xff3a28);eye.scale.setScalar(on?1+.12*Math.sin(t*5):.9);jaw.position.z=-.05+(mode==='lock'?.13:0)-kick*.14;
       if(on){q.set(p.x,mode==='lock'?fox.y+.7:.05,p.z);head.lookAt(q);head.rotateZ(mode==='lock'?0:.1*Math.sin(t*1.1));}else{head.rotation.set(mode==='off'?.75:.5,dir>0?E:-E,mode==='off'?.38:.0,'YXZ');}
-      litM.color.copy(c);rimM.color.copy(c);beamM.color.copy(c);beamM.opacity=mode==='lock'?.085:.07;litM.opacity=mode==='lock'?.28:.4;lit.position.set(p.x,.07,p.z);rim.position.set(p.x,.075,p.z);lit.scale.set(r,1,r);rim.scale.set(r,1,r);
+      litM.color.copy(c);rimM.color.copy(c);beamM.color.copy(c);beamM.opacity=mode==='lock'?.3:.24;coneTick(beamM,t);litM.opacity=mode==='lock'?.24:.2;lit.position.set(p.x,.07,p.z);rim.position.set(p.x,.075,p.z);lit.scale.set(r,1,r);rim.scale.set(r,1,r);
       eye.getWorldPosition(beam.position);q.set(p.x,.05,p.z);beam.lookAt(q);beam.scale.set(r,r,beam.position.distanceTo(q));
       if(say.visible){const k=Math.max(1,Math.min(3.4,camera.position.distanceTo(root.position)*.19));say.scale.set(2.9*k,.54*k,1);say.position.set(at[0],at[1]-.62-.35*k,at[2]);}}};
   return api;}

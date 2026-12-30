@@ -50,6 +50,7 @@ import {makeCam} from './cam.js';
 import {D,pips} from './hard.js';
 import {makeScenes,lookFrom} from './scenes.js';
 import {PILES,LANE_IN as IN} from './alley.js';
+import {liveWater} from './haze.js';
 import {breakerBox,Kit,METAL,DARK} from './props.js';
 import {makeLane} from './lane.js';
 import {makeOpening} from './opening.js';
@@ -181,7 +182,7 @@ const beacon=mesh(beamG,softBeam(new THREE.MeshBasicMaterial({color:0xffc84a,ver
 const laneBox=IN.boxes.map(([x])=>{const led=new THREE.MeshBasicMaterial({color:0x30ff60}),g=breakerBox(led);g.position.set(x,1.6,IN.z0+.29);scene.add(g);
   const b=mesh(beamG,softBeam(new THREE.MeshBasicMaterial({color:0xffc84a,vertexColors:true,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})),x,3.5,IN.z0+1.1);return{x,z:IN.z0,led,g,b,cut:false};});
 const W2={x:IN.boxes[1][0],z:2.6,r:3.2},MAT2={x:1.35,z:IN.z0+1.85};bx(2.7,.04,1.9,mat(0xd8b400),W2.x,.05,IN.z0+.95);bx(2.3,.05,1.65,mat(0x101114),W2.x,.06,IN.z0+.93);
-const wet2M=new THREE.MeshBasicMaterial({color:0x2a9dff,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending}),wet2D=new THREE.Mesh(new THREE.RingGeometry(0,W2.r,28),wet2M);wet2D.rotation.x=-Math.PI/2;wet2D.position.set(W2.x,.045,W2.z);scene.add(wet2D);
+const wet2D=liveWater(W2.r*2,W2.r*2,true),wet2M=wet2D.material;wet2D.position.set(W2.x,.045,W2.z);scene.add(wet2D);
 const gate=new THREE.Group();gate.name='gate';gate.position.set(IN.gate,0,3);scene.add(gate);{
   const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.strokeStyle='#aeb8c0';x.lineWidth=7;for(const[a,b,d,e]of[[0,64,64,0],[64,0,128,64],[128,64,64,128],[64,128,0,64]]){x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke();}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(24,13);t.anisotropy=8;const m=mesh(new THREE.PlaneGeometry(4.9,2.75),new THREE.MeshLambertMaterial({map:t,alphaTest:.35,side:THREE.DoubleSide}),0,1.5,0,gate);m.rotation.y=Math.PI/2;
@@ -217,7 +218,7 @@ function updLane(dt){if(fox.x>-19&&crossed){OPEN.idle(dt);return;}OPEN.step(dt);
   if(!A.cut){const gx=IN.gate-fox.x;if(Math.random()<dt*16)emit('elec',IN.gate-.1,.2+Math.random()*2.8,IN.z0+.2+Math.random()*4.6,(Math.random()-.5)*3,(Math.random()-.3)*2.5,(Math.random()-.5)*2,.25,.08,8);if(gx>0&&gx<9&&wetT%.9<dt)sfx('buzz');if(gx>0&&gx<.78){toast('The gate is live. Cut the power first');jolt(-1,0);}}
   else if(gateK<1&&glLen-glance>.45){gateK=Math.min(1,gateK+dt/1.3);}
   if(B.cut&&!dropped&&glLen-glance>SHOW){if(!dropV){sfx('zap',.5);for(let i=0;i<16;i++)emit('elec',DROP[0]+(Math.random()-.5)*1.2,IN.hang+1.2,DROP[1]+(Math.random()-.5)*1.2,(Math.random()-.5)*4,Math.random()*2,(Math.random()-.5)*4,.5,.12,9);}dropV+=G*dt;dropY-=dropV*dt;if(dropY<=0){dropY=0;dropped=true;solids.push(dropS);sfx('thud');shake=Math.max(shake,.4);for(let i=0;i<14;i++)emit('smoke',DROP[0]+(Math.random()-.5)*2,.1,DROP[1]+(Math.random()-.5)*2,(Math.random()-.5)*3,.6+Math.random(),(Math.random()-.5)*3,.8,.3);}}}
-function drawLane(dt,t){OPEN.draw(dt,t);dropBeam.visible=dropped&&!crossed&&fox.x<DROP[0]-1.6&&fox.y<1;WEST.draw(crossed,t);for(const b of laneBox){b.led.color.setHex(b.cut?0xff2020:0x30ff60);b.g.userData.set(!b.cut,dt);b.g.visible=!crossed||fox.x<-10;b.b.visible=!b.cut&&!crossed&&Math.abs(fox.x-b.x)>3;b.b.material.opacity=.1+.04*Math.sin(t*4);}
+function drawLane(dt,t){OPEN.draw(dt,t);dropBeam.visible=dropped&&!crossed&&fox.x<DROP[0]-1.6&&fox.y<1;WEST.draw(crossed,t);for(const b of laneBox){b.led.color.setHex(b.cut?0xff2020:0x30ff60);b.g.userData.set(!b.cut,dt);b.g.visible=!crossed||fox.x<-10;b.b.visible=!b.cut&&!crossed&&Math.abs(fox.x-b.x)>3;b.b.material.opacity=.055+.025*Math.sin(t*4);}
   const e=gateK*gateK*(3-2*gateK);gate.position.z=3+e*5.3;gateM.color.setHex(WEST.alarm?(Math.sin(t*9)>0?0xff3020:0x300806):laneBox[0].cut?0x30ff80:0xff3020);gate.visible=pup.visible=drop.visible=wet2D.visible=!crossed||fox.x<-10;drop.position.set(DROP[0]+(dropped||laneBox[1].cut?0:Math.sin(t*.7)*.04),dropY,DROP[1]);
   const out=laneBox[0].cut;pupK+=((out?1:0)-pupK)*Math.min(1,dt*5);pupEye.color.setHex(out?0x2a0a08:0xff3020);const a=clamp(angDiff(pup.rotation.y,Math.atan2(fox.x-pup.position.x,fox.z-pup.position.z)),-1.2,1.2);pupH.rotation.set(pupK*.75,a*(1-pupK),pupK*.2);}
 
@@ -331,8 +332,7 @@ function updFx(dt){
 
 /* ---------- live water: a cut cable electrifies the puddle at the breaker while the power is on ---------- */
 const WET={x:-11,z:-10,r:2.6,on:1.2,get off(){return 3.2*D.gap;},warn:.9};
-const wetM=new THREE.MeshBasicMaterial({color:0x2a9dff,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending});
-const wetD=new THREE.Mesh(new THREE.RingGeometry(0,WET.r,28),wetM);wetD.rotation.x=-Math.PI/2;wetD.position.set(WET.x,.045,WET.z);scene.add(wetD);
+const wetD=liveWater(WET.r*2,WET.r*2,true),wetM=wetD.material;wetD.position.set(WET.x,.045,WET.z);scene.add(wetD);
 let wetT=0,wetLive=false,buzzT=0;const onMat=()=>Math.abs(fox.x-PANEL.x)<MAT_.x&&fox.z<MAT_.z;
 function updWet(dt){wetT=(wetT+dt)%(WET.on+WET.off);wetLive=power&&wetT<WET.on;const warn=power&&wetT>WET.on+WET.off-WET.warn;
   wetM.opacity=wetLive?.5+.25*Math.sin(wetT*47):warn?(Math.sin(wetT*60)>0?.35:.08):power?.1:.03;
