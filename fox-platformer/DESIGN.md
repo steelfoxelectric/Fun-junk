@@ -522,7 +522,7 @@ Checkpoints are silent: the word on screen is enough (owner, Dec 26). A lock ope
 
 ## How people talk (Dec 29, owner's direction; wins over every older note about lines)
 Clever comebacks sounded fake. **What happens is the joke; nobody comments on it.** Fox is a normal guy having a very odd night, and he gets stuck on the wrong part of it. If you wouldn't say it out loud, cut it. If a scene works without a line, it gets none. The owner's own lines are the measure:
-- "Yard sale. Lady was kinda annoying, but I got a good deal." / "Ahh, that adds up. Want them back?" / "What in the world..." / "Burn, weirdo bear!" / "Uh oh." "Ryker, you back on the sauce?" "Wait a minute, you got one of those weirdo bears too?" (all in the game)
+- "Yard sale. Lady was kinda annoying, but I got a good deal." / "Ahh, that adds up. Want them back?" / "What in the world..." / "Burn, weirdo bear!" (his own bear, into the fire) / "Die, weirdo bear!" (Ryker's, off the balcony) / "Uh oh." "Ryker, you back on the sauce?" "Wait a minute, you got one of those weirdo bears too?" (all in the game)
 - Later, Chapter 4, after he smashes the machine and the city goes silent: "Oops. I guess that's one way to turn down the volume."
 - Later, Chapter 5, the bear drives off in his car: "Hey! Get back here!" A long pause. "He doesn't even have a license."
 - Later, Chapter 5, the neighbor wakes up: "You're back!" Then Fox tries to explain the night.
@@ -617,3 +617,4 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 - **The car answers at once.** A full lane over takes about half a second, and it straightens as soon as the thumb lets go. Speed and brakes bite sooner too. Numbers are in `step()` in `drive.js`; the lean and the nose of the car follow in `night.js`.
 - Fox at the fire escape, looking at the tower: "It looks like the signal is coming from Fuzz Tech." / "We should go check it out." (owner's words). He is alone, and the next thing we see is the burnt bear getting on his car: that is who "we" is. Leave it unexplained. "Fuzz Tech must be stopped." is saved for once he knows what they are up to.
 - **One job per hand, and nothing floats** (bed, pillow off): the hand by the wall takes the pillow by its edge, swings it over beside him and stays on it; the near hand gives it a push from underneath and goes straight to the earmuff. No hand goes back to rest halfway through.
+- **The bear in the fire** lands at the back, right in the flames, and never moves from there. He blackens while we look at him, and the burnt one sits up in that same spot and climbs out. Never sink one and raise another.

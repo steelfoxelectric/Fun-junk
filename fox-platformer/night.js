@@ -3,7 +3,7 @@
 // The bear he burned follows him the whole way (SPOTS). Nobody ever says so.
 import * as THREE from 'three';
 import {makeGlow} from './glow.js';
-import {makeActor,sharpen,lighten} from './cast.js';
+import {makeActor,sharpen,lighten,scorch} from './cast.js';
 import {initMotion,strideRate} from './motion.js';
 import {makeCam} from './cam.js';
 import {makeNightKit,N,E,cl,ease,mix} from './nightkit.js';
@@ -29,7 +29,7 @@ const vis=makeGlow(renderer,scene,camera);
 const parts={};for(const k of['body','head','armL','armR','legL','legR','tail'])parts[k]=new THREE.Group();const limbs=()=>Object.fromEntries(['head','armL','armR','legL','legR'].map(k=>[k,new THREE.Group()]));
 const foxG=new THREE.Group();scene.add(foxG);const M=initMotion({foxG,fox:parts,gg:new THREE.Group(),bear:limbs()});let hero=null;
 const shade=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.15).rotateX(-E),softShadow());scene.add(shade);
-const burnt=new THREE.Group();scene.add(burnt);burnt.visible=false;const smoke=K.smoke(scene);let ash=null;
+const burnt=new THREE.Group();scene.add(burnt);burnt.visible=false;const smoke=K.smoke(scene);let ash=null;const chars=[],char=k=>{for(const b of chars)b.value=k;}; // char: how burnt the gift is
 const muffs=earmuffs(),MUFF=[0,.11,-.03],rings=headRings(scene); // Fox sleeps in earmuffs: the drums next door. They keep the bears' hum out as well
 // lift: how far he holds the cup on the nightstand side off his ear, 0 to 1
 const lift=k=>{const a=.7*k,X=.26*.62*CUP;muffs.rotation.z=CUP*a;muffs.position.set(MUFF[0]+X*(Math.cos(a)-1)-.045*CUP*k,MUFF[1]+X*Math.sin(a)*CUP,MUFF[2]);},CUP=1;
@@ -44,7 +44,7 @@ const tag=new THREE.Group();{const t=K.tex(384,232,(x,w,h)=>{x.fillStyle='#e9dfc
 for(const s of[-1,1]){flare(0xffe8c0,1,2.5,.82,s*.66,ride,.8);tails.push(flare(0xff2030,.6,-2.6,.95,s*.78,ride,.5));}
 carShade.position.y=.03;carShade.renderOrder=1;FX.beams(ride);const tail=s=>()=>{V.set(-2.6,.95,s*.78).applyAxisAngle(T3.set(0,1,0),-R.C.h);return[R.C.x+V.x,.95,R.C.z+V.z];};for(const s of[-1,1])FX.shine(R.g,tail(s),0xff2a30,.55,.6);
 const ready=Promise.all([F.ready,R.ready,makeActor('fox',{renderer,rim:{value:.65},parts,M,head:1.14}).then(a=>{hero=a;foxG.add(a.root);muffs.scale.setScalar(.62);a.bones.head.add(muffs);lift(0);a.skin.frustumCulled=false;a.mat.envMapIntensity=.6;}),
-  makeDriver(renderer,false,K.soft).then(b=>{ash=b;burnt.add(b);for(const m of b.userData.mats)m.envMapIntensity=.7;})]).then(()=>{noteOn();FX.shadows(F.g);FX.shadows(foxG);FX.shadows(burnt);FX.shadows(pillow);sharpen();}).catch(e=>console.warn('night models:',e));
+  makeDriver(renderer,false,K.soft).then(b=>{ash=b;burnt.add(b);for(const m of b.userData.mats)m.envMapIntensity=.7;})]).then(()=>{noteOn();F.gift.g.traverse(m=>{if(m.isSkinnedMesh){const b=scorch(m.material);m.material.userData.ember.value=.5;chars.push(b);}});FX.shadows(F.g);FX.shadows(foxG);FX.shadows(burnt);FX.shadows(pillow);sharpen();}).catch(e=>console.warn('night models:',e));
 
 /* ---------- state ---------- */
 const S={mode:'title',paused:true,step:0,cp:0,t:0,dz:0,zz:0,fall:0,bed:true,on:'flat',hp:3,max:3,inv:0,shake:0,hits:0,naps:0,far:0};
@@ -154,14 +154,15 @@ let reach=1e4,air=1;const quiet_=t=>{air=0;lie(0,0,beatAt(t));clockG.position.y=
 const BX=STAND.x+.02,BZ=STAND.z;let tired=0,drumK=0,room_=null; // room_: true while we are in there with him, so the wall is not in the way
 // over his shoulder and into the fire. He does it twice tonight, the same way both times
 // how each one ends up sitting in the fire: the close-up after the throw starts from exactly this
-const LAND=[FIRE.x+.02,.34,FIRE.z-.08,-.12,-.25,.1];
+const SAT=.5; // the burnt one, sat in the same place
+const LAND=[FIRE.x+.02,.43,FIRE.z-.3,-.2,-.25,.1];
 const TOSS={p:[6.95,1.42,-1.95],l:[4.9,.98,-4.3],q:[7.45,1.6,-1.0],m:[4.4,1.05,-3.6]};
 // Both hands on him, out in front, eye to eye. Then back past the hip, a step into it, and let go. The numbers are where the bear is, seen from Fox: across, up, ahead
 const HELD=[[0,0,1.1,.46],[.42,0,1.13,.46],[.86,-.5,.86,-.16],[.96,-.46,.8,.02],[1.12,.02,1.24,.6]],REL=1.12,FLY=.46,BACK=.8; // seconds; BACK: when he starts to come forward
 let ty=2.745;const TY=2.745,TOL=new THREE.Vector3(),fromFox=(x,y,z,v)=>v.set(fox.x+x*Math.cos(ty)+z*Math.sin(ty),y,fox.z-x*Math.sin(ty)+z*Math.cos(ty));
 function path(t,v){let i=0;while(i<HELD.length-2&&t>HELD[i+1][0])i++;const a=HELD[i],b=HELD[i+1],k0=cl((t-a[0])/(b[0]-a[0])),k=i===1?ease(k0):i===2?k0*k0:i===3?k0*(2-k0)*.5+k0*.5:k0;return fromFox(mix(a[1],b[1],k),mix(a[2],b[2],k),mix(a[3],b[3],k),v);}
 const DROP=1.95; // from Ryker's balcony to the street
-function toss(t,dt,o,g,mine){ty=mine?TY:0;const X0=mine?4.4:10.6,Z0=mine?-3.06:.96;lids=0;redOn=0;tag.visible=false;pillow.position.set(BED.x-.47,.8,BED.z-.62);const HIT=REL+(mine?FLY:DROP),fire_=t>HIT;
+function toss(t,dt,o,g,mine){ty=mine?TY:0;const X0=mine?4.4:10.6,Z0=mine?-3.06:.96;lids=0;redOn=0;tag.visible=false;pillow.position.set(BED.x-.47,.8,BED.z-.62);const HIT=REL+(mine?FLY:DROP),fire_=t>HIT;if(mine)char(.3*cl((t-HIT)/1.1));
   const wind=ease((t-.42)/.42)*(1-ease((t-BACK)/.26)),go=ease((t-BACK-.04)/.3),out=ease((t-1.35)/.5),fl=fire_?ease((t-HIT)/.09)*(1-ease((t-HIT-.3)/.5)):0,st=ease((t-BACK+.02)/.36),step=t>BACK-.02&&t<BACK+.34?1.05*Math.sin(N*cl((t-BACK+.02)/.36)):0,d=.34*st-.08*wind-.1*ease((t-HIT)/.35);
   fox.arm=0;const arms=t<REL?1:1-ease((t-REL-.16)/.42);
   if(t<REL)hold(-1,g);
@@ -176,7 +177,7 @@ function toss(t,dt,o,g,mine){ty=mine?TY:0;const X0=mine?4.4:10.6,Z0=mine?-3.06:.
   // the picture goes with him to the fire
   if(mine){const k=ease((t-REL+.1)/.6);TOSS.m[0]=mix(4.4,4.95,k);TOSS.m[1]=mix(1.1,.8,k);TOSS.m[2]=mix(-3.5,-4.9,k);TOSS.l[0]=mix(4.7,4.85,k);TOSS.l[2]=mix(-4.0,-4.6,k);}
   if(!mine){if(t>1&&!o.a){o.a=1;sfx('throw');}if(fire_&&!o.b){o.b=1;sfx('thud',.4);FX.dust(TH.x,STREET+.1,TH.z+2.9*DROP,10,0x7088b8);}return;}
-  flash=fire_?Math.exp(-(t-HIT)*2.2):0;if(t>1&&!o.a){o.a=1;sfx('throw');}if(fire_&&!o.b){o.b=1;FX.burst(FIRE.x,.45,-5.35,30,2.6,0xffa040);sfx('steam',.6);sfx('thud',.35);}}
+  flash=fire_?Math.exp(-(t-HIT)*2.2):0;if(t>1&&!o.a){o.a=1;sfx('throw');}if(fire_&&!o.b){o.b=1;FX.burst(FIRE.x,.5,-5.55,34,2.6,0xffa040);sfx('steam',.6);sfx('thud',.35);}}
 // A: where he sits. from: which way he faced
 function pickUp(t,dt,g,A,from,fx,fz,ry){ty=ry;const c=ease((t-.05)/.38),u=ease((t-.62)/.55),tug=.035*Math.sin(N*cl((t-.42)/.22)),sw=t>.62?Math.exp(-(t-.62)*2.6)*Math.sin((t-.62)*9):0;fox.x=fx;fox.z=fz;fromFox(0,1.1,.46,TOL);
   const x=mix(A[0],TOL.x,u),y=mix(A[1]+.2,TOL.y,u)+.1*Math.sin(N*u)-tug,z=mix(A[2],TOL.z,u);let d=ry+N-from;d=((d+N)%(2*N)+2*N)%(2*N)-N;
@@ -216,12 +217,13 @@ const OPEN=[
   // over his shoulder and into the fire
   {s:2.75,...TOSS,f(t,dt){toss(t,dt,this,F.gift.g,true);},do(){this.a=this.b=0;},say:[[.2,'FOX','Burn, weirdo bear!']]},
   // it goes on sending for a moment. Then the antenna melts
-  {s:3.7,p:[FIRE.x-.75,.85,-4.0],l:[FIRE.x,.5,-5.5],q:[FIRE.x-.6,.95,-3.6],m:[FIRE.x,.5,-5.5],p2:[FIRE.x-.62,.8,-4.2],l2:[FIRE.x,.5,-5.5],q2:[FIRE.x-.5,.9,-3.8],m2:[FIRE.x,.5,-5.5],f(t,dt){low=.3;flash=.1*Math.exp(-t*2);stand(4.5,0,-3.3,TY,dt);hold(-1);thrown.position.set(...LAND.slice(0,3));thrown.rotation.set(...LAND.slice(3));const d=ease((t-.8)/1.3);F.gift.droop(d*1.9);on_=t<1.7?(Math.sin(t*31)*Math.sin(t*13)>-.3-d?1-d:0):0;F.gift.eyes(on_*.9);F.gift.look(-.3*ease((t-.4)/.6),.3*d);if(Math.random()<dt*7)FX.burst(FIRE.x+(Math.random()-.5)*.5,.5,-5.4,1,1,0xffa040);if(t>.75&&!this.a){this.a=1;sfx('radioOff',.6);}},do(){this.a=0;}},
+  {s:3.7,p:[FIRE.x-.75,.85,-4.0],l:[FIRE.x,.5,-5.5],q:[FIRE.x-.6,.95,-3.6],m:[FIRE.x,.5,-5.5],p2:[FIRE.x-.62,.8,-4.2],l2:[FIRE.x,.5,-5.5],q2:[FIRE.x-.5,.9,-3.8],m2:[FIRE.x,.5,-5.5],f(t,dt){low=.3;char(mix(.3,.84,ease(t/3.4)));flash=.1*Math.exp(-t*2);stand(4.5,0,-3.3,TY,dt);hold(-1);thrown.position.set(...LAND.slice(0,3));thrown.rotation.set(...LAND.slice(3));const d=ease((t-.8)/1.3);F.gift.droop(d*1.9);on_=t<1.7?(Math.sin(t*31)*Math.sin(t*13)>-.3-d?1-d:0):0;F.gift.eyes(on_*.9);F.gift.look(-.3*ease((t-.4)/.6),.3*d);if(Math.random()<dt*7)FX.burst(FIRE.x+(Math.random()-.5)*.5,.5,-5.4,1,1,0xffa040);if(t>.75&&!this.a){this.a=1;sfx('radioOff',.6);}},do(){this.a=0;}},
   {s:6.3,p:[5.80,1.42,-1.88],l:[4.60,1.22,-3.18],q:[5.70,1.42,-1.53],m:[4.60,1.2,-3.18],p2:[5.95,1.42,-1.68],l2:[4.70,1.22,-3.08],q2:[5.85,1.42,-1.28],m2:[4.70,1.2,-3.08],f(t_,dt){const t=t_+1.5;flash=.12*Math.max(0,Math.sin(t*9));thrown.visible=false;const w=t>6.7?cl((t-6.7)*2.4)*1.1:0,x=this.x+=w*dt*Math.sin(.1),a=ease((t-2)/.7),b=ease((t-6.2)/.5);stand(x,0,this.z+=w*dt*Math.cos(.1),mix(mix(TY,1.25,a*.55),.1,b),dt,{v:w,head:.55*ease((t-2)/.4)*(1-b)-.0,tilt:-.1*ease((t-2.6)/.4)*(1-b),nod:-.04});},do(){this.x=4.5;this.z=-3.3;},say:[[1.4,'FOX','Ryker never stops before midnight.'],[3.5,'FOX','I better go over and check on him.']]},
-  // he is on his way out. Behind his back the bear slumps in the fire, and then somebody climbs out over the logs. All of it here, in his room, before we go next door
-  {s:6.3,p:[6.95,1.42,-1.95],l:[4.85,.98,-4.6],q:[7.45,1.6,-1.0],m:[4.95,.8,-4.9],p2:[6.3,1.12,-2.95],l2:[4.62,.6,-5.25],q2:[6.5,1.2,-2.4],m2:[4.9,.65,-5.3],f(t0,dt){const t=t0-2;low=.16;redOn=0;hold(-1);F.gift.eyes(0);{const d=ease((t0-1.3)/.6);thrown.position.set(LAND[0],LAND[1]-.5*d,LAND[2]);thrown.rotation.set(LAND[3]-.3*d,LAND[4],LAND[5]+.5*d);F.gift.g.visible=d<1;}this.z+=1.35*dt;foxG.visible=this.z<1.2;stand(this.x,0,Math.min(this.z,1.2),-.06,dt,{v:1.35});burnt.visible=t0>2.1;const u=ease((t-.4)/1.1),h=cl((t-2.35)/.5),d=t>2.85?Math.exp(-(t-2.85)*7)*Math.cos((t-2.85)*22):0,sq=t<2.35?.1*ease((t-2.05)/.3):-.12*Math.sin(N*h)+.16*d;
-      burnt.position.set(FIRE.x-.12,mix(-.16,.36,u)-.05*(t<2.35?ease((t-2.05)/.3):0)+.3*4*h*(1-h)*.8-.05*h-.06*d,mix(FIRE.z-.12,-4.93,h));burnt.rotation.set(-.16*Math.sin(N*h),-E-.3+.5*ease((t-3.1)/.4),.06*Math.sin(t*5)*u*(1-h));burnt.scale.set(.6*(1+sq*.6),.6*(1-sq),.6*(1+sq*.6));smoke.from(dt,burnt.position.x,burnt.position.y+.5,burnt.position.z);
-      if(t>.5&&!this.c){this.c=1;sfx('settle',.5);FX.burst(FIRE.x,.45,-5.35,10,1.6,0xffa040);}if(t>2.83&&!this.a){this.a=1;sfx('thud',.35);FX.burst(FIRE.x,.15,-4.95,8,1.4,0xff8030);}},do(){this.a=this.c=this.e=0;this.x=4.35;this.z=-3.1;}}];
+  // he is on his way out. Behind his back, right where the bear landed, something black sits up in the flames, stands, and climbs out over the grate. All of it here, in his room, before we go next door
+  {s:6.3,p:[6.95,1.42,-1.95],l:[4.85,.98,-4.6],q:[7.45,1.6,-1.0],m:[4.95,.8,-4.9],p2:[6.3,1.12,-2.95],l2:[4.62,.6,-5.25],q2:[6.5,1.2,-2.4],m2:[4.9,.65,-5.3],f(t0,dt){const t=t0-2;low=.16;redOn=0;hold(-1);F.gift.eyes(0);thrown.visible=false;this.z+=1.35*dt;foxG.visible=this.z<1.2;stand(this.x,0,Math.min(this.z,1.2),-.06,dt,{v:1.35});burnt.visible=true;
+      const wake=ease((t-.1)/.3),u=ease((t-.8)/.7),h=cl((t-2.35)/.5),d=t>2.85?Math.exp(-(t-2.85)*7)*Math.cos((t-2.85)*22):0,sq=t<2.35?.1*ease((t-2.05)/.3):-.12*Math.sin(N*h)+.16*d,jolt=t>.1?Math.exp(-(t-.1)*5)*Math.sin((t-.1)*26):0;
+      burnt.position.set(mix(LAND[0],FIRE.x-.12,h),SAT+.13*u*(1-h)-.05*(t<2.35?ease((t-2.05)/.3):0)*(1-h)+.3*4*h*(1-h)*.8+(.31-SAT)*h-.06*d,mix(LAND[2],-4.93,h));burnt.rotation.set(-.16*Math.sin(N*h)+.05*jolt,-E-.25+.45*ease((t-3.1)/.4),.06*Math.sin(t*5)*u*(1-h)-.3*(1-wake)+.08*jolt);burnt.scale.set(.6*(1+sq*.6),.6*(1-sq),.6*(1+sq*.6));smoke.from(dt,burnt.position.x,burnt.position.y+.5,burnt.position.z);
+      if(t>.1&&!this.e){this.e=1;sfx('settle',.5);}if(t>.9&&!this.c){this.c=1;sfx('settle',.4);FX.burst(FIRE.x,.45,-5.5,12,1.6,0xffa040);}if(t>2.83&&!this.a){this.a=1;sfx('thud',.35);FX.burst(FIRE.x,.15,-4.95,8,1.4,0xff8030);}},do(){this.a=this.c=this.e=0;this.x=4.35;this.z=-3.1;}}];
 // the gift in his hand. k: how far it hangs from the hand rather than standing where it stood; -1 lets go
 const GP=new THREE.Vector3(),HL=new THREE.Vector3(),TH=new THREE.Vector3(),TR=new THREE.Euler();
 function hold(k,g=F.gift.g){if(!g)return;if(g.parent!==thrown){thrown.add(g);g.position.set(0,-.2,0);g.rotation.set(0,0,0);}g.visible=thrown.visible=true;if(k<0)return;if(hero)handAt('R',thrown.position);thrown.position.y-=.2;thrown.rotation.set(.2,foxG.rotation.y+.4,.15);}
@@ -245,8 +247,8 @@ const RYKER=[
   // off the amp
   {s:1.6,p:[12.2,1.55,-3.5],l:[13.1,1.2,-5.4],q:[12.3,1.65,-2.8],m:[13.1,1.2,-5.4],f(t,dt){redOn=1;pickUp(t,dt,F.ryb.g,[13.5,.96,-5.5],-.5,12.72,-5.46,E);F.ryb.look(-.35*(1-ease((t-.5)/.4)),0);if(t>.4&&!this.a){this.a=1;sfx('settle',.6);}},do(){this.a=0;}},
   // off the balcony with it. Over the rail, and all the way down
-  {s:1.5,p:[8.3,1.62,3.35],l:[10.65,1.15,1.45],q:[8.0,1.9,4.4],m:[10.6,1.15,1.35],f(t,dt){redOn=0;toss(t,dt,this,F.ryb.g,false);},do(){this.a=this.b=0;}},
-  {s:2.5,p:[9.7,2.7,1.5],l:[10.75,-7,5.6],q:[9.8,3.0,1.5],m:[10.7,-7,5.6],f(t,dt){toss(t+1.5,dt,this,F.ryb.g,false);},do(){this.a=1;this.b=0;}},
+  {s:1.5,p:[8.3,1.62,3.35],l:[10.65,1.15,1.45],q:[8.0,1.9,4.4],m:[10.6,1.15,1.35],f(t,dt){redOn=0;toss(t,dt,this,F.ryb.g,false);},do(){this.a=this.b=0;},say:[[.7,'FOX','Die, weirdo bear!']]},
+  {s:2.5,keep:true,p:[9.7,2.7,1.5],l:[10.75,-7,5.6],q:[9.8,3.0,1.5],m:[10.7,-7,5.6],f(t,dt){toss(t+1.5,dt,this,F.ryb.g,false);},do(){this.a=1;this.b=0;}},
   // back to Ryker. Still out: it was never only the one bear
   {s:3.6,p:[RX+1.95,1.72,RZ-1.05],l:[RX-.3,1.08,RZ-.42],q:[RX+2.5,1.9,RZ-1.0],m:[RX-.3,1.08,RZ-.42],p2:[RX+1.8,1.66,RZ-1.0],l2:[RX-.3,1.08,RZ-.42],q2:[RX+2.35,1.84,RZ-.95],m2:[RX-.3,1.08,RZ-.42],f(t,dt){ry_=0;low=1;burnt.visible=false;F.ryb.g.visible=false;foxG.visible=true;const k=ease((t-.4)/.3)*(1-ease((t-2.7)/.35)),h=.7*ease((t-.8)/.15)*(1-ease((t-2)/.25));shakeR(t,h);stand(at_R.x,0,at_R.z,1.25,dt,{nod:.12,...onHim(t,k,h)});redOn=0;},say:[[.35,'FOX','Ryker?']]},
   // and the light under it all is still coming in from the hall, through the open door
@@ -265,8 +267,8 @@ const LEAVE=[
       const back=d>0?.22*Math.exp(-d*2.2)*Math.sin(d*7):0;burnt.position.copy(HP);burnt.position.z-=d*d*3.2;burnt.scale.set(.8*(1-q*.55),.8*(1+q),.8*(1-q*.55));burnt.rotation.set(0,E,0);burnt.rotateZ(back+.1*Math.sin(N*cl((t-.95)/.42))+.1*Math.sin(N*cl((t-1.75)/.45)));F.car.position.z=CARP.z-d*d*3.2;F.car.position.y=(this.y??=F.car.position.y)-.035*Math.exp(-Math.abs(t-2.24)*9)*(t>2.2?1:0);if(F.wagon){F.wagon.lights(t>.4);F.wagon.roll(d*d*3.2);}smoke.from(dt,burnt.position.x,burnt.position.y+.6,burnt.position.z);
       for(const[n,T,v]of[['a',.67,.15],['b',1.37,.35],['c',2.2,.45]])if(t>T&&!this[n]){this[n]=1;sfx('thud',v);}if(t>.3)motor(cl(.12+d*.3),1);},do(){this.a=this.b=this.c=0;}}];
 const HP=new THREE.Vector3();
-function play(list,then){$('bNos').style.display='none';loose();cut={list,i:-1,t:0,age:0,then,out:0,said:0};S.mode='cut';$('bUse').style.display='none';$('ammo').textContent='';document.body.classList.add('cine');canSkip(skip);shy=null;S.dz=0;burnt.visible=false;if(list===OPEN||list===OUT){hush(true,list===OPEN?0:.5);}mood(true,0);next();clear();}
-function next(){room_=null;F.drummer(false);M.reset();rings.hide();lift(0);cut.i++;cut.t=0;cut.said=0;quiet();const s=cut.list[cut.i];if(s.do)s.do();}
+function play(list,then){$('bNos').style.display='none';loose();cut={list,i:-1,t:0,age:0,then,out:0,said:0};S.mode='cut';$('bUse').style.display='none';$('ammo').textContent='';document.body.classList.add('cine');canSkip(skip);shy=null;S.dz=0;burnt.visible=false;if(list===OPEN)char(0);if(list===OPEN||list===OUT){hush(true,list===OPEN?0:.5);}mood(true,0);next();clear();}
+function next(){room_=null;F.drummer(false);M.reset();rings.hide();lift(0);cut.i++;cut.t=0;cut.said=0;const s=cut.list[cut.i];if(!s.keep)quiet();if(s.do)s.do();}
 // afterwards his bear is gone from the amp and the cymbal stays where it fell
 function rykerDone(done){const g=F.ryb.g;if(!F.ryb.send)return;if(ryAt)shakeR(0,0);F.crash(done?1:0);ry_=done?0:1;if(g.parent!==F.g)F.g.attach(g);g.position.set(13.5,.96,-5.5);g.rotation.set(0,-.5,0);g.scale.setScalar(.36);F.ryb.droop(.2);g.children.length&&(g.visible=!done);}
 function over(){loose();rings.hide();lift(0);const cut_=cut.list,f=cut.then;cut=null;on_=redOn=flash=lids=0;drumK=0;if(cut_===RYKER)rykerDone(true);quiet();noSkip(skip);hush(false);document.body.classList.remove('cine');foxG.visible=true;burnt.visible=false;F.car.position.z=CARP.z;F.paw.visible=false;F.spread(1);thrown.visible=false;fox.arm=0;talk=0;$('dark').style.opacity=0;f();}
@@ -344,7 +346,7 @@ function draw(dt){K.U.uT.value=clock;smoke.update(dt);M.hold=!!cut;if(hero&&hero
 const tip=()=>{const h=$('hint');let s='';if(S.mode==='walk'&&!S.moved)s='Push the stick to move';else if(S.mode==='walk'&&S.step===1&&!S.hopped)s='Tap JUMP to get across';else if(S.mode==='drive'&&S.hintT>0)s='Steer with the stick. Pull it back to slow down';else if(S.mode==='drive'&&S.nh>0&&!S.nosed)s='Hold NOS to go faster';if(s){h.textContent=s;h.style.opacity=1;}else h.style.opacity=0;};
 function update(dt){if(S.mode==='walk'){if(Math.hypot(fox.vx,fox.vz)>1)S.mv=(S.mv||0)+dt;if(S.mv>.8)S.moved=true;if(!fox.grounded&&fox.vy>2)S.hopped=true;walk(dt);}else if(S.mode==='drive')driving(dt);tip();}
 const noteOn=()=>{F.gift.g.add(tag);tag.visible=true;tag.scale.set(1,1,1);tag.position.set(.05,.62,.8);tag.rotation.set(-.16,-.05,.07);};
-function reset(){carTo(false);F.car.position.z=CARP.z;gone.clear();S.hits=S.naps=0;S.moved=S.hopped=false;S.mv=0;S.fade=0;S.on='flat';F.g.visible=true;R.g.visible=false;if(F.gift.g&&thrown.children.length){thrown.remove(F.gift.g);F.g.add(F.gift.g);}if(F.gift.g){noteOn();F.gift.g.position.set(BX,.78,BZ);F.gift.g.rotation.set(0,.95,0);F.gift.g.visible=true;}if(NOCUT)begin(0);else play(OPEN,()=>begin(0));}
+function reset(){char(0);carTo(false);F.car.position.z=CARP.z;gone.clear();S.hits=S.naps=0;S.moved=S.hopped=false;S.mv=0;S.fade=0;S.on='flat';F.g.visible=true;R.g.visible=false;if(F.gift.g&&thrown.children.length){thrown.remove(F.gift.g);F.g.add(F.gift.g);}if(F.gift.g){noteOn();F.gift.g.position.set(BX,.78,BZ);F.gift.g.rotation.set(0,.95,0);F.gift.g.visible=true;}if(NOCUT)begin(0);else play(OPEN,()=>begin(0));}
 
 /* ---------- buttons, keys, pause ---------- */
 const st=$('stick'),knob=$('knob'),stickSet=e=>{const r=st.getBoundingClientRect(),q=r.width*.4;let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const d=Math.hypot(x,y);if(d>q){x*=q/d;y*=q/d;}sv=[x/q,y/q];knob.style.transform='translate('+x+'px,'+y+'px)';};
