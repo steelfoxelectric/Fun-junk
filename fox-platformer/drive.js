@@ -66,7 +66,7 @@ export function makeDrive(renderer,scene,K,X){
   // [s, o, speed (0: parked, minus: coming at you)]
   const VANS=[[62,2.7,0],[104,-2.7,0],[160,2.7,0],[206,-2.7,0], [292,2.6,4.2],[330,-2.6,-5],[356,2.6,4.2],[392,-2.6,-5], [650,3.2,0],[650,.6,0],[730,-3.2,0],[730,-.6,0],[809,0,0]];
   const w3=new THREE.Vector3(),at_=(q,x,y,z)=>{w3.set(x,y,z).applyAxisAngle(up_,q.rotation.y).add(q.position);return[w3.x,w3.y,w3.z];},up_=new THREE.Vector3(0,1,0);
-  const vans=VANS.map(([s,o,v],i)=>{const q=vanG.clone();q.traverse(m=>{m.matrixAutoUpdate=true;});g.add(q);const back_=v>=0,am=[-1,1].map(m=>flare(0xffa020,.8,back_?-2.68:2.96,.95,m*.86,q,0)),hd=[-1,1].map(m=>flare(v<0?0xfff0d0:0xff2030,v<0?1.5:.7,v<0?2.96:-2.68,v<0?.86:.8,m*.72,q,v?.9:0));if(v<0)pool(0xffe0b0,8,4,6.2,.06,0,q,.4);const sh=mesh(new THREE.PlaneGeometry(7,3.6).rotateX(-E),softShadow(),0,.03,0,q);sh.renderOrder=1;const V_={s0:s,s,o,v,g:q,am,hd,zone:v?1:0};if(v)for(const m of[-1,1])X.shine(g,()=>q.visible&&at_(q,v<0?2.9:-2.66,.8,m*.72),v<0?0xfff0d0:0xff2030,v<0?.2:.5,.7);return V_;});
+  const vans=VANS.map(([s,o,v],i)=>{const q=vanG.clone();q.traverse(m=>{m.matrixAutoUpdate=true;});g.add(q);const back_=v>=0,am=[-1,1].map(m=>flare(0xffa020,.8,back_?-2.68:2.96,.95,m*.86,q,0)),hd=[-1,1].map(m=>flare(v<0?0xffe2b0:0xff2030,v<0?.95:.7,v<0?3.2:-2.68,v<0?.92:.8,m*.72,q,v<0?.6:v?.9:0));if(v<0)pool(0xffe0b0,8,4,6.2,.06,0,q,.4);const sh=mesh(new THREE.PlaneGeometry(7,3.6).rotateX(-E),softShadow(),0,.03,0,q);sh.renderOrder=1;const V_={s0:s,s,o,v,g:q,am,hd,zone:v?1:0};if(v)for(const m of[-1,1])X.shine(g,()=>q.visible&&at_(q,v<0?2.9:-2.66,.8,m*.72),v<0?0xfff0d0:0xff2030,v<0?.2:.5,.7);return V_;});
   /* ---- empty trailers with the ramp down: up it, off the end, over the vans ---- */
   const TL=8,TH=2.3,RAMPS=[[153,2.7],[643,2.6],[723,-2.6],[802,0]],slope=TH/TL,ramps=RAMPS.map(([s,o])=>({s:s-TL,o}));
   {const an=Math.atan(slope),dl=Math.hypot(TL,TH),chev=tex(256,512,(x,w,h)=>{x.fillStyle='#262b38';x.fillRect(0,0,w,h);for(let i=0;i<32;i++){x.fillStyle=i%2?'#2e3444':'#1f2430';x.fillRect(0,i*16,w,14);}x.strokeStyle='#ffc23a';x.lineWidth=20;x.lineJoin='miter';for(let i=0;i<4;i++){x.beginPath();x.moveTo(46,104+i*128);x.lineTo(128,40+i*128);x.lineTo(210,104+i*128);x.stroke();}for(let i=0;i<1600;i++){x.fillStyle=`rgba(20,22,32,${rnd()*.6})`;x.fillRect(rnd()*w,rnd()*h,1+rnd()*3,2+rnd()*9);}for(const X of[0,w-14])for(let i=0;i<16;i++){x.fillStyle=i%2?'#e8e2d0':'#c2352b';x.fillRect(X,i*32,14,32);}}),dm=std(0xffffff,{map:chev,emissive:0xffffff,emissiveMap:chev,emissiveIntensity:.42,roughness:.5});
@@ -95,8 +95,8 @@ export function makeDrive(renderer,scene,K,X){
   k.build(g);const end=at(P.length-1),tw=K.tower(g,end[0]+Math.cos(end[2])*170,0,end[1]+Math.sin(end[2])*170,2.2);
   const ready=Promise.all(gan.map(q=>K.sitter(q.g,-.3,6.78,0,-E,.62).then(b=>{q.bear=b;})));
   /* ---- the car ---- */
-  const C={s:0,o:2.6,a:0,v:0,steer:0,gone:0,x:0,z:0,h:0,y:0,vy:0,up:0,air:0,pit:0,nos:1,burn:false,k:0,ev:[]};let zt=0;
-  function begin(i){C.s=STARTS[i]+8;C.o=2.6;C.a=0;C.v=i?8:3;C.steer=0;zt=0;C.y=C.vy=C.up=C.air=C.pit=C.k=0;C.nos=1;C.burn=C.dry=false;C.ev.length=0;stack();for(const v of vans){v.s=v.s0;v.near=false;}for(const q of gan)q.seen=false;}
+  const C={s:0,o:2.6,a:0,v:0,steer:0,gone:0,x:0,z:0,h:0,y:0,vy:0,up:0,air:0,pit:0,nos:1,burn:false,k:0,jam:0,side:1,ev:[]};let zt=0;
+  function begin(i){C.s=STARTS[i]+8;C.o=2.6;C.a=0;C.v=i?8:3;C.steer=0;zt=0;C.y=C.vy=C.up=C.air=C.pit=C.k=0;C.nos=1;C.jam=0;C.burn=C.dry=false;C.ev.length=0;stack();for(const v of vans){v.s=v.s0;v.near=false;v.hit=0;}for(const q of gan)q.seen=false;}
   // X: -1 left to 1 right, Z: 1 = pulling back. Returns what happened: 'bump' (hard), 'rub', or ''. zone: which stretch he is on
   const zone=()=>C.s>=STARTS[3]?3:C.s>=STARTS[2]?2:C.s>=STARTS[1]?1:0;
   const fill=v=>{C.nos=Math.min(1,C.nos+v);};
@@ -104,7 +104,7 @@ export function makeDrive(renderer,scene,K,X){
     if(C.burn){if(!was)C.ev.push('nos');C.nos=Math.max(0,C.nos-dt/2.7);if(!was)C.v=Math.max(C.v,Math.min(NOS,C.v+4));}else fill(dt*.045);C.k+=((C.burn?1:0)-C.k)*(1-Math.exp(-(C.burn?9:3.2)*dt));}const i=zone(),was=zt;zt=was+dt;
     const top=C.burn?NOS:Z>.3?mix(CRUISE,3,cl((Z-.3)/.6)):CRUISE*(Z<-.4?1.16:1);C.v+=(top-C.v)*(1-Math.exp(-(C.burn?2.4:Z>.3?3.4:1.8)*dt));
     C.steer+=(X-C.steer)*(1-Math.exp(-20*dt));const want=C.steer*mix(.44,.33,cl((C.v-13)/12))*(C.air?.35:1);C.a+=(want-C.a)*(1-Math.exp(-(C.air?2:Math.abs(want)<Math.abs(C.a)?13:10)*dt)); // it answers the thumb at once, and straightens up even quicker when he lets go
-    C.s+=C.v*Math.cos(C.a)*dt;C.o+=C.v*Math.sin(C.a)*dt;C.gone+=C.v*dt;
+    C.s+=C.v*Math.cos(C.a)*dt;C.o+=Math.abs(C.v)*Math.sin(C.a)*dt;C.gone+=C.v*dt;
     if(Math.abs(C.o)>EDGE-.95){const s=Math.sign(C.o);if(C.a*s>.08&&C.v>6)hit='rub';C.o=s*(EDGE-.95);if(C.a*s>0)C.a*=1-Math.min(1,dt*9);C.v-=C.v*.5*dt;}
     // the ramps, and the air after them. gr: how high the ground is under him
     let gr=0,on=false;for(const r of ramps){const u=C.s-r.s,d=C.o-r.o;if(u<0||u>TL||Math.abs(d)>1.95)continue;const h=u*slope;if(C.y>=h-.6){if(Math.abs(d)<1.75){gr=h;on=true;}}else{C.o=r.o+Math.sign(d||1)*1.96;C.a*=.3;hit=hit||'rub';}}
@@ -112,12 +112,15 @@ export function makeDrive(renderer,scene,K,X){
     if(on&&!C.air){C.y=gr;C.vy=0;}else if(C.y>0||C.air){C.air+=dt;C.vy-=13*dt;C.y+=C.vy*dt;if(C.y<=gr){if(C.air>.4){C.ev.push('land');fill(.3);}C.y=gr;C.vy=0;C.air=0;}}
     {const p=C.up?Math.atan(slope):C.air?Math.atan2(C.vy,Math.max(8,C.v))*.62:0;C.pit+=(p-C.pit)*(1-Math.exp(-(C.up?16:C.air?5:14)*dt));}
     for(const P_ of piles)if(P_.t<0&&Math.abs(P_.s-C.s)<2.7&&Math.abs(P_.o-C.o)<1.95&&C.y<1.3){smash(P_);fill(.28);C.ev.push('box');}
-    for(const v of vans){if(v.v&&(i>=1||C.s>STARTS[1]-20))v.s+=v.v*dt;const ds=v.s-C.s,d=v.o-C.o;if(!v.near&&Math.abs(ds)<1.5&&Math.abs(d)>1.95&&Math.abs(d)<3.35&&C.v>10&&C.y<1){v.near=true;fill(.25);C.ev.push('close');}if(C.y>1.25)continue;if(Math.abs(ds)<4.9&&Math.abs(d)<1.95){const px=1.95-Math.abs(d),ps=4.9-Math.abs(ds);if(px<ps*.7){C.o-=Math.sign(d)*px;C.a*=.3;hit=hit||(C.v>6?'bump':'rub');}else if(ds>0){const r=C.v-v.v;C.s=v.s-4.92;C.v=Math.min(C.v,Math.max(-1.5,-1.5+v.v*.4));if(r>4)hit='bump';}C.o=cl(C.o,-EDGE+.95,EDGE-.95);}}
+    if(C.jam>0){C.jam-=dt;C.o+=C.side*4.6*dt;}
+    for(const v of vans){if(v.v&&(i>=1||C.s>STARTS[1]-20))v.s+=v.v*dt;const ds=v.s-C.s,d=v.o-C.o;if(!v.near&&Math.abs(ds)<1.5&&Math.abs(d)>1.95&&Math.abs(d)<3.35&&C.v>10&&C.y<1){v.near=true;fill(.25);C.ev.push('close');}if(C.y>1.25)continue;if(Math.abs(ds)<4.9&&Math.abs(d)<1.95){const px=1.95-Math.abs(d),ps=4.9-Math.abs(ds);if(px<ps*.7){C.o-=Math.sign(d)*px;C.a*=.3;hit=hit||(C.v>6?'bump':'rub');}else if(ds>0){const r=C.v-v.v;C.s=v.s-4.92;C.v=Math.min(C.v,Math.max(-1.5,-1.5+v.v*.4));if(r>4){hit='bump';v.hit=1;}
+      // nose against the back of it: the wheel takes him round it, instead of leaving him stuck there
+      if(Math.abs(C.steer)>.15||C.jam>0){const w=Math.abs(C.steer)>.15?Math.sign(C.steer):-Math.sign(d)||-Math.sign(v.o)||1,free=Math.abs(v.o+w*2)<=EDGE-.9;C.side=free?w:-w;C.jam=.35;}}C.o=cl(C.o,-EDGE+.95,EDGE-.95);}}
     return hit;}
   // is he in one of the lights?
   const lit_=()=>{for(const q of gan){const ds=C.s-(q.s-9),d=C.o-q.o;if(Math.hypot(Math.max(0,Math.abs(ds)-1.6),Math.max(0,Math.abs(d)-.7))<2.35)return true;}return false;};
   const v3=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),q4=new THREE.Quaternion();
-  function draw(dt,t){const p=K.pulse(t,60);tw.userData.tip.scale.setScalar(8+17*p);tw.userData.air.set(t,1);{const o=t%1.4<.7;for(const[d,f]of blink){d.visible=o;f.material.opacity=o?.75:0;}}for(const v of vans){v.g.visible=Math.abs(v.s-C.s)<150&&v.s>1&&v.s<P.length-2;if(!v.g.visible)continue;put(v.g,v.s,v.o,v.v?.012*Math.sin(t*9+v.s0):0,v.v<0?N:0);const on=!v.v&&(t*1.3+v.s0)%1<.5?1:0;for(const a of v.am)a.material.opacity=on;}for(const r of ramps){const n=r.s-C.s;r.g.visible=n>-40&&n<170;}for(const q of gan){const n=q.s-C.s;q.g.visible=n>-30&&n<190;}for(const r of ramps)for(const f of r.f)f.material.opacity=t%.8<.5?.85:.12;
+  function draw(dt,t){const p=K.pulse(t,60);tw.userData.tip.scale.setScalar(8+17*p);tw.userData.air.set(t,1);{const o=t%1.4<.7;for(const[d,f]of blink){d.visible=o;f.material.opacity=o?.75:0;}}for(const v of vans){v.g.visible=Math.abs(v.s-C.s)<150&&v.s>1&&v.s<P.length-2;if(!v.g.visible)continue;put(v.g,v.s,v.o,v.v?.012*Math.sin(t*9+v.s0):0,v.v<0?N:0);v.hit=Math.max(0,(v.hit||0)-dt*1.1);{const j=v.hit*v.hit;v.g.rotation.z=(v.v<0?.09:-.09)*j*Math.cos((1-v.hit)*24);v.g.rotation.x=.1*j*Math.sin((1-v.hit)*21);}const on=!v.v&&(t*1.3+v.s0)%1<.5?1:0;for(const a of v.am)a.material.opacity=on;}for(const r of ramps){const n=r.s-C.s;r.g.visible=n>-40&&n<170;}for(const q of gan){const n=q.s-C.s;q.g.visible=n>-30&&n<190;}for(const r of ramps)for(const f of r.f)f.material.opacity=t%.8<.5?.85:.12;
     for(const q of gan){q.o=2.75*Math.sin(t*q.w+q.p);q.disc.position.z=q.o;v3.set(-8.1,-7.35,q.o);const l=v3.length();q.cone.scale.set(2.5,l,2.5);q.cone.quaternion.copy(q4.setFromUnitVectors(up,v3.clone().normalize().negate()));if(q.bear){q.bear.look(-q.o*.16,.35);q.bear.eyes(1);q.bear.send(t,.7,.7);}}
     const[x,z,h]=at(C.s);C.x=x-Math.sin(h)*C.o;C.z=z+Math.cos(h)*C.o;C.h=h+C.a;}
   return{g,C,begin,step,lit:lit_,draw,zone,at,spot,vans,gan,ready,tower:tw,len:P.length};}

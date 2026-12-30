@@ -1,8 +1,12 @@
 // Fox's yellow earmuffs. He wears them to bed because of the drums next door, so the bears' hum does not get in: that is why he is awake. Volt talks to him through them from Chapter 1 on.
 import * as THREE from 'three';
+// Somebody is talking in them: the little light on the aerial and a thin line around each cup come up in blue and flicker with the words. Blue is Volt, red is Fuzz Tech. No rings in the air: those are the bears' signal
+const BLUE=new THREE.Color(0x5ad8ff),OFF=new THREE.Color(0x1c4252),led=new THREE.MeshBasicMaterial({color:OFF.clone()}),line=new THREE.MeshBasicMaterial({color:BLUE,transparent:true,opacity:0,depthWrite:false}),halo=new THREE.SpriteMaterial({color:BLUE,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+let lit=0,talkT=0;
+export function earTalk(on,dt){talkT+=dt;lit+=((on?1:0)-lit)*(1-Math.exp(-(on?16:7)*dt));const v=lit*(.5+.5*Math.abs(Math.sin(talkT*8.3)*Math.sin(talkT*5.1+1)));led.color.copy(OFF).lerp(BLUE,Math.min(1,v*1.4));line.opacity=v;halo.opacity=.26*v;}
 export function earmuffs(singed=false){const g=new THREE.Group();g.name='earmuffs';g.userData.keep=true;const S=new THREE.SphereGeometry(1,18,14),L=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o}),add=(q,m,x,y,z,a=1,b=a,c=a)=>{const o=new THREE.Mesh(q,m);o.position.set(x,y,z);o.scale.set(a,b,c);g.add(o);return o;};
-  const y=L(0xffb020),d=L(0x20242e),burn=L(0x3a2a16),led=new THREE.MeshBasicMaterial({color:0x5ad8ff});
-  for(const s of[-1,1]){add(S,d,s*.262,.05,0,.05,.135,.135);add(S,y,s*.3,.05,0,.065,.12,.12);if(singed)add(S,burn,s*.318,.05+s*.045,-.035,.05,.062,.07);}
+  const y=L(0xffb020),d=L(0x20242e),burn=L(0x3a2a16);if(!halo.map){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),q=x.createRadialGradient(32,32,1,32,32,32);q.addColorStop(0,'rgba(255,255,255,.9)');q.addColorStop(.35,'rgba(255,255,255,.28)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(0,0,64,64);halo.map=new THREE.CanvasTexture(c);}
+  for(const s of[-1,1]){add(S,d,s*.262,.05,0,.05,.135,.135);add(S,y,s*.3,.05,0,.065,.12,.12);{const r=add(new THREE.TorusGeometry(.088,.009,8,30),line,s*.343,.05,0);r.rotation.y=Math.PI/2;r.renderOrder=2;const h=new THREE.Sprite(halo);h.position.set(s*.37,.05,0);h.scale.setScalar(.44);g.add(h);}if(singed)add(S,burn,s*.318,.05+s*.045,-.035,.05,.062,.07);}
   add(new THREE.TorusGeometry(.3,.026,8,22,Math.PI),d,0,.07,0);add(new THREE.CylinderGeometry(.007,.007,.17,8),d,.31,.21,-.02);add(S,led,.31,.3,-.02,.017); // the little aerial Volt gets in on
   return g;}
 

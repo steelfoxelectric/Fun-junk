@@ -3,6 +3,7 @@
 import {canSkip,noSkip} from './skip.js';
 import {car as car_} from './sound.js';
 import * as THREE from 'three';
+import {earTalk} from './earmuffs.js';
 import {softBeam} from './soft.js';
 import {makeStowaway} from './stowaway.js';
 import {Kit,METAL,DARK,breakerBox,wagon} from './props.js';
@@ -60,7 +61,7 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
   const SHOTS=[
     {s:5.7,p:[C-12.5,1.3,1.35],l:[C-4,1.4,3.0],q:[C-12.5,1.3,1.35],m:[C-4,1.7,3.0],p2:[C-10.2,1.6,1.2],l2:[C+3,2.5,3.2],q2:[C-10.8,1.6,1.2],m2:[C+3,3,3.2],f:drive,on:true},
     // right under the tower. A quiet moment, then somebody comes on in his earmuffs. No red rings anywhere near this: they made it look as if she was the signal
-    {k:'on',s:7.9,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t0){at();const t=t0-.3;look=.7*ease((t-1.5)/.2)*(1-ease((t-2.1)/.25))-.6*ease((t-2.35)/.25)*(1-ease((t-3.2)/.35));nod=.05*Math.sin(t*9)*ease((t-3.7)/.2)*(1-ease((t-6.4)/.3));},say:[[1.7,'Hello? Can you hear me?','VOLT'],[4,'What the\u2026 who is this? How are you in my earmuffs?']]},
+    {k:'on',s:7.9,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t0){at();const t=t0-.3;ear=ease((t0-2.9)/.45)*(1-ease((t0-6.2)/.5));look=.7*ease((t-1.5)/.2)*(1-ease((t-2.1)/.25))-.6*ease((t-2.35)/.25)*(1-ease((t-3.2)/.35));nod=.05*Math.sin(t*9)*ease((t-3.7)/.2)*(1-ease((t-6.4)/.3));},say:[[1.7,'Hello? Can you hear me?','VOLT'],[4,'What the\u2026 who is this? How are you in my earmuffs?']]},
     {k:'why',s:7.6,p:[C+.8,1.4,Z+.35],l:[C,1.28,Z-.32],q:[C+.9,1.4,Z+.4],m:[C,1.26,Z-.32],f(t){at();look=-.3*ease((t-.1)/.4)+.3*ease((t-3.5)/.3);nod=.05*Math.sin(t*8)*ease((t-3.6)/.2)*(1-ease((t-6)/.3));},say:[[.4,'There\u2019s a radio in them. Where\u2019d you get those?','VOLT'],[3.6,'Yard sale. Lady was kinda annoying, but I got a good deal.']]},
     {k:'mine',s:9.4,p:[C+1,1.4,Z-.48],l:[C,1.3,Z-.36],q:[C+1.1,1.4,Z-.48],m:[C,1.27,Z-.36],f(t){at();look=-.25*ease((t-2.6)/.3)*(1-ease((t-5.8)/.12));nod=.14*ease((t-1.4)/.4)*(1-ease((t-2.6)/.3))+.07*Math.sin(Math.PI*cl((t-3.1)/.7,0,1))-.12*ease((t-5.8)/.12)*(1-ease((t-6.9)/.5));},say:[[.9,'\u2026That was me.','VOLT'],[3,'Ahh, that adds up. Want them back?'],[5.8,'No! They\u2019re the only thing keeping you awake right now.','VOLT']]},
     // his boots find the street
@@ -76,10 +77,10 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
     {n:'window',s:5.4,p:[C-.75,1.2,Z-3.1],l:[C+.3,1.02,Z-.9],q:[C-.4,1.35,Z-3.3],m:[C+.25,1.1,Z-.9],p2:[C-.45,1.42,Z-2.65],l2:[C+.27,1.2,Z-.9],q2:[C-.25,1.45,Z-3.0],m2:[C+.25,1.18,Z-.9],f:t=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,t+3.2)},
     {n:'belt',s:8.6,p:[C+1.18,1.45,Z+.2],l:[C+.15,1.25,Z+.43],q:[C+1.25,1.5,Z+.22],m:[C+.17,1.2,Z+.42],p2:[C+1.08,1.43,Z+.22],l2:[C+.15,1.23,Z+.42],q2:[C+1.16,1.46,Z+.25],m2:[C+.17,1.18,Z+.42],f:()=>walk(C+4.1,2.7,IN.start+7,2.6,1.9,9)}]; // and buckles up
   const CUES={climb:[[2,'thud',.3]],window:[[1.1,'thud',.35],[1.62,'settle',.4],[2.2,'settle',.5],[3.95,'whoosh',.3],[4.3,'thud',.6]],belt:[[.72,'settle',.7],[2.62,'tick',.8],[3.42,'tick',.8],[7,'tick',1]]};
-  const v=new THREE.Vector3(),v2=new THREE.Vector3();let look=0,nod=0,up_=0;const park=()=>{tk.rotation.set(0,0,0);if(car)car.roll(WAY);};
+  const v=new THREE.Vector3(),v2=new THREE.Vector3();let look=0,nod=0,up_=0,volt=0,ear=0;const park=()=>{tk.rotation.set(0,0,0);if(car)car.roll(WAY);};
   let i=-1,t=0,age=0,wait=0,skipA=false,B=0,done=null,tock=-1;
-  const LAST=SHOTS.length-1,shot=()=>SHOTS[i],cue=n=>{if(fresh)fresh();i=n;t=0;look=nod=up_=0;const k=SHOTS[n].k;if(glass)glass.visible=!k&&n!==LAST;brow.visible=!!k;if(SHOTS[n].n==='out')sfx('cardoor');quiet();for(const s of SHOTS){s.a=s.d=s.e=s.g=false;s.n_=s.c=0;}};
-  const end=()=>{i=-1;brow.visible=false;if(glass)glass.visible=true;setBear('seat',99,.12);quiet();act='';tk.position.set(C,0,Z);park();lights(0,false,false);hush(false);dark.style.opacity=0;noSkip(skip);fox.x=IN.start;fox.z=3;fox.y=0;fox.vx=fox.vz=0;fox.ry=E;const f=done;done=null;if(f)f();};
+  const LAST=SHOTS.length-1,shot=()=>SHOTS[i],cue=n=>{if(fresh)fresh();i=n;t=0;look=nod=up_=ear=volt=0;const k=SHOTS[n].k;if(glass)glass.visible=!k&&n!==LAST;brow.visible=!!k;if(SHOTS[n].n==='out')sfx('cardoor');quiet();for(const s of SHOTS){s.a=s.d=s.e=s.g=false;s.n_=s.c=0;}};
+  const end=()=>{i=-1;earTalk(false,9);brow.visible=false;if(glass)glass.visible=true;setBear('seat',99,.12);quiet();act='';tk.position.set(C,0,Z);park();lights(0,false,false);hush(false);dark.style.opacity=0;noSkip(skip);fox.x=IN.start;fox.z=3;fox.y=0;fox.vx=fox.vz=0;fox.ry=E;const f=done;done=null;if(f)f();};
   const skip=()=>{if(i>=0&&age>.2&&!skipA){noSkip(skip);skipA=true;B=.3;dark.style.opacity=1;}};
   const lights=(on,turn,stop)=>{for(const m of blink)m.material.opacity=turn?.95:0;for(const m of brake)m.material.opacity=stop?.9:on*.35;for(const m of head)m.material.opacity=on*.8;beam.material.opacity=on*.34;if(car)car.lights(on>0||!!turn);};
   // where the bear is (stowaway.js): on the ladder on the roof, on his way down, at the window, or in the seat
@@ -89,7 +90,7 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
   function update(dt){
     if(!ready&&wait<4){wait+=dt;drive(0);return;} // stay on black until his car is here
     age+=dt;t+=dt;if(B>0&&(B-=dt)<=0&&skipA){end();return;}if(!skipA)dark.style.opacity=i===0?1-ease(t/.9):i===SHOTS.length-1?ease((t-shot().s+.45)/.4):0;
-    const s=shot();if(i>0){tk.position.set(C,0,Z);park();}s.f(t);if(s.n==='out'&&t>.2&&!s.g){s.g=true;sfx('land',.6);}{const w=s.say&&s.say[s.n_|0];if(w&&t>w[0]){s.n_=(s.n_|0)+1;say(w[1],9,w[2]);}}if(s.line&&!s.a&&t>s.at){s.a=true;say(s.line,9,s.who);}
+    const s=shot();if(i>0){tk.position.set(C,0,Z);park();}s.f(t);if(s.n==='out'&&t>.2&&!s.g){s.g=true;sfx('land',.6);}{const w=s.say&&s.say[s.n_|0];if(w&&t>w[0]){s.n_=(s.n_|0)+1;say(w[1],9,w[2]);volt=w[2]==='VOLT'?.3+w[1].length*.055:0;}}earTalk((volt-=dt)>0,dt);if(s.line&&!s.a&&t>s.at){s.a=true;say(s.line,9,s.who);}
     // the only car in town, and he signals
     const n=Math.floor(t/.36),turning=i===0&&t>.8&&t<5.1;if(i===0){lights(t<5.9?1:0,turning&&n%2===0,t>2.6&&t<5.6);if(turning&&n!==tock){tock=n;sfx('tick',n%2?.25:.4);}if(t<5.75)car_(Math.max(0,1-t/STOP),1);if(!s.th&&t>STOP+.05){s.th=true;sfx('settle');}}else{lights(0,false,false);s.th=false;}
     if(i===0)setBear('roof',0,.2);else if(s.k){setBear('roof',0,.2);bear.visible=false;}else if(s.n==='climb'||s.n==='window'||s.n==='belt'){setBear(s.n==='belt'?'seat':s.n,t,.3);const C_=CUES[s.n];while(C_[s.c|0]&&t>C_[s.c|0][0]){const[,w,v]=C_[s.c|0];s.c=(s.c|0)+1;sfx(w,v);}}
@@ -99,7 +100,7 @@ export function makeOpening({fresh,hero,scene,IN,fox,body,solids,emit,sfx,toast,
   }
   // after motion.js has posed him: sitting at the wheel
   const lids=k=>{const h=hero&&hero();if(h&&h.lid)h.lid.close(k);};
-  let hand=-1,size;function pose(dt){const L=body(),{bend}=L;if(size===undefined)size=L.root.scale.x;if(i<0){if(hand>=0){hand=-1;lids(0);L.root.scale.setScalar(size);}return;}hand=Math.max(0,hand);if(act==='sit'){for(const q of[L.legL,L.legR])q.rotation.x=-1.45;bend.legL.value.x=bend.legR.value.x=1.2;L.armL.rotation.x=L.armR.rotation.x=-1.05;L.head.rotation.x+=nod;L.head.rotation.y+=look;lids(0);L.root.scale.setScalar(size*.84);return;}lids(0);L.root.scale.setScalar(size);L.head.rotation.y+=look;L.head.rotation.x+=nod+up_;L.body.rotation.y+=look*.25;L.body.rotation.x+=up_*.2;}
+  let hand=-1,size;function pose(dt){const L=body(),{bend}=L;if(size===undefined)size=L.root.scale.x;if(i<0){if(hand>=0){hand=-1;lids(0);L.root.scale.setScalar(size);}return;}hand=Math.max(0,hand);if(act==='sit'){for(const q of[L.legL,L.legR])q.rotation.x=-1.45;bend.legL.value.x=bend.legR.value.x=1.2;L.armL.rotation.x=L.armR.rotation.x=-1.05;L.head.rotation.x+=nod;L.head.rotation.y+=look;if(L.mo)L.mo.ear=ear;lids(0);L.root.scale.setScalar(size*.84);return;}lids(0);L.root.scale.setScalar(size);L.head.rotation.y+=look;L.head.rotation.x+=nod+up_;L.body.rotation.y+=look*.25;L.body.rotation.x+=up_*.2;}
   let clock=0;
   function film(){if(i<0)return false;const s=shot(),up=innerWidth<innerHeight,p=up?s.q:s.p,l=up?s.m:s.l,k=t/s.s,e=k*.4+ease(k)*.6,to=s.p2?(up?s.q2:s.p2):l.map((a,n)=>p[n]+(a-p[n])*(n===1?0:.02)),lt=s.p2?(up?s.m2:s.l2):l,m=(a,b)=>a+(b-a)*e,a=.004,c=clock+=1/60; // it is always moving a little, like somebody holding it
     camera.position.set(m(p[0],to[0]),m(p[1],to[1])+a*(Math.sin(c*1.1+2)+.5*Math.sin(c*2.7)),m(p[2],to[2])+a*(Math.sin(c*.9)+.6*Math.sin(c*2.3)));camera.lookAt(v.set(m(l[0],lt[0]),m(l[1],lt[1])+a*Math.sin(c*.7+4),m(l[2],lt[2])));return true;}

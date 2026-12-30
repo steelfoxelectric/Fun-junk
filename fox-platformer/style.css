@@ -10,7 +10,7 @@ html,body{margin:0;height:100%;background:#07060d;overflow:hidden;overscroll-beh
 #objw{position:fixed;left:0;right:0;top:calc(92px + env(safe-area-inset-top));text-align:center;pointer-events:none;padding:0 40px}
 #obj{display:inline-block;background:rgba(5,4,12,.62);border:1px solid #1fe3ff66;border-radius:8px;padding:6px 12px;font-weight:700;font-size:15px;color:#8ff3ff}
 #obj small{display:block;font-weight:400;font-size:12px;color:#c8d6e0;margin-top:2px}
-#hint{left:0;right:0;top:calc(170px + env(safe-area-inset-top));text-align:center;font-size:13px;color:#cfe;transition:opacity 1s;padding:0 20px;text-shadow:0 0 4px #000,0 1px 6px #000,0 0 14px #000}
+#hint{left:0;right:0;top:calc(170px + env(safe-area-inset-top));text-align:center;font-size:13px;color:#cfe;transition:opacity .25s;padding:0 20px;text-shadow:0 0 4px #000,0 1px 6px #000,0 0 14px #000}
 #toast{left:0;right:0;top:32%;text-align:center;font-weight:800;font-size:22px;color:#fff;opacity:0;transition:opacity .35s;padding:0 20px}
 #dmg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(transparent 40%,rgba(255,20,60,.75));opacity:0;transition:opacity .5s}
 .btn{position:fixed;border-radius:50%;border:2px solid #1fe3ffaa;background:rgba(10,12,28,.55);color:#bff;font-weight:800;display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 0 14px #1fe3ff55;font-size:13px;text-align:center;line-height:1.1}
@@ -126,11 +126,11 @@ body.cine #toast{visibility:visible;top:calc(9vh + 18px + env(safe-area-inset-to
 #ovS{flex-shrink:0}
 
 /* one thing to read at a time: a radio line takes the goal's place, a control tip takes the hint's, and the hint leaves once it has been read (it is on the pause screen too) */
-#obj small{overflow:hidden;animation:read 8s ease-in both}@keyframes read{0%,92%{opacity:1;max-height:40px}100%{opacity:0;max-height:0;margin:0}}
+#obj small{overflow:hidden;animation:read 8s ease-in both}@keyframes read{0%{opacity:0;max-height:40px}3%{opacity:0;max-height:40px}7%,92%{opacity:1;max-height:40px}100%{opacity:0;max-height:0;margin:0}}
 body:not(.cine):has(#mini[style*="flex"]) :is(#objw,#hint){display:none}
 body:has(#hint[style*="opacity: 1"]) #obj small{display:none}
 body:has(#toast[style*="opacity: 1"]) #hint{visibility:hidden}
-@media (max-width:759px) and (min-height:481px){body:not(.cine) #mini{top:calc(122px + env(safe-area-inset-top))}#hint{top:calc(134px + env(safe-area-inset-top))}}
+@media (max-width:759px) and (min-height:481px){body:not(.cine) #mini{top:calc(122px + env(safe-area-inset-top))}#hint{top:calc(148px + env(safe-area-inset-top))}#objw{padding:0 14px}#obj{padding:7px 24px}}
 @media (max-height:480px){#hint{top:44px}#mini{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%)}#toast{top:64px}}
 #fuses .lk{display:flex;align-items:center;gap:4px;margin-top:6px;color:#dfe9ff}#fuses .lk i{width:12px;height:12px;border:1.5px solid #ff4b3e;border-radius:2px}#fuses .lk i.on{background:#30ff80;border-color:#30ff80}#fuses .lk i:last-of-type{margin-right:4px}
 #radio{transition:opacity .35s}#radio.gap{opacity:0} /* a long wait in a call: the picture has the screen to itself */

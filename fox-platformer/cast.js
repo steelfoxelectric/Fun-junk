@@ -106,7 +106,7 @@ export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.8
   const thigh=at.legR.distanceTo(at.shinR),shin=at.shinR.distanceTo(at.footR);
   if(M.leg&&!pre){M.leg.L=(thigh+shin)/2;M.leg.H=(thigh+shin)*.992;}
   const tail=b.tail1&&{r:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.atan2(at.tail3.x-at.tail1.x,at.tail1.z-at.tail3.z)*.85)};
-  const earP=new THREE.Vector3(at.head.x+(at.armR.x<0?-.22:.22),at.head.y+.0,at.head.z+.12),earT=new THREE.Vector3(),lid=name==='fox'?lids(b.head):null;
+  const earP=new THREE.Vector3(at.head.x+(at.armR.x<0?-.22:.22),at.head.y+.0,at.head.z+.12),earT=new THREE.Vector3(),earQ=new THREE.Vector3(),lid=name==='fox'?lids(b.head):null;
   function update(){if(lid)lid.update();const P=parts,B=M.bend,body=P.body;if(name==='volt'){const k=skin.skeleton;REST.value.multiplyMatrices(k.boneInverses[k.bones.indexOf(b.chest)],skin.bindMatrix);HEAD.value.multiplyMatrices(k.boneInverses[k.bones.indexOf(b.head)],skin.bindMatrix);}
     b.hips.position.set(hip0.x+(M.sway||0),hip0.y+(M.sink||0),hip0.z);if(body)root.scale.copy(body.scale);
     b.spine.quaternion.copy(ID);if(body)b.spine.quaternion.slerp(body.quaternion,.5);b.chest.quaternion.copy(b.spine.quaternion);b.head.quaternion.copy(P.head.quaternion);
@@ -114,7 +114,7 @@ export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.8
       b['fore'+s].quaternion.copy(rest['i'+s]).multiply(q1.setFromEuler(e1.set(B[pre+'arm'+s].value.x,B[pre+'arm'+s].value.y,0))).multiply(rest[s]);
       const L=P['leg'+s],k=B[pre+'leg'+s].value.x;b['leg'+s].quaternion.copy(L.quaternion);b['shin'+s].rotation.set(k,0,0);const toe=M.toe?M.toe[s]:0;b['foot'+s].rotation.set(-(L.rotation.x+k)*.8*(1-Math.min(1,toe*1.4))+toe,0,-L.rotation.z);}
     if(tail){const t=P.tail.rotation,v=B.tail.value;b.tail1.quaternion.setFromEuler(e1.set(t.x*.8-v.x*.25+.25,t.y+v.y*.3,0)).multiply(tail.r);for(const k of['tail2','tail3'])b[k].quaternion.copy(q1.copy(tail.r).invert()).multiply(q2.setFromEuler(e1.set(-v.x*.4+.16,v.y*.42,0))).multiply(tail.r);}
-    if(!pre&&M.ear>.02&&name==='fox'){const e=Math.min(1,M.ear);root.updateMatrixWorld(true);root.worldToLocal(b.handR.getWorldPosition(earT));earT.lerp(earP,e);earT.z+=.16*Math.sin(Math.PI*e);reach('R',earT,Math.min(1,e*5));}}
+    if(!pre&&M.ear>.02&&name==='fox'){const e=Math.min(1,M.ear);root.updateMatrixWorld(true);if(M.hold){earQ.set(.275,.05,.05);root.worldToLocal(b.head.localToWorld(earQ));}else earQ.copy(earP);/* in a scene his hand finds the cup itself, whichever way he is looking */root.worldToLocal(b.handR.getWorldPosition(earT));earT.lerp(earQ,e);earT.z+=.16*Math.sin(Math.PI*e);reach('R',earT,Math.min(1,e*5));}}
   // put a hand on something (a point in the actor's own space): turn the shoulder, bend the elbow out to the side
   function reach(s,p,k,pole){const A=b['arm'+s],F=b['fore'+s],a=len['a'+s],f=len['f'+s];root.updateMatrixWorld(true);A.getWorldPosition(v1);v2.copy(p);root.localToWorld(v2);b.chest.worldToLocal(v1);b.chest.worldToLocal(v2);v2.sub(v1);
     const d=Math.min(v2.length(),(a+f)*.995);v2.normalize();const ca=(a*a+d*d-f*f)/(2*a*d),sa=Math.sqrt(Math.max(0,1-ca*ca));

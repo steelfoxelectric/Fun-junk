@@ -43,4 +43,4 @@ export const makeWagon=(renderer,shadow,sign,wheelZ)=>loadModel('wagon').then(g=
   makeCabin(root,wheelZ);
   // how far it has gone, which way the front wheels point, how much further the back ones have spun
   const roll=(d,turn=0,extra=0)=>wheels.forEach((w,i)=>{w.spin.rotation.z=-(d+(i>1?extra:0))/.378;w.steer.rotation.y=i<2?turn:0;});
-  return{root,lid,roll,lights:on=>{P.lampF.visible=P.lampR.visible=on;}};});
+  return{root,lid,roll,rear:k=>P.lampR.material.color.setHex(0xff3038).multiplyScalar(k),lights:on=>{P.lampF.visible=P.lampR.visible=on;}};});
