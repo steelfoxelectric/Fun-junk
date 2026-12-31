@@ -53,7 +53,7 @@ export function makeFlat(renderer,scene,K,X){
   /* ---- Ryker's: x 8.5 to 16.5 ---- */
   ceil(8.5,16.5,-6,0,3.2,0x241a20);wall('z',8.5,-6,0,3.2,E,rykW);wall('z',16.5,-6,0,3.2,-E,rykW);wall('x',-6,8.5,16.5,3.2,0,rykW,[[14,15,2.15]]);wall('x',0,8.5,16.5,3.2,N,rykW,[[9.6,11.6,2.4]]);frame(10.6,0,2,2.4,'x',0x5a4046);{const q=new THREE.PlaneGeometry(8,6).rotateX(-E),t=q.attributes.uv;for(let i=0;i<4;i++)t.setXY(i,(1-t.getY(i))*6/1.05+.3,t.getX(i)*8/1.7);mesh(q,roomMats(renderer,K).floor,12.5,.001,-3,g);}
   const DR={x:11,z:-3.55};solid(DR.x-1,DR.x+1,DR.z-1.05,DR.z+.55,1.1,0);const ryk=makeRykerRoom(renderer,inB,K,{DR,solid});
-  g.add(posters([[7,8.52,1.75,-2.4,E,1.25]],.12));
+  g.add(posters([[7,8.52,1.75,-2.4,E,1.25],[6,12.12,1.84,-5.975,0,1.0],[3,12.92,1.84,-5.975,0,1.0]],.16)); // two of theirs right behind him, where the opening looks: every wall says quiet and he drums in front of it
   // two to find, on the walls the scenes never dwell on. Up only while you are the one walking around in here (night.js)
   const finds=[scrawl(g,'mom',13.55,1.72,-.03,N,.6,.04,{glow:.12}),scrawl(g,'ray',8.53,1.74,-4.6,E,.84,-.06,{glow:.16})];for(const q of finds)q.visible=false;g.userData.finds=finds;
   // the one the night opens on. It hangs from its top edge, so every drum shakes it
