@@ -27,7 +27,7 @@ export const POOLS=[[4,0,9,'40,190,255',.75],[-12,1.5,4,'40,190,255',.8],[-16,-6
 export const HOLOS=[['corp',0x0090ff,6.4,2.4,-8.4,3.9,-11.75,0,.9],['corp',0x0090ff,7.2,2.7,5,4,11.75,Math.PI,.8],['bear',0xffa030,3.6,2.7,14.4,3.6,11.75,Math.PI,.7],['corp',0x0090ff,5,1.9,19.6,3.4,6.6,-Math.PI/2,.8]];
 export const CLEAR=[[-1,-18.4,-12.8],[-1,-11.8,-5],[-1,-3,-.1],[-1,-.6,8.6],[1,1.2,8.8],[1,12.4,16.4]]; // no wall posts in front of these pictures
 export const LIGHTS=[[0x3fa8ff,4,4.2,-1],[0xff6a50,15,3.8,3]];
-export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,solid,board,T,face,sign,wireBear,BOXG,metal,crateM,crateTop,cyanN}){
+export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,solid,board,T,face,sign,wireBear,BOXG,metal,crateM,crateTop,cyanN,camera,solids}){
   const rackM=mat(0x22252d),tableM=mat(0x2b2f38);
   const pinkN=neonMat(0xff2fa8,1.6),amberN=neonMat(0xffb020,1.6),redN=neonMat(0xff3040,1.8,2);
   bx(40,.1,.1,cyanN,0,5.4,-11.93);bx(40,.1,.1,cyanN,0,5.4,11.93);bx(.1,.1,24,amberN,-20.15,5.4,0);bx(.12,.12,24,redN,19.7,5.2,0);
@@ -35,13 +35,21 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,solid,board,T,face,si
   const leds=[[],[],[]];let lk=5;const lr=()=>{lk=(lk*16807)%2147483647;return lk/2147483647;};
   // cabinets: a frame round every bay, vents low down, a handle, and a run of cable up to the roof
   const rk=new Kit();memoryHole(scene,rk,-19.86,-6.4);
-  function dress(cx,cz,w,d,n){const c=0x3a424e;for(const s of[-1,1]){const X=cx+s*(w/2+.015);for(let i=0;i<=n;i++)rk.box(METAL,.05,2.9,.06,c,X,1.5,cz-d/2+i*d/n);for(const y of[.32,2.86])rk.box(METAL,.05,.06,d,c,X,y,cz);for(let i=0;i<n;i++){const z=cz-d/2+(i+.5)*d/n;for(let j=0;j<3;j++)rk.box(DARK,.03,.025,d/n*.7,0x0a0c10,X,.12+j*.06,z);rk.box(METAL,.05,.34,.035,0x9aa6b2,X+s*.02,1.6,z+d/n*.38);}}
+  function dress(rk,cx,cz,w,d,n){const c=0x3a424e;for(const s of[-1,1]){const X=cx+s*(w/2+.015);for(let i=0;i<=n;i++)rk.box(METAL,.05,2.9,.06,c,X,1.5,cz-d/2+i*d/n);for(const y of[.32,2.86])rk.box(METAL,.05,.06,d,c,X,y,cz);for(let i=0;i<n;i++){const z=cz-d/2+(i+.5)*d/n;for(let j=0;j<3;j++)rk.box(DARK,.03,.025,d/n*.7,0x0a0c10,X,.12+j*.06,z);rk.box(METAL,.05,.34,.035,0x9aa6b2,X+s*.02,1.6,z+d/n*.38);}}
     for(const s of[-1,1])for(let j=0;j<7;j++)rk.box(DARK,w*.7,.035,.03,0x0a0c10,cx,.7+j*.11,cz+s*(d/2+.01));rk.box(METAL,.5,.12,d*.82,0x59636f,cx,3.16,cz);
     for(const[a,q,r]of[[-.13,0x2f5f86,.05],[0,0x23262e,.065],[.13,0x8a5a24,.05]])rk.add(PAINT,new THREE.CylinderGeometry(r,r,3.2,8),q,cx+a,4.75,cz);}
-  function rack(cx,cz,w,d){solid(cx,cz,w,d,3,rackM);bx(w+.08,.1,d+.08,metal,cx,3.05,cz);
-    const n=Math.max(1,Math.round(d/.9));dress(cx,cz,w,d,n);for(const s of[-1,1])for(let i=0;i<n;i++)for(let j=0;j<9;j++){const z=cz-d/2+(i+.5)*d/n;if(lr()<.62)leds[lr()*3|0].push([cx+s*(w/2+.02),.52+j*.27,z-.2+lr()*.05,.04,.035,.08+lr()*.16]);if(lr()<.5)leds[lr()*3|0].push([cx+s*(w/2+.02),.52+j*.27,z+.12+lr()*.1,.04,.035,.035]);}}
+  // tall enough to come between Fox and the camera. The camera takes no notice of one, and whichever is in the way turns to glass
+  const racks=[],ghostM=()=>{const m=new THREE.MeshBasicMaterial({color:0x2c3e5c,transparent:true,opacity:0,depthWrite:false});m.fog=true;return m;};
+  function rack(cx,cz,w,d){solid(cx,cz,w,d,3,rackM,false);solids[solids.length-1].thin=true;const g=new THREE.Group(),rk=new Kit();scene.add(g);bx(w,3,d,rackM,cx,1.5,cz,g);bx(w+.08,.1,d+.08,metal,cx,3.05,cz,g);const from=leds.map(l=>l.length);
+    const n=Math.max(1,Math.round(d/.9));dress(rk,cx,cz,w,d,n);rk.build(g);for(const s of[-1,1])for(let i=0;i<n;i++)for(let j=0;j<9;j++){const z=cz-d/2+(i+.5)*d/n;if(lr()<.62)leds[lr()*3|0].push([cx+s*(w/2+.02),.52+j*.27,z-.2+lr()*.05,.04,.035,.08+lr()*.16]);if(lr()<.5)leds[lr()*3|0].push([cx+s*(w/2+.02),.52+j*.27,z+.12+lr()*.1,.04,.035,.035]);}
+    const ghost=new THREE.Group(),m=ghostM(),e=new THREE.LineBasicMaterial({color:0x9cc4f0,transparent:true,opacity:0,depthWrite:false}),bg=new THREE.BoxGeometry(w,3.1,d),a=new THREE.Mesh(bg,m),b=new THREE.LineSegments(new THREE.EdgesGeometry(bg),e);for(const q of[a,b]){q.layers.set(1);ghost.add(q);}ghost.position.set(cx,1.55,cz);ghost.visible=false;scene.add(ghost);
+    racks.push({x:cx,z:cz,w:w/2+.12,d:d/2+.12,g,ghost,m,e,a:0,from,to:leds.map(l=>l.length)});}
+  const zero=new THREE.Matrix4().makeScale(0,0,0),lamps_=[];
+  function clearView(f){const c=camera.position;for(const q of racks){let hit=false;for(let i=0;i<=11&&!hit;i++){const u=i/12;hit=Math.abs(f.x+(c.x-f.x)*u-q.x)<q.w&&Math.abs(f.z+(c.z-f.z)*u-q.z)<q.d&&f.y+1+(c.y-f.y-1)*u<3.3;}
+    const was=q.a>.5;q.a+=((hit?1:0)-q.a)*.2;if(!hit&&q.a<.01)q.a=0;const on=q.a>.5;q.ghost.visible=q.a>0;const k=on?1-(q.a-.5)*2:q.a*2;q.m.opacity=on?.13+.5*k:.63*k;q.e.opacity=on?.5:.5*k;
+    if(on!==was){q.g.visible=!on;lamps_.forEach(({q:o,L},j)=>{for(let i=q.from[j];i<q.to[j];i++)o.setMatrixAt(i,on?zero:L[i]);o.instanceMatrix.needsUpdate=true;});}}}
   [[-11,-5.5,1.4,7],[-11,5,1.4,4.4],[-4.6,-6.4,1.4,6],[-4.6,4.3,1.4,2.8],[11.6,-5.6,1.4,6],[11.6,5.6,1.4,6]].forEach(a=>rack(...a));
-  leds.forEach((L,k)=>{const q=new THREE.InstancedMesh(BOXG,neonMat([0x30ff80,0x19e0ff,0xffb020][k],2,3+k*2),L.length),M=new THREE.Matrix4();L.forEach(([x,y,z,w,h,d],i)=>{M.makeScale(w,h,d).setPosition(x,y,z);q.setMatrixAt(i,M);});q.frustumCulled=false;scene.add(q);});
+  leds.forEach((L,k)=>{const q=new THREE.InstancedMesh(BOXG,neonMat([0x30ff80,0x19e0ff,0xffb020][k],2,3+k*2),L.length);lamps_.push({q,L:L.map(([x,y,z,w,h,d],i)=>{const M=new THREE.Matrix4().makeScale(w,h,d).setPosition(x,y,z);q.setMatrixAt(i,M);return M;})});q.frustumCulled=false;scene.add(q);});
   function crate(cx,cz,w,d,h){solid(cx,cz,w,d,h,crateM);bx(w+.06,.06,d+.06,crateTop,cx,h,cz);}
   crate(0,-8.2,2,2,1);crate(16.6,8,1.8,1.8,1);crate(-15.6,-9.6,1.8,1.8,1);crate(-15.2,9.7,1.8,1.8,1);
   // gallery along the south wall: climb the crate, look over the whole room
@@ -73,5 +81,5 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,solid,board,T,face,si
   board(2.6,1.7,-1.5,2.9,-11.9,0,(x,w,h)=>{x.fillStyle='#d9b233';x.fillRect(0,0,w,h);x.fillStyle='#14151a';x.fillRect(14,14,w-28,74);T(x,'NOTICE',w/2,72,'bold 58px sans-serif','#d9b233');T(x,'UNATTENDED BEARS',w/2,160,'bold 44px sans-serif','#14151a');T(x,'WILL HUG',w/2,215,'bold 44px sans-serif','#14151a');T(x,'EACH OTHER',w/2,270,'bold 44px sans-serif','#14151a');});
   {const q=notice(2,3.2);q.position.set(11.3,4.4,-11.88);scene.add(q);}
   sign('BREAKER','#ffe45e',3,.8,15.4,4.3,-11.9,0);sign('EXIT \u25B6','#30ff80',2.6,.65,19.7,4.5,0,-Math.PI/2);
-  return {animate(t,o){if(!o.plans)show=0;holo.visible=o.lit>.5;tower.visible=holo.visible;tag.visible=show===1;topM.color.setHex(show&&Math.sin(t*5)>-.3?0xffc040:0x2a7c9c);holo.rotation.y=Math.sin(t*.25)*.06;holoM.opacity=.17+.04*Math.sin(t*3);pinM.color.setHex(Math.sin(t*4)>0?0xff3a58:0x8a2034);}};
+  return {animate(t,o){clearView(o.fox);if(!o.plans)show=0;holo.visible=o.lit>.5;tower.visible=holo.visible;tag.visible=show===1;topM.color.setHex(show&&Math.sin(t*5)>-.3?0xffc040:0x2a7c9c);holo.rotation.y=Math.sin(t*.25)*.06;holoM.opacity=.17+.04*Math.sin(t*3);pinM.color.setHex(Math.sin(t*4)>0?0xff3a58:0x8a2034);}};
 }

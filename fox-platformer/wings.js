@@ -69,7 +69,8 @@ export function makeWings(o){
   /* ---- after 1984 ---- */
   const r101=room101(W,lk,-46.7,HW-.1,-1);tea(W,lk,-83.4,-HW,1);block(-84.1,-82.7,-HW,-HW+.66,2.25);
   const eye=watcher(2.9,1.63);eye.g.position.set(-46.7,2.5,-HW+.1);W.add(eye.g);lk.box(METAL,3.1,1.83,.08,0x20262e,-46.7,2.5,-HW+.05);lk.box(METAL,.5,.07,.14,0x59636f,-46.7,1.52,-HW+.07);
-  const cams=monitors(W,-29.75,2.72,-HW+.86,-E+.62);backDoor(W,lk,X0+.72);
+  const cams=monitors(W,-29.75,2.72,-HW+.86,-E+.62);
+  const way=new THREE.Group();W.add(way);{const k=new Kit();backDoor(way,k,X0+.72);k.build(way);} // its own group: he starts right in front of it, so the camera is behind it
   tally(P,pk,31.2,2.75,-PW,1);{const c=clock13(.62);c.position.set(36.6,4,-PW+.17);P.add(c);pk.add(DARK,new THREE.CylinderGeometry(.67,.67,.15,36),0x2a3040,36.6,4,-PW+.08,E);}
   /* ---- lasers ---- */
   const post=(k,x,w,ys)=>{for(const s of[-1,1]){k.box(PAINT,.24,ys.at(-1)+.3,.18,0x20262e,x,(ys.at(-1)+.3)/2,s*(w-.1));for(const y of ys)k.box(METAL,.12,.12,.08,0x9aa6b2,x,y,s*(w-.22));}k.box(DARK,.9,.02,w*2-.1,0xc8921c,x,.015,0);k.box(DARK,.7,.022,w*2-.1,0x14161a,x,.016,0);};
@@ -163,7 +164,7 @@ export function makeWings(o){
   function draw(T0,f){const c=camera.position,w=c.x<DW+1||fox.x<DW+3,e=c.x>DE-6;W.visible=w||inK>0&&c.x<-6;P.visible=e||outOpen;O.visible=c.x>-24&&c.x<24;
     for(const[m,x]of over)m.visible=!(c.x<x+.6&&fox.x>x-.3||c.x>x-.6&&fox.x<x+.3);for(const q of gates)q.s.thin=fox.x>q.x; // once he is through, the camera may stay on the other side of it
    
-    inD.position.y=inK*3.65;inD.visible=!(inK>.5&&(c.x-DW)*(fox.x-DW)<.1);{const k=shut?0:endK;endD.scale.y=Math.max(.02,1-k);endD.position.y=k*4.2;}outG.visible=endK>0;{const d=Math.max(0,Math.min(.05,T0-lastN));lastN=T0;if(flip>0){flip+=d;const w=flip>3.3?2:flip>1.7?1:0;if(bd.k!==w){if(w)sfx('tick',.6);bd.k=w;bd(NOW[w]);}}if(shut)car.update(d);}const live=o.power();
+    way.visible=c.x>X0+1.3;inD.position.y=inK*3.65;inD.visible=!(inK>.5&&(c.x-DW)*(fox.x-DW)<.1);{const k=shut?0:endK;endD.scale.y=Math.max(.02,1-k);endD.position.y=k*4.2;}outG.visible=endK>0;{const d=Math.max(0,Math.min(.05,T0-lastN));lastN=T0;if(flip>0){flip+=d;const w=flip>3.3?2:flip>1.7?1:0;if(bd.k!==w){if(w)sfx('tick',.6);bd.k=w;bd(NOW[w]);}}if(shut)car.update(d);}const live=o.power();
     for(const q of lees){const cx=c.x-q.x,cz=c.z-q.z,fx=fox.x-q.x,fz=fox.z-q.z;let hit=false;for(let i=0;i<=8&&!hit;i++){const u=i/12;hit=Math.abs(fx+(cx-fx)*u)<q.w&&Math.abs(fz+(cz-fz)*u)<q.d;}q.a+=((hit?.2:1)-q.a)*.16;const see=q.a<.985;for(const m of q.ms){m.opacity=see?q.a:1;if(m.transparent!==see){m.transparent=see;m.depthWrite=!see;m.userData.r??=[m.roughness,m.metalness];m.roughness=see?1:m.userData.r[0];m.metalness=see?0:m.userData.r[1];m.needsUpdate=true;} /* glass with a shine on it would hide him again */}}
     if(W.visible){const s=.75+.25*Math.sin(T0*13);for(const b of lows)b.visible=live;lowM.opacity=s;const q=curtain();for(const b of cur)b.visible=q===2||q===1&&Math.sin(T0*60)>.2;curM.opacity=q===2?1:.35;
       rolls.forEach((b,i)=>{b.position.x=between(ROLL[i],pt,3.6);b.children[0].visible=b.children[1].visible=live;});for(const g of fans)g.rotation.x+=(.02+.5*calm);
