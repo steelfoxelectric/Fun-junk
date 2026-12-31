@@ -10,7 +10,7 @@ import {makeRyker,GRIP_AT} from './ryker.js';
 import {neonEnv} from './cast.js';
 import {makeBedroom,roomMats,wallpaper,rb} from './bedroom.js';
 import {makeRykerRoom,makeBalconies} from './ryroom.js';
-import {scrawl} from './scrawl.js';
+import {scrawl,cross} from './scrawl.js';
 import {makeHall,makeEscape,makeKerb,asphalt} from './hall.js';
 import {N,E,cl,ease,mix} from './nightkit.js';
 export const STREET=-12,END=44,CARP={x:48.6,z:-26},HALL={x0:1,x1:END,z0:-9.6,z1:-6.2};
@@ -53,11 +53,13 @@ export function makeFlat(renderer,scene,K,X){
   /* ---- Ryker's: x 8.5 to 16.5 ---- */
   ceil(8.5,16.5,-6,0,3.2,0x241a20);wall('z',8.5,-6,0,3.2,E,rykW);wall('z',16.5,-6,0,3.2,-E,rykW);wall('x',-6,8.5,16.5,3.2,0,rykW,[[14,15,2.15]]);wall('x',0,8.5,16.5,3.2,N,rykW,[[9.6,11.6,2.4]]);frame(10.6,0,2,2.4,'x',0x5a4046);{const q=new THREE.PlaneGeometry(8,6).rotateX(-E),t=q.attributes.uv;for(let i=0;i<4;i++)t.setXY(i,(1-t.getY(i))*6/1.05+.3,t.getX(i)*8/1.7);mesh(q,roomMats(renderer,K).floor,12.5,.001,-3,g);}
   const DR={x:11,z:-3.55};solid(DR.x-1,DR.x+1,DR.z-1.05,DR.z+.55,1.1,0);const ryk=makeRykerRoom(renderer,inB,K,{DR,solid});
-  g.add(posters([[7,8.52,1.75,-2.4,E,1.25],[6,12.12,1.84,-5.975,0,1.0],[3,12.92,1.84,-5.975,0,1.0]],.16)); // two of theirs right behind him, where the opening looks: every wall says quiet and he drums in front of it
+  g.add(posters([[7,8.52,1.75,-2.4,E,1.25],[6,12.12,1.84,-5.975,0,1.0],[3,12.92,1.84,-5.975,0,1.0]],.16));
+  // two of theirs right behind him, where the opening looks. He has crossed out every one they gave him
+  cross(g,8.526,1.75,-2.4,E,1.25,3);cross(g,12.12,1.84,-5.969,0,1.0,5);cross(g,12.92,1.84,-5.969,0,1.0,11);
   // two to find, on the walls the scenes never dwell on. Up only while you are the one walking around in here (night.js)
   const finds=[scrawl(g,'mom',13.55,1.72,-.03,N,.6,.04,{glow:.12}),scrawl(g,'ray',8.53,1.74,-4.6,E,.84,-.06,{glow:.16})];for(const q of finds)q.visible=false;g.userData.finds=finds;
   // the one the night opens on. It hangs from its top edge, so every drum shakes it
-  const loud=new THREE.Group();loud.position.set(16.47,2.4,-1.75);loud.rotation.y=-E;loud.add(posters([[2,0,-.55,0,0,1.1]],.2));g.add(loud);const poster=(t,h)=>{loud.rotation.set(-.05*h*Math.abs(Math.sin(t*41)),-E,.022*h*Math.sin(t*57));};
+  const loud=new THREE.Group();loud.position.set(16.47,2.4,-1.75);loud.rotation.y=-E;loud.add(posters([[2,0,-.55,0,0,1.1]],.2));cross(loud,0,-.55,.006,0,1.1,17);g.add(loud);const poster=(t,h)=>{loud.rotation.set(-.05*h*Math.abs(Math.sin(t*41)),-E,.022*h*Math.sin(t*57));};
   // the end of the wall between the two flats, for when the camera is out front and the front is off: two sheets of plaster, two studs, and whatever keeps the noise out, which it does not
   {const b=(m,w,h,x,y,z=-.06,d=.1)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,g),pl=std(0xe2d9cc,{roughness:.95}),wd=std(0xffffff,{map:grain('#c49a68'),roughness:.85}),wool=std(0xffffff,{roughness:1,map:K.tex(128,1024,(x,w,h)=>{x.fillStyle='#c98a86';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){const q=Math.random();x.strokeStyle=q<.5?'rgba(120,60,66,.25)':'rgba(255,214,204,.28)';x.lineWidth=1+q*3;const X=Math.random()*w,Y=Math.random()*h;x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+20*(q-.5),Y+14,X+34*(Math.random()-.5),Y+10+22*Math.random());x.stroke();}})});
     for(const x of[8.022,8.478])b(pl,.045,3.2,x,1.6);for(const x of[8.09,8.41])b(wd,.09,3.2,x,1.6,-.065);b(wool,.24,1.36,8.25,.68,-.085);b(wool,.24,1.52,8.25,2.44,-.085);for(const y of[.05,.72,2.3,3.15])b(wd,.24,.09,8.25,y,-.07);
