@@ -1,11 +1,12 @@
 // CYBERFOX Chapter 4, either side of the control room.
-// West: product testing, where Fuzz Tech tries things out on its own staff. One danger at a time: inspector arms, then employee scanners with one way through, then the song in short bursts, with booths and two guards.
+// West: product testing, where Fuzz Tech tries things out on its own staff. One danger at a time: inspector arms, then employee scanners with one way through, then the signal in short bursts, with booths and two guards.
 // East: the roof. Past the door marked NO EXIT, out in the rain: dishes that put him under, lightning, and the last switch at the foot of the mast.
 // Then back inside, both doors shut, and Number One drops (level4.js). Every stretch is a checkpoint. Add ?control to the address for the room alone, as it was.
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK} from './props.js';
 import {posters,notice} from './signs.js';
 import {D} from './hard.js';
+import {makeCar} from './car.js';
 const N=Math.PI,E=N/2;
 export const X0=-101,X1=62.6,HW=6.6,GW=4.2,ROOMCP=3;                 // west end, east end, half widths of the hall and the gantry
 const DW=-20.2,DE=20.1,TOP=8.2;
@@ -13,7 +14,7 @@ export const CP=[[-98,0],[-67.5,0],[-42.4,0],[-17,0],[23,0],[42.6,0]]; // where 
 const TICK=[[-90,1.9,0],[-83,2.25,1.3],[-76,2.1,2.4]],PIV=7.8,TL=6.8,TA=.68,TR=1.1,GAP=4.2; // GAP: half the way through under an arm. Each has 7 m of plain floor to itself
 // inspector arms: x, speed, offset; pivot, length, swing, size of the head
 const BARS=[-60,-44],BV=3.6,BT=2.6,SG=1.9,LANE=[-4.2,0,4.2],ORDER=[1,2,1,0,1,0,1,2];       // scanners, coming at him
-const LIVE=BARS[1]+.4; // the song only plays from here to the control room
+const LIVE=BARS[1]+.4; // the signal only reaches him from here to the control room
 export const NOOKS=[[-41.2,1],[-31,-1]];const TAKEN=[-36.4,1];            // the hall's quiet booths, and one somebody is in
 const DISH=[[30,-1,.95,0],[37.6,1,1.15,2]],DR=10.5,DC=.19;                            // dishes: x, side, speed, offset; reach, half width of the beam
 const FENCE=[[46.4,-GW,1.5],[49.9,-1.5,GW],[53.4,-GW,1.5]],STORM=[44,54.6],MATS=[[48.15,2.5],[51.65,-2.5]],MW=1.35,MD=1.45,BP=4.4,BD=1.5; // rails to run round; where lightning hits the wet steel, the rubber mats that are safe, half their size, seconds between strikes, how long the deck glows first
@@ -24,27 +25,30 @@ export function makeWings(o){
   const box=(p,m,w,h,d,x,y,z)=>{const q=add(BOX,m,p,x,y,z);q.scale.set(w,h,d);return q;};
   const block=(x0,x1,z0,z1,top,thin)=>{const s={x0,x1,z0,z1,top,thin};solids.push(s);return s;};
   const lam=c=>new THREE.MeshLambertMaterial({color:c}),glow=(c,a)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:a,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),lit=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
-  const wall=lam(0x232838),cool=new THREE.MeshBasicMaterial({color:0xbfd4ff}),cue=lit(0xff3fae),pale=lit(0x7fc4ff),mint=lit(0x40ffb0),back=new THREE.Group(),lk=new Kit(),pk=new Kit(),bk=new Kit(),brass=0x8492a4,lac=0x1a2232,iron=0x39434f;
+  const wall=lam(0x232838),cool=new THREE.MeshBasicMaterial({color:0xbfd4ff}),cue=lit(0xff2a1c),pale=lit(0x7fc4ff),mint=lit(0x40ffb0),back=new THREE.Group(),lk=new Kit(),pk=new Kit(),bk=new Kit(),brass=0x8492a4,lac=0x1a2232,iron=0x39434f;
   // staff asleep behind glass, all the way down both walls
   function pods(){const tex=[[14,212],[27,96],[31,340]].map(([no,days],v)=>{const c=document.createElement('canvas');c.width=256;c.height=320;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,320);g.addColorStop(0,'#1c4668');g.addColorStop(1,'#07131f');x.fillStyle=g;x.fillRect(0,0,256,320);const e=(a,b,p,q,r=0)=>{x.beginPath();x.ellipse(a,b,p,q,r,0,7);x.fill();};
-      x.fillStyle='#061019';e(128,262,62,82);e(128,160,40,44);if(v===0)for(const s of[-1,1])e(128+s*42,170,13,36,s*-.25);if(v===1)for(const s of[-1,1])e(128+s*20,112,11,42,s*.18);if(v===2)for(const s of[-1,1]){x.beginPath();x.moveTo(128+s*8,122);x.lineTo(128+s*38,92);x.lineTo(128+s*38,146);x.fill();}
-      x.strokeStyle='#8fd8ff';x.lineWidth=3;for(const s of[-1,1]){x.beginPath();x.arc(128+s*15,158,8,.3,2.8);x.stroke();}x.strokeStyle='rgba(255,79,184,.7)';x.beginPath();x.moveTo(128,116);x.bezierCurveTo(128,60,170,60,170,0);x.stroke();
-      x.fillStyle='#d8ecff';x.textAlign='center';x.font='bold 21px sans-serif';x.fillText('STAFF 0'+no,128,268);x.font='17px sans-serif';x.fillText('ASLEEP '+days+' DAYS',128,294);x.fillStyle='rgba(160,220,255,.09)';x.beginPath();x.moveTo(20,0);x.lineTo(90,0);x.lineTo(30,320);x.lineTo(-40,320);x.fill();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;});
+      x.fillStyle='#061019';e(128,272,66,84);e(128,160,40,44);if(v===0)for(const s of[-1,1])e(128+s*42,170,13,36,s*-.25);if(v===1)for(const s of[-1,1])e(128+s*20,112,11,42,s*.18);if(v===2)for(const s of[-1,1]){x.beginPath();x.moveTo(128+s*8,122);x.lineTo(128+s*38,92);x.lineTo(128+s*38,146);x.fill();}
+      x.strokeStyle='#8fd8ff';x.lineWidth=3;for(const s of[-1,1]){x.beginPath();x.arc(128+s*15,158,8,.3,2.8);x.stroke();}x.strokeStyle='rgba(255,60,44,.85)';x.beginPath();x.moveTo(128,116);x.bezierCurveTo(128,60,170,60,170,0);x.stroke();
+      // the badge he came to work in
+      x.strokeStyle='#e8ecef';x.lineWidth=5;x.beginPath();x.moveTo(100,196);x.lineTo(127,226);x.lineTo(156,196);x.stroke();x.save();x.translate(128,240);x.rotate([.08,-.12,.05][v]);x.fillStyle='#f2efe4';x.fillRect(-32,-14,64,42);x.fillStyle='#2f7bff';x.fillRect(-32,-14,64,10);x.fillStyle='#3a4452';x.fillRect(-26,1,17,20);x.fillStyle='#8a929c';for(const[a,b]of[[4,24],[11,16],[18,20]])x.fillRect(-3,a-1,b,4);x.restore();
+      x.fillStyle='#d8ecff';x.textAlign='center';x.font='bold 21px sans-serif';x.fillText('STAFF 0'+no,128,292);x.font='17px sans-serif';x.fillText('ASLEEP '+days+' DAYS',128,313);x.fillStyle='rgba(160,220,255,.09)';x.beginPath();x.moveTo(20,0);x.lineTo(90,0);x.lineTo(30,320);x.lineTo(-40,320);x.fill();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;});
     const L=[[],[],[]];let n=0;for(let x=X0+2.4;x<DW-2;x+=4)for(const s of[-1,1]){n++;if([...TICK.map(q=>[q[0],0,1.8]),[-65,0,2.6],[-95.6,-1,2.4],[-26.5,1,2.6],...NOOKS.map(q=>[...q,2.8]),[...TAKEN,2.8]].some(([a,q,r])=>Math.abs(x-a)<r&&(!q||q===s)))continue;L[n%3].push([x,s]);lk.box(METAL,2.3,.12,.16,0x8492a4,x,4.35,s*(HW-.07));lk.box(METAL,2.3,.12,.16,0x8492a4,x,1.62,s*(HW-.07));}
     const m=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);L.forEach((l,i)=>{const o=new THREE.InstancedMesh(new THREE.PlaneGeometry(2.1,2.62),new THREE.MeshBasicMaterial({map:tex[i]}),l.length);l.forEach(([x,s],j)=>o.setMatrixAt(j,m.compose(new THREE.Vector3(x,2.99,s*(HW-.06)),q.setFromAxisAngle(up,s<0?0:N),new THREE.Vector3(1,1,1))));o.frustumCulled=false;W.add(o);});}
   /* ---- walls that hold everything in ---- */
   for(const s of[-1,1]){const z=(a,b)=>s<0?[-b,-a]:[a,b];block(X0-2,DW-.3,...z(HW,13),9);block(DE+.5,X1+2,...z(GW,13),9,true);block(DW-.5,DW+.32,...z(1.5,13),9);block(DE-.5,DE+.5,...z(1.5,13),9);}
-  block(X0-2,X0+.6,-HW,HW,9,true);block(X1-.2,X1+2,-GW,GW,9,true);
-  W.add(back);const over=[[back,X0+.5]]; // things overhead: out of the way once they are between the camera and Fox
+  const liftS=block(X0-2,X0+.6,-HW,HW,9,true);block(X1-.2,X1+2,-GW,GW,9,true);
+  W.add(back);const over=[]; // things overhead: out of the way once they are between the camera and Fox
   const plate=(p,w,h,x,y,z,ry,a,b,bg='#0a0d18',fg='#dfe9ff',rim='#3a6a9a')=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d'),H=c.height;g.fillStyle=bg;g.fillRect(0,0,512,H);g.strokeStyle=rim;g.lineWidth=H*.05;g.strokeRect(0,0,512,H);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=`bold ${H*.32}px sans-serif`;g.fillText(a,256,H*.38,470);g.font=`${H*.17}px sans-serif`;g.fillText(b,256,H*.74,470);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}),p,x,y,z);m.rotation.y=ry;return m;};
   /* ---- product testing: a clean corridor, and the staff who are being tested ---- */
   {const a=X0+.4,b=DW-.2,L=b-a,m=(a+b)/2;for(const s of[-1,1]){box(W,wall,L,TOP,.3,m,TOP/2,s*(HW+.15));lk.box(PAINT,L,1.1,.08,lac,m,.55,s*(HW-.03));lk.box(METAL,L,.07,.12,brass,m,1.13,s*(HW-.04));box(W,cue,L,.06,.05,m,.1,s*(HW-.09));
       for(let x=a+2;x<b-1;x+=4)lk.box(METAL,.1,TOP,.1,0x59636f,x+2,TOP/2,s*(HW-.05));}
     pods();
     box(W,wall,L,.3,HW*2+.6,m,TOP+.15,0);for(let x=a+4;x<b-1;x+=6){lk.box(DARK,.3,.4,HW*2,lac,x,TOP-.2,0);for(const z of[-2.3,2.3]){lk.box(METAL,1.5,.1,.5,brass,x+3,TOP-.3,z);box(W,cool,1.3,.05,.32,x+3,TOP-.37,z);}}
-    box(back,wall,.4,TOP,HW*2+.6,X0+.5,TOP/2,0);add(new THREE.PlaneGeometry(8,11).rotateX(-E),new THREE.MeshBasicMaterial({color:0x05060b}),W,X0-3.6,-.02,0);}
-  // the elevator he came up in, shut again
-  {const k=new Kit();for(const s of[-1,1]){k.box(METAL,.12,3,1.18,0x59636f,X0+.78,1.5,s*.6);k.box(METAL,.24,3.3,.2,brass,X0+.8,1.65,s*1.3);}k.box(METAL,.24,.2,2.8,brass,X0+.8,3.2,0);k.build(back);}
+    for(const s of[-1,1])box(back,wall,.4,TOP,HW-1.36,X0+.5,TOP/2,s*(HW+1.66)/2);box(back,wall,.4,TOP-3.3,3.32,X0+.5,(TOP+3.3)/2,0);add(new THREE.PlaneGeometry(8,11).rotateX(-E),new THREE.MeshBasicMaterial({color:0x05060b}),W,X0-3.6,-.02,0);}
+  // the elevator: he comes up in it, and at the end it comes back full
+  const west=new THREE.Group();scene.add(west);const carW=makeCar(west,X0-5.1);carW.doors(0);carW.floor('58');let liftK=0,liftTo=0,liftT=0;
+  {const k=new Kit();for(const s of[-1,1])k.box(METAL,.9,3.4,.18,brass,X0+.4,1.7,s*1.72);k.box(METAL,.9,.2,3.62,brass,X0+.4,3.38,0);k.build(back);}
   // the wall between the hall and the control room, from both sides
   for(const[p,k,x,c]of[[W,lk,DW-.42,wall],[B,bk,DW+.1,wall]]){const zz=p===W?HW:12.2,h=p===W?TOP:8;over.push([box(p,c,.14,h-3.7,3.2,x,(h+3.7)/2,0),x]);for(const s of[-1,1]){box(p,c,.14,h,zz-1.5,x,h/2,s*(zz+1.5)/2);k.box(METAL,.24,3.7,.22,brass,x,1.85,s*1.6);}k.box(METAL,.24,.22,3.4,brass,x,3.75,0);}
   for(const s of[-1,1]){bk.box(DARK,.1,1.1,10.5,lac,DW+.24,.55,s*6.9);bk.box(METAL,.14,.07,10.5,brass,DW+.26,1.13,s*6.9);}
@@ -67,8 +71,8 @@ export function makeWings(o){
   const glass=new THREE.MeshBasicMaterial({color:0x9fe8d8,transparent:true,opacity:.07,depthWrite:false,side:THREE.DoubleSide}),doors=[];
   for(const[x,s]of[...NOOKS,TAKEN]){const full=x===TAKEN[0],m=full?cue:mint;for(const q of[-1,1]){const z=[s*(HW-2.3),s*HW].sort((a,b)=>a-b);block(x+q*1.3-.07,x+q*1.3+.07,...z,2.6,true);box(W,glass,.06,2.3,2.2,x+q*1.3,1.35,s*(HW-1.15));lk.box(DARK,.16,.24,2.3,0x2b4a48,x+q*1.3,.12,s*(HW-1.15));lk.box(DARK,.18,2.7,.18,0x2b4a48,x+q*1.3,1.35,s*(HW-2.3));box(W,m,.05,2.6,.05,x+q*1.3,1.35,s*(HW-2.42));}
     lk.box(DARK,2.5,2.6,.1,0x2b4a48,x,1.3,s*(HW-.1));for(let i=0;i<4;i++)for(let j=0;j<4;j++)lk.box(DARK,.5,.5,.1,i+j&1?0x14181f:0x2b4a48,x-.93+i*.62,.45+j*.62,s*(HW-.18));lk.box(DARK,2.4,.03,2.2,0x1d5a4c,x,.015,s*(HW-1.15));
-    const pl=[plate(W,2.6,.6,x-.02,3.1,s*(HW-2.32),s<0?0:N,full?'OCCUPIED':'QUIET BOOTH',full?'Since the 4th of May.':'One at a time, please.',full?'#1c0812':'#06201a',full?'#ff8fbe':'#7dffd0'),plate(W,1.9,.5,x-1.36,3,s*(HW-1.3),-E,full?'OCCUPIED':'QUIET BOOTH','',full?'#1c0812':'#06201a',full?'#ff8fbe':'#7dffd0')];over.push([pl[1],x-1.3]);
-    const d=new THREE.Group();d.position.set(x,0,s*(HW-2.32));W.add(d);box(d,glow(full?0xff8fbe:0x8fffe0,.16),2.5,2.5,.06,0,1.27,0);for(const y of[.06,1.3])box(d,m,2.5,.07,.09,0,y,0);
+    const pl=[plate(W,2.6,.6,x-.02,3.1,s*(HW-2.32),s<0?0:N,full?'OCCUPIED':'QUIET BOOTH',full?'Since the 4th of May.':'One at a time, please.',full?'#1c0812':'#06201a',full?'#ff9a7a':'#7dffd0'),plate(W,1.9,.5,x-1.36,3,s*(HW-1.3),-E,full?'OCCUPIED':'QUIET BOOTH','',full?'#1c0812':'#06201a',full?'#ff9a7a':'#7dffd0')];over.push([pl[1],x-1.3]);
+    const d=new THREE.Group();d.position.set(x,0,s*(HW-2.32));W.add(d);box(d,glow(full?0xff9a7a:0x8fffe0,.16),2.5,2.5,.06,0,1.27,0);for(const y of[.06,1.3])box(d,m,2.5,.07,.09,0,y,0);
     if(full){block(x-1.3,x+1.3,s*(HW-2.38)-.08,s*(HW-2.38)+.08,2.6,true); // somebody small, facing the wall
       for(const[a,b,c,p,q,r,h]of[[0,.55,0,.42,.46,.38,0x6e4a34],[0,1.12,0,.34,.31,.31,0x6e4a34],[-.26,1.38,0,.12,.12,.08,0x6e4a34],[.26,1.38,0,.12,.12,.08,0x6e4a34],[-.4,.5,.1,.14,.26,.14,0x5c3c2a],[.4,.5,.1,.14,.26,.14,0x5c3c2a]])lk.add(DARK,S,h,x+a,b,s*(HW-.8)+c,0,0,0,p,q,r);lk.box(DARK,.95,.42,.9,0x20303a,x,.2,s*(HW-.8));}
     else doors.push({d,x,s,k:0});}
@@ -94,8 +98,8 @@ export function makeWings(o){
   const bowl=new THREE.LatheGeometry([[0,0],[.7,.08],[1.3,.32],[1.75,.72],[1.8,.74]].map(p=>new THREE.Vector2(...p)),26),bowlM=new THREE.MeshLambertMaterial({color:0xaab4c2,side:THREE.DoubleSide});
   const fan=(()=>{const p=[0,0,0],n=16,ix=[];for(let i=0;i<=n;i++){const a=(i/n*2-1)*DC;p.push(Math.sin(a)*DR,0,Math.cos(a)*DR);if(i)ix.push(0,i,i+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);return g;})();
   const dishes=DISH.map(([x,s,w,off])=>{const z=s*6.6,g=new THREE.Group(),k=new Kit();pk.box(METAL,.5,6,.5,0x2c343e,x,-1.5,z);pk.box(METAL,1.2,.2,3.2,0x39434f,x,-.4,s*5.6);pk.add(METAL,CY,0x59636f,x,1.5,z,0,0,0,.4,.5,.4);g.position.set(x,2.5,z);P.add(g);
-    const b=add(bowl,bowlM,g);b.rotation.x=E;b.position.z=-.3;k.box(METAL,.5,.6,.6,0x39434f,0,-.2,-.6);for(const q of[-1,1])k.box(METAL,.05,.05,1.5,0x8a95a2,q*.55,0,.75,0,-q*.36,0);k.add(METAL,S,0x8a95a2,0,0,1.4,0,0,0,.14,.14,.2);k.build(g);const eye=add(S,lit(0xff3fae),g,0,0,1.55);eye.scale.setScalar(.12);
-    const m=glow(0xff4fb8,.2),fl=add(fan,m,P,x,.05,s*(GW+.9)),up=add(fan,glow(0xff4fb8,.1),P,x,1.1,s*(GW+.9));return{x,s,z:s*(GW+.9),w,off,g,m,fl,up,eye,a:0,on:true};});
+    const b=add(bowl,bowlM,g);b.rotation.x=E;b.position.z=-.3;k.box(METAL,.5,.6,.6,0x39434f,0,-.2,-.6);for(const q of[-1,1])k.box(METAL,.05,.05,1.5,0x8a95a2,q*.55,0,.75,0,-q*.36,0);k.add(METAL,S,0x8a95a2,0,0,1.4,0,0,0,.14,.14,.2);k.build(g);const eye=add(S,lit(0xff2a1c),g,0,0,1.55);eye.scale.setScalar(.12);
+    const m=glow(0xff3a24,.2),fl=add(fan,m,P,x,.05,s*(GW+.9)),up=add(fan,glow(0xff3a24,.1),P,x,1.1,s*(GW+.9));return{x,s,z:s*(GW+.9),w,off,g,m,fl,up,eye,a:0,on:true};});
   // the rails to run round
   for(const[x,a,b]of FENCE){const m=(a+b)/2,w=b-a;block(x-.2,x+.2,a,b,2);for(const y of[.35,.95,1.55,1.95])pk.box(METAL,.1,.1,w,0x8a95a2,x,y,m);for(let z=a+.2;z<b;z+=.9)pk.box(METAL,.12,2,.08,0x59636f,x,1,z);pk.box(DARK,.05,.5,1.6,0xc8921c,x-.09,1.2,m);}
   // lightning: it hits the wet steel on a steady beat, and the deck glows before it does. Rubber does not conduct
@@ -106,26 +110,26 @@ export function makeWings(o){
   // the mast, and something to hide behind on the way to it
   block(55.4,56.5,-1.1,1.1,1.7);pk.box(PAINT,1.1,1.6,2.2,0x39434f,55.95,.8,0);pk.box(METAL,1.16,.08,2.26,brass,55.95,1.66,0);
   for(const a of[-1,1])for(const b of[-1,1])pk.box(METAL,.14,15,.14,0xa03a30,61.6+a*.45,7.5,b*.7);for(let i=0;i<10;i++){pk.box(METAL,1.1,.08,.08,0xb8c0c8,61.6,1+i*1.45,(i%2?1:-1)*.7);pk.box(METAL,.08,.08,1.5,0xb8c0c8,61.6+(i%2?.45:-.45),1+i*1.45,0);}
-  const red=lit(0xff3020);add(S,red,P,61.6,15.2,0).scale.setScalar(.28);plate(P,2.2,.6,60.95,3.2,0,-E,'TRANSMITTER','To every bedroom.','#1c0812','#ff8fbe');
+  const red=lit(0xff3020);add(S,red,P,61.6,15.2,0).scale.setScalar(.28);plate(P,2.2,.6,60.95,3.2,0,-E,'TRANSMITTER','To every bedroom.','#1c0812','#ff9a7a');
   // rain, only where there is no roof
   const RN=170,rain=new THREE.InstancedMesh(new THREE.BoxGeometry(.018,.8,.018),glow(0xa8c8f0,.35),RN),rs=Array.from({length:RN},(_,i)=>[(i*7.31%26)-9,(i*3.77%13)-1,(i*5.13%16)-8,13+i%7]);rain.frustumCulled=false;P.add(rain);
   lk.build(W);pk.build(P);bk.build(B);
   /* ---- state ---- */
-  let pt=0,cp=0,outOpen=false,outK=0,inK=1,beam=0,bt=0,zapT=0,home=true;
+  let walkIn=false,pt=0,cp=0,outOpen=false,outK=0,inK=1,beam=0,bt=0,zapT=0,home=true;
   const put=(s,on)=>{const i=solids.indexOf(s);if(on&&i<0)solids.push(s);else if(!on&&i>=0)solids.splice(i,1);else return;resolid();};
   const nook=()=>NOOKS.some(([x,s])=>Math.abs(fox.x-x)<1.2&&fox.z*s>HW-2.25);
   const inside=()=>fox.x>DW+1&&fox.x<DE-1.1,zone=()=>fox.x<LIVE?'pre':fox.x<DW-.2?'hall':fox.x>DE+.3?'out':'';
   // is there something tall between a dish and him?
   const hidden=(x,z,X,Z)=>{for(const s of solids){if(s.thin||s.top<1.5||s.x0<DE+1)continue;let t0=0,t1=1;for(const[o,d,lo,hi]of[[x,X-x,s.x0,s.x1],[z,Z-z,s.z0,s.z1]]){if(Math.abs(d)<1e-9){if(o<lo||o>hi){t0=2;break;}}else{let m=(lo-o)/d,n=(hi-o)/d;if(m>n)[m,n]=[n,m];t0=Math.max(t0,m);t1=Math.min(t1,n);}}if(t0<=t1)return true;}return false;};
   function shut(){put(inS,true);put(outS,true);outOpen=false;}
-  function reset(full){pt=0;beam=0;bt=0;zapT=0;home=true;for(const q of doors)q.k=0;if(full){cp=0;for(const q of dishes)q.on=true;}if(V.boss){cp=ROOMCP;shut();outK=0;return;}put(inS,false);outOpen=V.step>=2;outK=outOpen?1:0;put(outS,!outOpen);}
-  function checkpoint(){if(V.boss)return;for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&fox.y<.3&&(i<4||outOpen)){cp=i;toast('CHECKPOINT');return;}}
+  function reset(full){walkIn=false;liftK=liftTo=0;pt=0;beam=0;bt=0;zapT=0;home=true;for(const q of doors)q.k=0;if(full){cp=0;for(const q of dishes)q.on=true;}if(V.boss){cp=ROOMCP;shut();outK=0;return;}put(inS,false);outOpen=V.step>=2;outK=outOpen?1:0;put(outS,!outOpen);}
+  function checkpoint(){if(V.boss)return;for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&fox.y<.3&&(i<4||outOpen)){cp=i;return;}}
   const at=(q,i)=>{const u=(pt+i*BT)%(nb*BT);q.x=BARS[1]-u*BV;q.live=q.x>BARS[0];const n=(Math.floor((pt+i*BT)/(nb*BT))*nb+nb-i)%ORDER.length;q.z=LANE[ORDER[(n+ORDER.length)%ORDER.length]];}; // the ways through never jump more than one lane at a time
   const aim=(q,t)=>Math.atan2((q.x>35?4.6:5.6)*Math.sin((pt+t)*q.w+q.off),GW+.9);
   const lit_=(x,z,t)=>x>DE+1&&x<41.9&&dishes.some(q=>{const dx=x-q.x,dz=(z-q.z)*-q.s,d=Math.hypot(dx,dz);return q.on&&d<DR&&dz>0&&Math.abs(Math.atan2(dx,dz)-aim(q,t))<DC+.3/d&&!hidden(q.x,q.z,x,z);});
-  function update(dt){const f=fox;pt+=dt;checkpoint();if(outOpen)outK=Math.min(1,outK+dt/1.1);else outK=Math.max(0,outK-dt/.5);
+  function update(dt){const f=fox;pt+=dt;checkpoint();if(walkIn&&f.x>X0+2.7)walkIn=false;put(liftS,!walkIn&&!o.cine.on);if(outOpen)outK=Math.min(1,outK+dt/1.1);else outK=Math.max(0,outK-dt/.5);
     const hit=()=>f.inv<=0&&!o.away();
-    for(const q of ticks){const a=TA*Math.sin(pt*q.w+q.off),p=q.s;q.a=a;q.z=Math.sin(a)*TL;q.y=PIV-Math.cos(a)*TL;q.s=Math.sign(a);if(p&&p!==q.s&&Math.abs(f.x-q.x)<9)sfx('beep',.28);if(Math.abs(f.x-q.x)<.62&&Math.abs(f.z-q.z)<TR+.25&&q.y-TR<f.y+1.4&&hit())hurt(q.x+(f.x<q.x?1:-1),f.z,'tick');}
+    for(const q of ticks){const a=TA*Math.sin(pt*q.w+q.off),p=q.s;q.a=a;q.z=Math.sin(a)*TL;q.y=PIV-Math.cos(a)*TL;q.s=Math.sign(a);if(p&&p!==q.s&&Math.abs(f.x-q.x)<9)sfx('whoosh',.5);if(Math.abs(f.x-q.x)<.62&&Math.abs(f.z-q.z)<TR+.25&&q.y-TR<f.y+1.4&&hit())hurt(q.x+(f.x<q.x?1:-1),f.z,'tick');}
     bars.forEach((q,i)=>{at(q,i);if(q.live&&Math.abs(f.x-q.x)<.36&&Math.abs(f.z-q.z)>SG-.28&&f.y<2&&hit())hurt(f.x+1,f.z,'bars');});
     // the dishes: how deep in a beam he is, for level4.js to make him sleepy
     beam=0;const storm=!V.boss;for(const q of dishes)q.a=aim(q,0);if(storm&&!o.away()&&lit_(f.x,f.z,0))beam=1;
@@ -138,7 +142,8 @@ export function makeWings(o){
   }
   const v=new THREE.Vector3(),mt=new THREE.Matrix4();
   function draw(T,f){const c=camera.position,V_=V,inShut=V_.boss||fox.x>-11;W.visible=c.x<DW+2||!inShut;P.visible=c.x>DE-1||outK>0;B.visible=c.x>-40;const on=V_.song&&!V_.boss,warn=V_.warn;
-    cue.color.setHex(V_.broken?0x30202a:on?0xff3fae:warn&&Math.sin(T*16)>0?0xffa020:0x3f8fd0);
+    cue.color.setHex(V_.broken?0x241614:on?0xff2a1c:warn&&Math.sin(T*16)>0?0xff7a20:0xffdca0).multiplyScalar(on||warn?1:.8);
+    {const d=Math.min(.1,Math.max(0,T-liftT));liftT=T;liftK+=Math.max(-d/1.5,Math.min(d/1.5,liftTo-liftK));carW.doors(liftK*liftK*(3-2*liftK));west.visible=liftK>0||o.cine.on;const beh=c.x<X0+1.1&&fox.x>X0+.2;back.visible=!beh||liftK>.02&&o.cine.on;}
     for(const[m,x]of over)m.visible=!(c.x<x+.6&&fox.x>x-.3||c.x>x-.6&&fox.x<x+.3); // whichever way he is looking
     inK+=((inShut?0:1)-inK)*.14;inD.position.y=inK*3.65;inD.visible=inK<.97||c.x>DW;if(inK>.5&&(c.x<DW+.6&&fox.x>DW-.3||c.x>DW-.6&&fox.x<DW+.3))inD.visible=false;outD.position.y=outK*3.65;outD.visible=!(outK>.5&&(c.x<DE+.6&&fox.x>DE-.3||c.x>DE-.6&&fox.x<DE+.3));outL.color.setHex(outOpen?0x30ff80:0xff4030);
     if(W.visible){for(const q of ticks){q.g.rotation.x=-(q.a||0);q.eye.color.setHex(Math.abs(fox.x-q.x)<3?0xff4030:0xffa040);q.sh.position.z=q.z;q.sh.material.opacity=.16+.3*Math.max(0,1-(q.y-1)/2);}
@@ -149,10 +154,10 @@ export function makeWings(o){
       {const per=BP*(.6+.4*D.gap),k=Math.max(0,1-(per-bt)/BD),on=!V_.boss;liveD.visible=on;liveM.opacity=zapT>0?.5:k*(.38+.14*Math.sin(T*(18+k*30)));edgeB.opacity=on?.3+.4*k:0;for(const g of bolts)g.visible=on&&zapT>0;}
       red.color.setHex(V_.boss?0x301010:Math.sin(T*3)>0?0xff3020:0x501410);
       rain.visible=c.x>DE-1;if(rain.visible){rs.forEach(([x,y,z,s],i)=>{mt.makeTranslation(DE+1.2+((x+c.x+400-DE)%26+26)%26,((y-T*s)%13+13)%13-1.5,z);rain.setMatrixAt(i,mt);});rain.instanceMatrix.needsUpdate=true;}}
-    const[a,b]=lights;if(fox.x<DW-1){a.color.setHex(0xa8bcff);a.position.set(fox.x+5,5,-1.5);b.color.setHex(on?0xff5fb0:0x7f96e0);b.position.set(fox.x-6,4.6,2);a.intensity=64*f;b.intensity=48*f;}else if(fox.x>DE+.8){scene.background.setHex(0x0a1330);scene.fog.color.setHex(0x0a1330);const k=zapT>0?2.4:1;a.color.setHex(0x9fc0ff);a.position.set(fox.x+4,6,-2);b.color.setHex(0xffa860);b.position.set(fox.x-6,4,3);a.intensity=80*k;b.intensity=46;}else o.home();
+    const[a,b]=lights;if(fox.x<DW-1){a.color.setHex(0xa8bcff);a.position.set(fox.x+5,5,-1.5);b.color.setHex(on?0xff5a40:0x7f96e0);b.position.set(fox.x-6,4.6,2);a.intensity=64*f;b.intensity=48*f;}else if(fox.x>DE+.8){scene.background.setHex(0x0a1330);scene.fog.color.setHex(0x0a1330);const k=zapT>0?2.4:1;a.color.setHex(0x9fc0ff);a.position.set(fox.x+4,6,-2);b.color.setHex(0xffa860);b.position.set(fox.x-6,4,3);a.intensity=80*k;b.intensity=46;}else o.home();
   }
   function goal(){const x=fox.x;
-    if(V.boss)return zone()==='out'||fox.x>=DE-1.1?['back','Get back inside','The machine is still talking to the bears']:null;
+    if(V.boss)return zone()==='out'||fox.x>=DE-1.1?['back','Get back inside','The machine is in the middle of the room']:null;
     if(x<TICK[2][0]+.8)return['h1','Get past the inspectors','Wait for each arm to swing past'];
     if(x<BARS[0]-.6)return['h2','Employee scan ahead','Go through the green gap'];
     if(x<BARS[1]+.4)return['h3','Find the green gap','It moves over, one place at a time'];
@@ -161,11 +166,11 @@ export function makeWings(o){
     if(V.step===2)return['r0','Out through the open door','The last switch is on the roof'];
     return null;}
   reset(true);
-  return{reset,update,draw,goal,CP,wind:0,bar:-1,ticks,bars,dishes,MATS,get beat(){return bt;},DISH,NOOKS,nook,zone,shut,at,TICK,lit:lit_,get clock(){return pt;},get beam(){return beam;},get home(){return home;},get cp(){return cp;},set cp(q){cp=q;},get inOpen(){return true;},get outOpen(){return outOpen;},
+  return{reset,update,draw,goal,CP,x0:X0,car:carW,lift(k){if(k!==liftTo)sfx('door',.7);liftTo=k;},get walkIn(){return walkIn;},set walkIn(q){walkIn=q;},wind:0,bar:-1,ticks,bars,dishes,MATS,get beat(){return bt;},DISH,NOOKS,nook,zone,shut,at,TICK,lit:lit_,get clock(){return pt;},get beam(){return beam;},get home(){return home;},get cp(){return cp;},set cp(q){cp=q;},get inOpen(){return true;},get outOpen(){return outOpen;},
     openOut(){if(outOpen)return;outOpen=true;put(outS,false);sfx('door');},prompt:()=>null,use:()=>false,
     hall:()=>fox.x<DW-1||fox.x>DE+1,top:()=>fox.x>DE+1?8.5:6,axis:()=>fox.x<DW-1||fox.x>DE+1?(V.boss?-E:E):undefined,flip:()=>V.boss&&fox.x>DE+1,
     noBear:(x,z)=>[...NOOKS,TAKEN].some(([a,s])=>Math.abs(x-a)<1.75&&z*s>HW-2.7),
     dorm:g=>g.i<3?fox.x<-23:g.i<5?fox.x>-10&&g.x<DW-1:!outOpen,
     blast(x,z){for(const q of dishes)if(q.on&&Math.hypot(q.x-x,q.z-z)<3.4){q.on=false;toast('Dish down');sfx('down');for(let i=0;i<20;i++)emit('elec',q.x,2.4,q.s*6.2,(Math.random()-.5)*6,Math.random()*4,(Math.random()-.5)*6,.6,.12,9);}},
-    WHY:{song:'You passed out',beam:'You passed out',bolt:'Lightning',tick:'An inspector got you',bars:'You failed the employee scan',blast:'That was your own grenade',burn:'You caught fire'}};
+    WHY:{signal:'You passed out',beam:'You passed out',bolt:'Lightning',tick:'An inspector got you',bars:'You failed the employee scan',blast:'That was your own grenade',burn:'You caught fire'}};
 }

@@ -54,19 +54,31 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   f1:["So what did you do here?",-1,1.7,1,'fox'],
   f2:["Turn left.",-1,1.1,1.3],
   f3:["We\u2019re in an elevator.",-1,1.6,0.8,'fox'],
-  o1:["That's the transmitter. Three days from now, it hits every house in the city.",0.20,4.62,0.7],
-  o2:["Up here it's full strength, so it'll knock you out too. When it winds up, duck in a booth. The bears can't follow you in.",5.02,7.56,0.7],
-  p1:["One down. Don't get comfortable.",12.78,2.46,0.7],
-  p2:["One left. Stay awake, Fox.",15.44,2.71,0.7],
-  p3:["All three switches off. It can't touch you now, but it's still broadcasting to the bears. Break the machine.",18.35,6.48,0.7],
-  b1:["Okay, problem. That's Number One, their first prototype. My chips won't even scratch him.",25.03,6.29,0.7],
-  b2:["Once he gets moving, he can't steer. Keep that machine between you.",31.52,4.47,0.7],
-  h1:["It's cracking. Bait him into it again.",36.19,2.45,0.7],
-  h2:["One more hit. Finish it.",38.83,2.19,0.7],
-  g1:["Listen. It's off. It's finally off.",41.22,3.10,0.7],
-  g2:["Go home, Fox. Get some sleep.",44.52,2.14,0.7],
-  g3:["Wait, stop. Somebody copied the song last night, from inside the building.",46.86,4.63,1.2],
-  g4:["And they signed it with my name.",51.69,1.45,1.2],
+  // Chapter 4. Not recorded yet
+  u1:["Who are they?",-1,1.2,0.7,'fox'],
+  u2:["I used to eat lunch with them.",-1,2.1,0.8],
+  u3:["Was it computers?",-1,1.4,0.5,'fox'],
+  u4:["Duck.",-1,0.9,0.6],
+  o1:["That\u2019s where the signal comes from. This close, it\u2019ll get through your earmuffs.",-1,4.6,0.5],
+  o2:["When the lights go red, get in a booth.",-1,2.5,0.6],
+  p1:["The roof?",-1,1.1,0.6,'fox'],
+  p2:["The roof.",-1,1,0.7],
+  p3:["There\u2019s lightning.",-1,1.3,0.6,'fox'],
+  p4:["So be quick.",-1,1.2,0.6],
+  b1:["That\u2019s all three. Now break it.",-1,2.2,0.7],
+  b2:["With what?",-1,1.1,0.6,'fox'],
+  b3:["He can\u2019t turn. Stand in front of the machine.",-1,2.8,0.6],
+  b4:["In front of it.",-1,1.3,0.6,'fox'],
+  b5:["And then move.",-1,1.2,0.6],
+  e1:["Oops. I guess that\u2019s one way to turn down the volume.",-1,3.4,0.7,'fox'],
+  e2:["Good evening. Please follow your bear.",-1,3.2,0.7,'spk'],
+  e3:["Bears, wave.",-1,1.4,0.7,'spk'],
+  e4:["Where are they going?",-1,1.6,0.7,'fox'],
+  e5:["The factory.",-1,1.2,0.7],
+  e6:["Please come with us.",-1,1.7,0.7,'bear'],
+  e7:["Roof.",-1,0.8,0.6],
+  e8:["And then what?",-1,1.3,0.7,'fox'],
+  e9:["How are you with heights?",-1,1.7,0.7],
   w1:["Keep those earmuffs on. The song's back, and it's coming from the street.",0.20,4.14,0.7],
   w2:["Everyone out here's asleep. Bear looks at you, blend in and act like them.",4.54,4.70,0.7],
   w3:["That gate only opens for sleepwalkers. Or the guy who wired it.",9.44,3.95,0.7],
@@ -77,7 +89,6 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   yb:["That was my bear.",25.54,1.10,1.2,'fox'],
   yc:["He used his turn signal.",26.84,1.47,.9,'fox'],
   // Fox and his customer
-  xp:["Hold on. My phone.",53.35,1.52,.6,'fox','ring'],
   ra:["Why am I outside?",30.11,1.18,.7,'ryker'],
   rb:["You were sleepwalking. Everybody is.",31.49,2.42,.8,'fox'],
   rc:["Are you the electrician? I called about the power.",34.11,2.60,.8,'ryker'],
@@ -85,11 +96,6 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   re:["Is this going to cost extra?",40.12,1.62,.9,'ryker'],
   rf:["Yes.",41.94,0.72,.5,'fox'],
   yr:["There was a guy in the back.",28.51,1.40,1.1,'fox'],
-  cp:["Is this the electrician? The whole block's been out since midnight.",55.07,3.55,1,'cust'],
-  cb:["Is this the electrician? Something exploded on my street.",58.82,3.33,1,'cust'],
-  xh:["Could be anything. I'll come take a look.",62.35,2.08,1,'fox'],
-  xw:["My name's on all the wiring.",64.63,1.59,1.2,'fox'],
-  xv:["Volt. Was it you?",66.42,1.67,1.6,'fox'],
   // Chapter 6: Ryker in the truck. Not recorded yet
   ta:["It's your customer. I'm in the back of your truck.",-1,2.9,0.8,'ryker'],
   tb:["Who's driving?",-1,1.2,0.8,'fox'],
@@ -116,8 +122,8 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
 // a line that starts at -1 has no recording yet: the words show by themselves
 const say=l=>l[1]<0?voiceStop():voice(l[1],l[2]);
 const $=i=>document.getElementById(i);let onLine=null,q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0,rung=false,held=0;
-const WHO={volt:['VOLT//9','volt.jpg'],fox:['FOX','fox.jpg'],cust:['CUSTOMER',''],ryker:['RYKER','ryker.jpg'],spk:['SPEAKER','']};
-function face(l){const w=l&&l[4]||'volt',r=$('radio'),i=r.querySelector('img');r.classList.toggle('fox',w==='fox');r.classList.toggle('cust',w==='cust');r.querySelector('b').textContent=WHO[w][0];if(WHO[w][1])i.src='./'+WHO[w][1];i.alt=WHO[w][0];}
+const WHO={volt:['VOLT//9','volt.jpg'],fox:['FOX','fox.jpg'],ryker:['RYKER','ryker.jpg'],spk:['SPEAKER',''],bear:['BEAR','']};
+function face(l){const w=l&&l[4]||'volt',r=$('radio'),i=r.querySelector('img');r.classList.toggle('fox',w==='fox');r.classList.toggle('cust',!WHO[w][1]);r.querySelector('b').textContent=WHO[w][0];if(WHO[w][1])i.src='./'+WHO[w][1];i.alt=WHO[w][0];}
 new Image().src='./fox.jpg';
 export const calling=()=>!!done;
 // cue(key, sound): told as each line starts, and as the sound in front of one plays

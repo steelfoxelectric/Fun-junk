@@ -1,4 +1,4 @@
-// Ryker, the man asleep against the back of Fox's car (Chapter 5). One model with bones: arms up while he sleeps, down once he is awake. He is also the customer who phones after Chapter 4.
+// Ryker, the man asleep against the back of Fox's car (Chapter 5). One model with bones: arms up while he sleeps, down once he is awake. He first walks past in his slippers at the end of Chapter 4.
 import * as THREE from 'three';
 import {makeActor} from './cast.js';
 // His model was made asleep, with sculpted lids and open fingers. Two things are added in its own shader, so they follow the skin exactly:
