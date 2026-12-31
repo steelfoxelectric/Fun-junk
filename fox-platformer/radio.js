@@ -43,16 +43,17 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   n2:["Everybody.",-1,1.1,0.6],
   z1:["This isn\u2019t the top.",-1,1.4,0.7,'fox'],
   z2:["No. That\u2019s the gift shop.",-1,1.9,0.6],
-  s1:["Welcome to the showroom. Control room's at the top. Grab that elevator.",0.20,4.39,0.7],
-  s2:["Lullaby plays, they sleep. Music stops, don't be standing in the open.",4.79,5.46,0.7],
+  // the speakers in the showroom: each of these is heard once, after that the lit signs say which it is
+  s1:["Rest is now in session. Thank you for not noticing.",-1,3.6,0.7,'spk'],
+  s2:["Rest will resume shortly. Please remain asleep.",-1,3.4,0.7,'spk'],
   cf:["There\u2019s a confiscation area on your left. Something in there may help.",-1,3.6,0.7],
   k1:["One lock down. Two left.",10.45,2.21,0.7],
   k3:["That's all three. Call the elevator, and heads up, it's loud.",12.86,3.86,0.7],
   lift:["Almost there. Try not to get hugged.",16.92,2.53,0.7],
-  f1:["The bears are just speakers. It's the song that puts people under.",19.65,3.69,0.7],
-  f2:["Once you're under, you stay under. You do whatever it tells you until somebody kills the signal.",23.54,5.29,0.5],
-  f3:["Because I wrote it.",29.03,1.14,1.4],
-  f4:["I can shut it off. After that, you can hate me all you want.",30.37,3.44,0.7],
+  // in the elevator
+  f1:["So what did you do here?",-1,1.7,1,'fox'],
+  f2:["Turn left.",-1,1.1,1.3],
+  f3:["We\u2019re in an elevator.",-1,1.6,0.8,'fox'],
   o1:["That's the transmitter. Three days from now, it hits every house in the city.",0.20,4.62,0.7],
   o2:["Up here it's full strength, so it'll knock you out too. When it winds up, duck in a booth. The bears can't follow you in.",5.02,7.56,0.7],
   p1:["One down. Don't get comfortable.",12.78,2.46,0.7],
@@ -76,8 +77,6 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   yb:["That was my bear.",25.54,1.10,1.2,'fox'],
   yc:["He used his turn signal.",26.84,1.47,.9,'fox'],
   // Fox and his customer
-  xf:["All right. Explain.",34.01,1.50,.7,'fox'],
-  xg:["And how would you know that?",35.71,1.16,1.3,'fox'],
   xp:["Hold on. My phone.",53.35,1.52,.6,'fox','ring'],
   ra:["Why am I outside?",30.11,1.18,.7,'ryker'],
   rb:["You were sleepwalking. Everybody is.",31.49,2.42,.8,'fox'],
@@ -89,7 +88,6 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   cp:["Is this the electrician? The whole block's been out since midnight.",55.07,3.55,1,'cust'],
   cb:["Is this the electrician? Something exploded on my street.",58.82,3.33,1,'cust'],
   xh:["Could be anything. I'll come take a look.",62.35,2.08,1,'fox'],
-  xi:["I ran the power for that thing. Asked what needed that much juice. They said a night light.",37.07,4.87,.9,'fox'],
   xw:["My name's on all the wiring.",64.63,1.59,1.2,'fox'],
   xv:["Volt. Was it you?",66.42,1.67,1.6,'fox'],
   // Chapter 6: Ryker in the truck. Not recorded yet
@@ -118,7 +116,7 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
 // a line that starts at -1 has no recording yet: the words show by themselves
 const say=l=>l[1]<0?voiceStop():voice(l[1],l[2]);
 const $=i=>document.getElementById(i);let onLine=null,q=[],cur=null,t=0,wait=0,done=null,shown=-1,age=0,rung=false,held=0;
-const WHO={volt:['VOLT//9','volt.jpg'],fox:['FOX','fox.jpg'],cust:['CUSTOMER',''],ryker:['RYKER','ryker.jpg']};
+const WHO={volt:['VOLT//9','volt.jpg'],fox:['FOX','fox.jpg'],cust:['CUSTOMER',''],ryker:['RYKER','ryker.jpg'],spk:['SPEAKER','']};
 function face(l){const w=l&&l[4]||'volt',r=$('radio'),i=r.querySelector('img');r.classList.toggle('fox',w==='fox');r.classList.toggle('cust',w==='cust');r.querySelector('b').textContent=WHO[w][0];if(WHO[w][1])i.src='./'+WHO[w][1];i.alt=WHO[w][0];}
 new Image().src='./fox.jpg';
 export const calling=()=>!!done;
@@ -137,7 +135,7 @@ let cq=[],cc=null,ct=0,cw=0;
 export function chat(...keys){cq=keys.map(k=>LINES[k]);cc=null;cw=.25;voiceStop();}
 export const chatNow=()=>cc?Object.keys(LINES).find(k=>LINES[k]===cc):cq.length?'-':'';
 export function endChat(){cq=[];if(cc)voiceStop();cc=null;const m=$('mini');if(m)m.style.display='none';}
-export function updChat(dt){const m=$('mini');earTalk(!!cc&&(cc[4]||'volt')==='volt',dt);if(!cc){if(!cq.length||(cw-=dt)>0)return;cc=cq.shift();ct=0;$('miniT').textContent=cc[0];$('miniT').dataset.who=WHO[cc[4]||'volt'][0];m.style.display='flex';const w=cc[4]||'volt',im=m.querySelector('img');m.classList.toggle('cust',w==='cust');if(WHO[w][1]){im.src='./'+WHO[w][1];im.alt=WHO[w][0];}if(w==='volt')sfx('beep');say(cc);}
+export function updChat(dt){const m=$('mini');earTalk(!!cc&&(cc[4]||'volt')==='volt',dt);if(!cc){if(!cq.length||(cw-=dt)>0)return;cc=cq.shift();ct=0;$('miniT').textContent=cc[0];$('miniT').dataset.who=WHO[cc[4]||'volt'][0];m.style.display='flex';const w=cc[4]||'volt',im=m.querySelector('img');m.classList.toggle('cust',!WHO[w][1]);if(WHO[w][1]){im.src='./'+WHO[w][1];im.alt=WHO[w][0];}if(w==='volt')sfx('beep');say(cc);}
   ct+=dt;if(ct>cc[2]+.7){cc=null;cw=.1;if(!cq.length)m.style.display='none';}}
 const nameOf=l=>Object.keys(LINES).find(k=>LINES[k]===l);
 const hangUp=()=>{if(age>.2)endCall();};

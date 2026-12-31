@@ -9,11 +9,11 @@ export function makeScenes(camera){
   const fire=s=>{if(s.do&&!s.done){s.done=true;s.do();}};
   const aim=s=>{L.set(...s.l);P.set(...s.p);if(innerWidth<innerHeight){P.x+=(P.x-L.x)*.22;P.z+=(P.z-L.z)*.22;}Q.setFromRotationMatrix(M.lookAt(P,L,up));};
   // how long the camera takes to get there
-  const start=()=>{t=0;aim(S.shots[i]);go=Math.min(1.1,.5+P.distanceTo(i?P0:camera.position)*.022);};
+  const start=()=>{t=0;aim(S.shots[i]);go=S.shots[i].cut?.001:Math.min(1.1,.5+P.distanceTo(i?P0:camera.position)*.022);};
   const end=()=>{for(const s of S.shots)fire(s);S=null;noSkip(skip);};
   const skip=()=>{if(S&&age>.2&&out<=0){noSkip(skip);for(const s of S.shots)fire(s);out=.45;P0.copy(camera.position);Q0.copy(camera.quaternion);}};
   return {
-    // shots: {p: where the camera stands, l: what it looks at, s: how long it stays, do: what happens as it arrives}
+    // shots: {p: where the camera stands, l: what it looks at, s: how long it stays, do: what happens as it arrives, cut: be there at once}
     play(key,shots,o={}){if(OFF||seen.has(key)||!shots.length||S){for(const s of shots)fire(s);return false;}seen.add(key);S={shots,live:!!o.live};i=0;out=0;age=0;start();canSkip(skip);return true;},
     get on(){return !!S;},get live(){return !!S&&S.live;},stop(){if(S)end();},
     update(dt){if(!S)return;age+=dt;if(out>0){if((out-=dt)<=0)end();return;}t+=dt;const s=S.shots[i];if(t>=go)fire(s);

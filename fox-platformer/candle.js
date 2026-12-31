@@ -1,6 +1,6 @@
 // The Roman candle (Chapters 3, 4 and 5): the messy weapon. Hold to light it, and then it goes until it is empty: eight fireballs, wherever Fox is looking.
 // A bear that is hit runs about on fire and lights whoever he runs into. When it has burned out he sits down and smokes, his antenna melted, and that is him done: fire kills the radio.
-// The price is the noise. Everybody near comes to look, and in Chapter 3 it drowns out the lullaby. squad.js owns the bears; this owns the fire.
+// The price is the noise. Everybody near comes to look, and in Chapter 3 it drowns out the signal. squad.js owns the bears; this owns the fire.
 import * as THREE from 'three';
 import {dress,neonEnv,scorch} from './cast.js';
 import {softBeam} from './soft.js';

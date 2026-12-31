@@ -221,7 +221,7 @@ export function initVisuals(o){
     x.globalCompositeOperation='source-over';x.shadowColor='rgba(0,0,8,.95)';x.shadowBlur=16;x.fillStyle='rgba(0,0,6,.8)';for(const s of solids)x.fillRect(X(s.x0),Z(s.z0),X(s.x1)-X(s.x0),Z(s.z1)-Z(s.z0));
     x.shadowBlur=26;if(!street){x.fillRect(0,-20,w,24+Z(-12));x.fillRect(0,Z(12),w,40);if(!alley&&ROOM.w<120)x.fillRect(X(-20.2)-60,0,60,h);}});
   const refl=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}),vcam=new THREE.PerspectiveCamera(),texM=new THREE.Matrix4();
-  const floor=noRefl(add(new THREE.PlaneGeometry(ROOM.w,ROOM.d).rotateX(-Math.PI/2),new THREE.ShaderMaterial({
+  const floor=noRefl(add(new THREE.PlaneGeometry(ROOM.w,ROOM.d,Math.ceil(ROOM.w/8),Math.ceil(ROOM.d/8))/* tiles: as two huge triangles it flashed over the picture when the camera stood on its edge */.rotateX(-Math.PI/2),new THREE.ShaderMaterial({
     uniforms:{tR:{value:refl.texture},tG:{value:glowMap},uM:{value:texM},uT:U.t,uF:U.f,uFog:U.fogC,uOn:{value:1},uB:U.boom,uBP:U.boomP,uRn:{value:inside?0:1},uK:{value:alley?4:look.floor||0},tC:{value:null},tN:{value:null},uSh:{value:null},uShM:{value:lights.sun.shadow.matrix},uShK:{value:0}},
     vertexShader:'uniform mat4 uM,uShM;varying vec3 vS;varying vec4 vR;varying vec3 vP;varying vec2 vUv;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vR=uM*w;vS=(uShM*w).xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:'#include <packing>\n'+NOISE+`uniform sampler2D uSh;uniform float uShK;varying vec3 vS;

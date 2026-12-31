@@ -67,7 +67,7 @@ The fox (russet fur, bushy tail, tactical vest, goggles) has to get through a lo
 - **The hero is called FOX** (a nod to the game that inspired this one). He used to be Flint. Few words, dry.
 - **Why he is there:** Fox is an electrician. He wired the Fuzz Tech tower, six months of nights, and they sent him a bear instead of a check. He asked what needed so much power; they said a night light. Now his street is asleep and he still hasn't been paid. He is petty about the bill and a little guilty about the rest. The bears were a free giveaway (the beta test), so his was never payment. The neighbours took theirs to bed; he burned his, which is why he is awake. Next morning it was sitting in his truck, and in Chapter 5 it has taken the truck.
 - **Bears are quiet and polite** ("You are up late."). No capitals, no hug jokes, at most a few words. They mean it.
-- **Volt says less** and does not repeat the goal line. She holds back that she wrote the song until the end of Chapter 3.
+- **Volt says less** and does not repeat the goal line.
 - **Messages state facts.** No jokes, no exclamation marks, no emoji.
 - **Each chapter looks like its own place:** wet alley, metal bunker, warm showroom (wallpaper with bears, carpet, wood, brass), glass penthouse (black stone, the city outside, a big dark machine). `LOOK` in each level file picks walls, floor and light colours.
 - **Bright colour is for goals and danger.** Buttons and text are thin, off-white field gear; amber means "do this".
@@ -213,31 +213,27 @@ Where Fuzz Tech Industries does its planning. Four bears, one of them the captai
 
 **Story:** see "The new story, Chapter 2" below. A staff photo of a gray fox is marked REMOVED.
 
-## Chapter 3: The Showroom (built Dec 23)
+## Chapter 3: The Showroom (built Dec 23, reworked Dec 31)
 
-**Made bigger Dec 25 (`wings3.js`).** Everything new runs on the lullaby, so each stretch has two states: song on, song off. Every stretch is a checkpoint, every hazard costs one health.
-1. Toy hall. Jack-in-the-box rows open only when the song stops (one second's grace, a shake, then the lunge). The rides turn only while it plays (jump the bars). Trains ignore it (wait for the gap; there is room between the tracks). Beds: a jump off one goes twice as high, and the two shelves cannot be passed without one.
-2. Showroom as before, plus three boxes standing in the open. The three locks now open the door at the far end, not the elevator.
-3. Sleep trial: twelve customers in beds. While the song plays three speakers send a wave along the floor (jump it, or stand on a bed; a grenade kills a speaker). When it stops, two night nurses walk. A lever opens the lobby.
-4. Lobby: call the elevator, 18 s. Everyone comes, and a sentry wakes for the last ten. It sees every toy block except the one behind the ! block. A grenade puts it out.
-- Dying keeps the bears already dealt with, the open locks and at least two chips. Bears nobody could meet yet are not drawn and do not move (`dorm`).
+The elevator from Chapter 2 opens on the showroom floor of Fuzz Tech Tower, after hours. Everything runs on **the signal**: 11 s on, 7.5 s off. Signal on: the bears sleep where they stand, even in the middle of a chase, and the lights along the floor are red. Signal off: they are up and walking, and the lights are warm white. The lit signs say which it is: REST IN SESSION / PLEASE REMAIN ASLEEP. Each speaker announcement is heard once; after that the signs do it.
 
-The ground floor of Fuzz Tech Tower after hours: a showroom of pretend kids' bedrooms, each with a bear asleep beside the bed. Fox starts with the Micro Chip Rifle.
+1. **Arrival** (`arrive()` in `wings3.js`): the doors open on rows of bears asleep on their feet under WE ARE CLOSED / WE HAVE ALWAYS BEEN CLOSED. SPEAKER: "Rest is now in session. Thank you for not noticing." Soon after he can move, the signal stops and they all walk across.
+2. **The toy hall:** the stock (`ranks.js`: many bears drawn as one) crosses the carpet when the signal is off. Asleep they are harmless and solid. Then the rides (turn only while the signal is on), the trains (ignore it), and the beds (a jump off one goes twice as high).
+3. **The burnt bear** is standing on a display stand. A pricing arm comes along the ceiling, looks at him, and stickers him REDUCED. It starts when Fox is near, happens once, and nobody comments.
+4. **The showroom:** three locks (moon night-lights) open the far door. The confiscation area has the Roman candle, and a table with a harmonica, a pair of shoes and a party horn, each with its card.
+5. **The sleep trial:** twelve people asleep, numbered screens over the beds. While the signal is on three speakers send a wave along the floor (jump it, or stand on a bed; a grenade kills a speaker). When it stops two night nurses walk. "The sleep ration has been raised to 8 hours. It was 9." A lever opens the lobby.
+6. **The lobby:** call the elevator, 18 s. Everyone comes, and a sentry wakes for the last ten.
+7. **The ride up:** "So what did you do here?" "Turn left." "We're in an elevator."
 
-**Goal:** open three elevator locks (disguised as moon night-lights, one per bedroom, 2.2 s each, stay close), call the elevator at the far end, stay alive 13 s until it arrives, get in.
-
-**The lullaby.** Soft and low on purpose: the first version was a bright music box and it grated. It plays over the speakers for 11 s, then stops for 7.5 s, over and over.
-- Playing: every bear with a nightcap sleeps where he stands, even in the middle of a chase. So the song is also a rescue.
-- Stopped: they are up and walking their rounds.
-- You can hear it slow down for the last couple of seconds. With sound off, the counter under the hearts, the moon/eye over the elevator and the light strips on the bedroom walls (blue, then red) say the same.
-- The night watchman wears earmuffs and never sleeps.
-- Calling the elevator ends the lullaby for good and wakes everyone, one after another. The big toy blocks by the elevator are out of hugging reach.
-
-**Knocked out:** back to the start, but locks already open stay open. **Spare chip:** up the A and Z blocks, on top of the gift display.
+- The product's name is **REST ASSURED**. One per home.
+- Fox does everything with his own hands: locks, lever, call button. Walking away stops it.
+- Dying keeps the bears already dealt with, the open locks and at least two chips. The night watchman wears earmuffs and never sleeps.
+- **Blue is Volt's color.** Nothing in here glows blue except the Fuzz Tech logo.
+- **`glass.js`:** anything tall in the middle of a room (the tall beds, pillars) turns to glass while it is between Fox and the camera.
+- **`car.js`:** the elevator, shared with the end of Chapter 2.
+- **The floor of Chapters 2 to 6 is laid in tiles** (`visuals.js`). As two huge triangles it flashed over the whole picture when the camera stood on its edge. Keep big planes cut up.
 
 **Stars:** caught the elevator, popped the whole squad, no damage.
-
-**Story:** Volt admits the bears were never the weapon. The lullaby is, it works on people too, and she wrote it. (Approved by the owner.) Next stop: the control room.
 
 ## The story: The Night Shift (agreed Dec 26)
 - Fuzz Tech gives every home a free bear. By day it listens for noise. At night it plays the lullaby, and the people under it walk to the factory and build more bears. In three days every home has one and the city is quiet for good.
@@ -618,7 +614,7 @@ Go in the order a player meets things and finish one place before the next: **be
 In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt sends him to the CONFISCATION AREA for "something that may help", and he finds it there (owner's idea; no cut scene). In 4 and 5 he starts with one. Two bins a chapter, marked CONFISCATED / LOUD ITEMS (`CANDLES` in the level files; keep them off the sleepwalkers' route).
 - The rifle is the careful weapon, this is the messy one. The button says ROMAN CANDLE; hold it until it catches; then eight fireballs go wherever he is looking and it cannot be stopped.
 - A bear that is hit runs about on fire saying "Excuse me.", lights whoever he runs into, and burns Fox if they touch. Then he sits down smoking, sooty, with a melted antenna, for good. Fire kills the radio: that is also why the burnt bear is not like the others. Nobody says so.
-- The price is noise. Everybody near comes to look, and in Chapter 3 it drowns out the lullaby, so the whole room wakes.
+- The price is noise. Everybody near comes to look, and in Chapter 3 it drowns out the signal, so the whole room wakes.
 - It sets off barrels. Number One does not burn.
 - Each ball is a real burning ball: white-hot middle, ragged orange edge, a tail, sparks that hang and drop.
 - Sound: a hollow phhoomph out of the tube, hiss, crackle. No whistle.
@@ -690,7 +686,7 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 - **The burnt bear misses the window the first time** (`slip` in stowaway.js): he hangs off the sill and kicks, loses it, flat on his back. Then he gets in as before.
 
 **The burnt bear: nothing goes his way** (owner's direction, Dec 30). He is the running heart of the game: you should start to like him and feel bad for him.
-- **In already:** misses the car window, gets stuck in it, the seat belt fights him. **Owner's:** when he takes the car (Chapter 5) he hits something, has to back up, and tries again.
+- **In already:** misses the car window, gets stuck in it, the seat belt fights him; Chapter 2, the security monitor; Chapter 3, REDUCED. **Owner's:** when he takes the car (Chapter 5) he hits something, has to back up, and tries again.
 - **How it stays funny:** he is always trying to do something ordinary and do it properly. He never gets angry and never gives up. Something different goes wrong each time, not another fall. Short, one per chapter, usually off to one side. Nobody comments, and Fox does not notice.
 - **Approved run (owner, Dec 30):** Ch2: the belt will not let him out; seen on a security monitor, still pulling at it. Ch3: taken for a showroom bear, a REDUCED sticker on him. Ch4: runs for the elevator, one paw out, the doors close. The fall: reaches the roof as they jump, looks over the edge, then back at the stairs. Ch5: signals, pulls out, hits something, backs up, signals, hits it again, gets away the third time. Ch6: waiting at a red light on an empty street; it never changes. Ch7: something goes right.
 - **He is part of how they win (owner, Dec 30), together with Fox, Volt and Ryker:** near the end he has one small job, plugging something in, and it is the one that saves everybody. After a whole game of things going wrong it goes in first time. Fire melted his antenna, so he is the only bear free to do it. The rest of that plan is kept out of these notes on purpose until the ending is built.
