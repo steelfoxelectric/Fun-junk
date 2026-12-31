@@ -161,16 +161,18 @@ export function play(a){
     const ok=a.show('up',[...down,{p:hp,l:hl,s:.8,cut,do(){film.stage('');at(A+1.9,-.5,E);w.lift(0);}},{p:hp,l:hl,s:1.5,do(){w.lift(1);}},{p:hp,l:hl,s:1.15,live:true,do(){w.walkIn=true;}},
       {p:[w.x0+2.5,1.62,1.35],l:[w.x0+4.4,1.7,6.5],s:4.9,cut,live:true,do(){w.walkIn=false;at(w.x0+3.9,3.7,.1);w.lift(0);chat('u1','u2');}}]);
     if(!ok){a.endChat();film.stage('');at(START.x,START.z,E);}}
-  // How it ends: the city goes quiet, and then it does not
+  // How it ends: he wins, for about ten seconds. Then the factory's signal comes on and everything starts up again
   function ending(){const w=wing();if(!w||!film.ready2){win();return;}const F=film.Z,cut=true,far=true,S=film.S,up=innerWidth<innerHeight,s=(p,l,s,o={})=>({p:[p[0],p[1],F+p[2]],l:[l[0],l[1],F+l[2]],s,cut,far,...o}),X=w.x0;
     const go=(n,o)=>({do(){film.stage(n);film.frame(0);},...o}),slide=(p,l,d,k)=>({at:t=>({p:[p[0]+d[0]*t*k,p[1]+d[1]*t*k,F+p[2]+d[2]*t*k],l:[l[0],l[1],F+l[2]]})});
     const R=t=>S.boss.x+t*.62,tl=7.1; // he has been walking since the street came up
     a.show('end',[s([-56,46,112],[0,48,0],5,go('city',{...slide([-56,46,112],[0,48,0],[-.5,.1,-.6],1.6)})),
       {p:[-6.4,1.7,4.7],l:[-3.5,1.35,1.6],s:1.2,cut,do(){film.stage('');at(-4.1,2.5,-.75);}},{p:[-6.4,1.7,4.7],l:[-3.5,1.35,1.6],s:4.6,do(){chat('e1');}},
-      s([.5,-.15,4.5],[.3,-.28,0],11.4,go('window',slide([.5,-.15,4.5],[.3,-.28,0],[-.02,0,-.11],1))),
+      s([.5,-.15,4.5],[.3,-.28,0],5.25,go('window',slide([.5,-.15,4.5],[.3,-.28,0],[-.02,0,-.11],1))),
+      s([-64,50,118],[-6,46,0],5.2,go('back',slide([-64,50,118],[-6,46,0],[.4,.1,-.8],1))),
+      s([.4,-.15,3.9],[.3,-.28,0],6.2,{...slide([.4,-.15,3.9],[.3,-.28,0],[-.02,0,-.09],1),do(){film.stage('window',5.25);film.frame(0);}}),
       s([15.6,2.5,-.6],[5,.85,-.1],tl,go('street',slide([15.6,2.5,-.6],[5,.85,-.1],[-.17,-.1,0],1))),
       s([R(tl)+2,1.15,2],[R(tl)+.4,.85,0],4.6,{at:t=>({p:[R(tl+t)+2,1.15,F+2],l:[R(tl+t)+.36,.8,F]})}),
-      {p:[4.9,1.85,8.3],l:[2.4,1.25,11.6],s:5.4,cut,do(){film.stage('');at(2.5,10.5,.1);chat('e4','e5');}},
+      {p:[4.9,1.85,8.3],l:[2.4,1.25,11.6],s:6.6,cut,do(){film.stage('');at(2.5,10.5,.1);chat('e4','e5');}},
       {p:[X+4.9,1.5,-1.0],l:[X-.2,.72,up?-.05:.25],s:4.7,cut,do(){at(X+3.6,0,-E);film.pack();w.lift(0);sfx('ding',.5);w.lift(1);chat('e6','e7');}},
       {p:[X+1.35,1.45,-1.5],l:[X+3.6,1.32,0],s:6.6,cut,do(){chat('e8','e9');}},
       s([.25,52,-.2],[.75,46,.35],10.6,go('stairs',{at(t){const k=clamp((t-.7)/4.3,0,1),q=k*k*(3-2*k),y=52+(1.25-52)*q,b=clamp((t-3.6)/1.6,0,1),e=b*b*(3-2*b);return{p:[.25+.7*e,y,F-.2-.2*e],l:[.75+(-.28-.75)*e,y-6+(.95-1.25+6)*e,F+.35+(1.6-.35)*e]};}})),

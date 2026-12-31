@@ -55,8 +55,17 @@ export function makeFilm({scene,renderer,camera,fox,lights,sfx,chat,wing}){
   function city(){const g=set('city'),B=[];let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=-6;i<=6;i++)for(let j=-8;j<=4;j++){if(Math.abs(i)<1&&Math.abs(j)<1)continue;const d=Math.hypot(i,j);B.push([i*25+r()*5,j*25+r()*5,15+r()*5,13+r()*(d<4?20:30),15+r()*5,0,0]);}
     for(let i=0;i<5;i++)B.push([-58+i*29,112,20,14+(i*7%9),18,0,0]);
     C.blocks=K.block(B,g,{bears:.85});put(g,new THREE.PlaneGeometry(700,700).rotateX(-E),new THREE.MeshBasicMaterial({color:0x070913}),0,0,0);const st=new THREE.MeshBasicMaterial({color:0x4a3018});for(let i=-6;i<=6;i++){bx(g,st,1.1,.1,330,i*25+15,.1,-40);bx(g,st,330,.1,1.1,0,.1,i*25+15);}
-    const sky=K.sky(g);sky.scale.setScalar(.6);C.tower=K.tower(g,0,0,0,.6);}
-  function cityAt(t){const out=ez(1.5,3.0,t),u=C.tower.userData;K.U.uTow.value.set(0,90,Z);K.U.uFog.value.set(120,420);K.U.uT.value=t;K.U.uOn.value=1.8;K.U.uReach.value=t<1.4?1e4:mix(230,-12,cl((t-1.4)/1.5));const k=t<2.75?1:0;u.air.set(t,k*(1-out),.6);u.tip.visible=k>0;u.tip.scale.setScalar(10*(1+.3*Math.sin(t*3)));if(t>1.3&&!said){said=1;sfx('down',.6);}if(t>2.75&&said===1){said=2;sfx('settle',.7);}}
+    const sky=K.sky(g);sky.scale.setScalar(.6);C.tower=K.tower(g,0,0,0,.6);
+    // the factory, far out past the last of the houses. Nobody notices it until its own light comes on
+    const f=C.fac=new THREE.Group(),wl=lam(0x10131f);wl.fog=false;f.position.set(FACT[0],0,FACT[2]);g.add(f);for(const[w,h,d,x]of[[96,30,30,0],[34,44,30,-26],[22,38,30,34]])bx(f,wl,w,h,d,x,h/2,0);for(const x of[-44,-36,20,44]){const c=new THREE.Mesh(new THREE.CylinderGeometry(2,2.9,66,12),wl);c.position.set(x,33,0);f.add(c);}
+    bx(f,wl,1.6,FACT[1]-44,1.6,-26,(FACT[1]+44)/2,0);C.lamp=new THREE.MeshBasicMaterial({color:0x241018,fog:false});for(let i=0;i<9;i++)bx(f,C.lamp,4,2.4,.4,-40+i*10,20,15.4);
+    C.tip=K.flare(0xff4a34,10,-26,FACT[1],0,f);C.air=K.waves(f,-26,FACT[1],0,{n:4,size:120,every:2.6,over:false,op:.95});C.tip.material.fog=false;C.tip.visible=false;}
+  const FACT=[14,92,-235];
+  // ...and then the other one comes on, and the red runs back in from the far side
+  function backAt(t){const on=ez(.55,.8,t),u=C.tower.userData;u.air.set(t,0,.6);u.tip.visible=false;K.U.uTow.value.set(FACT[0]-26,FACT[1],Z+FACT[2]);K.U.uFog.value.set(120,420);K.U.uT.value=t;K.U.uOn.value=1.8;K.U.uReach.value=t<.8?-12:mix(20,480,Math.pow(cl((t-.8)/2.3),1.25));
+    C.tip.visible=on>0;C.tip.scale.setScalar((22+34*Math.exp(-Math.max(0,t-.7)*3))*on*(1+.08*Math.sin(t*5)));C.air.set(t,on,1);C.lamp.color.setHex(on?0xff3a24:0x241018);
+    if(t>.55&&said<1){said=1;quiet(false);sfx('up',.8);}if(t>1.2&&said<2){said=2;chat('e10');}}
+  function cityAt(t){C.tip.visible=false;C.air.set(t,0,1);C.lamp.color.setHex(0x241018);const out=ez(1.5,3.0,t),u=C.tower.userData;K.U.uTow.value.set(0,90,Z);K.U.uFog.value.set(120,420);K.U.uT.value=t;K.U.uOn.value=1.8;K.U.uReach.value=t<1.4?1e4:mix(230,-12,cl((t-1.4)/1.5));const k=t<2.75?1:0;u.air.set(t,k*(1-out),.6);u.tip.visible=k>0;u.tip.scale.setScalar(10*(1+.3*Math.sin(t*3)));if(t>1.3&&!said){said=1;sfx('down',.6);}if(t>2.75&&said===1){said=2;sfx('settle',.7);}}
   /* ---- one bedroom, seen as shadows on the blind ---- */
   const B={};
   function room(){const g=set('window'),k=new Kit(),brick=new THREE.MeshLambertMaterial({map:tex(1024,768,(x,w,h)=>{x.fillStyle='#231d28';x.fillRect(0,0,w,h);for(let j=0;j<48;j++)for(let i=-1;i<22;i++){const v=(i*7+j*13)%5;x.fillStyle=['#4a3436','#523a3a','#432f34','#573f3c','#4c383c'][v];x.fillRect(i*48+(j%2)*24+2,j*16+2,44,12);}})});
@@ -68,12 +77,12 @@ export function makeFilm({scene,renderer,camera,fox,lights,sfx,chat,wing}){
     {const x=1.95,y=.62;k.box(METAL,.08,.5,.1,0x59636f,x,y,.16);k.m=new THREE.Matrix4().makeTranslation(x,y,.3).multiply(new THREE.Matrix4().makeRotationY(-.95)).multiply(new THREE.Matrix4().makeTranslation(-x,-y,-.3));k.box(METAL,.06,.06,.4,0x59636f,x,y,.34);k.add(PAINT,new THREE.CylinderGeometry(.34,.1,.44,22,1,true),0x9aa4b0,x,y,.72,E,0,0);k.add(DARK,new THREE.CylinderGeometry(.33,.33,.02,22),0x12151b,x,y,.86,E,0,0);k.add(METAL,new THREE.SphereGeometry(.09,12,8),0x8a95a2,x,y,.86);k.m=null;}
     k.build(g);}
   function blind(t){const x=B.c.image.getContext('2d'),W=480,H=384,a=ez(.8,.95,t);x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle='#0c1020';x.fillRect(0,0,W,H);
-    if(a>0){x.globalAlpha=a;const g=x.createRadialGradient(110,120,20,170,190,360);g.addColorStop(0,'#ffe0a4');g.addColorStop(.45,'#eeb468');g.addColorStop(1,'#a86a34');x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='rgba(120,70,30,.16)';for(let i=0;i<H;i+=16)x.fillRect(0,i,W,2);}else x.globalAlpha=0;
+    if(a>0){x.globalAlpha=a;const g=x.createRadialGradient(110,120,20,170,190,360);g.addColorStop(0,'#ffe0a4');g.addColorStop(.45,'#eeb468');g.addColorStop(1,'#a86a34');x.fillStyle=g;x.fillRect(0,0,W,H);{const r=ez(5.25,5.5,t)*(.55+.45*Math.cos(t*4.8));if(r>0){x.fillStyle=`rgba(255,40,20,${.34*r})`;x.fillRect(0,0,W,H);}}x.fillStyle='rgba(120,70,30,.16)';for(let i=0;i<H;i+=16)x.fillRect(0,i,W,2);}else x.globalAlpha=0;
     const ink='#3a1f16',el=(X,Y,p,q,r=0)=>{x.beginPath();x.ellipse(X,Y,p,q,r,0,7);x.fill();},limb=(L,w)=>{x.lineWidth=w;x.lineCap=x.lineJoin='round';x.beginPath();L.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();};x.fillStyle=x.strokeStyle=ink;
     // the bed, the covers, a lamp
     el(70,330,16,20);x.fillRect(66,250,8,70);x.beginPath();x.moveTo(44,256);x.lineTo(96,256);x.lineTo(84,214);x.lineTo(56,214);x.fill();x.fillRect(30,340,80,60);
     x.fillRect(118,330,362,60);x.fillRect(118,262,16,90);
-    const go=ez(9.4,11.4,t)*190,up=ez(1.5,2.7,t)-.06*Math.sin(cl((t-2.7)/.5)*N),rub=ez(3,3.3,t)*(1-ez(4.9,5.2,t)),nod=ez(8.2,9,t),stand=ez(9.1,9.8,t);
+    const go=ez(9.4,11.4,t)*190,up=ez(1.5,2.7,t)-.06*Math.sin(cl((t-2.7)/.5)*N),rub=ez(3,3.3,t)*(1-ez(4.9,5.2,t)),nod=ez(5.75,6.6,t),stand=ez(9.1,9.8,t);
     const hx=214+go,hy=330-stand*34,A=mix(-1.45,.06,up)+.12*nod;x.save();
     // covers over the legs
     el(272-stand*40,336,96*(1-stand*.7),26);x.translate(hx,hy);x.rotate(A);
@@ -88,7 +97,7 @@ export function makeFilm({scene,renderer,camera,fox,lights,sfx,chat,wing}){
       const S=(p,q,r,s)=>el(X+p,Y-b+q,r,s);S(0,-30,27,32);S(0,-78,28,26);for(const s of[-1,1]){S(s*21,-99,10,10);S(s*13,-2,11,9);}limb([[X+16,Y-128-b],[X+13,Y-100-b]],3);el(X+16,Y-130-b,4,4);
       const h=ez(6.9,7.5,t);limb([[X-20,Y-46-b],[X-mix(34,64,h),Y-mix(24,78,h)-b]],15);limb([[X+20,Y-46-b],[X+32,Y-22-b]],15);
       if(nudge&&down<=0){limb([[X-20,Y-46],[X-30,Y-60-6*Math.sin(t*10)]],15);}}
-    B.c.needsUpdate=true;if(t>.8&&!said){said=1;sfx('tick',.7);}if(t>4.3&&said===1){said=2;chat('e2');}if(t>6.45&&said===2){said=3;sfx('land',.5);}}
+    B.c.needsUpdate=true;if(t>.8&&t<5&&!said){said=1;sfx('tick',.7);}if(t>5.3&&said<2){said=2;chat('e2');}if(t>6.45&&said===2){said=3;sfx('land',.5);}}
   /* ---- a street, every door open ---- */
   const S={doors:[],pairs:[]};const V=.95;
   function street(){const g=set('street'),k=new Kit(),H=[],W=7.5;for(let i=-6;i<=3;i++)for(const s of[-1,1])H.push([i*W,s*10.4,7.44,11+((i*5+s*3+40)%4)*2.4,7.6,0,0]);for(let i=0;i<4;i++)H.push([-58-i*3,-18+i*12,12,20+i*5%13,12.6,0,0]);K.block(H,g,{bears:.6});
@@ -131,17 +140,17 @@ export function makeFilm({scene,renderer,camera,fox,lights,sfx,chat,wing}){
   /* ---- the elevator is full ---- */
   let end=null;
   function pack(){const w=wing();if(!w)return;quiet(false);if(!end){end=put(scene,new THREE.PlaneGeometry(5,4.3),lam(0x59636f),w.x0-5,2.15,0);end.rotation.y=E;}end.visible=true;if(!ranks)return;ranks.show(true);ranks.U.uWave.value=0;const X=w.x0-1.15;let i=0;for(const[r,L]of[[0,[-1.35,-.45,.45,1.35]],[1,[-1.7,-.85,0,.85,1.7]],[2,[-1.35,-.45,.45,1.35]]])for(const z of L)ranks.set(i++,X-r*.85,z,E+.12*Math.sin(i*2.3),i*1.7,.04);for(;i<14;i++)ranks.set(i,0,-900,0,0,0);ranks.done();}
-  const scenes={lobby:lobbyAt,city:cityAt,window:blind,street:streetAt,stairs:stairsAt};
-  const LIGHT={lobby:[0xffe6c8,34,[4.6,4.4,-3],0xffe0c0,3,[-3.7,3.3,-.6]],city:[0xffffff,0,[0,0,0],0xffffff,0,[0,0,0]],window:[0xa8bcff,60,[-3,3.5,8],0xffb070,16,[2.5,-3,6]],street:[0xaac0ff,80,[2,7,1],0xffb870,30,[-6,4,-2]],stairs:[0xffe0b8,11,[.3,2.5,-.2],0xffe0b8,26,[0,51,0]]};
-  const BG={lobby:[0x151a24,20,60],city:[0x0b0d22,200,900],window:[0x0a0d1a,20,60],street:[0x0d1024,26,70],stairs:[0x07090e,10,46]};
+  const scenes={lobby:lobbyAt,city:cityAt,back:backAt,window:blind,street:streetAt,stairs:stairsAt};
+  const LIGHT={lobby:[0xffe6c8,34,[4.6,4.4,-3],0xffe0c0,3,[-3.7,3.3,-.6]],city:[0xffffff,0,[0,0,0],0xffffff,0,[0,0,0]],back:[0xffffff,0,[0,0,0],0xffffff,0,[0,0,0]],window:[0xa8bcff,60,[-3,3.5,8],0xffb070,16,[2.5,-3,6]],street:[0xaac0ff,80,[2,7,1],0xffb870,30,[-6,4,-2]],stairs:[0xffe0b8,11,[.3,2.5,-.2],0xffe0b8,26,[0,51,0]]};
+  const BG={lobby:[0x151a24,20,60],city:[0x0b0d22,200,900],back:[0x0b0d22,200,900],window:[0x0a0d1a,20,60],street:[0x0d1024,26,70],stairs:[0x07090e,10,46]};
   // everything of the chapter's goes away while a set is up
   const light=o=>{let q=false;o.traverse(m=>{if(m.isLight)q=true;});return q;};
   function hide(){if(hid)for(const[o,l]of hid){if(!l)o.visible=false;}}
-  function stage(n){t=0;said=0;if(n&&!on){hid=[];env[0]=camera.far;env[1]=scene.fog.near;env[2]=scene.fog.far;for(const o of scene.children)if(!Object.values(sets).includes(o)&&!o.isLight)hid.push([o,light(o)||mine.has(o),o.visible]);camera.far=1000;camera.updateProjectionMatrix();}
+  function stage(n,from=0){t=from;said=0;if(n&&!on){hid=[];env[0]=camera.far;env[1]=scene.fog.near;env[2]=scene.fog.far;for(const o of scene.children)if(!Object.values(sets).includes(o)&&!o.isLight)hid.push([o,light(o)||mine.has(o),o.visible]);camera.far=1000;camera.updateProjectionMatrix();}
     if(!n&&on){for(const[o,l,v]of hid)if(!l)o.visible=v;hid=null;camera.far=env[0];camera.updateProjectionMatrix();scene.fog.near=env[1];scene.fog.far=env[2];}
-    if(n==='city')quiet(true);on=n;for(const k in sets)sets[k].visible=k===n;if(ash&&ash.g.parent!==sets[n]&&(n==='lobby'||n==='stairs')){sets[n].add(ash.g,ash.sh);}
+    if(n==='city')quiet(true);on=n;for(const k in sets)sets[k].visible=k===(n==='back'?'city':n);if(ash&&ash.g.parent!==sets[n]&&(n==='lobby'||n==='stairs')){sets[n].add(ash.g,ash.sh);}
     if(ranks)ranks.show(n==='street');if(crowd)crowd.show(n==='street');if(end)end.visible=false;}
-  let still=false;const quiet=q=>{if(q!==still){still=q;hush(q,0);}}; // after the machine goes, nothing plays at all until the elevator comes
+  let still=false;const quiet=q=>{if(q!==still){still=q;hush(q,0);}}; // after the machine goes, nothing plays at all until the other signal comes on
   const mine=new Set();
   const shade=(p,s)=>{const o=put(p,new THREE.PlaneGeometry(1,1).rotateX(-E),softShadow(),0,.02,0);o.scale.setScalar(s);return o;};
   async function load(k){
