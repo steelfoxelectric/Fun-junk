@@ -44,3 +44,10 @@ export const makeWagon=(renderer,shadow,sign,wheelZ)=>loadModel('wagon').then(g=
   // how far it has gone, which way the front wheels point, how much further the back ones have spun
   const roll=(d,turn=0,extra=0)=>wheels.forEach((w,i)=>{w.spin.rotation.z=-(d+(i>1?extra:0))/.378;w.steer.rotation.y=i<2?turn:0;});
   return{root,lid,roll,rear:k=>P.lampR.material.color.setHex(0xff3038).multiplyScalar(k),lights:on=>{P.lampF.visible=P.lampR.visible=on;}};});
+// a bear with bones: how he stands and walks. fwd: arm up in front, out: away from his side
+export function rig(b){const rest={},q=new THREE.Quaternion(),e=new THREE.Euler();for(const s of['L','R'])for(const k of['arm','fore'])rest[k+s]=b[k+s].quaternion.clone();
+    const arm=(s,fwd,out=0,bend=.25)=>{b['arm'+s].quaternion.copy(q.setFromEuler(e.set(-fwd,0,s==='L'?out:-out))).multiply(rest['arm'+s]);b['fore'+s].quaternion.copy(rest['arm'+s]).invert().multiply(q.setFromEuler(e.set(-bend,0,0))).multiply(rest['arm'+s]).multiply(rest['fore'+s]);};
+    return{b,arm,leg(s,x,k=0,o=0){b['leg'+s].rotation.set(-x,0,o);b['shin'+s].rotation.set(k,0,0);},head(x,y=0,z=0){b.head.rotation.set(x,y,z);},
+      walk(a,k){const s=Math.sin(a);this.leg('L',s*.62*k,Math.max(0,Math.cos(a))*.9*k);this.leg('R',-s*.62*k,Math.max(0,-Math.cos(a))*.9*k);return Math.abs(Math.cos(a))*.05*k;}};}
+// the sticker they put on him downstairs
+export function reduced(){const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const q=new THREE.CanvasTexture(c);q.colorSpace=THREE.SRGBColorSpace;q.anisotropy=4;return q;};return new THREE.Mesh(new THREE.CircleGeometry(.24,32),new THREE.MeshBasicMaterial({map:tex(256,256,(x)=>{x.fillStyle='#d8281c';x.beginPath();x.arc(128,128,126,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.arc(128,128,112,0,7);x.stroke();x.translate(128,128);x.rotate(-.14);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 54px "Arial Narrow",sans-serif';x.fillText('REDUCED',0,2,204);}),transparent:true}));}

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK} from './props.js';
 import {makeCar} from './car.js';
-import {makeDriver} from './things.js';
+import {makeDriver,rig,reduced} from './things.js';
 import {makeNightKit} from './nightkit.js';
 import {makeRanks} from './ranks.js';
 import {makeCrowd} from './crowd.js';
@@ -18,11 +18,6 @@ export function makeFilm({scene,renderer,camera,fox,lights,sfx,chat,wing}){
   const put=(p,g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o;},bx=(p,m,w,h,d,x,y,z)=>{const o=put(p,box,m,x,y,z);o.scale.set(w,h,d);return o;};
   const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const q=new THREE.CanvasTexture(c);q.colorSpace=THREE.SRGBColorSpace;q.anisotropy=4;return q;};
   const set=n=>{const g=new THREE.Group();g.position.set(0,0,Z);g.visible=false;scene.add(g);sets[n]=g;return g;};
-  // a bear with bones: how he stands and walks. fwd: arm up in front, out: away from his side
-  function rig(b){const rest={},q=new THREE.Quaternion(),e=new THREE.Euler();for(const s of['L','R'])for(const k of['arm','fore'])rest[k+s]=b[k+s].quaternion.clone();
-    const arm=(s,fwd,out=0,bend=.25)=>{b['arm'+s].quaternion.copy(q.setFromEuler(e.set(-fwd,0,s==='L'?out:-out))).multiply(rest['arm'+s]);b['fore'+s].quaternion.copy(rest['arm'+s]).invert().multiply(q.setFromEuler(e.set(-bend,0,0))).multiply(rest['arm'+s]).multiply(rest['fore'+s]);};
-    return{b,arm,leg(s,x,k=0,o=0){b['leg'+s].rotation.set(-x,0,o);b['shin'+s].rotation.set(k,0,0);},head(x,y=0,z=0){b.head.rotation.set(x,y,z);},
-      walk(a,k){const s=Math.sin(a);this.leg('L',s*.62*k,Math.max(0,Math.cos(a))*.9*k);this.leg('R',-s*.62*k,Math.max(0,-Math.cos(a))*.9*k);return Math.abs(Math.cos(a))*.05*k;}};}
   /* ---- downstairs: the lobby he left from. x < 0 is inside the elevator ---- */
   const L={};
   function lobby(){const g=set('lobby'),k=new Kit(),wall=lam(0x39404e),low=0x1c2430,brass=0x9a7a48;L.car=makeCar(g,-5.1);L.car.floor('2');
@@ -156,7 +151,7 @@ export function makeFilm({scene,renderer,camera,fox,lights,sfx,chat,wing}){
   async function load(k){
     if(k===1){if(loading>0)return;loading=1;lobby();K=makeNightKit(renderer,scene);const d=await makeDriver(renderer,false,K.soft),b=d.userData.bones,h=new THREE.Group();for(const n of['legL','legR','shinL','shinR'])b[n].rotation.set(0,0,0);d.children[0].position.y=0;d.rotation.y=0;d.position.set(0,0,0);d.scale.setScalar(.66);h.add(d);sets.lobby.add(h);
       // the sticker they put on him downstairs
-      tag=new THREE.Mesh(new THREE.CircleGeometry(.24,32),new THREE.MeshBasicMaterial({map:tex(256,256,(x)=>{x.fillStyle='#d8281c';x.beginPath();x.arc(128,128,126,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.arc(128,128,112,0,7);x.stroke();x.translate(128,128);x.rotate(-.14);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 54px "Arial Narrow",sans-serif';x.fillText('REDUCED',0,2,204);}),transparent:true}));b.chest.add(tag);tag.position.set(0,.02,.47);tag.scale.setScalar(1.25);tag.rotation.x=-.08;
+      tag=reduced();b.chest.add(tag);tag.position.set(0,.02,.47);tag.scale.setScalar(1.25);tag.rotation.x=-.08;
       ash={g:h,r:rig(b),sh:shade(sets.lobby,1)};ready1=true;return;}
     if(loading>1||!K)return;loading=2;city();room();street();stairs();const pj=[0x8fb0d8,0xd8a0a8,0xa8c89a,0xd8c08a,0xb8a0d0,0x9ac8c8,0xd8b0a0];
     const[r,c,y,s]=await Promise.all([makeRanks(renderer,scene,14,{tall:1.08,lead:true}),makeCrowd(renderer,scene,['rabbit','beagle'].map((name,q)=>({name,n:7,tint:pj.map((_,i)=>pj[(i*2+q)%7])}))),makeRyker(renderer,false),K.sitter(sets.street,0,0,0,0,.62)]);
