@@ -703,3 +703,4 @@ In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt 
 
 - **Nothing in Chapter 2 switches itself** (`hands.js` `lift` and `press`): he pulls the breaker down and heaves it back up, brings both map switches down with two hands, leans on the shipping door's button, and presses a call button beside the elevator. Walking away lets go; a knock breaks his grip. The box press is the exception: it has to drop the moment you say so.
 - **"I (heart) MOM" and "RAYBIES STINKS"** (`scrawl.js`, owner, Dec 30): for the family. In Ryker's room, on the wall over the sofa and the wall behind the drums, and only there. They are never up during a scene: you find them by walking around and looking. Nobody mentions them.
+- **Behind Ryker in the opening** (owner, Dec 31): two of his own gig posters. That wall should never be bare again.
