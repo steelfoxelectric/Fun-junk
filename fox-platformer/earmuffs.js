@@ -10,6 +10,13 @@ export function earmuffs(singed=false){const g=new THREE.Group();g.name='earmuff
   add(new THREE.TorusGeometry(.3,.026,8,22,Math.PI),d,0,.07,0);add(new THREE.CylinderGeometry(.007,.007,.17,8),d,.31,.21,-.02);add(S,led,.31,.3,-.02,.017); // the little aerial Volt gets in on
   return g;}
 
+// Volt's own pair, for work: slim, black, a thin blue line round each cup, and a small microphone. She had them on by luck the night it started, which is why she is awake
+export function headset(){const g=new THREE.Group();g.name='headset';g.userData.keep=true;const d=new THREE.MeshStandardMaterial({color:0x20252f,roughness:.42,metalness:.35}),pad=new THREE.MeshLambertMaterial({color:0x0d0f14}),blue=new THREE.MeshBasicMaterial({color:BLUE}),C=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,28).rotateZ(Math.PI/2),add=(q,m,x,y,z)=>{const o=new THREE.Mesh(q,m);o.position.set(x,y,z);g.add(o);return o;};
+  for(const s of[-1,1]){const k=s<0;add(C(.1,.1,.05),pad,s*.205,0,0);add(C(k?.082:.096,k?.096:.082,.05),d,s*.248,0,0);const r=add(new THREE.TorusGeometry(.066,.0075,8,32).rotateY(Math.PI/2),blue,s*.274,0,0);r.renderOrder=1;add(new THREE.BoxGeometry(.02,.12,.045),d,s*.243,.11,0);}
+  add(new THREE.TorusGeometry(.243,.017,8,30,Math.PI),d,0,.15,0).scale.y=.78;
+  const P=[[-.25,-.05,.06],[-.25,-.12,.15],[-.21,-.165,.25],[-.15,-.18,.32]].map(p=>new THREE.Vector3(...p));add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),16,.0085,7),d,0,0,0);add(new THREE.SphereGeometry(.021,12,10),pad,-.145,-.18,.325);
+  return g;}
+
 // the bears' signal closing in on his head. off: the earmuffs are on, so it cannot get in and slides away over the top
 export function headRings(parent){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),q=x.createRadialGradient(128,128,96,128,128,127);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.7,'rgba(255,255,255,.45)');q.addColorStop(.85,'rgba(255,255,255,1)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(0,0,256,256);const T=new THREE.CanvasTexture(c);
   const L=[0,1,2].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:T,color:0xff3a2c,transparent:true,opacity:0,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,fog:false}));s.visible=false;s.renderOrder=6;parent.add(s);return s;});

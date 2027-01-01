@@ -1,5 +1,6 @@
 // Characters made as real 3D models (assets/*.glb). Each has bones, and every frame its bones copy the pose motion.js gave the game's own moving parts.
 import * as THREE from 'three';
+import {headset} from './earmuffs.js';
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
 import {clone} from './vendor/utils/SkeletonUtils.js';
 import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js';
@@ -128,4 +129,5 @@ export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.8
 // Volt, standing. Turn her parts like the old model's, then call update().
 export async function makeVolt(renderer,own){const parts=own?own.parts:{},bend=own?own.M.bend:{};if(!own)for(const k of['body','head','armL','armR','legL','legR','tail']){parts[k]=new THREE.Group();bend[k]={value:new THREE.Vector2()};}
   bend.armL.value.x=-.35;bend.armR.value.x=-.35;const a=await makeActor('volt',{renderer,rim:{value:.9},parts,M:own?own.M:{bend},head:1.12});a.mat.emissive.set(0x5cc4ff);a.mat.emissiveIntensity=1.5;a.mat.envMapIntensity=.45;
+  {const h=headset();h.position.set(0,.16,-.03);h.scale.setScalar(.64);a.bones.head.add(h);}
   const root=new THREE.Group();root.add(a.root);return {root,parts,bend,update:a.update,actor:a};}
