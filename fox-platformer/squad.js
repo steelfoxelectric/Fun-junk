@@ -32,7 +32,7 @@ const CONE_FULL={L:7,half:36*Math.PI/180}, CONE_SHORT={L:3.4,half:30*Math.PI/180
 const R_KO=2.8,R_FLEE=5.2,FUSE_AFTER=0.35,WAKE=1.4,CHECK_SPEED=3.2,PATROL_SPEED=2.4,KO_TIME=9;
 const SLEEPS=[9,11.5,14,16.5,18.5,20.5]; // the squad wakes one at a time
 const CHIP_TIME=8,HEAD_TIME=3,JOLT=.95,CHIPS=2,CHIP_REACH=13,COPY_TIME=4;
-const SONG=11,AWAKE=7.5,UNLOCK=2.2,LIFT=W3?WM.LIFT:13; // Chapter 3: how long the signal is on, how long they are up when it stops, seconds per lock, seconds until the elevator comes
+const SONG=11,AWAKE=7.5,UNLOCK=2.2,LIFT=W3?WM.LIFT:13; // Chapter 3: how long the signal is on (the bears sleep then, so this is the one difficulty stretches), how long they are up when it stops, seconds per lock, seconds until the elevator comes
 const {START,SQUAD,CASE,SPARE}=LV;
 const DOORX=W3?WM.LIFTX:19.95,DX=DOORX-19.95;
 const AREA=LV.AREA||{x0:W3||W4?WX0-4:WIDE?WX0+.9:-19.5,x1:E2?WX1:19.2+DX,z0:-10.9,z1:10.9}; // where Fox can stand
@@ -249,7 +249,7 @@ function updSay(dt){
 const fox={x:START.x,y:0,z:START.z,vx:0,vy:0,vz:0,ry:Math.PI/2,grounded:true,coyote:0,anim:0,squash:0,inv:0,cd:0,arm:0,hp:D.hp};let maxHp=D.hp;
 let CN=null; // the Roman candles (candle.js): Chapters 3, 4 and 5
 let ammo=2,chips=0,hasRifle=false,copy=0,copying=false,plans=false,state='play',power=true,powerT=0,shake=0,doorOpen=0,doorOpening=false,doorSnd=0,jumpBuf=0,gameT=0,stats={},objKey='',paused=false,pendingReset=false,losses=0,popped=0;
-let locks=[false,false,false],ci=0,songT=0,lift=-1,hitsBefore=0,songHud='',introT=0;const songOn=()=>C3&&lift<0&&songT<SONG,open_=()=>locks.filter(Boolean).length;
+let locks=[false,false,false],ci=0,songT=0,lift=-1,hitsBefore=0,songHud='',introT=0;const songOn=()=>C3&&lift<0&&songT<SONG*D.gap,open_=()=>locks.filter(Boolean).length;
 let camYaw=Math.PI/2,inX=0,inY=0,throwReq=false,interactReq=false,aiming=false,aimK=0,aimP=.12,lock=null,rifleCd=0,recoil=0;
 // ---- camera: drag anywhere on the picture to look around. On its own it only turns gently with you when you run sideways ----
 // The stick is always relative to what is on screen. Arm length eases (quick in, slow out) and jumps do not bob the view.
@@ -274,11 +274,11 @@ function toast(s){if(s==='CHECKPOINT'&&$('mini')?.style.display==='flex')return;
 function setObj(k,a,b){if(k===objKey)return;objKey=k;$('obj').innerHTML=a+(b?'<small>'+b+'</small>':'');}
 // Chapter 3: the signal. While it is on every bear but the watchman sleeps where he stands. When it stops they are up and looking
 function updSong(dt){if(!C3)return;
-  if(lift<0){const was=songOn();songT+=dt;if(songT>=SONG+AWAKE)songT=0;const on=songOn();if(was&&!on){for(const g of bears)if(g.state==='sleep'){g.state='wake';g.timer=.9+g.i*.15;}}
+  if(lift<0){const was=songOn();songT+=dt;if(songT>=SONG*D.gap+AWAKE)songT=0;const on=songOn();if(was&&!on){for(const g of bears)if(g.state==='sleep'){g.state='wake';g.timer=.9+g.i*.15;}}
     if(on)for(const g of bears)if(!g.boss&&['patrol','home','search','alert','chase','flee','wake'].includes(g.state)){g.state='sleep';g.timer=1e9;g.meter=0;g.hunt=g.woke=false;g.vx=g.vz=g.sp=0;}
-    lullaby(on?(songT>SONG-2.6?2:1):0);
+    lullaby(on?(songT>SONG*D.gap-2.6?2:1):0);
   }else{lullaby(0);if(lift>0){const a=Math.ceil(lift);lift=Math.max(0,lift-dt);if(Math.ceil(lift)!==a&&a<=6)sfx('beep',.8);if(!lift){doorOpening=true;sfx('ding');toast('Get in');}}}
-  const n=lift>0?Math.ceil(lift):Math.ceil(songOn()?SONG-songT:SONG+AWAKE-songT),h=lift>=0?'<span style="color:#ffe45e">\u25B2 '+(lift>0?'ELEVATOR '+n:'ELEVATOR HERE')+'</span>':songOn()?'\u263E ASLEEP '+n:'<span style="color:#ffd08a">\u25C9 AWAKE '+n+'</span>';const k=open_(),q=h+(lift<0?'<div class="lk">'+[0,1,2].map(i=>'<i'+(i<k?' class="on"':'')+'></i>').join('')+'LOCKS '+k+' OF 3</div>':'');if(q!==songHud){songHud=q;$('fuses').innerHTML=q;}}
+  const n=lift>0?Math.ceil(lift):Math.ceil(songOn()?SONG*D.gap-songT:SONG*D.gap+AWAKE-songT),h=lift>=0?'<span style="color:#ffe45e">\u25B2 '+(lift>0?'ELEVATOR '+n:'ELEVATOR HERE')+'</span>':songOn()?'\u263E ASLEEP '+n:'<span style="color:#ffd08a">\u25C9 AWAKE '+n+'</span>';const k=open_(),q=h+(lift<0?'<div class="lk">'+[0,1,2].map(i=>'<i'+(i<k?' class="on"':'')+'></i>').join('')+'LOCKS '+k+' OF 3</div>':'');if(q!==songHud){songHud=q;$('fuses').innerHTML=q;}}
 function nearLock(){if(!C3)return -1;for(let i=0;i<3;i++){const L=LV.LOCKS[i];if(!locks[i]&&Math.hypot(fox.x-L.x,fox.z-L.z)<1.9)return i;}return -1;}
 const cine=makeScenes(camera),DOORSHOT=[14.3,3.1,1.5],seeBear=(g,s,f)=>({p:lookFrom(camClip,g.x,g.z,camYaw),l:[g.x,1.1,g.z],s,do:f});let lockShown=true,rode=false;
 function unlock(){const i=ci;copying=false;copy=0;sfx('unlock');cine.play('lock'+open_(),[{p:DOORSHOT,l:[19.6,3.1,0],s:1.1,do(){locks[i]=true;unlocked();}}]);}
@@ -812,7 +812,7 @@ for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;
 if(LV.CANDLES)CN=makeCandles({scene,fox,foxG,bears,big,solids,barrels,BOOM,emit,sfx,toast,renderer,area:AREA,spots:LV.CANDLES,ang:angDiff,segHit,blocked,release,noise,hud:drawAmmo,draw:drawBear,hurt:hurtFox,
   ready:()=>state==='play'&&!paused&&!aiming&&!held()&&!away&&!cine.on&&!(RU&&(RU.frozen()||RU.inBooth())),burns:g=>g!==big&&!busy(g)&&!dorm(g),first:C3?0:1,steer:C3?()=>{if(state!=='play'||cine.on||chatNow())return false;chat('cf');return true;}:null,all:()=>[...(RU?RU.targets():[]),...bears].filter(g=>!gone(g)&&g.state!=='burn'&&!dorm(g)),targets:()=>[...(RU?RU.targets():[]),...bears].filter(g=>!busy(g)&&g.state!=='ko'&&!dorm(g)),
   near:(x,z)=>clamp(1.25-Math.hypot(fox.x-x,fox.z-z)/24,.2,1),shake:v=>{shake=Math.max(shake,v);},flash:(p,c,i)=>{boomL.color.setHex(c);boomL.position.copy(p);boomL.intensity=Math.max(boomL.intensity,i);},glow:(x,y,z,i)=>{if(boomL.intensity>i+30)return;boomL.color.setHex(0xff8030);boomL.position.set(x,y,z);boomL.intensity=i;},
-  loud:()=>{if(songOn())songT=SONG-1e-4;},barrel:b=>{b.live=false;booms.push({b,t:.05});},floor:(x,z,y)=>Math.max(0,floorAt(x,z,y)),open:(x,z)=>{buildWalk();const c=cellNear(clamp(x,AREA.x0+.6,AREA.x1-.6),clamp(z,AREA.z0+.6,AREA.z1-.6));return c<0?[x,z]:[gX(c%GX),gZ(c/GX|0)];},
+  loud:()=>{if(songOn())songT=SONG*D.gap-1e-4;},barrel:b=>{b.live=false;booms.push({b,t:.05});},floor:(x,z,y)=>Math.max(0,floorAt(x,z,y)),open:(x,z)=>{buildWalk();const c=cellNear(clamp(x,AREA.x0+.6,AREA.x1-.6),clamp(z,AREA.z0+.6,AREA.z1-.6));return c<0?[x,z]:[gX(c%GX),gZ(c/GX|0)];},
   done:g=>{g.state='out';popped++;for(const m of[g.cone,g.spEx,g.spQ,g.spZ,g.stars,g.cnt])m.visible=false;toast('One down');},onBig:()=>toast('He doesn\u2019t burn'),
   quiet:()=>gameT>4&&$('mini').style.display!=='flex'&&bears.some(g=>!gone(g)&&!dorm(g)&&Math.hypot(g.x-fox.x,g.z-fox.z)<16),tip:s=>{const h=$('hint');h.textContent=s;h.style.opacity=1;setTimeout(()=>h.style.opacity=0,6500);}});
 [pL1,pL2].forEach((l,i)=>{const[c,x,y,z]=LV.LIGHTS[i];l.color.setHex(c);l.position.set(x,y,z);});

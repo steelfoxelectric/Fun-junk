@@ -109,7 +109,7 @@ export function play(a){
     const b=mat(0xb8d8e8),st=mat(0x24303a);const e=mesh(new THREE.CylinderGeometry(.11,.11,.05,16),b,.18,.09,.4,h);e.rotation.x=E;for(const x of[-1,1])for(const y of[-1,1])sph(.018,.018,.02,st,.18+x*.035,.09+y*.035,.43,h);big.baton&&(big.baton.visible=false);});
   const wing=()=>WINGS?a.wing():null,zone=()=>{const w=wing();return w?w.zone():'';};let where='';
   // the hall: short bursts of the signal, and it works faster
-  const beat=()=>['pre','hall'].includes(zone())?{song:5,quiet:7*D.gap,sleepy:2.9}:{song:SONG,quiet:QUIET,sleepy:SLEEPY};
+  const beat=()=>['pre','hall'].includes(zone())?{song:5,quiet:7*D.gap,sleepy:2.9}:{song:SONG,quiet:QUIET*D.gap,sleepy:SLEEPY};
   const inBooth=()=>!!wing()&&wing().nook()||BOOTHS.some(([x,s])=>Math.abs(fox.x-x)<1.35&&fox.z*s>8.05);
   const B={st:'off',tm:0,cd:0,v:0,run:0,drop:0,dir:1};
   const speed=()=>1-.35*doze;
@@ -141,7 +141,7 @@ export function play(a){
     else if(B.st==='wind'){pose='wind';if(B.tm>.32)turn(to,9,dt);if(B.tm<=0){B.st='charge';B.tm=2;B.run=0;big.cx=Math.sin(big.h);big.cz=Math.cos(big.h);sfx('alert',.45);say(big,'bigrun',1.2);}}
     else if(B.st==='charge'){pose='chase';const v=Math.min(12.5,5+B.run*3);sp=v;const n=Math.ceil(v*dt/.12);let hit='';for(let i=0;i<n&&!hit;i++){const s=v*dt/n,x=big.x+big.cx*s,z=big.z+big.cz*s;hit=bump(x,z);if(!hit){big.x=x;big.z=z;B.run+=s;}}
       for(const g of bears)if(!gone(g)&&Math.hypot(g.x-big.x,g.z-big.z)<1.9){release(g);const m=g.mate;if(m&&m.mate===g&&!gone(m))pop(m);pop(g);toast('Number One crushed his own guard');}
-      if(hit==='box'){if(B.run>2.5)crack();else{B.st='daze';B.tm=1;sfx('thud');sfx('clang',.25);toast('Too close. He needs a run-up');}}
+      if(hit==='box'){if(B.run>1.9)crack();else{B.st='daze';B.tm=1;sfx('thud');sfx('clang',.25);toast('Too close. He needs a run-up');}}
       else if(hit||B.tm<=0){B.st='daze';B.tm=1.5;if(hit){fx({shake:.7,x:big.x,y:1,z:big.z});sfx('thud');fluff(big.x+big.cx,1.6,big.z+big.cz);say(big,'bigwall',1.8);}}}
     else if(B.st==='hugbox'){pose='hug';if(B.tm<=0){B.st='daze';B.tm=1.2;}}
     else if(B.st==='daze'){pose='cower';if(B.tm<=0){B.st='walk';B.cd=[1.6,3.6,4.6][V.cracks]||4;B.dir=Math.random()<.5?1:-1;}}

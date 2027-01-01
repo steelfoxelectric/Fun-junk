@@ -1,4 +1,5 @@
 // The title and end-of-chapter buttons, the Chapters, Difficulty and Sound pages, and going straight from one chapter into the next. Used by every chapter.
+import {wagonFile} from './cast.js';
 import {sfx,canPlay} from './sound.js';
 import {hardRow} from './hard.js';
 const $=i=>document.getElementById(i),NAMES=['Neon Alley','The Back Office','The Showroom','The Control Room','The Street','The Truck'],page=n=>n===1?'./index.html':n==='fall'?'./fall.html':n==='night'?'./night.html':`./chapter${n}.html`; // 'fall': the part between 4 and 5 where you play Volt (fall.js). 'night': Quiet Night, before Chapter 1 (night.js)
@@ -31,8 +32,8 @@ export function againMenu(){feet();$('ovNext').style.display='none';name($('ovBt
 export function onward(){try{localStorage.setItem('foxNight','1');}catch(_){}go(1);}
 $('ovNext').addEventListener('click',()=>{if(target===1&&document.documentElement.dataset.level==='night')onward();else if(target)go(target);else location.href='./index.html'+location.search;});
 // fetch the next chapter's own files while Volt is still talking
-function ahead(n){if(n==='fall'){for(const f of['./fall.html','./fall.js','./glow.js','./assets/volt.glb','./assets/guard.glb','./assets/fox.glb'])fetch(f,{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{});return;}
-  for(const f of[page(n),`./level${n}.js`,...(n===6?[]:[`./volt${n}.mp3`,'./assets/rifle.glb']),...(n===3||n===4?['./assets/bear.glb']:[]),...(n===4?['./assets/one.glb']:[]),...(n===6?['rabbit','beagle','ryker','wagon','guard'].map(m=>`./assets/${m}.glb`):[]),...(n===5?['rabbit','beagle','ryker','wagon'].map(m=>`./assets/${m}.glb`).concat('./ryker.jpg'):[])])fetch(f,{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{});}
+function ahead(n){if(n==='fall'){for(const f of['./fall.html','./fall.js','./roof.js','./glow.js','./assets/volt.glb','./assets/guard.glb','./assets/fox.glb'])fetch(f,{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{});return;}
+  for(const f of[page(n),`./level${n}.js`,...(n===6?[]:['./assets/rifle.glb']),...(n===3||n===4?['./assets/bear.glb']:[]),...(n===4?['./assets/one.glb']:[]),...(n===6?['rabbit','beagle','ryker',wagonFile(),'guard'].map(m=>`./assets/${m}.glb`):[]),...(n===5?['rabbit','beagle','ryker',wagonFile()].map(m=>`./assets/${m}.glb`).concat('./ryker.jpg'):[])])fetch(f,{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{});}
 // arriving from another chapter: a short title card, then the game starts by itself. iPhones only allow sound after a tap, so there the card asks for one.
 export async function arrive(ready){const h=document.documentElement;if(!h.classList.contains('go'))return;await Promise.race([ready(),new Promise(r=>setTimeout(r,3500))]);
   const start=()=>{removeEventListener('keydown',key,true);h.classList.remove('go','tap');$('ovBtn').click();},key=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();start();}};

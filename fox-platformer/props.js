@@ -88,7 +88,7 @@ export function chipper(g,glow){const k=new Kit(),a=0x353c49,b=0x6b7686,d=0x1518
   const S=(r,l,z,c,m=METAL,r2=r)=>k.add(m,tube(r,l,18,r2),c,0,.148,z,E);S(.027,.2,.02,a);S(.027,.05,.145,a,METAL,.04);S(.04,.05,.19,a);S(.034,.008,.214,0,glow);S(.034,.05,-.1,a,METAL,.027);S(.035,.03,-.14,d,DARK);S(.027,.008,-.156,0x0b1420,METAL);S(.029,.03,.02,d,DARK);k.add(METAL,tube(.014,.03,12),b,0,.182,.02);k.add(METAL,tube(.014,.03,12),b,.034,.148,.02,0,0,E);for(const z of[-.045,.085])k.box(METAL,.03,.04,.026,d,0,.11,z);
   return k.build(g);}
 /* ---- a breaker box, front along +z, about 1.1 x 1.8 m, its middle at 0,0 and its back at z -.14. set(1) = main on, set(0) = main off ---- */
-let boxPic=null;const CARD=['BEARS','BEARS','BEARS','REAR DOOR','SIGN','SIGN','STREET LIGHTS','NOODLES','MUSIC BOX','DO NOT TOUCH','SPARE','???'];
+let boxPic=null;const CARD=['BEARS','BEARS','BEARS','REAR DOOR','SIGN','SIGN','STREET LIGHTS','NOODLES','SIGNAL','DO NOT TOUCH','SPARE','???'];
 function boxTex(){if(boxPic)return boxPic;const c=document.createElement('canvas');c.width=1024;c.height=870;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';
   // left half: what is printed on the steel cover
   x.fillStyle='#1c2126';x.font='bold 30px sans-serif';x.fillText('MAIN  200 A',256,44);x.font='bold 21px sans-serif';for(let i=0;i<9;i++)for(const s of[0,1])x.fillText(i*2+1+s,s?424:88,318+i*46);

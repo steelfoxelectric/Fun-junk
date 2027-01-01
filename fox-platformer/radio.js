@@ -47,9 +47,9 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   s1:["Rest is now in session. Thank you for not noticing.",-1,3.6,0.7,'spk'],
   s2:["Rest will resume shortly. Please remain asleep.",-1,3.4,0.7,'spk'],
   cf:["There\u2019s a confiscation area on your left. Something in there may help.",-1,3.6,0.7],
-  k1:["One lock down. Two left.",10.45,2.21,0.7],
-  k3:["That's all three. Call the elevator, and heads up, it's loud.",12.86,3.86,0.7],
-  lift:["Almost there. Try not to get hugged.",16.92,2.53,0.7],
+  k1:["One lock down. Two left.",-1,2.21,0.7],
+  k3:["That's all three. Call the elevator, and heads up, it's loud.",-1,3.86,0.7],
+  lift:["Almost there. Try not to get hugged.",-1,2.53,0.7],
   // in the elevator
   f1:["So what did you do here?",-1,1.7,1,'fox'],
   f2:["Turn left.",-1,1.1,1.3],

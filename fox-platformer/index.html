@@ -412,7 +412,7 @@ function updObjective(){
   else if(hasKey&&(s==='wake'||s==='alert'||s==='chase')&&!doorOpening)setObj('run','Get to the door','He wants his card back');
   else if(s==='chase')setObj('chase','Run','Get out of sight, climb up high, or throw a grenade');
   else if(doorOpen>=.5||doorOpening)setObj('open','Door unlocked \u2014 go','Run through the door');
-  else if(!power&&s==='sleep')setObj('s'+Math.ceil(guard.timer),'Power\u2019s out \u2014 door unlocked, go!','The bear sleeps for '+Math.ceil(guard.timer)+'s, then checks the breaker');
+  else if(!power&&s==='sleep')setObj('s'+Math.ceil(guard.timer),'Power\u2019s out \u2014 door unlocked, go','The bear sleeps for '+Math.ceil(guard.timer)+'s, then checks the breaker');
   else if(!power&&s==='ko')setObj('free','Door unlocked \u2014 go','He\u2019s out cold');
   else if(!power)setObj('awake','The bear is awake \u2014 he\u2019s heading to the breaker','Stay out of his short light, hurry to the door');
   else if(hasKey)setObj('key','Got the keycard \u2014 open the door','Go to the door and tap USE');

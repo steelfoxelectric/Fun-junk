@@ -14,6 +14,8 @@ const cast=[],MAPS=['map','normalMap','roughnessMap','metalnessMap','emissiveMap
 const SHARP=['fox','one','ryker','volt','rifle',...(touch&&ask!=='1'?[]:['guard','bear'])]; // a phone has less memory for pictures: its guards stay light
 const strong=!navigator.connection?.saveData&&(!touch||(navigator.deviceMemory?navigator.deviceMemory>=6:ios&&devicePixelRatio>=3)),sharpFiles={};
 export const sharp={want:ask==='1'||ask!=='0'&&strong,force:ask==='1',on:false,done:[]};
+// the wagon's two versions have the same shape and differ only in the size of their pictures, so the right one is picked before it loads
+export const wagonFile=()=>sharp.want?'hd/wagon':'wagon';
 const bound=k=>{k.updateMatrix();k.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),1.9).applyMatrix4(m1.copy(k.matrix).invert());};
 const look=o=>({geo:o.geometry,p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone(),inv:o.isSkinnedMesh&&o.skeleton.boneInverses,names:o.isSkinnedMesh&&o.skeleton.bones.map(b=>b.name),maps:MAPS.map(k=>o.material[k])});
 function wear(o,L){o.geometry=L.geo;o.position.copy(L.p);o.quaternion.copy(L.q);o.scale.copy(L.s);if(o.isSkinnedMesh){const B={};for(const b of o.skeleton.bones)B[b.name]=b;o.skeleton.dispose();o.bind(new THREE.Skeleton(L.names.map(n=>B[n]),L.inv),new THREE.Matrix4());bound(o);}
