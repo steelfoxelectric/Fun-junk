@@ -161,3 +161,5 @@ body:not(.cine) #sub{bottom:calc(27vh + env(safe-area-inset-bottom))} /* Fox tal
 @media (max-height:480px){#radio{padding-bottom:calc(12px + env(safe-area-inset-bottom))}#rdB{padding:8px 10px;gap:12px;width:min(520px,72%)}#rdP{width:76px}#rdT b{font-size:13px}#rdT p{margin-top:3px;font-size:16px;min-height:42px}}
 /* during the tower scene the picture comes first: small face, short box, no shade over it */
 body.inside #radio{background:linear-gradient(#0000 55%,#04030a99)}body.sig #radio{background:none}body.sig #rdP{width:64px}body.sig #rdB{padding:8px 10px}body.sig #rdT p{min-height:44px;font-size:16px;margin-top:3px}
+/* a tip stays readable in front of a wall sign */
+#toast,#hint{background:linear-gradient(90deg,transparent,rgba(6,7,10,.74) 22% 78%,transparent);padding-top:6px;padding-bottom:6px}

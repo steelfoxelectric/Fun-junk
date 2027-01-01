@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK} from './props.js';
 import {posters,notice,watcher,clock13} from './signs.js';
 import {room101,tea,tally,monitors,backDoor} from './orwell.js';
+import {dressCorridor} from './dress2.js';
 import {makeTurret} from './turret.js';
 import {D} from './hard.js';
 import {makeCar} from './car.js';
@@ -55,6 +56,7 @@ export function makeWings(o){
   const cams=monitors(W,-29.75,2.72,-HW+.86,-E+.62);
   const way=new THREE.Group();W.add(way);{const k=new Kit();backDoor(way,k,X0+.72);k.build(way);} // its own group: he starts right in front of it, so the camera is behind it
   tally(P,pk,31.2,2.75,-PW,1);{const c=clock13(.62);c.position.set(36.6,4,-PW+.17);P.add(c);pk.add(DARK,new THREE.CylinderGeometry(.67,.67,.15,36),0x2a3040,36.6,4,-PW+.08,E);}
+  dressCorridor(W,lk,HW,block);
   /* ---- lasers ---- */
   const post=(k,x,w,ys)=>{for(const s of[-1,1]){k.box(PAINT,.24,ys.at(-1)+.3,.18,0x20262e,x,(ys.at(-1)+.3)/2,s*(w-.1));for(const y of ys)k.box(METAL,.12,.12,.08,0x9aa6b2,x,y,s*(w-.22));}k.box(DARK,.9,.02,w*2-.1,0xc8921c,x,.015,0);k.box(DARK,.7,.022,w*2-.1,0x14161a,x,.016,0);};
   const beam=(p,w,y,m)=>{const g=new THREE.Group();p.add(g);const a=box(g,m,.045,.045,w*2-.4,0,y,0);a.layers.set(1);const h=box(g,haze(0xff2a20,.16),.26,.26,w*2-.4,0,y,0);h.layers.set(1);return g;};
@@ -107,7 +109,7 @@ export function makeWings(o){
   function reset(full){callM.color.setHex(0x4a3a18);hold=-1;hk=0;away=false;endK=0;t=0;pt=0;flip=0;bd(NOW[0]);shut=false;car.reset();if(full){cp=0;keys=[false,false];inOpen=outOpen=false;sentry.repair();}
     if(cp<4){inOpen=false;}inK=inOpen?1:0;if(cp<5)outOpen=false;put(inS,!inOpen);put(outS,!outOpen);if(sentry.alive)sentry.sleep();
     for(const q of press){q.k=1.5;q.y=3.3;}for(const g of gates){g.lift=0;g.y=0;put(g.s,true);}}
-  function checkpoint(){for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&(i<5||o.plans())){cp=i;toast('CHECKPOINT');return;}}
+  function checkpoint(){for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&(i<5||o.plans())){cp=i;return;}}
   const nearLever=()=>gates.findIndex(g=>g.y<.1&&!g.lift&&Math.abs(fox.x-g.x+1)<1.7&&Math.abs(fox.z-5.9)<2),nearKey=()=>KEYS.findIndex(([x,z,y],i)=>!keys[i]&&Math.hypot(fox.x-x,fox.z-z)<2&&Math.abs(fox.y-y)<.9),nearEnd=()=>fox.x>X1-4.6&&Math.abs(fox.z)<3.2;
   // the board over the line: whose bears are being packed. It starts with his street and does not stop there
   const NOW=['HOLLER STREET','EVERY OTHER STREET','EVERYWHERE'],bd=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d'),tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(5.6,1.4),new THREE.MeshBasicMaterial({map:tx}),P,31.5,4.75,0);m.rotation.y=-E;over.push([m,31.5]);let was='';

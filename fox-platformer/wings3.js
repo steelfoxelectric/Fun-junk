@@ -74,8 +74,12 @@ export function makeWings(o){
   const rest=(p,k,x,y,h,w=3.4)=>{const q=add(new THREE.PlaneGeometry(w,w*.208),restM,p,x,y,0);q.rotation.y=-E;over.push([q,x]);if(h)for(const z of[-w*.4,w*.4])k.box(METAL,.04,h-y-w*.1,.04,brass,x+.04,(h+y+w*.1)/2,z);};
   rest(W,lk,-73.12,4.02,0);rest(W,lk,-55.6,5.1,TOP[0]);rest(W,lk,DW-.6,4.5,0);rest(P,pk,GATE-.32,4.75,0);
   /* ---- the rides ---- */
+  // something to sit on: a sleeping lamb on a brass pole. d: which way the ride turns
+  const lamb=(k,X,d,c)=>{const Y=BAR+.3,w=0xa89c88;k.add(METAL,CY,brass,X,BAR+.5,0,0,0,0,.028,1.1,.028);k.add(METAL,S,brass,X,BAR+1.07,0,0,0,0,.06,.06,.06);k.add(DARK,S,w,X,Y,0,0,0,0,.2,.2,.34);for(let i=0;i<11;i++){const a=i*2.4,z=-.27+i*.054,r=.15*Math.sqrt(1-(z/.36)**2);k.add(DARK,S,i%3?w:0x988c78,X+Math.cos(a)*r,Y+.02+Math.sin(a)*r*.9,z,0,0,0,.1,.1,.1);}
+    k.add(DARK,S,0x3a2e2a,X,Y+.1,-d*.4,d*.35,0,0,.085,.1,.14);k.add(DARK,S,w,X,Y+.2,-d*.33,0,0,0,.1,.07,.09);for(const s of[-1,1]){k.add(DARK,S,0x3a2e2a,X+s*.12,Y+.11,-d*.34,0,0,s*-.5,.07,.03,.04);k.box(DARK,.05,.012,.012,0xe9e0cf,X+s*.045,Y+.13,-d*.525);for(const e of[-.18,.18])k.add(DARK,CY,0x3a2e2a,X+s*.1,Y-.2,e,0,0,0,.032,.16,.032);}
+    k.box(PAINT,.3,.04,.2,c,X,Y+.17,0);for(const s of[-1,1])k.box(PAINT,.04,.2,.18,c,X+s*.19,Y+.06,0);};
   const rides=RIDES.map(([x,w,n],i)=>{block(x-.5,x+.5,-.5,.5,3);const g=new THREE.Group(),k=new Kit();g.position.x=x;W.add(g);k.add(PAINT,CY,COL[i],0,1.4,0,0,0,0,.42,2.8,.42);k.add(METAL,CY,brass,0,.2,0,0,0,0,.62,.4,.62);
-    for(let q=0;q<n;q++){const a=q*N*2/n,c=Math.cos(a),s=Math.sin(a);k.box(METAL,ARM,.12,.14,0xd8c08a,c*ARM/2,BAR,-s*ARM/2,0,a,0);for(const r of[2.6,4.3]){const X=c*r,Z=-s*r;k.add(PAINT,S,q%2?0xe8dcc8:0xc7a98a,X,BAR+.12,Z,0,a,0,.2,.24,.42);k.add(PAINT,S,q%2?0xe8dcc8:0xc7a98a,X-s*.4*Math.sign(w),BAR+.36,Z-c*.4*Math.sign(w),0,a,0,.15,.17,.17);}}
+    for(let q=0;q<n;q++){const a=q*N*2/n,c=Math.cos(a),z=Math.sin(a),d=Math.sign(w),L=new THREE.Matrix4();k.m=L.makeRotationY(a);k.box(METAL,ARM,.1,.16,brass,ARM/2,BAR,0);k.box(PAINT,ARM-.5,.05,.08,COL[i+1],ARM/2+.1,BAR+.07,0);for(const r of[2.5,4.25])lamb(k,r,d,q%2?COL[i+1]:COL[i+2]);k.m=null;}
     k.build(g);const top=new THREE.Group(),tk=new Kit();g.add(top);roofs.push([top,x]);tk.add(PAINT,new THREE.ConeGeometry(1,1,12),COL[i+1],0,3.7,0,0,0,0,2.2,.9,2.2);for(let q=0;q<12;q++)tk.add(PAINT,S,q%2?0xffe2b0:COL[i+1],Math.cos(q*N/6)*2.1,3.2,Math.sin(q*N/6)*2.1,0,0,0,.12,.12,.12);tk.build(top);
     const ring=add(new THREE.RingGeometry(ARM-.12,ARM,48).rotateX(-E),glow(0xffb060,.35),W,x,.03,0);return{g,x,w,n,a:i,ring,v:0};});
   /* ---- the trains ---- */
@@ -107,7 +111,7 @@ export function makeWings(o){
   // and one more bed, round and low, by the way out. Nobody is in it
   {const x=46.2,z=-5.5,s=k=>[x,k,z];block(x-.7,x+.7,z-.7,z+.7,.34);pk.add(DARK,new THREE.TorusGeometry(.56,.16,14,36),0x8d7f70,x,.17,z,E,0,0,1,1,.85);pk.add(DARK,S,0xd9ccb6,x,.17,z,0,0,0,.54,.12,.54);pk.add(DARK,S,0xcbbda5,x+.06,.25,z-.04,0,0,0,.3,.05,.26);pk.add(DARK,S,0x9a4a3a,x-.2,.29,z+.34,.3,.35,0,.34,.05,.24);plate(P,1.7,.72,x,1.75,-PW+.05,0,'13','STILL AWAKE','#07131f','#9fe0ff');}
   plate(P,4.2,1.55,27.6,4.3,-PW+.05,0,['THE SLEEP RATION HAS BEEN','RAISED TO 8 HOURS'],'It was 9.','#16243a','#efe2c4');
-  const face=plate(P,3.6,1.5,38,4.2,-PW+.05,0,'11 OF 12 DID NOT WAKE','Number 7 opened one eye. It has been noted.','#07131f','#9fe0ff');{const q=notice(3,4);q.position.set(34,4.6,PW-.05);q.rotation.y=N;P.add(q);const h=notice(3,3.8);h.position.set(-53,TOP[0]-1.25,0);h.rotation.y=-E;W.add(h);over.push([h,-53]);for(const z of[-1.7,1.7])lk.box(METAL,.05,.6,.05,brass,-52.95,TOP[0]-.4,z);}
+  const face=plate(P,3.6,1.5,38,4.2,-PW+.05,0,'11 OF 12 DID NOT WAKE','Number 7 opened one eye. It has been noted.','#07131f','#9fe0ff');{const q=notice(3,4);q.position.set(34,4.6,PW-.05);q.rotation.y=N;P.add(q);const h=notice(3,3.8);h.position.set(-57.6,TOP[0]-1.25,0);h.rotation.y=-E;W.add(h);over.push([h,-53]);for(const z of[-1.7,1.7])lk.box(METAL,.05,.6,.05,brass,-52.95,TOP[0]-.4,z);}
   const spk=SPK.map((x,i)=>{const sl=block(x-.55,x+.55,-.55,.55,2.4),k=new Kit(),g=new THREE.Group();k.box(PAINT,1,2.3,1,0x2a3038,0,1.15,0);k.box(METAL,1.12,.1,1.12,brass,0,2.34,0);k.box(DARK,1.2,.14,1.2,0x11151c,0,.07,0);for(let q=0;q<4;q++)for(const y of[.75,1.6]){const a=q*E;k.add(METAL,new THREE.TorusGeometry(.32,.05,6,18),0xaeb8c4,Math.sin(a)*.52,y,Math.cos(a)*.52,0,a,0);k.add(DARK,S,0x0a0c10,Math.sin(a)*.47,y,Math.cos(a)*.47,0,0,0,.24,.24,.24);}k.build(g);g.position.x=x;P.add(g);glass.add({x,z:0,w:1.1,d:1.1,h:2.4,g,s:sl,c:0x2a3038,e:0xaeb8c4});
     const wm=glow(0xff4a34,.8),w=add(new THREE.RingGeometry(.9,1,56).rotateX(-E),wm,P,x,.09,0),wall=add(new THREE.CylinderGeometry(1,1,.34,56,1,true),glow(0xff3a2c,.4),P,x,.18,0);return{x,g,w,wm,wall,on:true,o:i*.8,sl};});
   // the door to the lobby and its lever
@@ -139,7 +143,7 @@ export function makeWings(o){
   const front=q=>-HW-1+TV*((pt+q.off)%TP); // the engine's nose, along its own way
   const wave=q=>{const k=(wt+q.o)%WP;return k*WV+.6;};
   function reset(full){hold=false;hk=0;pull=0;pt=0;wt=0;js=0;onBed=-1;walkIn=shut=false;for(const q of stock){q.wk=q.k=0;place(q);}if(full){cp=0;fresh=true;told=false;if(st<8)st=-1;carW.doors(0);gateOpen=false;sentry.repair();for(const q of spk){q.on=true;}}if(cp<6)gateOpen=false;gk=gateOpen?1:0;outOpen=o.locks()===3&&cp>=5;outK=outOpen?1:0;put(gateS,!gateOpen);put(outS,!outOpen);if(sentry.alive)sentry.sleep();}
-  function checkpoint(){for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&fox.y<.3&&(i<5||outOpen)){cp=i;toast('CHECKPOINT');return;}}
+  function checkpoint(){for(let i=CP.length-1;i>cp;i--)if(fox.x>CP[i][0]&&fox.grounded&&fox.y<.3&&(i<5||outOpen)){cp=i;return;}}
   const nearLever=()=>!gateOpen&&fox.x<GATE&&Math.hypot(fox.x-LEVER[0],fox.z-LEVER[1])<1.7;
   // out of the elevator, the first time: the doors open on all of them, and then he walks in
   function arrive(){fresh=false;const A=X0-5.1,up=innerWidth<innerHeight,p=[up?A+.7:A+.45,2.15,.75],l=[A+5,up?1.9:1.75,.1];if(up){p[0]=l[0]+(p[0]-l[0])/1.22;p[2]=l[2]+(p[2]-l[2])/1.22;}

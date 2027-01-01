@@ -6,6 +6,7 @@ import {earmuffs,headRings} from './earmuffs.js';
 import {posters,notice} from './signs.js';
 import {makeCrowd} from './crowd.js';
 import {makeRyker} from './ryker.js';
+import {shops} from './shops.js';
 import * as WE from './wings5.js';
 export const WINGS=/[?&]west\b/.test(location.search); // PARKED Dec 25: the longer street (wings5.js) only with ?west, until the story says what the street is for
 const BIG=WINGS,TX=BIG?WE.TX:-52.8;
@@ -74,10 +75,11 @@ export function build({THREE,scene,mat,neonMat,mesh,bx,cyl,sph,solid,board,T,fac
     for(const[X,H]of[[215,560],[455,680],[585,640],[790,580]]){x.fillStyle='#07080f';x.beginPath();x.moveTo(X-24,768);x.lineTo(X-15,768-H);x.lineTo(X+15,768-H);x.lineTo(X+24,768);x.fill();x.fillStyle='#ff3a2a';x.beginPath();x.arc(X,768-H+12,7,0,7);x.fill();const s=x.createLinearGradient(X,768-H,X+90,768-H-90);s.addColorStop(0,'rgba(255,170,130,.3)');s.addColorStop(1,'rgba(255,170,130,0)');x.fillStyle=s;for(let k=0;k<4;k++){x.beginPath();x.arc(X+8+k*22,768-H-14-k*16,14+k*9,0,7);x.fill();}}
     x.fillStyle='#d9853a';for(let j=0;j<22;j++)for(let i=0;i<51;i++){const X=160+i*14,Y=352+j*17,top=X<326||X>688?446:350;if(Y>top&&j%4!==3&&i%9!==8)x.fillRect(X,Y,8,6);}
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=mesh(new THREE.PlaneGeometry(34,25.5),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false}),78,12.4,-1);m.rotation.y=W;m.userData.keep=1;m.name='factory';}
+  // shops with the lights left on, and shutters between them
+  const shut=mat(0x39414e),shopAt=[];for(let i=0,n=0;i<22;i++){const s=i%2?1:-1,x=-47+i*4.9;if(s<0&&x>-1.5&&x<13||Math.abs(x+34)<2.4&&s<0||Math.abs(x+4.4)<4&&s>0||s>0&&x>40.9&&x<49.1)continue;r();if(i%4>1&&i!==3){bx(2.8,2.4,.1,shut,x,1.25,s*12.9);for(let j=0;j<6;j++)bx(2.8,.04,.04,trim,x,.3+j*.38,s*12.83);}else shopAt.push([n++%8,x,s]);}
+  shops(scene,shopAt);
   // Fuzz Tech's orders to the street, between the shop fronts
-  scene.add(posters([[1,-49.4,-1],[0,-42.1,-1],[3,-30,-1],[2,-16.5,-1],[5,-7,-1],[6,16.6,-1],[4,24.4,-1],[7,31.4,-1],[0,38.5,-1],[2,-44.6,1],[4,-37.2,1],[7,-27.4,1],[1,-12,1],[3,4.9,1],[5,14.7,1],[0,24.5,1],[6,34.3,1]].map(([i,x,s])=>[i,x,2,s*12.84,s<0?0:N,2]),.3));
-  // shutters, lit shop windows and doors along the pavement
-  const shut=mat(0x39414e);for(let i=0;i<22;i++){const s=i%2?1:-1,x=-47+i*4.9;if(s<0&&x>-1.5&&x<13||Math.abs(x+34)<2.4&&s<0||Math.abs(x+4.4)<4&&s>0||s>0&&x>40.9&&x<49.1)continue;if(r()<.62){bx(2.8,2.4,.1,shut,x,1.25,s*12.9);for(let j=0;j<6;j++)bx(2.8,.04,.04,trim,x,.3+j*.38,s*12.83);}else{bx(3,1.7,.1,glassM,x,1.5,s*12.9);bx(3.2,.12,.3,trim,x,.6,s*12.8);bx(3.3,.1,.8,i%3?red:cyanN,x,2.6,s*12.6);}}
+  scene.add(posters([[1,-49.4,-1],[0,-42.1,-1],[3,-30,-1],[2,-16.5,-1],[5,-7,-1],[6,16.6,-1],[4,24.4,-1],[7,31.4,-1],[0,38.5,-1],[2,-44.6,1],[4,-37.2,1],[7,-27.4,1],[1,-12,1],[3,4.9,1],[5,14.7,1],[0,24.5,1],[6,34.3,1]].filter(([,x,s])=>!shopAt.some(q=>q[2]===s&&Math.abs(q[1]-x)<3)).map(([i,x,s])=>[i,x,2,s*12.84,s<0?0:N,2]),.3));
   if(BIG)for(const[x,s]of[[-128,1],[-121.5,1],[-121,-1],[-101,1],[-93.4,1],[-89.4,1],[-82.4,1],[-98,-1],[-94.4,-1],[-83,-1],[-70,1],[-65,-1],[-58.6,-1],[-58.4,1]]){bx(3,1.7,.1,glassM,x,1.5,s*12.9);bx(3.2,.12,.3,trim,x,.6,s*12.8);bx(3.3,.1,.8,x%2?cyanN:red,x,2.6,s*12.6);}
   /* ---- the tower door behind him, closed ---- */
   const tower=mat(0x171c28);tower.userData.far=true;bx(.6,14,27,tower,TX,7,0);bx(.3,4.4,5,trim,TX+.4,2.2,0);bx(.2,.12,5.4,cyanN,TX+.6,4.5,0);for(const s of[-1,1])bx(.2,4.4,.12,cyanN,TX+.6,2.2,s*2.7);

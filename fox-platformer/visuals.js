@@ -243,7 +243,7 @@ export function initVisuals(o){
         float dash=(1.-smoothstep(.07,.1,abs(p.y)))*step(.5,fract(p.x/4.)),zeb=step(abs(p.y),4.4)*step(.5,fract(p.y/1.1))*max(step(abs(p.x+19.),1.5),step(abs(p.x-15.),1.5));
         asp=mix(asp,vec3(.42,.36,.2),dash*.7*step(.35,fine));asp=mix(asp,vec3(.42),zeb*.6*step(.38,fine));
         alb=mix(alb*1.05,asp,road);alb=mix(alb,vec3(.3),kerb*.7);wet=mix(wet*.6,max(wet,.35),road);}
-      else if(uK>1.5){vec2 c4=abs(fract(p/4.)-.5)*2.;float ln=smoothstep(.988,.994,max(c4.x,c4.y)),vein=smoothstep(.035,.0,abs(fbm(p*.55+fbm(p*1.3)*1.6)-.5));alb=vec3(.045,.05,.065)+vein*vec3(.09,.1,.12);alb=mix(alb,vec3(.32,.22,.09),ln);wet=.62;still=.12;} // polished black stone, brass lines
+      else if(uK>1.5){vec2 c4=abs(fract(p/4.)-.5)*2.;float ln=smoothstep(.988,.994,max(c4.x,c4.y)),vein=smoothstep(.035,.0,abs(fbm(p*.55+fbm(p*1.3)*1.6)-.5));alb=vec3(.05,.055,.07)+vein*vec3(.022,.025,.03);alb=mix(alb,vec3(.32,.22,.09),ln);wet=.34;still=.05;} // polished black stone, brass lines
       vec3 g=texture2D(tG,vUv).rgb;vec3 lit=alb*(g*3.4*(.12+.88*uF)+vec3(.055,.075,.12));lit*=mix(1.,.5,wet);float sd=shade();lit*=1.-.7*sd;if(uShK>0.)lit+=(alb+.03)*vec3(.40,.52,1.)*.5*(1.-sd)*(1.-.45*wet);
       float bd=length(vP-uBP);lit+=alb*vec3(1.,.5,.15)*uB*8./(1.+bd*bd*.5);
       vec3 V=normalize(cameraPosition-vP);float fr=mix(.10,1.,pow(max(1.-max(V.y,0.),0.),3.));
