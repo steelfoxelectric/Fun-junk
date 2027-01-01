@@ -91,8 +91,9 @@ if bare.any():W[bare]=np.eye(len(names))[D[bare].argmin(1)]
 if who=='ryker':W[P[:,2]>.85]=np.eye(len(names))[names.index('head')] # the cap's bobble hangs by his shoulder: it goes with the head
 if who=='volt':
     hi=names.index('head');k=np.clip((P[:,2]-.905)/.02,0,1)*((np.hypot(P[:,0],P[:,1]+.0)>.078)|(P[:,2]>.925)|(P[:,1]<-.045));k=k[:,None];W=W*(1-k)+np.eye(len(names))[hi]*k # all her hair and her jaw go with the head, the collar does not
-    ti=[names.index(q) for q in('tail1','tail2','tail3')];T=(abs(P[:,0])<.105)&(P[:,2]<.62)&(P[:,1]>np.interp(P[:,2],[.1,.15,.25,.35,.45,.56,.62],[.17,.165,.115,.088,.076,.068,.062]));W[np.ix_(~T,ti)]=0;keep=[names.index('hips')]+ti;M=np.zeros(len(names));M[keep]=1;W[T&(P[:,2]<.56)]*=M;z=W.sum(1)<1e-4
-    W[z&T,ti[1]]=1;W[z&~T]=np.eye(len(names))[D[z&~T].argmin(1)]
+    ti=[names.index(q) for q in('tail1','tail2','tail3')];T=(abs(P[:,0])<.105)&(P[:,2]<.615)&(P[:,1]>np.interp(P[:,2],[.1,.18,.22,.26,.30,.34,.38,.42,.46,.50,.54,.57,.60],[.12,.120,.103,.092,.078,.064,.058,.057,.058,.060,.066,.073,.071]));W[np.ix_(~T,ti)]=0
+    sm=lambda a,b,x:(lambda k:k*k*(3-2*k))(np.clip((x-a)/(b-a),0,1));z=P[:,2];lo=sm(.37,.25,z);md=sm(.52,.38,z)*(1-lo);hi_=sm(.565,.61,z)*sm(.13,.08,P[:,1]);X=np.zeros_like(W);X[:,ti[2]]=lo;X[:,ti[1]]=md;X[:,ti[0]]=(1-lo-md)*(1-hi_);X[:,names.index('hips')]=(1-lo-md)*hi_;W[T]=X[T] # the tail bends along its own length and never pulls on a leg
+    z=W.sum(1)<1e-4;W[z]=np.eye(len(names))[D[z].argmin(1)]
 ed=np.array([e.vertices[:] for e in me.edges])
 for _ in range(3): # soften the joints a little
     T=W.copy();c=np.ones(N);np.add.at(T,ed[:,0],W[ed[:,1]]);np.add.at(T,ed[:,1],W[ed[:,0]]);np.add.at(c,ed.ravel(),1);W=T/c[:,None]
