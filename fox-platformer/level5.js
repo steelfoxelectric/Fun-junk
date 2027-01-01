@@ -246,7 +246,7 @@ export function play(a){
       near=99;has(park,true);for(const s of bars)has(s,!V.open);has(lane,!V.open);hud='';place(1);},
     update(dt){t+=dt;place(dt);near=fox.x;lullaby(1,.1);if(WG)WG.update(dt);
       // it opens on the line of them going by, and who is last in it
-      if(!opened){opened=true;a.show('line',[{cut:true,s:3.3,p:[-25.2,1.5,10.1],l:[-33,.45,8.1],at:k=>({p:[-25.2-k*.2,1.5,10.1],l:[-33-k*.2,.45,8.1]})},{cut:true,far:true,s:3.7,p:[-32,1,5.4],l:[-36,.75,8.6],at:()=>{const x=V.ash?V.ash.x:-34;return{p:[x+2.75,1.0,7.2],l:[x,.5,8.6]};}}],{live:true});chat('s1','s2','s3');}
+      if(!opened){opened=true;a.show('line',[{cut:true,s:3.3,p:[-25.2,1.5,10.1],l:[-33,.45,8.1],at:k=>({p:[-25.2-k*.2,1.5,10.1],l:[-33-k*.2,.45,8.1]})},{cut:true,far:true,s:3.7,p:[-32,1,5.4],l:[-36,.75,8.6],at:()=>{const x=V.ash?V.ash.x:-34;return{p:[x+2.75,1.0,7.2],l:[x,.5,8.6]};}}],{live:true});chat('g1','g2','g3');}
       // nobody walks in on it
       if(V.sc>0||V.go>0)for(const g of bears)if(g.state!=='out'&&g.state!=='ko'){if(g.state==='chase'||g.state==='alert')a.release(g);if(Math.hypot(g.x-DOOR,g.z-TRUCK.z)<20){const q=g.def.round[0];g.x=q[0]>20?27.4:q[0];g.z=q[0]>20?-8:q[1];}}
       if(V.go>0){const g0=V.go;V.go+=dt;fox.inv=9;fox.vx=fox.vz=0;V.watch=V.go<INSIDE?{x:TRUCK.x+2.6,y:3,z:TRUCK.z+2}:null;for(const[c,f]of CUES)if(g0<c&&V.go>=c)f();const m=drive(V.go);
