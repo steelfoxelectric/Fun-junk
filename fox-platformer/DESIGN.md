@@ -245,6 +245,15 @@ The elevator from Chapter 2 opens on the showroom floor of Fuzz Tech Tower, afte
 - **Chapter 5:** the sleepwalkers march in step, one way, each holding a bear's hand, through Bear Check 4. The end of the street is Factory Road, and the factory is lit up behind it. Nobody explains any of it.
 - Open: Chapters 6 and 7 (next to build, in that order), the changed voice lines (listed for the owner, not in the game). Build everything first, then record once (owner, Dec 26).
 
+## The 57th Floor (Jan 1; `floor57.html`, `floor57.js`, `set57.js`)
+Between Chapter 4 and the roof you play Volt. The roof door is locked and only her old badge opens it; Fox is in her ear and can see nothing. The script is the owner's: keep the lines word for word. Its menu id is `'volt'`. `?nocut` skips the scenes. Chapter 5 never waits for it, so no saved place is lost.
+- **No weapon. Two tools:** a light switch is silent, and the nearest bear always walks over to put the light back on, so go the other way. The badge opens doors, and the speaker greets her out loud, so bears come to look. It also works on a door she doesn't need.
+- **Bears:** each walks a short round (`ROUTES`) and sees what the red shape on the floor shows: 7.5 m in the light, 1.9 m in the dark. About a second at the far end, a third of a second up close; the difficulty setting changes that. A `?`, then a `!`. They find their way with `route()`.
+- **Caught:** "Volt. You are expected." In the office he walks her to her desk and pulls out the chair. In the corridor and the lobby it goes dark and that room starts again, because the desk would be a step forward from one and a long way back from the other.
+- **Places:** supply closet, corridor, office (her desk; nothing on it is explained and nobody remarks on it), elevator lobby, the lock under the roof. Each new room is a silent checkpoint.
+- **The lobby:** eight bears get into the elevator and nobody presses a button. They look up at the number, so she can walk past. She presses GIFT SHOP, which is why the speaker says the bears are late on the roof. The burnt bear is on the stairs behind the glass, stopping for breath.
+- Stars: opened the roof, never caught, nobody looked twice.
+
 ## The Long Way Down (Dec 26, new scenes Dec 31; `fall.html`, `fall.js`, `roof.js`)
 Between Chapters 4 and 5 you play Volt for the first time. About a minute of play, on its own page with its own world; `glow.js` gives it the same finish as `visuals.js`. It opens when Chapter 4 is beaten and Chapter 5 never waits for it, so no saved place is lost. `?nocut` skips the scenes. The script is the owner's (Dec 31): keep the lines word for word.
 - **The roof (`SHOTS`):** a rack marked DELIVERY PARACHUTES, ONE PER BEAR, with one left. Fox comes out of the stairs. It is the first time the two of them meet. The elevator brings eight bears, who file out politely, and the speaker says the bears are late. She straps the parachute on her front, because he will be on her back, and they go over the edge. The screen on the transmitter desk says this machine is off and the signal is sent from the factory. The second row of its keyboard still reads STEEL (bear) FOX.
