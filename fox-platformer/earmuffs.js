@@ -10,11 +10,10 @@ export function earmuffs(singed=false){const g=new THREE.Group();g.name='earmuff
   add(new THREE.TorusGeometry(.3,.026,8,22,Math.PI),d,0,.07,0);add(new THREE.CylinderGeometry(.007,.007,.17,8),d,.31,.21,-.02);add(S,led,.31,.3,-.02,.017); // the little aerial Volt gets in on
   return g;}
 
-// Volt's own pair, for work: slim, black, a thin blue line round each cup, and a small microphone. She had them on by luck the night it started, which is why she is awake
+// Volt's own pair, for work: small, black, a thin blue line round each cup. She had them on by luck the night it started, which is why she is awake
 export function headset(){const g=new THREE.Group();g.name='headset';g.userData.keep=true;const d=new THREE.MeshStandardMaterial({color:0x20252f,roughness:.42,metalness:.35}),pad=new THREE.MeshLambertMaterial({color:0x0d0f14}),blue=new THREE.MeshBasicMaterial({color:BLUE}),C=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,28).rotateZ(Math.PI/2),add=(q,m,x,y,z)=>{const o=new THREE.Mesh(q,m);o.position.set(x,y,z);g.add(o);return o;};
-  for(const s of[-1,1]){const k=s<0;add(C(.1,.1,.05),pad,s*.205,0,0);add(C(k?.082:.096,k?.096:.082,.05),d,s*.248,0,0);const r=add(new THREE.TorusGeometry(.066,.0075,8,32).rotateY(Math.PI/2),blue,s*.274,0,0);r.renderOrder=1;add(new THREE.BoxGeometry(.02,.12,.045),d,s*.243,.11,0);}
-  add(new THREE.TorusGeometry(.243,.017,8,30,Math.PI),d,0,.15,0).scale.y=.78;
-  const P=[[-.25,-.05,.06],[-.25,-.12,.15],[-.21,-.165,.25],[-.15,-.18,.32]].map(p=>new THREE.Vector3(...p));add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),16,.0085,7),d,0,0,0);add(new THREE.SphereGeometry(.021,12,10),pad,-.145,-.18,.325);
+  for(const s of[-1,1]){const k=s<0;add(C(.06,.06,.03),pad,s*.2,0,0);add(C(k?.05:.058,k?.058:.05,.028),d,s*.225,0,0);add(new THREE.TorusGeometry(.039,.0045,8,28).rotateY(Math.PI/2),blue,s*.24,0,0).renderOrder=1;}
+  add(new THREE.TorusGeometry(.218,.0105,8,32,Math.PI),d,0,.045,0).scale.y=.85;
   return g;}
 
 // the bears' signal closing in on his head. off: the earmuffs are on, so it cannot get in and slides away over the top
