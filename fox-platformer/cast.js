@@ -56,9 +56,9 @@ const VOLT=`float sock=0.,ink=0.,dim=0.;float vl=dot(diffuseColor.rgb,vec3(.3,.5
   float ln=h.y+j-.100+h.x*.10-smoothstep(.17,.24,h.z)*.016,gray=smoothstep(-.012,.014,ln)*smoothstep(.275,.215,h.y)*on,pale=(1.-smoothstep(-.022,.004,ln))*smoothstep(.0,.03,h.y)*on;
   float fl=dot(f,vec3(.3,.59,.11));f=mix(f,vec3(.090,.098,.120)*(.55+.9*smoothstep(.02,.6,fl))*(.9+.2*st)*mix(1.,.72,smoothstep(.17,.24,h.y)),gray);dim=gray;f=mix(f,min(f*1.5+.07,vec3(.95)),pale);
   // a thin brow, high and arched, and two lashes at the outer corner
-  vec2 q=vec2(h.x-.0525,h.y-.1305);float bx=(h.x-.058)/.026,brow=smoothstep(.0042,.0008,abs(h.y-.1715+bx*bx*.006-bx*.0012)+abs(bx)*.0008)*smoothstep(1.05,.8,abs(bx));
+  vec2 q=vec2(h.x-.0565,h.y-.1335);float bx=(h.x-.058)/.026,brow=smoothstep(.0042,.0008,abs(h.y-.1785+bx*bx*.006-bx*.0012)+abs(bx)*.0008)*smoothstep(1.05,.8,abs(bx));
   float la=smoothstep(.0026,.0010,abs(q.y-.010-(q.x-.020)*.75)+max(q.x-.022,0.)*.12)*smoothstep(.016,.020,q.x)*smoothstep(.037,.032,q.x),lb=smoothstep(.0024,.0010,abs(q.y-.004-(q.x-.022)*.45)+max(q.x-.024,0.)*.12)*smoothstep(.018,.022,q.x)*smoothstep(.037,.032,q.x);
-  float al=length(vec2(q.x/.0262,q.y/(q.y>0.?.0225:.0215)));sock=max(calm,smoothstep(1.9,1.1,al)*front);ink=max(max(la,lb),max(brow*.6,smoothstep(1.12,1.0,al)*.9*smoothstep(-.012,.004,q.y)*smoothstep(-.030,-.010,q.x)))*front;
+  float al=length(vec2((q.x+.002)/.0285,q.y/(q.y>0.?.0262:.0270)));sock=max(calm,smoothstep(1.9,1.1,al)*front);ink=max(max(la,lb),max(brow*.6,smoothstep(1.16,.98,al)*.78*smoothstep(-.012,.004,q.y)*smoothstep(-.030,-.010,q.x)))*front;
   diffuseColor.rgb=mix(mix(diffuseColor.rgb,f,on),vec3(.014,.015,.022),ink);}vec3 eyeC=vec3(0.);float eyeA=0.;eye(diffuseColor.rgb,eyeC,eyeA);`;
 const HEAD={value:new THREE.Matrix4()},BLINK={value:0};export const blink=k=>{BLINK.value=k;};
 const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -87,23 +87,23 @@ const WET=`if(sock>0.)normal=normalize(mix(normal,normalize(vNormal),sock*.85));
   vec3 vp=-vViewPosition,sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);if(abs(dt)>1e-12){if(w.y<-.2&&abs(w.x)<.26&&vViewPosition.z<7.){const float e=.0007;G+=(vec3(gear(w+vec3(e,0,0)).x,gear(w+vec3(0,e,0)).x,gear(w+vec3(0,0,e)).x)-kit.x)/e*cloth*(1.-smoothstep(3.5,7.,vViewPosition.z));}normal=normalize(normal-(dot(G,dFdx(w))*r1+dot(G,dFdy(w))*r2)/dt);}roughnessFactor=mix(roughnessFactor,mix(max(roughnessFactor,.34),.1,dr),cloth*near);if(kit.z>0.)roughnessFactor=mix(roughnessFactor,kit.y>1.5?.3:.5,kit.z*cloth);}`;
 // her eyes. Real balls set in the sockets, each with a lid shell just outside it: painted on her face they folded over the lower lid when seen from the side.
 // Drawn in code: iris, pupil, dark rim, a catchlight, and a lid that comes down (blink). One mesh, in the head bone's own space
-const EYE=[.0525,.1305,.1338,.0240]; // x, y, z of the left one, radius
+const EYE=[.0545,.1325,.1308,.0275,1.14]; // x, y, z of the left one, radius, how much taller than wide
 let eyeG,eyeM;function eyes(src){
-  if(!eyeG){const P=[],N=[],I=[],v=new THREE.Vector3();for(const s of[1,-1])for(const r of[EYE[3],EYE[3]+.0011]){const g=new THREE.SphereGeometry(1,28,20,0,Math.PI*2,0,Math.PI*.5),o=P.length/3,p=g.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.set(v.x,-v.z,v.y);N.push(v.x,v.y,v.z);P.push(s*EYE[0]+v.x*r,EYE[1]+v.y*r,EYE[2]+v.z*r);}for(const i of g.index.array)I.push(i+o);}
+  if(!eyeG){const P=[],N=[],I=[],v=new THREE.Vector3();for(const s of[1,-1])for(const r of[EYE[3],EYE[3]+.0011]){const g=new THREE.SphereGeometry(1,28,20,0,Math.PI*2,0,Math.PI*.5),o=P.length/3,p=g.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.set(v.x,-v.z,v.y);N.push(v.x,v.y,v.z);P.push(s*EYE[0]+v.x*r,EYE[1]+v.y*r*EYE[4],EYE[2]+v.z*r);}for(const i of g.index.array)I.push(i+o);}
     eyeG=new THREE.BufferGeometry();eyeG.setAttribute('position',new THREE.Float32BufferAttribute(P,3));eyeG.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));eyeG.setIndex(I);}
   if(!eyeM){eyeM=new THREE.MeshStandardMaterial({roughness:.12,metalness:0,envMap:src.envMap,envMapIntensity:.45});eyeM.name='voltEyes';eyeM.onBeforeCompile=s=>{s.uniforms.uBlink=BLINK;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vE;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=position;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uBlink;varying vec3 vE;\n'+NOISE).replace('#include <map_fragment>',`#include <map_fragment>
-  float sd=sign(vE.x);vec3 e=vE-vec3(sd*${EYE[0]},${EYE[1]},${EYE[2]});float shell=step(${EYE[3]+.0005},length(e));e=normalize(e)*.0178; // the numbers below are for an eye of this size
-  float out_=e.x*sd-.002,lid=.0064*(1.-2.9*uBlink)+out_*.10-out_*out_*40.,low=e.y+.0108-out_*.06-out_*out_*36.;
+  float sd=sign(vE.x);vec3 e=vE-vec3(sd*${EYE[0]},${EYE[1]},${EYE[2]});e.y/=${EYE[4]};float shell=step(${EYE[3]+.0005},length(e));e=normalize(e)*.0178; // the numbers below are for an eye of this size
+  float out_=e.x*sd-.002,lid=.0092*(1.-2.35*uBlink)+out_*.14-out_*out_*38.,low=e.y+.0112-out_*.10-out_*out_*34.;
   if(shell>.5&&e.y<lid&&low>0.)discard;
-  vec3 g=vec3(e.x*.9703-sd*e.z*.2419,e.y,e.z);vec2 p=g.xy;float r=length(p)/.0126,A=atan(p.y,p.x),in_=1.-smoothstep(.94,1.02,r);
+  vec3 g=vec3(e.x*.9888-sd*e.z*.1495,e.y+.0006,e.z);vec2 p=g.xy;float r=length(p*vec2(1.06,1.))/.0118,A=atan(p.y,p.x),in_=1.-smoothstep(.94,1.02,r);
   float fib=n3(vec3(A*9.,r*1.6,3.))*.6+n3(vec3(A*21.,r*3.,9.))*.4;fib=mix(fib,.5,smoothstep(.06,.2,fwidth(r)));vec3 iris=mix(vec3(.05,.36,.85),vec3(.01,.14,.5),smoothstep(.5,.95,r))*(.55+1.1*fib);iris=mix(iris,vec3(.5,.85,1.),(1.-smoothstep(.0,.09,abs(r-.66)))*.06*fib);
-  iris=mix(iris,vec3(.002),1.-smoothstep(.56,.62,r));iris*=1.-.86*smoothstep(.8,.99,r);
-  float glint=1.-smoothstep(.0024,.0030,length(p-vec2(-.0034,.0046))),g2=(1.-smoothstep(.0010,.0016,length(p-vec2(.0038,-.0044))))*.7;iris*=1.25-p.y*60.;
-  vec3 ball=mix(vec3(.07,.09,.13),iris,in_);ball*=.22+.78*smoothstep(-.0005,.0055,lid-e.y);ball=mix(ball,vec3(.9,.97,1.),max(glint,g2));ball=mix(ball,vec3(.3,.42,.5),(1.-smoothstep(.0002,.0008,abs(low-.0004)))*.3);
+  iris=mix(iris,vec3(.002),1.-smoothstep(.54,.62,r));iris*=1.-.86*smoothstep(.8,.99,r);
+  float glint=1.-smoothstep(.0027,.0033,length(p-vec2(-.0036,.0042))),g2=(1.-smoothstep(.0010,.0016,length(p-vec2(.0038,-.0044))))*.7;iris*=vec3(.62,.72,.85)*(1.-p.y*85.);iris+=vec3(.05,.20,.26)*smoothstep(.002,-.008,p.y)*smoothstep(.55,.75,r)*smoothstep(1.,.85,r);
+  vec3 ball=mix(vec3(.70,.75,.82)*(1.-.45*smoothstep(.010,.0165,abs(e.x))),iris,in_);ball*=.22+.78*smoothstep(-.0005,.0055,lid-e.y);ball=mix(ball,vec3(.9,.97,1.),max(glint,g2));ball=mix(ball,vec3(.3,.42,.5),(1.-smoothstep(.0002,.0008,abs(low-.0004)))*.3);
   float edge=e.y>-.002+lid*.5?e.y-lid:-low,hair=n3(vec3(e.x*900.+e.y*500.,e.y*2600.,e.z*900.))*.6+n3(vec3(e.x*2200.,e.y*5200.,e.z*2200.))*.4;
-  vec3 skin=e.y>-.002+lid*.5?mix(vec3(.008,.008,.012),vec3(.055,.060,.076)*(.7+.6*hair),smoothstep(.0016,.0034,edge)):mix(vec3(.05,.05,.06),vec3(.10,.108,.13)*(.7+.6*hair),smoothstep(.0003,.0012,edge)); // short fur, with a dark line along the edge
+  vec3 skin=e.y>-.002+lid*.5?mix(vec3(.008,.008,.012),vec3(.055,.060,.076)*(.7+.6*hair),smoothstep(.0020,.0036,edge)):mix(vec3(.05,.05,.06),vec3(.10,.108,.13)*(.7+.6*hair),smoothstep(.0003,.0012,edge)); // short fur, with a dark line along the edge
   diffuseColor.rgb=mix(ball,skin,shell);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,1.,shell);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=(1.-shell)*(iris*in_*.24+vec3((glint+g2)*.5));');};}
   const m=new THREE.Mesh(eyeG,eyeM);m.name='voltEyes';m.frustumCulled=false;return m;}
 // the name on the back of her jacket. uRest takes a point of the model to where it sits from her chest bone, so the name is part of the jacket and folds with it
