@@ -8,9 +8,9 @@ C={
 'fox':dict(tris=15000,tex=1024,h=1.72,c=(-.052,-.065),J={'hips':(None,(0,.0,.47)),'spine':('hips',(0,.0,.53)),'chest':('spine',(0,.005,.66)),'head':('chest',(0,.0,.835)),
   'arm':('chest',(.135,.01,.775)),'fore':('arm',(.23,.005,.615)),'hand':('fore',(.29,-.035,.505)),'leg':('hips',(.066,.0,.475)),'shin':('leg',(.092,.0,.27)),'foot':('shin',(.105,.02,.075)),
   'tail1':('hips',(.03,.085,.465)),'tail2':('tail1',(.10,.17,.37)),'tail3':('tail2',(.18,.25,.27))},ends={'head':(0,-.01,1.03),'hand':(.315,-.055,.43),'foot':(.115,-.11,.02),'tail3':(.29,.33,.17)}),
-'volt':dict(tris=15000,tex=1024,h=1.6,c=(-.05,-.055),J={'hips':(None,(0,0,.52)),'spine':('hips',(0,0,.575)),'chest':('spine',(0,-.01,.69)),'head':('chest',(0,-.01,.875)),
-  'arm':('chest',(.115,.0,.80)),'fore':('arm',(.215,.0,.655)),'hand':('fore',(.295,-.045,.54)),'leg':('hips',(.06,0,.53)),'shin':('leg',(.085,0,.29)),'foot':('shin',(.11,.02,.08)),
-  'tail1':('hips',(.02,.07,.50)),'tail2':('tail1',(.10,.15,.40)),'tail3':('tail2',(.20,.22,.30))},ends={'head':(0,-.02,1.05),'hand':(.33,-.06,.46),'foot':(.12,-.11,.02),'tail3':(.33,.3,.2)}),
+'volt':dict(tris=20000,tex=1024,h=1.62,c=(0,-.03),J={'hips':(None,(0,.0,.565)),'spine':('hips',(0,-.005,.64)),'chest':('spine',(0,-.01,.745)),'head':('chest',(0,.0,.905)),
+  'arm':('chest',(.098,.01,.845)),'fore':('arm',(.158,.01,.705)),'hand':('fore',(.205,-.012,.575)),'leg':('hips',(.058,.0,.555)),'shin':('leg',(.082,-.005,.345)),'foot':('shin',(.092,.025,.11)),
+  'tail1':('hips',(.0,.075,.595)),'tail2':('tail1',(.0,.155,.45)),'tail3':('tail2',(.0,.195,.31))},ends={'head':(0,-.02,1.08),'hand':(.215,-.03,.49),'foot':(.095,-.09,.015),'tail3':(.0,.25,.13)}),
 'bear':dict(tris=10000,tex=1024,h=1.98,c=(0,.045),J={'hips':(None,(0,0,.30)),'spine':('hips',(0,0,.38)),'chest':('spine',(0,0,.56)),'head':('chest',(0,0,.745)),
   'arm':('chest',(.25,.0,.665)),'fore':('arm',(.355,-.015,.52)),'hand':('fore',(.40,-.05,.42)),'leg':('hips',(.12,.0,.27)),'shin':('leg',(.125,.0,.15)),'foot':('shin',(.125,.01,.06))},ends={'head':(0,0,1.05),'hand':(.41,-.09,.35),'foot':(.125,-.12,.03)}),
 'ryker':dict(tris=9000,tex=768,h=1.84,c=(-.0155,-.01),J={'hips':(None,(0,.02,.47)),'spine':('hips',(0,.02,.54)),'chest':('spine',(0,.015,.66)),'head':('chest',(0,.015,.825)),
@@ -18,14 +18,28 @@ C={
   'tail1':('hips',(.0,.09,.56)),'tail2':('tail1',(.04,.19,.40)),'tail3':('tail2',(.10,.24,.27))},ends={'head':(0,0,1.03),'hand':(.335,-.03,.44),'foot':(.095,-.08,.02),'tail3':(.2,.26,.15)}),
 }
 C['one']=C['guard']=C['bear'];K=C[who]
-if HD:K.update(tex=2048,tris=30000 if who in('bear','guard') else 46000)
+if HD:K.update(tex=2048,tris=30000 if who in('bear','guard') else 64000 if who=='volt' else 46000)
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=src)
 o=[x for x in bpy.data.objects if x.type=='MESH'][0]
 bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM');bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
 for i in [x for x in bpy.data.images]:i.name=i.name
 imgs={('mr' if 'rough' in i.name else 'n' if 'normal' in i.name else 'c'):i for i in bpy.data.images if i.size[0]}
 bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.remove_doubles(threshold=1e-5);bpy.ops.mesh.customdata_custom_splitnormals_clear();bpy.ops.object.mode_set(mode='OBJECT')
-n=len(o.data.polygons);m=o.modifiers.new('d','DECIMATE');m.ratio=min(1,K['tris']/n);bpy.ops.object.modifier_apply(modifier='d')
+n=len(o.data.polygons)
+if who=='volt': # where on her body each dot of her picture is, for the cleaning up further down. Her face keeps more of its triangles than the rest
+    Mv=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',Mv);Mv=Mv.reshape(-1,3);li=np.empty(len(o.data.loops),'i4');o.data.loops.foreach_get('vertex_index',li);U=np.empty(len(li)*2,'f4');o.data.uv_layers[0].data.foreach_get('uv',U);q3=Mv[li].reshape(-1,3,3);u3=U.reshape(-1,3,2)
+    R=K['tex'];WH=np.full((R,R,3),np.nan,'f4')
+    for w in([1,0,0],[0,1,0],[0,0,1],[.5,.5,0],[0,.5,.5],[.5,0,.5],[.34,.33,.33]):p=np.einsum('k,nkc->nc',w,q3);t=np.einsum('k,nkc->nc',w,u3);WH[np.clip(((1-t[:,1])*R).astype(int),0,R-1),np.clip((t[:,0]*R).astype(int),0,R-1)]=p
+    for _ in range(6): # spread over the gaps
+        for ax,d in((0,1),(0,-1),(1,1),(1,-1)):z=np.isnan(WH[:,:,0]);WH[z]=np.roll(WH,d,ax)[z]
+    WH=np.nan_to_num(WH,nan=-9);del q3,u3,U
+def thin(t):m=o.modifiers.new('d','DECIMATE');m.ratio=min(1,t/len(o.data.polygons));bpy.ops.object.modifier_apply(modifier='d')
+if who=='volt': # her face gets a third of all the triangles
+    thin(300000);c=np.empty(len(o.data.polygons)*3,'f4');o.data.polygons.foreach_get('center',c);c=c.reshape(-1,3);face=(c[:,2]>.90)&(c[:,1]<-.0)&(abs(c[:,0])<.1)
+    for pick,t in((face,K['tris']*.36),(None,K['tris']*.64)):
+        if pick is None:c=np.empty(len(o.data.polygons)*3,'f4');o.data.polygons.foreach_get('center',c);c=c.reshape(-1,3);pick=~((c[:,2]>.90)&(c[:,1]<-.0)&(abs(c[:,0])<.1))
+        bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_mode(type='FACE');bpy.ops.mesh.select_all(action='DESELECT');bpy.ops.object.mode_set(mode='OBJECT');o.data.polygons.foreach_set('select',pick);o.data.update();bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.decimate(ratio=t/pick.sum());bpy.ops.object.mode_set(mode='OBJECT')
+else:thin(K['tris'])
 m=o.modifiers.new('t','TRIANGULATE');bpy.ops.object.modifier_apply(modifier='t');bpy.ops.object.shade_smooth()
 cx,cy=K['c'];o.data.transform(__import__('mathutils').Matrix.Translation((-cx,-cy,0)));H=max(v.co.z for v in o.data.vertices);S=K['h']/H
 bpy.ops.export_scene.fbx(filepath=out+'.fbx',use_selection=True,path_mode='COPY',embed_textures=False)
@@ -58,17 +72,27 @@ for k,(p,at) in J.items():
     b=arm.edit_bones.new(k);b.head=at;b.tail=E[k] if k in E else J[nxt[k]][1]
     if p:b.parent=arm.edit_bones[p]
 bpy.ops.object.mode_set(mode='OBJECT')
-o.select_set(True);A.select_set(True);bpy.context.view_layer.objects.active=A;print(bpy.ops.object.parent_set(type='ARMATURE_AUTO'))
-names=list(J);me=o.data;N=len(me.vertices);W=np.zeros((N,len(names)));gi={g.index:names.index(g.name) for g in o.vertex_groups}
-for v in me.vertices:
-    for g in v.groups:W[v.index,gi[g.group]]=g.weight
-P=np.array([v.co for v in me.vertices]);bare=W.sum(1)<1e-3;print('no weight',bare.sum(),'of',N)
+stand=o
+if who=='volt': # her fur is many loose layers, which the automatic weights cannot follow: they are worked out on a smooth, closed copy and taken from the nearest spot
+    stand=o.copy();stand.data=o.data.copy();bpy.context.collection.objects.link(stand);bpy.context.view_layer.objects.active=stand;m=stand.modifiers.new('r','REMESH');m.mode='VOXEL';m.voxel_size=.007;bpy.ops.object.modifier_apply(modifier='r')
+bpy.ops.object.select_all(action='DESELECT');stand.select_set(True);A.select_set(True);bpy.context.view_layer.objects.active=A;print(bpy.ops.object.parent_set(type='ARMATURE_AUTO'))
+names=list(J);me=o.data;N=len(me.vertices);W=np.zeros((N,len(names)));gi={g.index:names.index(g.name) for g in stand.vertex_groups};P=np.array([v.co for v in me.vertices]);sW=np.zeros((len(stand.data.vertices),len(names)))
+for v in stand.data.vertices:
+    for g in v.groups:sW[v.index,gi[g.group]]=g.weight
+if stand is o:W=sW
+else:from scipy.spatial import cKDTree;W=sW[cKDTree(np.array([v.co for v in stand.data.vertices])).query(P)[1]]
+bare=W.sum(1)<1e-3;
+print('no weight',bare.sum(),'of',N)
 seg={k:(J[k][1],E[k] if k in E else J[nxt[k]][1]) for k in names}
 def dist(p,a,b):d=b-a;t=np.clip(((p-a)@d)/(d@d),0,1);return np.linalg.norm(p-a-t[:,None]*d,axis=1)
 D=np.stack([dist(P,*seg[k]) for k in names],1)
 if bare.any():W[bare]=np.eye(len(names))[D[bare].argmin(1)]
 # the head and the tail stay whole; arms and legs never pull each other
 if who=='ryker':W[P[:,2]>.85]=np.eye(len(names))[names.index('head')] # the cap's bobble hangs by his shoulder: it goes with the head
+if who=='volt':
+    hi=names.index('head');k=np.clip((P[:,2]-.905)/.02,0,1)*((np.hypot(P[:,0],P[:,1]+.0)>.078)|(P[:,2]>.925)|(P[:,1]<-.045));k=k[:,None];W=W*(1-k)+np.eye(len(names))[hi]*k # all her hair and her jaw go with the head, the collar does not
+    ti=[names.index(q) for q in('tail1','tail2','tail3')];T=(abs(P[:,0])<.105)&(P[:,2]<.62)&(P[:,1]>np.interp(P[:,2],[.1,.15,.25,.35,.45,.56,.62],[.17,.165,.115,.088,.076,.068,.062]));W[np.ix_(~T,ti)]=0;keep=[names.index('hips')]+ti;M=np.zeros(len(names));M[keep]=1;W[T&(P[:,2]<.56)]*=M;z=W.sum(1)<1e-4
+    W[z&T,ti[1]]=1;W[z&~T]=np.eye(len(names))[D[z&~T].argmin(1)]
 ed=np.array([e.vertices[:] for e in me.edges])
 for _ in range(3): # soften the joints a little
     T=W.copy();c=np.ones(N);np.add.at(T,ed[:,0],W[ed[:,1]]);np.add.at(T,ed[:,1],W[ed[:,0]]);np.add.at(c,ed.ravel(),1);W=T/c[:,None]
@@ -95,12 +119,20 @@ for k,q in(('c',90),('n',90),('mr',85)):
         if k=='c':l=px.mean(2,keepdims=True)/max(1,px[np.asarray(g)>200].mean());rng=np.random.default_rng(1);px=np.array([168,112,66])*(.9+.1*l)*(1+rng.normal(0,.05,(T,T,1)))
         else:px=np.zeros_like(px)+([128,128,255] if k=='n' else [0,225,0])
         r=Image.composite(Image.fromarray(px.clip(0,255).astype('u1')),r,g)
+    if who=='volt' and k=='c': # the model maker cannot spell: wipe its letters off chest and back (cast.js writes the real name), and calm the blue smears on the forearms
+        px=np.asarray(r).astype(float);x,y,z=WH[:,:,0],WH[:,:,1],WH[:,:,2];mx=px.max(2);mn=px.min(2)
+        from scipy import ndimage as nd
+        t=((z>.79)&(z<.865)&(abs(x)<.085)&(mn>45)&(mx-mn<70));t=nd.binary_dilation(t,iterations=max(2,T//400))|(((abs(x)<.06)&(y>.02)&(z>.795)&(z<.85)|(abs(x)>.032)&(abs(x)<.076)&(y<-.02)&(z>.824)&(z<.849))&(px[:,:,2]-px[:,:,0]<60));base=np.median(px[(z>.72)&(z<.79)&(abs(x)<.05)&(mx<60)],0);px[t]=base
+        r=Image.fromarray(px.clip(0,255).astype('u1'))
+    if who=='volt' and k=='n': # the letters were pressed in as well
+        from scipy import ndimage as nd
+        px=np.asarray(r).astype(float);W2=WH if T==R else WH[::R//T,::R//T];x,y,z=W2[:,:,0],W2[:,:,1],W2[:,:,2];t=((abs(x)<.06)&(y>.02)&(z>.795)&(z<.85))|((abs(x)>.03)&(abs(x)<.082)&(y<-.02)&(z>.822)&(z<.852));t=nd.gaussian_filter(t.astype(float),3)[:,:,None];r=Image.fromarray((px*(1-t)+np.array([128,128,255])*t).clip(0,255).astype('u1'))
     r.save(f'{out}.{k}.png')
     b=io.BytesIO();r.save(b,'JPEG',quality=q-6*HD,subsampling=0 if k=='n' else 2)
     while len(buf)%4:buf.append(0)
     views.append({'buffer':0,'byteOffset':len(buf),'byteLength':b.tell()});buf.extend(b.getvalue());images.append({'bufferView':len(views)-1,'mimeType':'image/jpeg'});print(k,b.tell())
 if who=='volt': # her suit lines, eyes and tail tip glow
-    e=np.asarray(Image.open(f'{out}.c.png').convert('RGB').resize((K['tex']//2,)*2,Image.BOX)).astype(float);g=np.clip((e[:,:,2]-e[:,:,0]-85)/70,0,1)[:,:,None];b=io.BytesIO();Image.fromarray((e*g).astype('u1')).save(b,'JPEG',quality=85)
+    e=np.asarray(Image.open(f'{out}.c.png').convert('RGB').resize((K['tex']//2,)*2,Image.BOX)).astype(float);g=np.clip((e[:,:,2]-e[:,:,0]-85)/70,0,1);w2=WH[::2,::2];g=np.where(w2[:,:,2]>.9,0,np.where((w2[:,:,1]>.1)&(w2[:,:,2]<.4),g*.3,g))[:,:,None];b=io.BytesIO();Image.fromarray((e*g).astype('u1')).save(b,'JPEG',quality=85)
     while len(buf)%4:buf.append(0)
     views.append({'buffer':0,'byteOffset':len(buf),'byteLength':b.tell()});buf.extend(b.getvalue());images.append({'bufferView':len(views)-1,'mimeType':'image/jpeg'})
 nodes=[{'name':k,'translation':(jp[k]-(jp[J[k][0]] if J[k][0] else 0)).tolist()} for k in names]
