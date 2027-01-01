@@ -1,4 +1,4 @@
-// Ryker, the man asleep against the back of Fox's car (Chapter 5). One model with bones: arms up while he sleeps, down once he is awake. He first walks past in his slippers at the end of Chapter 4.
+// Ryker, Fox's neighbor, asleep against the back of Fox's car (Chapter 5). One model with bones: arms up while he sleeps, down once he is awake. He first walks past in his slippers at the end of Chapter 4.
 import * as THREE from 'three';
 import {makeActor} from './cast.js';
 // His model was made asleep, with sculpted lids and open fingers. Two things are added in its own shader, so they follow the skin exactly:
@@ -49,9 +49,9 @@ export async function makeRyker(renderer,shadow){
   const M={bend,sink:0,sway:0},a=await makeActor('ryker',{renderer,rim:{value:.5},parts,M,hang:.93}),root=new THREE.Group();root.add(a.root);a.mat.envMapIntensity=.5;a.skin.castShadow=a.skin.receiveShadow=!!shadow;
   const {muffs,look}=rykerFace(a);
   // awake 0..1, step = how far through his stride, stride 0..1, look: nod and turn of the head
-  function pose({awake=0,step=0,stride=0,nod=0,turn=0,blink=0,ears=false,bump=0}){const s=Math.sin(step),z=1-awake,L=(v,w)=>v*z+w*awake;
+  function pose({awake=0,step=0,stride=0,nod=0,turn=0,blink=0,ears=false,bump=0,seat=0}){const s=Math.sin(step),z=1-awake,L=(v,w)=>v*z+w*awake;
     parts.body.rotation.set(.03+bump*.05,0,Math.sin(step*.5)*.05*z);parts.head.rotation.set(L(.22-bump*.12,nod),turn*awake,Math.sin(step*.5)*.08*z);
     parts.armL.rotation.set(L(-1.42+.04*s,-.12+s*.3*stride),0,L(.06,.1));parts.armR.rotation.set(L(-1.34-.04*s,-.12-s*.3*stride),0,L(-.06,-.1));bend.armL.value.x=L(-.1,-.25);bend.armR.value.x=L(-.18,-.25);
-    for(const[k,q]of[['legL',s],['legR',-s]]){parts[k].rotation.x=-q*.42*stride;bend[k].value.x=Math.max(0,Math.cos(step+(k==='legL'?0:Math.PI)))*.7*stride;}
+    for(const[k,q]of[['legL',s],['legR',-s]]){parts[k].rotation.x=-q*.42*stride;bend[k].value.x=Math.max(0,Math.cos(step+(k==='legL'?0:Math.PI)))*.7*stride;if(seat){parts[k].rotation.x=-1.45*seat;bend[k].value.x=1.3*seat;}}
     parts.tail.rotation.set(.1,Math.sin(step*.5)*.12,0);look(Math.max(0,Math.min(1,(awake-.25)*2))*(1-blink));muffs.visible=ears;a.update();}
   pose({});return{root,pose,bones:a.bones,reach:a.reach,grip(k){GRIPS.value=k;}};}

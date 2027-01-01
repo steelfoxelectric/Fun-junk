@@ -17,7 +17,7 @@ A single-room, low-poly, third-person platformer prototype. Gameplay is in `inde
 | `chapter2.html`, `level2.js` | Chapter 2, the back office: the room, posters and the bears' rounds |
 | `chapter3.html`, `level3.js` | Chapter 3, the showroom: same |
 | `chapter4.html`, `level4.js` | Chapter 4, the control room: the room and its own rules (sleepiness, switches, the boss) |
-| `chapter5.html`, `level5.js` | Chapter 5, the first street outside: sleepwalkers, the gate, the truck |
+| `chapter5.html`, `level5.js` | Chapter 5, the first street outside: sleepwalkers, the gate, Ryker, the car |
 | `squad.js` | How Chapters 2 to 4 play: rifle, squads, path-finding, power, plans, lullaby, locks, elevator. Movement and camera started as a copy of Chapter 1, so a change to the feel has to be made in both |
 | `title.jpg`, `title-wide.jpg` | Title and loading picture (the owner's concept art of Volt and Fox, its on-screen gauges cropped or painted out), for upright and sideways screens |
 | `style.css` | Buttons, text and menus for all chapters |
@@ -242,7 +242,7 @@ The elevator from Chapter 2 opens on the showroom floor of Fuzz Tech Tower, afte
 - Everybody plays it straight. Sad or eerie first, funny second. Personal touches live in the background and never drive the plot (would a stranger enjoy it?).
 - **Signs** (`signs.js`, one shared picture): SILENCE IS COMPLIANCE, INDOOR VOICES ONLY, QUIET HOURS ARE NOW 24 HOURS, REPORT ALL NOISE, HE HEARS EVERYTHING. One small "No rabbits", on the bus stop in Chapter 5. That is the only one.
 - **Company notices** (`notice(chapter, width)` in signs.js): wide signs in the posters' colours, each line used once in the whole game. They replaced a running "QUIET BEGINS IN" clock on Dec 26: the owner felt timed by it and likes the propaganda better. **Nothing on a wall may tick down unless the player really is being timed.**
-- **Chapter 5:** the sleepwalkers march in step, one way. They go into Collection Point 4 with nothing and come out with a box. The end of the street is Factory Road, and the factory is lit up behind it. Nobody explains any of it.
+- **Chapter 5:** the sleepwalkers march in step, one way, each holding a bear's hand, through Bear Check 4. The end of the street is Factory Road, and the factory is lit up behind it. Nobody explains any of it.
 - Open: Chapters 6 and 7 (next to build, in that order), the changed voice lines (listed for the owner, not in the game). Build everything first, then record once (owner, Dec 26).
 
 ## The Long Way Down (Dec 26, new scenes Dec 31; `fall.html`, `fall.js`, `roof.js`)
@@ -304,21 +304,23 @@ Top floor of the tower. A machine in the middle sends the signal to every bear i
 
 **Not recorded yet:** every line in this chapter is words on screen.
 
-## Chapter 5: The Street (first version, Dec 24)
+## Chapter 5: The Street (Dec 24, story rewritten Jan 1)
 
-The first outdoor level, about four times as long as a room. The song is back, coming from the street, and people in pajamas walk in step into a Fuzz Tech collection point and out again with a box. Fox wears a guard's earmuffs.
+The first outdoor level, about four times as long as a room. Everybody walks one way, hand in hand with a bear (`ranks.js`, `lead`). Fox has to get to his car, which is where he left it in Chapter 1: by the alley, at the other end of the street.
+
+**It opens** on the line going by, and the last one in it: the burnt bear, paw up, nobody holding it. He walks the whole street during play and gets to the car before Fox. Nobody mentions him.
 
 **Act asleep (USE near a sleepwalker):** eyes shut, arms out, sleepwalker speed. Guards ignore him while he stays within about 3 steps of a sleepwalker. It doesn't work with a guard right on his heels, and jumping, aiming or USE ends it.
 
-**The gate:** the lane only opens for sleepers. Walk through asleep, or pull the two fuse boxes Fox wired himself (one on the north pavement, one up the scaffold). Pulled fuses stay pulled after a knockout. Past the gate he restarts at the gate.
+**The speakers, once, partway down:** "The bears are loud tonight. Bears, walk softly." Every bear in the street goes up on its toes and stays there (`U.uTip`).
+
+**The gate:** the lane only opens for sleepers. Walk through asleep, or pull the two fuses (one on the north sidewalk, one up the scaffold). Pulled fuses stay pulled after a knockout. Past the gate he restarts at the gate.
 
 **Sleepwalkers can't be hurt.** They walk round people, mumble when bumped, and sleep through explosions.
 
-**The customer (Ryker):** the last thing on the street is a man asleep, walking into the back doors of Fox's truck over and over. Fox can't leave with someone walking into his truck, so whichever way he got past the gate he has to shut off the speaker beside it (USE). The song dies, the man wakes, looks at his slippers, and they talk. (Old story: he was a customer. Goes when Chapter 5 is rewritten.) He gets earmuffs and climbs in the back. A plate over his head (RYKER, YOUR CUSTOMER) says who he is, and his lines carry his name and picture (`ryker.jpg`, taken in the game). During a scene (`body.cine`) the buttons go away and the lines sit where subtitles go. Nobody can hurt Fox. `ryker.js` poses him; the scene itself is `scene()` in level5.js.
+**Ryker** is asleep against the back of the car, walking into it over and over, his bear beside him. Earmuffs are what keeps the signal out (owner: "that is the way to break free"), and Fox bought two pairs at the yard sale: the spare one is in the car. Get them (USE at the driver's door), put them on him (USE behind him). The red rings slide off, he wakes, they talk. "What bears?" He looks down: one is holding his hand. He lets go, and it walks off by itself, paw still up. He climbs in the back. The scene is `scene()`, the getaway is `drive(g)` and `CUES`, both in level5.js.
 
-**End:** then the truck leaves with him in it. Fox's bear is at the wheel with his cap on: the one he burned (`assets/burnt.glb`, black down one side, a red lens for one eye; the owner's own model). The camera goes in close while it leans out, looks back, signals, and drives off with the wiring maps for every fuse box in the city. "There was a guy in the back." "He isn't running away. He's making deliveries."
-
-**Chapter 6** is built (see the end of this file).
+**The burnt bear takes the car.** Why (owner, Jan 1): he is looking after his person. He was given to Fox, and he still wants to do the job. He turns round, sees yellow earmuffs in the back seat, and takes them for Fox. Nobody ever explains it. He signals, hits the car in front, backs up, signals, hits it again, backs up further, and gets away. "Hey! Get back here!" A long pause in an empty street. "He doesn't even have a license." That is the end of the chapter: no radio call after it.
 
 **Engine:** a level with `AREA` and `FLOOR` is outdoors: own size, sky, rain that follows the camera, no walls or door from squad.js.
 
