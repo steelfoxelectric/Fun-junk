@@ -31,9 +31,10 @@ export function neonEnv(renderer){if(env)return env;const s=new THREE.Scene(),p=
   for(const[c,k,x,y,z,a,b,d]of[[0x2f9dff,5,-6,1.5,1,.2,4,5],[0xff3aa8,3.2,6,1,1.5,.2,3,4],[0xbfd4ff,2.6,0,7,2,6,.2,4],[0xffa860,1.6,1,.6,7,5,1.2,.2],[0x3a5cff,1.6,-1,2,-7,7,3,.2]]){const m=new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.scale.set(a,b,d);s.add(m);}
   env=p.fromScene(s,.03).texture;p.dispose();return env;}
 export function dress(m,rim,tone){m.envMapIntensity=1;m.onBeforeCompile=s=>{s.uniforms.uRim=rim;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRim;').replace('#include <opaque_fragment>',`${tone?'vec3 rA=vec3(.02,.2,.62),rB=vec3(.05,.26,.6);':'vec3 rA=vec3(.42,.12,.36),rB=vec3(.07,.36,.75);'}float rm=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6);
+    ${tone?'rm=min(rm,pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),2.6)*1.25)*(1.-sock);outgoingLight*=1.-.88*ink;':''}
     outgoingLight+=diffuseColor.rgb*(.16+.16*max(normal.y,0.))+rm*uRim*(normal.x>0.?rA:rB)*(.35+diffuseColor.rgb);
     #include <opaque_fragment>`);if(tone){s.uniforms.uRest=REST;s.uniforms.uHead=HEAD;s.uniforms.uBlink=BLINK;s.uniforms.uName={value:nameT()};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 uRest,uHead;varying vec4 vRest;varying vec3 vHead;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHead=(uHead*vec4(position,1.)).xyz;vRest=vec4((uRest*vec4(position,1.)).xyz,normalize(mat3(uRest)*normal).z);');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uName;uniform float uBlink;varying vec4 vRest;varying vec3 vHead;\n'+CLOSE+GEAR).replace('#include <map_fragment>','#include <map_fragment>\n'+tone).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+WET).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=mix(totalEmissiveRadiance,eyeC*.5,eyeA);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.12,eyeA);');}};m.customProgramCacheKey=()=>'cast'+(tone?1:0);}
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uName;uniform float uBlink;varying vec4 vRest;varying vec3 vHead;\n'+CLOSE+GEAR).replace('#include <map_fragment>','#include <map_fragment>\n'+tone).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+WET).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.-smoothstep(.02,.05,vHead.y)*step(0.,vHead.z);totalEmissiveRadiance=mix(totalEmissiveRadiance,eyeC*.5,eyeA);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.12,eyeA);');}};m.customProgramCacheKey=()=>'cast'+(tone?1:0);}
 // Been in a fire. Returns {value: 0..1}. Fur chars in patches that spread until they meet, the edges of them still glow a little, and what is left between is singed
 export function scorch(m){const burn={value:0},ember={value:.35},was=m.onBeforeCompile;m.userData={...m.userData,burn,ember};m.onBeforeCompile=(s,r)=>{was(s,r);s.uniforms.uBurn=burn;s.uniforms.uEmber=ember; // the models store their points as whole numbers up to 16383; key: or it would share the clean bear's shader
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBurn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBurn=position*(2./16383.);');
@@ -45,9 +46,25 @@ float bA=bAmt(),bC=smoothstep(-.04,.09,uBurn*.62-bA);diffuseColor.rgb=mix(diffus
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 totalEmissiveRadiance+=vec3(1.,.2,.03)*uEmber*smoothstep(.035,.0,abs(uBurn*.62-bA-.01))*step(.01,uBurn);`);};m.customProgramCacheKey=()=>'castBurn';return burn;}
 // Volt's own colours: the pictures on her model are right, but bright light bleaches grey fur to white. This holds the greys down and leaves the pale muzzle and the blues
-const VOLT=`float vl=dot(diffuseColor.rgb,vec3(.3,.59,.11));if(diffuseColor.b<diffuseColor.r*1.25)diffuseColor.rgb=mix(diffuseColor.rgb,vl*vec3(.95,.99,1.08),.7);diffuseColor.rgb*=clamp(1.12*pow(max(vl,.001),.72),.3,.9);
+const VOLT=`float sock=0.,ink=0.;float vl=dot(diffuseColor.rgb,vec3(.3,.59,.11));if(diffuseColor.b<diffuseColor.r*1.25)diffuseColor.rgb=mix(diffuseColor.rgb,vl*vec3(.95,.99,1.08),.7);diffuseColor.rgb*=clamp(1.12*pow(max(vl,.001),.72),.3,.9);
   vec2 nu=vec2(.5-vRest.x/.23,(vRest.y-.088)/.054+.5);if(vRest.w<-.2&&vRest.z<0.&&nu.x>0.&&nu.x<1.&&nu.y>0.&&nu.y<1.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.46,.5),texture2D(uName,nu).a*.9);
-  float cloth=(1.-smoothstep(.06,.12,vl))*(1.-smoothstep(-.02,.03,vHead.y));vec4 kit=vec4(0.);if(cloth>.01&&vRest.y<-.2&&abs(vRest.x)<.26&&vViewPosition.z<9.){kit=gear(vRest.xyz);diffuseColor.rgb=mix(diffuseColor.rgb*1.7+vec3(.004,.006,.01),kit.y>1.5?vec3(.34,.37,.42):kit.y>.5?vec3(.034,.042,.058):vec3(.012,.014,.02),kit.z);}vec3 eyeC=vec3(0.);float eyeA=0.;eye(diffuseColor.rgb,eyeC,eyeA);`;
+  float cloth=(1.-smoothstep(.06,.12,vl))*(1.-smoothstep(-.02,.03,vHead.y));vec4 kit=vec4(0.);if(cloth>.01&&vRest.y<-.2&&abs(vRest.x)<.26&&vViewPosition.z<9.){kit=gear(vRest.xyz);diffuseColor.rgb=mix(diffuseColor.rgb*1.7+vec3(.004,.006,.01),kit.y>1.5?vec3(.34,.37,.42):kit.y>.5?vec3(.034,.042,.058):vec3(.012,.014,.02),kit.z);}{vec3 h=vec3(abs(vHead.x),vHead.y,vHead.z);float on=smoothstep(-.03,.01,h.y)*smoothstep(.17,.13,h.x)*smoothstep(-.02,.03,h.z);
+  float st=n3(vec3(vHead.x*230.,vHead.y*70.,vHead.z*60.)),st2=n3(vec3(vHead.x*90.,vHead.y*38.,vHead.z*30.)),j=(st-.5)*.006+(st2-.5)*.010;
+  float crown=smoothstep(.135,.185,h.y+j*.5-h.x*.06)*smoothstep(.34,.24,h.y);
+  float bridge=smoothstep(.040,.010,h.x+j*.3)*smoothstep(.085,.135,h.y)*smoothstep(.25,.19,h.z);
+  float brow=smoothstep(.014,.003,abs(h.y-(.151+(h.x-.05)*.38)))*smoothstep(.014,.028,h.x)*smoothstep(.100,.078,h.x);
+  float tear=smoothstep(.011,.002,abs(h.x-(.034-(.128-h.y)*.10)))*smoothstep(.075,.10,h.y)*smoothstep(.136,.122,h.y)*step(.1,h.z);
+  float side=smoothstep(.075,.115,h.x+j*.5)*smoothstep(.060,.110,h.y+j*.5)*smoothstep(.22,.17,h.y);
+  float dk=clamp(max(max(crown*.88,bridge*.74),max(max(brow*.92,tear*.6),side*.72)),0.,1.)*on;
+  float pale=smoothstep(.125,.085,h.y+j*.5)*smoothstep(.0,.03,h.y)*on*(1.-dk);
+  float e2=smoothstep(.6,1.1,length(vec2((h.x-.0505)*1.08,h.y-.1305)/vec2(.0165,.0125)));
+  vec3 F0=diffuseColor.rgb;float hd=step(.06,vl);
+  F0*=mix(1.,.8+.4*st,.35*on);F0=mix(F0,F0*vec3(.12,.14,.19),dk);F0=mix(F0,min(F0*1.45+.06,vec3(.95)),pale);
+  // liner: an almond round the eye that runs out into a small wing at the outer corner
+  vec2 q=vec2(h.x-.0505,h.y-.1305);float tilt=q.y-q.x*.30,al=length(vec2(q.x/.0225,tilt/(tilt>0.?.0185:.0125)));
+  float wing=smoothstep(.0052,.0012,abs(q.y-.0015-(q.x-.012)*.62)+max(q.x-.016,0.)*.20)*smoothstep(.008,.014,q.x)*smoothstep(.037,.030,q.x);
+  float front=step(.08,h.z)*on;sock=smoothstep(2.1,1.1,al)*front;ink=max(smoothstep(1.28,.98,al)*.94,wing)*front;
+  diffuseColor.rgb=mix(diffuseColor.rgb,F0,max(hd,dk)*mix(.0,1.,e2));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.014,.015,.022),ink);}vec3 eyeC=vec3(0.);float eyeA=0.;eye(diffuseColor.rgb,eyeC,eyeA);`;
 const HEAD={value:new THREE.Matrix4()},BLINK={value:0};export const blink=k=>{BLINK.value=k;};
 const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -83,16 +100,16 @@ let eyeG,eyeM;function eyes(src){
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vE;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=position;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uBlink;varying vec3 vE;\n'+NOISE).replace('#include <map_fragment>',`#include <map_fragment>
   float sd=sign(vE.x);vec3 e=vE-vec3(sd*${EYE[0]},${EYE[1]},${EYE[2]});float shell=step(${EYE[3]+.0005},length(e));e=normalize(e)*${EYE[3]};
-  float out_=e.x*sd-.002,lid=.0056*(1.-2.3*uBlink)-out_*out_*34.,low=e.y+.0076-out_*out_*30.;
+  float out_=e.x*sd-.002,lid=.0030*(1.-3.6*uBlink)+out_*.30-out_*out_*30.,low=e.y+.0080-out_*.20-out_*out_*30.;
   if(shell>.5&&e.y<lid&&low>0.)discard;
-  vec3 g=vec3(e.x*.9703-sd*e.z*.2419,e.y,e.z);vec2 p=g.xy;float r=length(p)/.0108,A=atan(p.y,p.x),in_=1.-smoothstep(.94,1.02,r);
-  float fib=n3(vec3(A*9.,r*1.6,3.))*.6+n3(vec3(A*21.,r*3.,9.))*.4;fib=mix(fib,.5,smoothstep(.06,.2,fwidth(r)));vec3 iris=mix(vec3(.11,.5,.88),vec3(.02,.15,.44),smoothstep(.42,.98,r))*(.6+1.1*fib);iris=mix(iris,vec3(.5,.85,1.),(1.-smoothstep(.0,.09,abs(r-.63)))*.2*fib);
-  iris=mix(iris,vec3(.002),1.-smoothstep(.46,.53,r));iris*=1.-.86*smoothstep(.8,.99,r);
-  float glint=1.-smoothstep(.0009,.0017,length(p-vec2(.003*sd-.0006,.0036))),g2=(1.-smoothstep(.0004,.001,length(p-vec2(-.0024*sd,-.0038))))*.45;
-  vec3 ball=mix(vec3(.07,.09,.13),iris,in_);ball*=.32+.68*smoothstep(-.0005,.0065,lid-e.y);ball=mix(ball,vec3(.9,.97,1.),max(glint,g2));ball=mix(ball,vec3(.3,.42,.5),(1.-smoothstep(.0002,.0008,abs(low-.0004)))*.6);
+  vec3 g=vec3(e.x*.9703-sd*e.z*.2419,e.y,e.z);vec2 p=g.xy;float r=length(p)/.0116,A=atan(p.y,p.x),in_=1.-smoothstep(.94,1.02,r);
+  float fib=n3(vec3(A*9.,r*1.6,3.))*.6+n3(vec3(A*21.,r*3.,9.))*.4;fib=mix(fib,.5,smoothstep(.06,.2,fwidth(r)));vec3 iris=mix(vec3(.05,.36,.85),vec3(.01,.14,.5),smoothstep(.5,.95,r))*(.55+1.1*fib);iris=mix(iris,vec3(.5,.85,1.),(1.-smoothstep(.0,.09,abs(r-.66)))*.06*fib);
+  iris=mix(iris,vec3(.002),1.-smoothstep(.42,.49,r));iris*=1.-.86*smoothstep(.8,.99,r);
+  float glint=1.-smoothstep(.0009,.0017,length(p-vec2(.0030*sd-.0006,.0012))),g2=(1.-smoothstep(.0004,.001,length(p-vec2(-.0024*sd,-.0038))))*.45;
+  vec3 ball=mix(vec3(.07,.09,.13),iris,in_);ball*=.22+.78*smoothstep(-.0005,.0055,lid-e.y);ball=mix(ball,vec3(.9,.97,1.),max(glint,g2));ball=mix(ball,vec3(.3,.42,.5),(1.-smoothstep(.0002,.0008,abs(low-.0004)))*.3);
   float edge=e.y>-.002+lid*.5?e.y-lid:-low,hair=n3(vec3(e.x*900.+e.y*500.,e.y*2600.,e.z*900.))*.6+n3(vec3(e.x*2200.,e.y*5200.,e.z*2200.))*.4;
-  vec3 skin=mix(vec3(.008,.008,.012),vec3(.075,.078,.09)*(.35+1.3*hair),smoothstep(.0007,.0034,edge)); // short fur, with a dark line along the edge
-  diffuseColor.rgb=mix(ball,skin,shell);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,1.,shell);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=(1.-shell)*(iris*in_*.22+vec3((glint+g2)*.65));');};}
+  vec3 skin=mix(vec3(.008,.008,.012),vec3(.030,.032,.042)*(.6+.8*hair),smoothstep(.0016,.0060,edge)*(e.y>0.?1.:.35)); // short fur, with a dark line along the edge
+  diffuseColor.rgb=mix(ball,skin,shell);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,1.,shell);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=(1.-shell)*(iris*in_*.24+vec3((glint+g2)*.5));');};}
   const m=new THREE.Mesh(eyeG,eyeM);m.name='voltEyes';m.frustumCulled=false;return m;}
 // the name on the back of her jacket. uRest takes a point of the model to where it sits from her chest bone, so the name is part of the jacket and folds with it
 const REST={value:new THREE.Matrix4()};let nameTex;const nameT=()=>{if(nameTex)return nameTex;const c=document.createElement('canvas');c.width=512;c.height=116;const x=c.getContext('2d');x.font='bold 104px "Arial Narrow",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('VOLT',168,62,300);x.fillText('9',468,62);x.lineWidth=13;x.strokeStyle='#fff';for(const X of[336,384]){x.beginPath();x.moveTo(X,98);x.lineTo(X+44,22);x.stroke();}nameTex=new THREE.CanvasTexture(c);nameTex.anisotropy=8;nameTex.generateMipmaps=true;nameTex.minFilter=THREE.LinearMipmapLinearFilter;return nameTex;};
@@ -130,6 +147,6 @@ export async function makeActor(name,{renderer,rim,parts,M,head=1,pre='',hang=.8
 }
 // Volt, standing. Turn her parts like the old model's, then call update().
 export async function makeVolt(renderer,own){const parts=own?own.parts:{},bend=own?own.M.bend:{};if(!own)for(const k of['body','head','armL','armR','legL','legR','tail']){parts[k]=new THREE.Group();bend[k]={value:new THREE.Vector2()};}
-  bend.armL.value.x=-.35;bend.armR.value.x=-.35;const a=await makeActor('volt',{renderer,rim:{value:.9},parts,M:own?own.M:{bend},head:1.12});a.mat.emissive.set(0x5cc4ff);a.mat.emissiveIntensity=1.5;a.mat.envMapIntensity=.45;
+  bend.armL.value.x=-.35;bend.armR.value.x=-.35;const a=await makeActor('volt',{renderer,rim:{value:.9},parts,M:own?own.M:{bend},head:1.12});a.mat.emissive.set(0x5cc4ff);a.mat.emissiveIntensity=1.5;a.mat.envMapIntensity=1.1;
   {const h=headset();h.position.set(0,.16,-.03);h.scale.setScalar(.64);a.bones.head.add(h);}
   const root=new THREE.Group();root.add(a.root);return {root,parts,bend,update:a.update,actor:a};}
