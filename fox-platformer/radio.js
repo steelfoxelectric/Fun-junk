@@ -44,8 +44,8 @@ const LINES={ // words, start and length in the voice file (seconds), how long t
   z1:["This isn\u2019t the top.",-1,1.4,0.7,'fox'],
   z2:["No. That\u2019s the gift shop.",-1,1.9,0.6],
   // the speakers in the showroom: each of these is heard once, after that the lit signs say which it is
-  s1:["Rest is now in session. Thank you for not noticing.",-1,3.6,0.7,'spk'],
-  s2:["Rest will resume shortly. Please remain asleep.",-1,3.4,0.7,'spk'],
+  s1:["We are now serving customers. Bears, please stand still.",-1,3.6,0.7,'spk'],
+  s2:["Thank you, customers. It is the bears\u2019 turn.",-1,3.4,0.7,'spk'],
   cf:["There\u2019s a confiscation area on your left. Something in there may help.",-1,3.6,0.7],
   k1:["One lock down. Two left.",-1,2.21,0.7],
   k3:["That's all three. Call the elevator, and heads up, it's loud.",-1,3.86,0.7],

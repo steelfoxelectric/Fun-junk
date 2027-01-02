@@ -13,7 +13,7 @@ export const CANDLES=[[-16.6,-6.2,1.57],[2.2,-9.4]];
 export const BARRELS=[[18.9,-10.6],[5.6,9]];
 export const LOCKS=[{x:0,z:-10.9},{x:17.9,z:5.4},WINGS?{x:59.6,z:0}:{x:0,z:10.9}]; // the switches, in order. The third is out on the roof, at the foot of the mast
 export const BOOTHS=[[-9.5,-1],[9.5,-1],[-9.5,1],[9.5,1]];
-export const SQUAD=[ // all in earmuffs: the signal does nothing to them
+export const SQUAD=[ // each with a headset of his own: the signal never leaves them
   {boss:true,round:[[5,0,E,1.6],[5,-5],[-5,-5,W,1.4],[-5,5],[5,5,S_,1.2]]},
   {round:[[14.8,-5,N,1.6],[14.8,4.6,S_,1.8]]},
   {round:[[-5.4,7.4,W,1.6],[5,7.4,E,1.6]]},

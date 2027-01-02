@@ -1,7 +1,7 @@
 // CYBERFOX Chapter 3: the showroom floor of Fuzz Tech Tower. The room, the bears' rounds and the posters. How it plays is in squad.js.
 // [x, z, which way he looks when he stops, for how long]
 const N=Math.PI,E=Math.PI/2,S_=0,W=-Math.PI/2;
-export const ID=3,TITLE='The Showroom',BLURB='Chapter 3. Keep quiet. They just went down.',GOAL='Caught the elevator',INTRO=null,CALL=[];
+export const ID=3,TITLE='The Showroom',BLURB='Chapter 3. They only move when they\u2019re told to.',GOAL='Caught the elevator',INTRO=null,CALL=[];
 export const WINGS=!/[?&]room\b/.test(location.search); // the toy hall in, the sleep trial and the lobby out: wings3.js
 export const FLOOR=WINGS?{cx:-8.5,w:158,d:25}:undefined;
 export const START=WINGS?{x:-82,z:0}:{x:-14.6,z:0},CASE=null,SPARE=[-6.4,2.7,10.4];
@@ -9,7 +9,7 @@ export const CANDLES=[[-16.9,-5.2,1.57],[26,4.4]];
 export const BARRELS=[[17.8,-9.9],[17,8.6],[-17.6,-9.4]];
 export const LOCKS=[{x:-2.1,z:-10.95},{x:13.9,z:-10.95},{x:4.9,z:10.95}]; // one night-light in each bedroom
 export const SQUAD=[
-  {boss:true,round:[[13.4,.2,W,2],[4.8,3],[-6,2.9,W,1.8],[-6,-3],[4.8,-3,N,1.6]]}, // the night watchman: earmuffs, never sleeps
+  {boss:true,round:[[13.4,.2,W,2],[4.8,3],[-6,2.9,W,1.8],[-6,-3],[4.8,-3,N,1.6]]}, // the night watchman: a headset of his own, never stands still
   {round:[[-4.4,-7.2,S_,1],[-4.4,-4.3,W,1.4],[1.6,-4.4,E,1.4]]},
   {round:[[11.5,-7.2,S_,1],[11.5,-4.6,E,1.4],[16.8,-4.4,S_,1.4]]},
   {round:[[2.4,7.2,N,1],[2.4,4.5,E,1.4],[-5.6,5,W,1.4]]},
@@ -58,13 +58,13 @@ export function build({camera,solids,THREE,scene,mat,neonMat,mesh,bx,cyl,sph,sol
   board(2.7,3.4,-20.1,3.1,5.6,E,(x,w,h)=>{x.fillStyle='#04101f';x.fillRect(0,0,w,h);x.fillStyle='#0d2a4c';x.fillRect(40,330,w-80,110);x.fillStyle='#16406e';x.fillRect(30,290,w-60,60);x.fillStyle='#000';x.fillRect(70,365,w-140,90);x.fillStyle='#ff4a5e';for(const s of[-1,1]){x.beginPath();x.arc(w/2+s*42,408,13,0,7);x.fill();}
     T(x,'HAVE YOU CHECKED',w/2,90,'bold 44px sans-serif','#cfeaff');T(x,'UNDER',w/2,170,'bold 84px sans-serif','#5cc0ff');T(x,'THE BED?',w/2,246,'bold 76px sans-serif','#5cc0ff');T(x,'WE DID. HE LIVES THERE NOW.',w/2,520,'bold 27px sans-serif','#cfeaff');T(x,'FUZZ TECH INDUSTRIES',w/2,600,'bold 34px sans-serif','#5cc0ff');});
   board(2.7,3.4,-20.1,3.1,-5.6,E,(x,w,h)=>{x.fillStyle='#04101f';x.fillRect(0,0,w,h);x.fillStyle=x.strokeStyle='#5cc0ff';wireBear(x,w/2,250,165,2.6);T(x,'REST ASSURED',w/2,500,'bold 62px sans-serif','#cfeaff');T(x,'THE BEAR THAT STAYS UP SO YOU WILL NOT',w/2,556,'bold 23px sans-serif','#5cc0ff');T(x,'FUZZ TECH INDUSTRIES',w/2,618,'bold 28px sans-serif','#5cc0ff');});
-  board(3.2,1.9,3.1,1.75,-11.9,0,(x,w,h)=>{x.fillStyle='#d9b233';x.fillRect(0,0,w,h);x.fillStyle='#14151a';x.fillRect(14,14,w-28,66);T(x,'SHOWROOM RULES',w/2,64,'bold 46px sans-serif','#d9b233');['1. NO SHOUTING','2. NO RUNNING','3. DO NOT WAKE THE STOCK'].forEach((t,i)=>T(x,t,w/2,138+i*58,'bold 32px sans-serif','#14151a'));});
+  board(3.2,1.9,3.1,1.75,-11.9,0,(x,w,h)=>{x.fillStyle='#d9b233';x.fillRect(0,0,w,h);x.fillStyle='#14151a';x.fillRect(14,14,w-28,66);T(x,'SHOWROOM RULES',w/2,64,'bold 46px sans-serif','#d9b233');['1. NO SHOUTING','2. NO RUNNING','3. DO NOT STARE BACK'].forEach((t,i)=>T(x,t,w/2,138+i*58,'bold 32px sans-serif','#14151a'));});
   // elevator: call lights that count it down, and a big sleep light over the door
   const LX=WINGS?46.1:0;sign('ELEVATOR','#8fe6ff',3,.7,19.7+LX,4.35,0,W);if(WINGS)sign('SLEEP TRIAL','#8fe6ff',3,.7,19.7,4.35,0,W);const lamps=[];for(let i=0;i<5;i++){const m=new THREE.MeshBasicMaterial({color:0x10202c,toneMapped:false});const o=mesh(new THREE.SphereGeometry(.13,10,8),m,19.65+LX,3.9,-.9+i*.45);lamps.push(m);o.userData.keep=1;}
   const eye=new THREE.Group();eye.position.set(19.4,5.9,0);eye.rotation.y=W;scene.add(eye);const eyeM=new THREE.MeshBasicMaterial({color:0x6fb8ff,toneMapped:false});
   const mc=new THREE.Shape();mc.absarc(0,0,.75,.6,Math.PI*2-.6,false);mc.absarc(.44,0,.54,Math.PI*2-.95,.95,true);const moon=mesh(new THREE.ExtrudeGeometry(mc,{depth:.12,bevelEnabled:false}),eyeM,0,0,0,eye),open=new THREE.Group();eye.add(open);mesh(new THREE.TorusGeometry(.72,.09,8,30),eyeM,0,0,0,open).scale.y=.62;mesh(SPH,eyeM,0,0,.05,open).scale.set(.24,.24,.1);
   return {animate(t,o){if(o.fox)glass.update(o.fox);eye.visible=!o.fox||o.fox.x<17.5;holo.rotation.y=t*.45;holo.position.y=1.32+Math.sin(t*1.3)*.05;wire.opacity=.36+.05*Math.sin(t*3);
-    const up=!o.song,warn=o.song&&o.songT>8.4&&Math.sin(t*14)>0;cue.emissive.setHex(up||warn?0xffdca0:0xff2a1c);cue.emissiveIntensity=up||warn?1.7:1+.45*Math.sin(t*2.9);eyeM.color.setHex(up||warn?0xffe6b8:0xff5a44);moon.visible=!up;open.visible=up;
+    const up=!o.song,warn=o.song&&o.warn&&Math.sin(t*14)>0;cue.emissive.setHex(up||warn?0xff2a1c:0xffdca0);cue.emissiveIntensity=up?1.25+.45*Math.sin(t*2.9):1.5;eyeM.color.setHex(up||warn?0xff5a44:0xffe6b8);moon.visible=!up;open.visible=up;
     moons.forEach((q,i)=>{const on=o.locks[i],at=o.at===i;q.m.color.setHex(on?0x40ff90:at?0xffe45e:0xff4058);q.ring.visible=!on;q.ring.scale.setScalar(at?1.15-.5*o.copy:1+.08*Math.sin(t*4+i));q.g.rotation.y=Math.sin(t*.8+i)*.35;});
     lamps.forEach((m,i)=>m.color.setHex(o.lift<0?(o.locks.filter(Boolean).length*5/3>i+.5?0x2f9bff:0x10202c):o.lift<13*(1-(i+1)/5)+.01?0xffe45e:0x4a3a10));}};
 }

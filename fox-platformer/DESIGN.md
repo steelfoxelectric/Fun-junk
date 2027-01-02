@@ -216,19 +216,19 @@ Where Fuzz Tech Industries does its planning. Four bears, one of them the captai
 
 ## Chapter 3: The Showroom (built Dec 23, reworked Dec 31)
 
-The elevator from Chapter 2 opens on the showroom floor of Fuzz Tech Tower, after hours. Everything runs on **the signal**: 11 s on, 7.5 s off. Signal on: the bears sleep where they stand, even in the middle of a chase, and the lights along the floor are red. Signal off: they are up and walking, and the lights are warm white. The lit signs say which it is: REST IN SESSION / PLEASE REMAIN ASLEEP. Each speaker announcement is heard once; after that the signs do it.
+The elevator from Chapter 2 opens on the showroom floor of Fuzz Tech Tower, after hours. Everything runs on **the signal, which takes turns** (flipped Jan 2, owner): 11 s for the customers, 7.5 s for the bears. Bears' turn: their eyes go red, they are up and after him, and the lights along the floor are red. Customers' turn: they stop where they are, even in the middle of a chase, heads down, eyes blue, and the lights are warm white. The lit signs say which it is: NOW SERVING CUSTOMERS / NOW SERVING BEARS. Each speaker announcement is heard once; after that the signs do it. In the code `song()` is true in the customers' turn.
 
-1. **Arrival** (`arrive()` in `wings3.js`): the doors open on rows of bears asleep on their feet under WE ARE CLOSED / WE HAVE ALWAYS BEEN CLOSED. SPEAKER: "Rest is now in session. Thank you for not noticing." Soon after he can move, the signal stops and they all walk across.
-2. **The toy hall:** the stock (`ranks.js`: many bears drawn as one) crosses the carpet when the signal is off. Asleep they are harmless and solid. Then the rides (turn only while the signal is on), the trains (ignore it), and the beds (a jump off one goes twice as high).
-3. **The burnt bear** is standing on a display stand. A pricing arm comes along the ceiling, looks at him, and stickers him REDUCED. It starts when Fox is near, happens once, and nobody comments.
+1. **Arrival** (`arrive()` in `wings3.js`): the doors open on rows of bears standing with their heads down under WE ARE CLOSED / WE HAVE ALWAYS BEEN CLOSED. SPEAKER: "We are now serving customers. Bears, please stand still." Soon after he can move: "Thank you, customers. It is the bears' turn.", and they all walk across.
+2. **The toy hall:** the stock (`ranks.js`: many bears drawn as one) crosses the carpet in the bears' turn. Standing still they are harmless and solid. Then the rides (for customers, so they only turn in the customers' turn), the trains (ignore it), and the beds (a jump off one goes twice as high).
+3. **The burnt bear** is standing on a display stand. A pricing arm comes along the ceiling, looks at him, and stickers him REDUCED. It starts when Fox is near, happens once, and nobody comments. In the bears' turn his eyes are the only ones that stay blue: the fire broke his.
 4. **The showroom:** three locks (moon night-lights) open the far door. The confiscation area has the Roman candle, and a table with a harmonica, a pair of shoes and a party horn, each with its card.
-5. **The sleep trial:** twelve people asleep, numbered screens over the beds. While the signal is on three speakers send a wave along the floor (jump it, or stand on a bed; a grenade kills a speaker). When it stops two night nurses walk. "The sleep ration has been raised to 8 hours. It was 9." A lever opens the lobby.
-6. **The lobby:** call the elevator, 18 s. Everyone comes, and a sentry wakes for the last ten.
+5. **The sleep trial:** twelve people asleep, numbered screens over the beds. In the customers' turn three speakers send the signal along the floor to them in red waves (jump it, or stand on a bed; a grenade kills a speaker). In the bears' turn the floor is quiet and two night nurses walk. "The sleep ration has been raised to 8 hours. It was 9." A lever opens the lobby.
+6. **The lobby:** call the elevator, 18 s. The noise turns the signal on and it stays on. Everyone comes, and a sentry wakes for the last ten.
 7. **The ride up:** "So what did you do here?" "Turn left." "We're in an elevator."
 
 - The product's name is **REST ASSURED**. One per home.
 - Fox does everything with his own hands: locks, lever, call button. Walking away stops it.
-- Dying keeps the bears already dealt with, the open locks and at least two chips. The night watchman wears earmuffs and never sleeps.
+- Dying keeps the bears already dealt with, the open locks and at least two chips. The night watchman has a headset of his own (dark, a red lamp on each side), so the signal never leaves him and he never stands still. The bears of Chapters 4 and 5 wear the same. **Yellow earmuffs keep the signal out and belong to Fox and Ryker only.**
 - **Blue is Volt's color.** Nothing in here glows blue except the Fuzz Tech logo.
 - **`glass.js`:** anything tall in the middle of a room (the tall beds, pillars) turns to glass while it is between Fox and the camera.
 - **`car.js`:** the elevator, shared with the end of Chapter 2.
@@ -644,7 +644,7 @@ Go in the order a player meets things and finish one place before the next: **be
 In `candle.js`, for Chapters 3, 4 and 5. In Chapter 3 he starts with none: Volt sends him to the CONFISCATION AREA for "something that may help", and he finds it there (owner's idea; no cut scene). In 4 and 5 he starts with one. Two bins a chapter, marked CONFISCATED / LOUD ITEMS (`CANDLES` in the level files; keep them off the sleepwalkers' route).
 - The rifle is the careful weapon, this is the messy one. The button says ROMAN CANDLE; hold it until it catches; then eight fireballs go wherever he is looking and it cannot be stopped.
 - A bear that is hit runs about on fire saying "Excuse me.", lights whoever he runs into, and burns Fox if they touch. Then he sits down smoking, sooty, with a melted antenna, for good. Fire kills the radio: that is also why the burnt bear is not like the others. Nobody says so.
-- The price is noise. Everybody near comes to look, and in Chapter 3 it drowns out the signal, so the whole room wakes.
+- The price is noise. Everybody near comes to look, and in Chapter 3 it brings the bears' turn on early, so the whole room comes up.
 - It sets off barrels. Number One does not burn.
 - Each ball is a real burning ball: white-hot middle, ragged orange edge, a tail, sparks that hang and drop.
 - Sound: a hollow phhoomph out of the tube, hiss, crackle. No whistle.

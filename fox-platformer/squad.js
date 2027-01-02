@@ -32,7 +32,7 @@ const CONE_FULL={L:7,half:36*Math.PI/180}, CONE_SHORT={L:3.4,half:30*Math.PI/180
 const R_KO=2.8,R_FLEE=5.2,FUSE_AFTER=0.35,WAKE=1.4,CHECK_SPEED=3.2,PATROL_SPEED=2.4,KO_TIME=9;
 const SLEEPS=[9,11.5,14,16.5,18.5,20.5]; // the squad wakes one at a time
 const CHIP_TIME=8,HEAD_TIME=3,JOLT=.95,CHIPS=2,CHIP_REACH=13,COPY_TIME=4;
-const SONG=11,AWAKE=7.5,UNLOCK=2.2,LIFT=W3?WM.LIFT:13; // Chapter 3: how long the signal is on (the bears sleep then, so this is the one difficulty stretches), how long they are up when it stops, seconds per lock, seconds until the elevator comes
+const SONG=11,AWAKE=7.5,UNLOCK=2.2,LIFT=W3?WM.LIFT:13; // Chapter 3, where the signal takes turns. SONG: how long it is off the bears (they stand still, so this is the one difficulty stretches). AWAKE: how long it is on them and they are up. UNLOCK: seconds per lock. LIFT: seconds until the elevator comes
 const {START,SQUAD,CASE,SPARE}=LV;
 const DOORX=W3?WM.LIFTX:19.95,DX=DOORX-19.95;
 const AREA=LV.AREA||{x0:W3||W4?WX0-4:WIDE?WX0+.9:-19.5,x1:E2?WX1:19.2+DX,z0:-10.9,z1:10.9}; // where Fox can stand
@@ -230,7 +230,7 @@ function updFx(dt){
 }
 /* ---------- the bear's glitchy voice box ---------- */
 // polite and quiet on purpose: they mean every word
-const LINES={burn:["Excuse me.","That is warm."],patrol:["All quiet.", "Nobody should be awake.", "It is very late.", "I can hear breathing.", "We hold you close."],alert:["You are up late.", "Hello, little one.", "I see you."],sleep:["Good night."],flee:["No. No, no."],return:["Much better."],search:["It is past your bedtime.", "I know you are here.", "You can come out now."],card:["That is mine.", "Give it back, please."],home:["He will get tired.", "Good night, then."],caught:["There you are.", "Shhh. Go to sleep."],check:["Something is broken."],turn:["Come here, brother.", "Hold still."],lonely:["Is anybody there?", "I do not feel well."],alarm:["Somebody took the plans."],lift:["Nobody called the elevator."],hit:["That was not nice.", "What was that?"],hith:["My eye.", "I can not see."],hitz:["...mm..."],big:["I was the first."],bigrun:["Come here.", "Hold still."],bigwall:["That was a wall.", "Where did you go?"],bigbox:["That is not you.", "It broke."],bighug:["There, there.", "Shhh."],wake:C3?['It stopped.','Who turned it off?']:['It got dark.'],boss:C3?['Do not wake the stock.','Something moved.']:C4?['They sleep so well.','Leave it on.']:['Every home. Every bed.','They will thank us.']};
+const LINES={burn:["Excuse me.","That is warm."],patrol:["All quiet.", "Nobody should be awake.", "It is very late.", "I can hear breathing.", "We hold you close."],alert:["You are up late.", "Hello, little one.", "I see you."],sleep:[C3?"Standing still.":"Good night."],flee:["No. No, no."],return:["Much better."],search:["It is past your bedtime.", "I know you are here.", "You can come out now."],card:["That is mine.", "Give it back, please."],home:["He will get tired.", "Good night, then."],caught:["There you are.", "Shhh. Go to sleep."],check:["Something is broken."],turn:["Come here, brother.", "Hold still."],lonely:["Is anybody there?", "I do not feel well."],alarm:["Somebody took the plans."],lift:["Nobody called the elevator."],hit:["That was not nice.", "What was that?"],hith:["My eye.", "I can not see."],hitz:["...mm..."],big:["I was the first."],bigrun:["Come here.", "Hold still."],bigwall:["That was a wall.", "Where did you go?"],bigbox:["That is not you.", "It broke."],bighug:["There, there.", "Shhh."],wake:C3?['My turn.','Good evening.']:['It got dark.'],boss:C3?['Stand up straight, please.','Something moved.']:C4?['They sleep so well.','Leave it on.']:['Every home. Every bed.','They will thank us.']};
 const sayC=document.createElement('canvas');sayC.width=640;sayC.height=112;const sayT=new THREE.CanvasTexture(sayC);sayT.colorSpace=THREE.SRGBColorSpace;
 const sayS=new THREE.Sprite(new THREE.SpriteMaterial({map:sayT,transparent:true,depthTest:false,toneMapped:false}));sayS.visible=false;sayS.renderOrder=10;scene.add(sayS);
 let sayFor=0,sayNext=4,sayLast='';
@@ -243,13 +243,13 @@ function talk(g){const st=g.state;if(st===g.said)return;g.said=st;const k=st==='
 function updSay(dt){
   if((sayNext-=dt)<0){sayNext=6+Math.random()*6;const L=bears.filter(g=>g.state==='patrol'&&Math.hypot(fox.x-g.x,fox.z-g.z)<22);if(L.length&&sayFor<=0){const g=L[Math.random()*L.length|0];say(g,g.boss?'boss':'patrol',3);}}
   sayFor-=dt;const g=sayer;sayS.visible=sayFor>0&&g&&!gone(g)&&camera.position.distanceTo(g)>4.5;if(!sayS.visible)return;
-  const k=clamp(camera.position.distanceTo(g)*.34,3.2,7.5)*(innerWidth<innerHeight?.9:1.15)*(1-.45*aimK);sayS.scale.set(k,k*.175,1);sayS.position.set(g.x,(g.state==='ko'?1.9:g.state==='sleep'?2.7:3.3)+(g.chip>0?.5:0)+(g===big?2.6:0)+k*.05,g.z);}
+  const k=clamp(camera.position.distanceTo(g)*.34,3.2,7.5)*(innerWidth<innerHeight?.9:1.15)*(1-.45*aimK);sayS.scale.set(k,k*.175,1);sayS.position.set(g.x,(g.state==='ko'?1.9:g.state==='sleep'&&!C3?2.7:3.3)+(g.chip>0?.5:0)+(g===big?2.6:0)+k*.05,g.z);}
 
 /* ---------- state ---------- */
 const fox={x:START.x,y:0,z:START.z,vx:0,vy:0,vz:0,ry:Math.PI/2,grounded:true,coyote:0,anim:0,squash:0,inv:0,cd:0,arm:0,hp:D.hp};let maxHp=D.hp;
 let CN=null; // the Roman candles (candle.js): Chapters 3, 4 and 5
 let ammo=2,chips=0,hasRifle=false,copy=0,copying=false,plans=false,state='play',power=true,powerT=0,shake=0,doorOpen=0,doorOpening=false,doorSnd=0,jumpBuf=0,gameT=0,stats={},objKey='',paused=false,pendingReset=false,losses=0,popped=0;
-let locks=[false,false,false],ci=0,songT=0,lift=-1,hitsBefore=0,songHud='',introT=0;const songOn=()=>C3&&lift<0&&songT<SONG*D.gap,open_=()=>locks.filter(Boolean).length;
+let locks=[false,false,false],ci=0,songT=0,lift=-1,hitsBefore=0,songHud='',introT=0;const /* true while the bears stand still */ songOn=()=>C3&&lift<0&&songT<SONG*D.gap,open_=()=>locks.filter(Boolean).length,soon=()=>songT>SONG*D.gap-2.6;
 let camYaw=Math.PI/2,inX=0,inY=0,throwReq=false,interactReq=false,aiming=false,aimK=0,aimP=.12,lock=null,rifleCd=0,recoil=0;
 // ---- camera: drag anywhere on the picture to look around. On its own it only turns gently with you when you run sideways ----
 // The stick is always relative to what is on screen. Arm length eases (quick in, slow out) and jumps do not bob the view.
@@ -276,9 +276,9 @@ function setObj(k,a,b){if(k===objKey)return;objKey=k;$('obj').innerHTML=a+(b?'<s
 function updSong(dt){if(!C3)return;
   if(lift<0){const was=songOn();songT+=dt;if(songT>=SONG*D.gap+AWAKE)songT=0;const on=songOn();if(was&&!on){for(const g of bears)if(g.state==='sleep'){g.state='wake';g.timer=.9+g.i*.15;}}
     if(on)for(const g of bears)if(!g.boss&&['patrol','home','search','alert','chase','flee','wake'].includes(g.state)){g.state='sleep';g.timer=1e9;g.meter=0;g.hunt=g.woke=false;g.vx=g.vz=g.sp=0;}
-    lullaby(on?(songT>SONG*D.gap-2.6?2:1):0);
-  }else{lullaby(0);if(lift>0){const a=Math.ceil(lift);lift=Math.max(0,lift-dt);if(Math.ceil(lift)!==a&&a<=6)sfx('beep',.8);if(!lift){doorOpening=true;sfx('ding');toast('Get in');}}}
-  const n=lift>0?Math.ceil(lift):Math.ceil(songOn()?SONG*D.gap-songT:SONG*D.gap+AWAKE-songT),h=lift>=0?'<span style="color:#ffe45e">\u25B2 '+(lift>0?'ELEVATOR '+n:'ELEVATOR HERE')+'</span>':songOn()?'\u263E ASLEEP '+n:'<span style="color:#ffd08a">\u25C9 AWAKE '+n+'</span>';const k=open_(),q=h+(lift<0?'<div class="lk">'+[0,1,2].map(i=>'<i'+(i<k?' class="on"':'')+'></i>').join('')+'LOCKS '+k+' OF 3</div>':'');if(q!==songHud){songHud=q;$('fuses').innerHTML=q;}}
+    lullaby(on?0:songT>SONG*D.gap+AWAKE-2.6?2:1); // heard while it has them
+  }else{lullaby(lift>0?1:0,.6);if(lift>0){const a=Math.ceil(lift);lift=Math.max(0,lift-dt);if(Math.ceil(lift)!==a&&a<=6)sfx('beep',.8);if(!lift){doorOpening=true;sfx('ding');toast('Get in');}}}
+  const n=lift>0?Math.ceil(lift):Math.ceil(songOn()?SONG*D.gap-songT:SONG*D.gap+AWAKE-songT),h=lift>=0?'<span style="color:#ffe45e">\u25B2 '+(lift>0?'ELEVATOR '+n:'ELEVATOR HERE')+'</span>':songOn()?'SIGNAL IN '+n:'<span style="color:#ff7a66">SIGNAL '+n+'</span>';const k=open_(),q=h+(lift<0?'<div class="lk">'+[0,1,2].map(i=>'<i'+(i<k?' class="on"':'')+'></i>').join('')+'LOCKS '+k+' OF 3</div>':'');if(q!==songHud){songHud=q;$('fuses').innerHTML=q;}}
 function nearLock(){if(!C3)return -1;for(let i=0;i<3;i++){const L=LV.LOCKS[i];if(!locks[i]&&Math.hypot(fox.x-L.x,fox.z-L.z)<1.9)return i;}return -1;}
 const cine=makeScenes(camera),DOORSHOT=[14.3,3.1,1.5],seeBear=(g,s,f)=>({p:lookFrom(camClip,g.x,g.z,camYaw),l:[g.x,1.1,g.z],s,do:f});let lockShown=true,rode=false;
 function unlock(){const i=ci;copying=false;copy=0;sfx('unlock');cine.play('lock'+open_(),[{p:DOORSHOT,l:[19.6,3.1,0],s:1.1,do(){locks[i]=true;unlocked();}}]);}
@@ -313,14 +313,14 @@ function updObjective3(){
   if(held())setObj('hug','He\u2019s got you','');
   else if(lift===0)setObj('in','Get in the elevator','');
   else if(lift>0&&W3&&WG.sentry.locked)setObj('cover','Get behind something','The sentry sees over the blocks');
-  else if(lift>0)setObj('lift',left()?'Stay alive until it gets here':'Wait for the elevator',left()?'The signal is off. Keep moving':'');
-  else if(bears.some(g=>g.state==='chase'))setObj('chase','Run',bears.some(g=>g.state==='chase'&&!g.boss)?'Hold out until the signal':'Get out of his sight');
+  else if(lift>0)setObj('lift',left()?'Stay alive until it gets here':'Wait for the elevator',left()?'The signal stays on now. Keep moving':'');
+  else if(bears.some(g=>g.state==='chase'))setObj('chase','Run',bears.some(g=>g.state==='chase'&&!g.boss)?'Hold out until the signal stops':'Get out of his sight');
   else if(aiming)setObj(lock?(lockHead?'lockh':'lock'):'aim',lock?(lockHead?'Head shot: let go':'Let go to fire'):'Put the beam on a bear',lock?(lockHead?'':'Aim for the head and it goes off sooner'):'Miss, and you have to go get the chip');
   else if(copying)setObj('c'+(copy*20|0),'Opening the lock \u2014 '+(copy*100|0)+'%',nearLock()===ci?'Stay close':'Go back to it');
   else if(c)setObj('chip'+Math.ceil(c.chip),'Chip goes off in '+Math.ceil(c.chip)+'s','He hugs whoever is nearest');
   else if(W3&&WG.goal())setObj(...WG.goal());
-  else if(open_()===3)setObj('call','Call the elevator','Far end of the hall. It will wake everyone');
-  else setObj('find'+open_()+(songOn()?1:0),'Find a way upstairs',songOn()?(W3?'Locks: ':'Elevator locks: ')+open_()+' of 3. One in each bedroom':'They are up. Stay out of sight');
+  else if(open_()===3)setObj('call','Call the elevator','Far end of the hall. It\u2019s loud, and they\u2019ll all come');
+  else setObj('find'+open_()+(songOn()?1:0),'Find a way upstairs',songOn()?(W3?'Locks: ':'Elevator locks: ')+open_()+' of 3. One in each bedroom':'The signal is on. Stay out of sight');
 }
 function reset(keep){cine.stop();HANDS.stop();const kept=(WIDE||LV.WINGS)&&keep?keepSquad():null;
   Object.assign(fox,{x:START.x,y:0,z:START.z,vx:0,vy:0,vz:0,ry:Math.PI/2,inv:0,cd:0,hp:maxHp=D.hp,grounded:true});endAim(false);
@@ -703,7 +703,7 @@ function updateBear(g,dt){
   drawBear(g,dt);
 }
 function drawBear(g,dt){ // what you see of him; runs in cut scenes too
-  const st=g.state,ko=st==='ko',asleep=st==='sleep',pose=st==='burn'?'flee':g.charred?'sleep':st==='turn'?'chase':st==='clinch'?'hug':st;
+  const st=g.state,ko=st==='ko',asleep=st==='sleep',pose=st==='burn'?'flee':g.charred?'sleep':asleep&&C3?'still':st==='turn'?'chase':st==='clinch'?'hug':st;
   g.pose=g.pose||Object.create(g);g.pose.state=pose;if(st==='burn')g.pose.phase='run';else delete g.pose.phase;g.motion.bearPose(dt,g.pose,{wakeLeft:Math.min(1,g.timer/WAKE)});if(g.boss)g.root.scale.multiplyScalar(1.13);
   if(g.jolt>0){ // shot: knocked back a step, arms thrown up, head snapped back, then he settles
     g.jolt-=dt;const u=1-Math.max(0,g.jolt)/JOLT,k=Math.min(1,u*9)*(1-u)*(1-u),P=g.parts,away=Math.cos(Math.atan2(g.jx,g.jz)-g.h),b=ko?.3:1; // away: +1 shot from behind, -1 from the front
@@ -713,8 +713,9 @@ function drawBear(g,dt){ // what you see of him; runs in cut scenes too
     if(!ko)for(const s of[-1,1]){const A=s<0?P.armL:P.armR;A.rotation.x+=(-2.3-A.rotation.x)*Math.min(1,k*1.5);A.rotation.z+=(s*.75-A.rotation.z)*Math.min(1,k*1.5);}}
   const cs=st==='patrol'||st==='alert'||st==='check'||st==='home'||st==='search';g.cone.visible=cs;g.cone.geometry=power?g.coneF:g.coneS;g.edge.geometry=power?g.edgeF:g.edgeS;if(cs)shapeCone(g);
   g.edgeM.color.setHex(g.meter>.05?0xffb060:0xff5a70);g.edgeM.opacity=g.calm>0?.2:.75;g.coneM.opacity=g.calm>0?.07:st==='alert'?.42:.25+.05*Math.sin(g.t*4);g.coneM.color.setHex(g.meter>.05?0xff8a20:0xff2040);
-  g.eyeM.color.setHex(st==='turn'||st==='clinch'?0x35d6ff:g.charred?0x2f74ff:asleep||ko?0x2a0a08:power?0xff3020:0xffa020);
-  const sy=ko?1.3:asleep?2.15:2.8;g.spEx.visible=!ko&&g.chip<=0&&(g.meter>.05||st==='alert'||st==='wake'||st==='chase');g.spEx.scale.setScalar(.5+Math.min(1,g.meter)*.7);g.spQ.visible=g.chip<=0&&(st==='flee'&&g.phase==='cower'||st==='search'&&!g.hunt);g.spZ.visible=asleep;g.stars.visible=ko;g.stars.rotation.y+=dt*4;
+  g.eyeM.color.setHex(st==='turn'||st==='clinch'?0x35d6ff:g.charred||asleep?0x2f74ff:ko?0x0a1228:power?0xff3020:0xffa020); // red: the signal has him. Blue: nobody is talking to him
+  if(g.parts.look){const k=g.parts.look;k.on.value=asleep||ko||g.charred||st==='turn'||st==='clinch'?0:1;k.lit.value=ko?.03:.5;}
+  const sy=ko?1.3:asleep&&!C3?2.15:2.8;g.spEx.visible=!ko&&g.chip<=0&&(g.meter>.05||st==='alert'||st==='wake'||st==='chase');g.spEx.scale.setScalar(.5+Math.min(1,g.meter)*.7);g.spQ.visible=g.chip<=0&&(st==='flee'&&g.phase==='cower'||st==='search'&&!g.hunt);g.spZ.visible=asleep&&!C3;g.stars.visible=ko;g.stars.rotation.y+=dt*4;
   g.spEx.position.set(g.x,sy,g.z);g.spQ.position.set(g.x,sy,g.z);g.spZ.position.set(g.x,sy+Math.sin(g.t*2)*.15,g.z);g.stars.position.set(g.x,1.1,g.z);g.sh.position.set(g.x,.025,g.z);g.sh.visible=!ko;
   const on=g.chip>0||st==='turn'||st==='clinch';g.chipG.visible=on;g.chipM.color.setHex(st==='turn'||st==='clinch'||g.blink>0?0xffffff:0x0d5a78);
   g.cnt.visible=g.chip>0;if(g.chip>0){const n=Math.ceil(g.chip);if(n!==g.shown){g.shown=n;const x=g.cc.getContext('2d');x.clearRect(0,0,96,96);x.lineWidth=7;x.strokeStyle='#35d6ff';x.fillStyle='rgba(4,16,28,.85)';x.beginPath();x.arc(48,48,40,0,7);x.fill();x.stroke();x.fillStyle=n<4?'#ffe45e':'#dff7ff';x.font='bold 54px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,48,52);g.ct.needsUpdate=true;}
@@ -734,7 +735,7 @@ function animate(dt,t){
   lockM.color.setHex((C3?lift>=0:plans&&lockShown)?0x30ff80:0xff2040);
   if(WIDE&&!W4)door.visible=W3&&WG.shut||!(doorOpen>.5&&(camera.position.x-20.1)*(fox.x-20.1)<.1);
   if(WIDE)WG.draw(t,f);for(const[m,x]of WAYTOP)m.visible=!((camera.position.x-x)*(fox.x-x)<.1&&Math.abs(fox.x-x)<14); // over a doorway: out of the way while he is on the other side of it
-  room.animate(t,{lit:f,plans,song:songOn(),songT,locks,at:copying?ci:-1,copy,lift,doorOpen,v:RU&&RU.V,fox});
+  room.animate(t,{lit:f,plans,song:songOn(),songT,warn:soon(),locks,at:copying?ci:-1,copy,lift,doorOpen,v:RU&&RU.V,fox});
   caseB.visible=!!CASE&&caseRifle.visible;if(caseRifle.visible){caseRifle.position.y=.82+Math.sin(t*2)*.05;}spare.rotation.y=t*2;spare.position.y=SPARE[1]+.05+Math.sin(t*3)*.1;
   updAim(t);
   // fox
@@ -806,7 +807,8 @@ try{vis=initVisuals({crowd:room.dressCrowd,shadowM,place:OUT?'street':'inside',r
   fox:{body,head,armL,armR,legL,legR,tail,tailInner:tIn},bears:(big?[...bears,big]:bears).map(g=>g.parts)});MO.soft=!!vis;for(const g of big?[...bears,big]:bears)g.motion.soft=!!vis;}catch(e){console.warn('visuals off:',e);}
 if(vis&&!UNARMED)dressRifle(renderer,CASE?[caseRifle,foxRifle]:[foxRifle]);
 for(const g of bears){g.chipG.position.set(-.3,.02,.28);g.chipG.rotation.y=-.75;g.parts.head.add(g.chipG);g.chipG.visible=false;
-  if(C3||C4||OUT&&!UNARMED){const h=g.parts.head,b=mat(0x2f6fd0),w=mat(0xe8eefc);if(g.boss||C4||OUT){const y=mat(0xffb020);for(const s of[-1,1]){const m=sph(.1,.19,.19,y,s*.46,.0,0,h);}const a=mesh(new THREE.TorusGeometry(.47,.035,6,16,Math.PI),mat(0x20242e),0,.02,0,h);}
+  if(C3||C4||OUT&&!UNARMED){const h=g.parts.head,b=mat(0x2f6fd0),w=mat(0xe8eefc);if(g.boss||C4||OUT){const y=mat(0x1b2029),r=new THREE.MeshBasicMaterial({color:0xff3020});for(const s of[-1,1]){sph(.1,.19,.19,y,s*.46,.0,0,h);sph(.025,.055,.055,r,s*.555,.0,0,h);}cyl(.012,.34,.012,y,.5,.3,0,h);sph(.035,.035,.035,r,.5,.48,0,h); // a headset of his own: the signal never leaves him
+     const a=mesh(new THREE.TorusGeometry(.47,.035,6,16,Math.PI),mat(0x20242e),0,.02,0,h);}
     else{const c=mesh(new THREE.ConeGeometry(.36,.62,10),b,.06,.62,-.04,h);c.rotation.z=-.42;cyl(.38,.1,.36,w,0,.36,0,h);sph(.1,.1,.1,w,.33,.86,-.04,h);}}
   if(g.boss&&!C3&&!C4&&!OUT){const r=mat(0x8e1f2c),y=mat(0xe0b02c);sph(.4,.13,.38,r,.05,.42,-.01,g.parts.head).rotation.z=-.16;cyl(.33,.07,.31,mat(0x241014),0,.34,0,g.parts.head);mesh(new THREE.OctahedronGeometry(.075),y,.12,.46,.33,g.parts.head);for(const s of[-1,1])bx(.26,.06,.24,y,s*.5,1.17,0,g.root).rotation.z=-s*.3;}}
 if(LV.CANDLES)CN=makeCandles({scene,fox,foxG,bears,big,solids,barrels,BOOM,emit,sfx,toast,renderer,area:AREA,spots:LV.CANDLES,ang:angDiff,segHit,blocked,release,noise,hud:drawAmmo,draw:drawBear,hurt:hurtFox,
@@ -824,7 +826,7 @@ if(LV.play){RU=LV.play({wing:()=>WG,THREE,scene,room,renderer,camera,cine,lights
   sparks:(x,y,z,n)=>{for(let i=0;i<n;i++)emit(i%2?'spark':'elec',x,y,z,(Math.random()-.5)*9,1+Math.random()*6,(Math.random()-.5)*9,.7,.09,10);},
   fx:o=>{shake=Math.max(shake,o.shake||0);kick=Math.max(kick,o.kick||0);if(o.stop)stopT=o.stop;if(o.slow)slowT=o.slow;if(o.stop)Object.assign(shock,{x:o.x,y:o.y,z:o.z,t:0,flash:.08});}});
   if(big)big.cone.visible=false;}
-if(WIDE)WG=WM.makeWings({room,song:songOn,songT:()=>songT,locks:open_,lift:()=>lift,scene,solids,fox,bears,pop,gone,release,emit,sfx,toast,hurt:hurtFox,camera,board,cine,chat,sign,wallM,crateM,crateTop,lights:[pL1,pL2],renderer,clock:v=>{songT=v;},table:TABLE,resolid:()=>{walkN=-1;},power:()=>power,plans:()=>plans,rifle:()=>hasRifle,away:()=>away||cine.on,rules:()=>RU,hands:HANDS,leave:()=>{away=true;},
+if(WIDE)WG=WM.makeWings({room,song:songOn,songT:()=>songT,warn:soon,locks:open_,lift:()=>lift,scene,solids,fox,bears,pop,gone,release,emit,sfx,toast,hurt:hurtFox,camera,board,cine,chat,sign,wallM,crateM,crateTop,lights:[pL1,pL2],renderer,clock:v=>{songT=v;},table:TABLE,resolid:()=>{walkN=-1;},power:()=>power,plans:()=>plans,rifle:()=>hasRifle,away:()=>away||cine.on,rules:()=>RU,hands:HANDS,leave:()=>{away=true;},
   home:()=>[pL1,pL2].forEach((l,i)=>{const[c,x,y,z]=LV.LIGHTS[i];l.color.setHex(c);l.position.set(x,y,z);}),fx:o=>{shake=Math.max(shake,o.shake||0);}});
 let last=performance.now(),clock=0;
 let fpsN=0;

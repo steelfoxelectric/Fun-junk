@@ -1,6 +1,7 @@
 // CYBERFOX Chapter 3, either side of the showroom. Everything here runs on the signal (squad.js):
-// West: out of the elevator into the toy hall. The stock stands asleep along both walls; the moment the signal stops it walks. The rides only turn while it is on. Trains do not care. Then beds to bounce on.
-// East: the sleep trial, real customers in real beds. While the signal is on the speakers send waves along the floor; when it stops the two night nurses are up.
+// The signal takes turns: customers, then bears. song() is true in the customers' turn, when every bear stands still with blue eyes.
+// West: out of the elevator into the toy hall. The stock stands along both walls; the moment the signal comes on it walks. The rides are for customers, so they only turn in between. Trains do not care. Then beds to bounce on.
+// East: the sleep trial, real customers in real beds. In the customers' turn the speakers send it along the floor, in red waves; in the bears' turn the floor is quiet and the two night nurses are up.
 // Then the elevator lobby, where the last stand is. Every stretch is a checkpoint. Add ?room to the address for the showroom alone, as it was.
 import * as THREE from 'three';
 import {Kit,PAINT,METAL,DARK} from './props.js';
@@ -70,7 +71,7 @@ export function makeWings(o){
   // where one is after walking for this long: across to the other wall, a wait, and back
   const place=q=>{const L=q.far/PACE,u=Math.max(0,q.wk-q.late)%(2*(L+REST)),b=q.s<0?0:N,n=Math.max(1,Math.round(q.far/.62)),e=k=>k*k*(3-2*k),go=u<L?u/L:u<L+REST?1:u<2*L+REST?1-(u-L-REST)/L:0;q.z=q.s*(HOME-go*q.far);q.ph=go*n*N;q.ry=b+(u<L?0:u<L+REST?e((u-L)/REST)*N:u<2*L+REST?N:N+e((u-2*L-REST)/REST)*N);};
   /* ---- what the walls say about it: the same sign everywhere, in one of two states ---- */
-  const lit=(on)=>{const c=document.createElement('canvas');c.width=768;c.height=160;const g=c.getContext('2d');g.fillStyle=on?'#1a0608':'#ffe9c4';g.fillRect(0,0,768,160);g.strokeStyle=on?'#4a1216':'#a87a34';g.lineWidth=10;g.strokeRect(5,5,758,150);g.fillStyle=on?'#ff4a38':'#1d1612';g.textAlign='center';g.textBaseline='middle';g.font='900 78px "Arial Narrow",Impact,sans-serif';g.fillText(on?'REST IN SESSION':'PLEASE REMAIN ASLEEP',384,84,710);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;},restT=[lit(false),lit(true)],restM=new THREE.MeshBasicMaterial({map:restT[1],toneMapped:false});
+  const lit=(on)=>{const c=document.createElement('canvas');c.width=768;c.height=160;const g=c.getContext('2d');g.fillStyle=on?'#1a0608':'#ffe9c4';g.fillRect(0,0,768,160);g.strokeStyle=on?'#4a1216':'#a87a34';g.lineWidth=10;g.strokeRect(5,5,758,150);g.fillStyle=on?'#ff4a38':'#1d1612';g.textAlign='center';g.textBaseline='middle';g.font='900 78px "Arial Narrow",Impact,sans-serif';g.fillText(on?'NOW SERVING BEARS':'NOW SERVING CUSTOMERS',384,84,710);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;},restT=[lit(false),lit(true)],restM=new THREE.MeshBasicMaterial({map:restT[1],toneMapped:false});
   const rest=(p,k,x,y,h,w=3.4)=>{const q=add(new THREE.PlaneGeometry(w,w*.208),restM,p,x,y,0);q.rotation.y=-E;over.push([q,x]);if(h)for(const z of[-w*.4,w*.4])k.box(METAL,.04,h-y-w*.1,.04,brass,x+.04,(h+y+w*.1)/2,z);};
   rest(W,lk,-73.12,4.02,0);rest(W,lk,-55.6,5.1,TOP[0]);rest(W,lk,DW-.6,4.5,0);rest(P,pk,GATE-.32,4.75,0);
   /* ---- the rides ---- */
@@ -149,14 +150,14 @@ export function makeWings(o){
   function arrive(){fresh=false;const A=X0-5.1,up=innerWidth<innerHeight,p=[up?A+.7:A+.45,2.15,.75],l=[A+5,up?1.9:1.75,.1];if(up){p[0]=l[0]+(p[0]-l[0])/1.22;p[2]=l[2]+(p[2]-l[2])/1.22;}
     if(cine.play('arrive',[{p,l,s:.9,cut:true},{p,l,s:3.6,do(){doorT=0;sfx('door',.7);o.chat('s1');}},{p,l,s:1.1,do(){walkIn=true;}}],{live:true})){fox.x=A+1.9;fox.z=-.5;fox.ry=E;doorT=-1;o.clock(0);}else{carW.doors(0);doorT=9;walkIn=false;o.clock(8.6);}}
   let doorT=9;
-  function update(dt){const f=fox,on=song(),lift=o.lift();if(fresh)arrive();if(f.x<X0+1.5||cine.on&&doorT<9)o.clock(8.2);put(inS,f.x>X0+1);if(walkIn&&f.x>-82.2)walkIn=false;if(doorT>=0&&doorT<9){doorT+=dt;carW.doors(ez(0,1.4,doorT)*(f.x>X0+1.2?0:1));}
+  function update(dt){const f=fox,on=song(),lift=o.lift();if(fresh)arrive();if(f.x<X0+1.5||cine.on&&doorT<9)o.clock(8.2);put(inS,f.x>X0+1);if(walkIn&&f.x>-82.2)walkIn=false;if(doorT>=0&&doorT<9){doorT+=dt;carW.doors(ez(0,1.4,doorT)*(f.x>X0+1.2&&!cine.on?0:1));}
     if(!on&&!told&&f.x<DW){told=true;o.chat('s2');}if(st>=0&&st<20)st+=dt;else if(st<0&&f.x>-27.6)st=0;pt+=dt;checkpoint();js=on?0:js+dt;if(on)wt+=dt;
     if(outOpen)outK=Math.min(1,outK+dt/1.1);if(gateOpen)gk=Math.min(1,gk+dt/1.1);
     const hit=()=>f.inv<=0&&!o.away();
     // beds: a jump off one goes twice as high
     const b=f.grounded?BEDS.findIndex(q=>f.x>q[0]-.35&&f.x<q[1]+.35&&Math.abs(f.y-q[2])<.05):-1;if(!f.grounded&&onBed>=0&&f.vy>6&&f.vy<9){f.vy=SPRING;sheets[onBed].k=1;sfx('jump');onBed=-1;}else if(f.grounded){if(b>=0&&onBed!==b)sheets[b].k=.7;onBed=b;}else if(f.vy<=0)onBed=-1;
     for(const q of rides){const go=on?q.w*(D.see>1?1.15:1):0;q.v+=(go-q.v)*Math.min(1,dt*2.5);q.a+=q.v*dt;const d=Math.hypot(f.x-q.x,f.z);if(Math.abs(q.v)>.3&&d<ARM+.1&&f.y<BAR&&hit()){const a=Math.atan2(-f.z,f.x-q.x),w=N*2/q.n,r=((a-q.a)%w+w)%w,e=Math.min(r,w-r)*d;if(e<.3){const k=Math.sign(q.v);zap(f.x+k*f.z/d,f.z-k*(f.x-q.x)/d,'ride');}}}
-    // the stock: awake it walks, and he must not be in the way. Asleep it is furniture, wherever it happened to stop
+    // the stock: with the signal on it walks, and he must not be in the way. Without it, it is furniture, wherever it happened to stop
     for(const q of stock){q.k+=((on?0:1)-q.k)*Math.min(1,dt*(on?6:3.5));if(!on&&js>.9){q.wk+=dt;place(q);}const dx=f.x-q.x,dz=f.z-q.z,near=Math.abs(dx)<.72&&Math.abs(dz)<.72;if(!on&&js>.7&&near&&f.y<1.4&&hit())zap(q.x,q.z,'stock');const b=q.b,solid=on&&q.k<.3&&(b.x0<900||!near);b.x0=solid?q.x-.28:998;b.x1=solid?q.x+.28:999;b.z0=solid?q.z-.28:998;b.z1=solid?q.z+.28:999;}
     for(const q of trains){const z=front(q)*q.d,a=q.d>0?z-TL:z,c=q.d>0?z:z+TL,was=q.f;q.f=(pt+q.off)%TP;if(q.f<was&&Math.abs(f.x-q.x)<12)sfx('beep',.5);if(Math.abs(f.x-q.x)<.95&&f.z>a-.3&&f.z<c+.3&&f.y<1.7&&hit())zap(q.x+(f.x<q.x?1:-1),f.z,'train');}
     for(const q of pops){const up=!on&&js>.9;q.k+=((up?1:0)-q.k)*Math.min(1,dt*9);if(up&&q.k>.6&&f.y<1.4&&Math.hypot(f.x-q.x,f.z-q.z)<PR&&hit()){zap(q.x,q.z,'jack');sfx('pop',.6);}}
@@ -168,7 +169,7 @@ export function makeWings(o){
   const letGo=()=>{hold=false;hk=pull=0;};
   function openLobby(){hold=false;hk=0;gateOpen=true;sfx('unlock');cine.play('lobby',[{p:[42.6,3.2,1.8],l:[GATE,2,0],s:1,do(){put(gateS,false);sfx('door');toast('The door is open');}}]);}
   function openOut(){if(outOpen)return;outOpen=true;put(outS,false);sfx('door');}
-  function draw(T,f){const c=camera.position;glass.update(fox);W.visible=c.x<DW+2||fox.x<DW+4;P.visible=c.x>DE-7||outOpen&&c.x>0;R.visible=c.x>-26&&c.x<24;const on=song(),warn=on&&o.songT()>8.4&&Math.sin(T*14)>0;{const k=on&&!warn?.42+.2*Math.sin(T*2.9):1;cue.color.setHex(on&&!warn?0xff2a1c:0xffdca0).multiplyScalar(k);restM.map=restT[on?1:0];}
+  function draw(T,f){const c=camera.position;glass.update(fox);W.visible=c.x<DW+2||fox.x<DW+4;P.visible=c.x>DE-7||outOpen&&c.x>0;R.visible=c.x>-26&&c.x<24;const on=song(),warn=on&&o.warn()&&Math.sin(T*14)>0;{const k=on?1:.75+.2*Math.sin(T*2.9);cue.color.setHex(on&&!warn?0xffdca0:0xff2a1c).multiplyScalar(k);restM.map=restT[on?0:1];}
     west.visible=c.x<X0+.6&&(cine.on||doorT<2)||c.x>X0+.6&&c.x<-50&&fox.x<c.x;east.visible=c.x>GATE;btnO.color.setHex(outOpen?0x4a3a18:o.locks()===3?0xffc040:0x5a2018);handle.rotation.z=.55-1.1*(gateOpen?1:pull);
     if(shut)carE.floor(T-liftT>3?'5':T-liftT>1.6?'4':T-liftT>.5?'3':'2');lastT=T;
     for(const[m,x]of over)m.visible=!(c.x<x+.6&&fox.x>x-.3||c.x>x-.6&&fox.x<x+.3);for(const[m,x]of roofs)m.visible=Math.abs(c.x-x)>3.2&&!(c.x<x+2.6&&fox.x>x-2.6); // a ride's roof is wide
@@ -187,13 +188,13 @@ export function makeWings(o){
   }
   const v=new THREE.Vector3();let lastT=0;
   function goal(){const x=fox.x,on=song();
-    if(x<-69.6)return on?['t1a','Through the toy hall','They are asleep while the signal is on']:['t1b','They are up','Stay out of their way'];
-    if(x<-46.8)return on?['t2a','Get past the rides','Jump the bars. They only turn while the signal is on']:['t2b','The rides have stopped','Go now'];
+    if(x<-69.6)return on?['t1a','Through the toy hall','They only move while the signal is on']:['t1b','The signal is on','Stay out of their way'];
+    if(x<-46.8)return on?['t2a','Get past the rides','Jump the bars. They stop when the bears start']:['t2b','The rides have stopped','Go now'];
     if(x<-39.4)return['t3','Cross the tracks','You can wait between them'];
     if(x<-26.8)return['t4','Over the beds','Jump off a bed and you go twice as high'];
     if(x<DW-.2)return['t5','Into the showroom',''];
     if(o.locks()===3&&!outOpen)return x>DE-4?['d0','Open the door','']:['d1','All three locks are open','Far end of the hall'];
-    if(x>DE+.5&&x<GATE&&!gateOpen)return on?['w1','Get to the red switch','Jump the signal, or get up on a bed']:['w2','The nurses are up','Stay out of sight. The speakers are off'];
+    if(x>DE+.5&&x<GATE&&!gateOpen)return on?['w1','Get to the red switch','Jump the red waves, or get up on a bed']:['w2','The nurses are up','Stay out of sight. The floor is safe now'];
     if(outOpen&&x<GATE)return['w3','To the elevators',''];
     return null;}
   const nearOut=()=>!outOpen&&fox.x>DE-3.6&&fox.x<DE&&Math.abs(fox.z)<2.8;
@@ -204,7 +205,7 @@ export function makeWings(o){
     wind:0,bar:0,rides,trains,spk,pops,ROWS,BEDS,TRAINS,front,wave,get cp(){return cp;},set cp(q){cp=q;},get inOpen(){return true;},get outOpen(){return outOpen;},get gateOpen(){return gateOpen;},set gateOpen(q){gateOpen=q;gk=q?1:0;put(gateS,!q);},openOut,
     get bar(){return hold?hk:-1;},hall:()=>fox.x<DW-1||fox.x>DE+1,axis:()=>fox.x<DW-1||fox.x>DE+1?E:undefined,
     dorm:g=>g.i<4?fox.x<-40:!outOpen,blast(x,z){if(sentry.hit(x,z))toast('Sentry down');for(const q of spk)if(q.on&&Math.hypot(q.x-x,z)<2.8){q.on=false;toast('Speaker down');sfx('down');for(let i=0;i<20;i++)emit('elec',q.x,1.6,0,(Math.random()-.5)*6,Math.random()*4,(Math.random()-.5)*6,.6,.12,9);}},
-    WHY:{stock:'You got in the way',jack:'You woke the toys',ride:'The ride got you',train:'The train got you',wave:'You dozed off',dart:'You dozed off',blast:'That was your own grenade',burn:'You caught fire'},
+    WHY:{stock:'You got in the way',jack:'The toys got you',ride:'The ride got you',train:'The train got you',wave:'You dozed off',dart:'You dozed off',blast:'That was your own grenade',burn:'You caught fire'},
     use(){if(nearLever()){if(!hold){hold=true;hk=0;sfx('fuse');o.hands.press([GATE-.7,1.62,LEVER[1]+.18],E,1.2,{tick(u){hk=pull=u*u*(3-2*u);return -.4*pull;},done:openLobby,off:letGo});}return true;}if(nearOut()){const n=o.locks();if(n===3)o.hands.press(OUTB,E,.22,{done:openOut});else{toast(n+' of 3 locks open');sfx('deny');}return true;}return false;},
     prompt(){if(hold)return['',false];if(nearLever())return['USE: open the lobby',true];if(nearOut()){const n=o.locks();return[n===3?'USE: open the door':n+' of 3 locks open',n===3];}return null;}};
 }

@@ -3,7 +3,7 @@
 // Add ?plain to the address to see the game without it.
 import * as THREE from 'three';
 import {onePass} from './soft.js';
-import {makeActor,neonEnv,dress,sharp,sharpen,lighten} from './cast.js';
+import {makeActor,neonEnv,dress,listens,ownSet,sharp,sharpen,lighten} from './cast.js';
 import {PROPS} from './props.js';
 import {dressAlley} from './alley.js';
 
@@ -351,6 +351,7 @@ export function initVisuals(o){
       for(const c of[...bear.head.children]){if(c.material===bear.eyeM){if(first||!c.visible)c.visible=false;else{b.head.add(c);c.position.set(.158,.272,.352);c.scale.set(.056,.056,.024);c.rotation.set(0,.3,0);}}else if(old.has(c)&&!c.visible)continue;else if(bear.model==='guard'||c.isGroup)top.add(c);else c.visible=false;}
       if(first)for(const c of bear.root.children)if(c.isMesh&&!c.material.transparent)c.visible=false; // he has his own bow tie and medal
       if(bear.baton){if(first)bear.baton.visible=false;bear.motion.soft=false;b.handR.add(bear.baton);bear.baton.position.set(0,-.09,.2);bear.baton.rotation.set(0,0,0);}
+      if(!first){const m=a.mat.clone();m.onBeforeCompile=a.mat.onBeforeCompile;if(bear.model==='guard')bear.look=listens(m);else ownSet(m);a.skin.material=a.mat=m;} // his own eyes: red or blue
       bear.root.add(a.root);troop.push(a);a.up=()=>{if(bear.root.visible)a.update();};if(cast)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>{console.warn('bear model:',e);return bearSpare();});}
 
   /* ---- real shadows: one light that follows Fox. Indoors it hangs almost straight above him, and whatever is up near the ceiling lets it through ---- */
