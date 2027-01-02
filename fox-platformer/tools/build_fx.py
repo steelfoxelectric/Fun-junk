@@ -61,6 +61,7 @@ FX={
 'buzz':[lambda i=i:mix([(L(A+'electric-1',1.1,a=.5+i*.7,d=.16),1)],.13) for i in range(3)],
 'down':[lambda:mix([(L('mechanical-switch-heavy',.8),1),(L('digital-power-down',.75),.8,.03),(L('impact-deep-soft',.8),.7,.02),(L('mechanical-switch-heavy',.7),.5,.35)],.68,.25,.6,2)],
 'up':[lambda:mix([(L('mechanical-switch-heavy',.85),1),(L('digital-power-up',.85,hi=5000),.7,.05),(L('impact-deep-soft'),.4,.02)],.5,.2,.5,1.8)],
+# 'door' is no longer used: the owner found it annoying (Jan 2), so sound.js makes a short soft one instead
 'door':[lambda:mix([(L(S+'doorOpen_000',.7),1),(L('mechanical-slider-heavy',.6),.7),(L('impact-deep-firm',.9),.6,.85)],.6,.2,.5,1.9)],
 'deny':[lambda:mix([(L('digital-denied',.8,hi=2600),1)],.26)],
 'alert':[lambda:mix([(L('cinematic-drum-big',1.15,d=1),1),(L('digital-breach',.7,hi=2500,d=.3),.3),(L('mechanical-switch-heavy'),.4)],.5,.1,.3,1.1)],
