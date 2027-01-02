@@ -2,7 +2,7 @@
 // One bear, drawn many times in one go. He is taken from the guard's model with his arms down; the walk, the nod, the arms and the mask are done on the graphics chip.
 // plain: awake and no mask, for the ones on the roof. How awake he is only means how much he is walking; U.uNod bows every head.
 // set(i, x, z, which way he faces, his step, how awake he is 0 to 1), then done() once a frame.
-// lead: the ones at home instead (Chapter 4). No mask, eyes open and not red, one paw up to hold somebody's hand; U.uWave lifts the other.
+// lead: the ones at home instead (Chapter 4). No mask, eyes red because the signal has them, one paw up to hold somebody's hand; U.uWave lifts the other.
 import * as THREE from 'three';
 import {loadModel,neonEnv,dress} from './cast.js';
 import {clone} from './vendor/utils/SkeletonUtils.js';
@@ -33,7 +33,7 @@ p.y+=o*aK*abs(cos(aS))*.035;return p;}
   const on=(L,w=1)=>{const G=L.map(([q,M])=>{const e=(q.index?q.toNonIndexed():q).applyMatrix4(M);return e;}),r=new THREE.BufferGeometry(),k=G.reduce((s,q)=>s+q.attributes.position.count,0);for(const[t,z]of[['position',3],['normal',3]]){const v=new Float32Array(k*z);let i=0;for(const q of G){v.set(q.attributes[t].array,i);i+=q.attributes[t].array.length;}r.setAttribute(t,new THREE.BufferAttribute(v,z));}
     const v=new Float32Array(k*4);for(let i=0;i<k;i++)v[i*4+3]=w;r.setAttribute('aW',new THREE.BufferAttribute(v,4));r.setAttribute('aR',new THREE.BufferAttribute(new Float32Array(k),1));return r;};
   const M=(x,y,z,sx=1,sy=sx,sz=sx,rx=0,ry=0,rz=0)=>new THREE.Matrix4().compose(new V(head.x+x,head.y+y,head.z+z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new V(sx,sy,sz)),SP=()=>new THREE.SphereGeometry(1,16,10);
-  put(on([[SP(),M(-.158,.272,.352,.052,.052,.03)],[SP(),M(.158,.272,.352,.052,.052,.03)]]),new THREE.MeshBasicMaterial({color:lead?0xffe2b0:0xff3a22,toneMapped:false}),lead||plain?'':'transformed.z-=(1.-aK)*.16;','e');
+  put(on([[SP(),M(-.158,.272,.352,.052,.052,.03)],[SP(),M(.158,.272,.352,.052,.052,.03)]]),new THREE.MeshBasicMaterial({color:0xff3a22,toneMapped:false}),lead||plain?'':'transformed.z-=(1.-aK)*.16;','e');
   // the mask lies over his eyes; its strap goes round under his cap
   const mid=-.03,deep=.31,wide=.345,LIFT=`{float m=smoothstep(.2,.9,aK);transformed.y+=m*.2;transformed.xz=(transformed.xz-vec2(${head.x.toFixed(3)},${(head.z+mid).toFixed(3)}))*(1.-.05*m)+vec2(${head.x.toFixed(3)},${(head.z+mid).toFixed(3)});}`;
   const patch=new THREE.SphereGeometry(1,22,8,E-1.02,2.04,E-.36,.72); // the front of a ball: one piece from temple to temple

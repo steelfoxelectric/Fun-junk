@@ -1,7 +1,7 @@
 // The owner's own sculpted things (assets/rifle.glb, wagon.glb): how they are dressed and set into the game. The simple shapes in props.js stand in until they have loaded, or if they can't.
 import * as THREE from 'three';
 import {clone} from './vendor/utils/SkeletonUtils.js';
-import {loadModel,wagonFile,neonEnv,dress,enlist,scorch} from './cast.js';
+import {loadModel,wagonFile,neonEnv,dress,enlist,scorch,listens} from './cast.js';
 import {makeCabin} from './cabin.js';
 // what is painted on his doors, and the sign where he parks
 const card=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';draw(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;},line=(x,s,X,y,f,c,w)=>{x.font=f;x.fillStyle=c;x.fillText(s,X,y,w);};
@@ -13,13 +13,14 @@ export const dressRifle=(renderer,groups)=>loadModel('rifle').then(g=>{const t=m
   for(const q of groups){const o=g.scene.clone();while(q.children.length)q.remove(q.children[0]);q.add(o);for(const m of meshes(o))enlist('rifle',m);}}).catch(e=>console.warn('rifle:',e));
 // the bear Fox burned, sitting at the wheel. Origin where the simple one had it: about his chest, nose along +x
 // He is the very bear that went into the fire: the same model as the gift bears, sat the same way, scorched
-export const makeDriver=(renderer,shadow,glow)=>loadModel('guard').then(f=>{const o=clone(f.scene),k=new THREE.Group(),b={},at={},mats=[],E_=Math.PI/2;o.updateMatrixWorld(true);
-  o.traverse(m=>{if(m.isBone){b[m.name]=m;at[m.name]=m.getWorldPosition(new THREE.Vector3());}if(!m.isMesh)return;const t=m.material=m.material.clone();t.vertexColors=false;t.envMap=neonEnv(renderer);dress(t,{value:.4});scorch(t).value=.84;t.userData.ember.value=.1;t.envMapIntensity=1.1;m.frustumCulled=false;m.castShadow=m.receiveShadow=!!shadow;mats.push(t);if(m.isSkinnedMesh)enlist('guard',m);});
+export const makeDriver=(renderer,shadow,glow)=>loadModel('guard').then(f=>{const o=clone(f.scene),k=new THREE.Group(),b={},at={},mats=[],eyes_=[],E_=Math.PI/2;o.updateMatrixWorld(true);
+  o.traverse(m=>{if(m.isBone){b[m.name]=m;at[m.name]=m.getWorldPosition(new THREE.Vector3());}if(!m.isMesh)return;const t=m.material=m.material.clone();t.vertexColors=false;t.envMap=neonEnv(renderer);dress(t,{value:.4});scorch(t).value=.84;t.userData.ember.value=.1;eyes_.push(listens(t,0,.45));t.envMapIntensity=1.1;m.frustumCulled=false;m.castShadow=m.receiveShadow=!!shadow;mats.push(t);if(m.isSkinnedMesh)enlist('guard',m);});
   for(const s of['L','R']){const d=at['fore'+s].clone().sub(at['arm'+s]);b['arm'+s].quaternion.setFromAxisAngle(new THREE.Vector3(0,0,1),(-E_-Math.atan2(d.y,d.x))*.8);b['leg'+s].rotation.set(-1.42,0,s==='L'?.2:-.2);b['shin'+s].rotation.x=.1;}
+  // his eyes are blue: whatever listens in there, the fire broke it
   // his antenna: the fire melted it. A bent stub and a drip, no light, in the same hole in his cap. He is the one bear nobody is talking to
   {const m=new THREE.MeshLambertMaterial({color:0x8d939b}),a=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0,0,0],[.005,.1,0],[.03,.17,.01],[.1,.185,.03],[.135,.12,.045]].map(p=>new THREE.Vector3(...p))),24,.012,8),m),q=new THREE.Mesh(new THREE.SphereGeometry(.024,12,10),new THREE.MeshLambertMaterial({color:0x2a1512}));q.scale.y=1.5;q.position.set(.137,.095,.045);a.add(q);a.name='antenna';a.scale.setScalar(1.7);a.position.set(-.3,.58,-.02);b.head.add(a);}
-  const eye=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:0xff2a1c,transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false}));eye.position.set(.21,.32,.34);eye.scale.setScalar(.26);b.head.add(eye);
-  o.position.y=-at.hips.y+.27;k.add(o);k.rotation.y=E;k.scale.setScalar(.6);k.position.y=-.51;k.userData.mats=mats;k.userData.bones=b;return k;});
+  const eye=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:0x2f74ff,transparent:true,opacity:.15,blending:THREE.AdditiveBlending,depthWrite:false}));eye.position.set(.21,.32,.34);eye.scale.setScalar(.26);b.head.add(eye);
+  o.position.y=-at.hips.y+.27;k.add(o);k.rotation.y=E;k.scale.setScalar(.6);k.position.y=-.51;k.userData.mats=mats;k.userData.bones=b;k.userData.eyes=v=>{for(const u of eyes_)u.lit.value=.45*v;eye.material.opacity=.15*v;};return k;});
 // Fox's wagon. lid = the hatch on its hinge; lights(on) = lamps
 export const makeWagon=(renderer,shadow,sign,wheelZ)=>loadModel(wagonFile()).then(g=>{const root=new THREE.Group(),P={},all=meshes(g.scene);for(const m of all){let q=m;while(q&&!/^(wagon|lining|glass|lid|sign[LR]|lamp[FR])$/.test(q.name))q=q.parent;P[q.name]=m;}
   const paint=P.wagon.material;paint.envMap=neonEnv(renderer);paint.envMapIntensity=1.5;dress(paint,{value:.12});root.add(g.scene);

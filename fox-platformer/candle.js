@@ -2,7 +2,7 @@
 // A bear that is hit runs about on fire and lights whoever he runs into. When it has burned out he sits down and smokes, his antenna melted, and that is him done: fire kills the radio.
 // The price is the noise. Everybody near comes to look, and in Chapter 3 it drowns out the signal. squad.js owns the bears; this owns the fire.
 import * as THREE from 'three';
-import {dress,neonEnv,scorch} from './cast.js';
+import {dress,neonEnv,scorch,listens} from './cast.js';
 import {softBeam} from './soft.js';
 const LIGHT=.45,FUSE=.65,SHOTS=8,EVERY=.58,SPEED=17,RUNT=3.4,R=Math.random,E=Math.PI/2;
 const HUES=[0xffb040,0xff5a24,0xffb040,0x7dff6a]; // the glow round each one; the ball itself is always fire
@@ -72,9 +72,9 @@ export function makeCandles(o){
   function skinOf(g){let s=null;g.root.traverse(m=>{if(m.isSkinnedMesh)s=m;});return s;}
   const sootM=lam(0x17130f);
   function blacken(g){if(looks.has(g))return;const L={old:[]},s=skinOf(g);
-    if(s){const m=s.material.clone();m.envMap=neonEnv(renderer);dress(m,{value:.3});L.burn=scorch(m);m.emissiveMap=m.map;m.emissive=new THREE.Color(0xff4a10);m.emissiveIntensity=0;m.needsUpdate=true;L.old.push([s,s.material]);s.material=m;L.mat=m;L.from=m.color.clone();}
+    if(s){const m=s.material.clone();m.envMap=neonEnv(renderer);dress(m,{value:.3});L.burn=scorch(m);if(g.parts.model==='guard')L.eye=listens(m);m.emissiveMap=m.map;m.emissive=new THREE.Color(0xff4a10);m.emissiveIntensity=0;m.needsUpdate=true;L.old.push([s,s.material]);s.material=m;L.mat=m;L.from=m.color.clone();}
     g.root.traverse(q=>{if(q.isMesh&&!q.isSkinnedMesh&&q.visible&&!q.material.transparent&&q.material!==g.eyeM&&q!==g.cone&&!L.caps?.includes(q))(L.caps||=[]).push(q);});looks.set(g,L);}
-  function soot(g,k,ember){const L=looks.get(g);if(!L)return;if(L.mat){L.burn.value=k;L.mat.userData.ember.value=.07+3*ember;L.mat.emissiveIntensity=ember*.6;}
+  function soot(g,k,ember){const L=looks.get(g);if(!L)return;if(L.mat){L.burn.value=k;L.mat.userData.ember.value=.07+3*ember;L.mat.emissiveIntensity=ember*.6;if(L.eye){L.eye.on.value=k<.6?1:0;L.eye.lit.value=k<1?.5:.6;}}
     if(k>.5&&!L.sooty){L.sooty=true;if(g.parts.baton){L.baton=g.parts.baton.visible;g.parts.baton.visible=false;}for(const q of L.caps||[]){L.old.push([q,q.material]);q.material=sootM;}
       // what is left of his antenna: a bent stub and a drip
       const m=lam(0x8d939b),a=new THREE.Group();a.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0,0,0],[.005,.12,0],[.035,.2,.01],[.12,.215,.03],[.16,.14,.045]].map(p=>new THREE.Vector3(...p))),20,.015,8),m));put(a,SP,m,.16,.125,.045,.032,.042,.032);(g.chipG.parent||g.parts.head).add(a);a.position.set(.12,.26,0);L.stub=a;}}

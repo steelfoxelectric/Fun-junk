@@ -713,7 +713,7 @@ function drawBear(g,dt){ // what you see of him; runs in cut scenes too
     if(!ko)for(const s of[-1,1]){const A=s<0?P.armL:P.armR;A.rotation.x+=(-2.3-A.rotation.x)*Math.min(1,k*1.5);A.rotation.z+=(s*.75-A.rotation.z)*Math.min(1,k*1.5);}}
   const cs=st==='patrol'||st==='alert'||st==='check'||st==='home'||st==='search';g.cone.visible=cs;g.cone.geometry=power?g.coneF:g.coneS;g.edge.geometry=power?g.edgeF:g.edgeS;if(cs)shapeCone(g);
   g.edgeM.color.setHex(g.meter>.05?0xffb060:0xff5a70);g.edgeM.opacity=g.calm>0?.2:.75;g.coneM.opacity=g.calm>0?.07:st==='alert'?.42:.25+.05*Math.sin(g.t*4);g.coneM.color.setHex(g.meter>.05?0xff8a20:0xff2040);
-  g.eyeM.color.setHex(st==='turn'||st==='clinch'?0x35d6ff:asleep||ko||g.charred?0x2a0a08:power?0xff3020:0xffa020);
+  g.eyeM.color.setHex(st==='turn'||st==='clinch'?0x35d6ff:g.charred?0x2f74ff:asleep||ko?0x2a0a08:power?0xff3020:0xffa020);
   const sy=ko?1.3:asleep?2.15:2.8;g.spEx.visible=!ko&&g.chip<=0&&(g.meter>.05||st==='alert'||st==='wake'||st==='chase');g.spEx.scale.setScalar(.5+Math.min(1,g.meter)*.7);g.spQ.visible=g.chip<=0&&(st==='flee'&&g.phase==='cower'||st==='search'&&!g.hunt);g.spZ.visible=asleep;g.stars.visible=ko;g.stars.rotation.y+=dt*4;
   g.spEx.position.set(g.x,sy,g.z);g.spQ.position.set(g.x,sy,g.z);g.spZ.position.set(g.x,sy+Math.sin(g.t*2)*.15,g.z);g.stars.position.set(g.x,1.1,g.z);g.sh.position.set(g.x,.025,g.z);g.sh.visible=!ko;
   const on=g.chip>0||st==='turn'||st==='clinch';g.chipG.visible=on;g.chipM.color.setHex(st==='turn'||st==='clinch'||g.blink>0?0xffffff:0x0d5a78);

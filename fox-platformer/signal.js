@@ -4,8 +4,9 @@
 import * as THREE from 'three';
 import {clone} from './vendor/utils/SkeletonUtils.js';
 import {makeGlow} from './glow.js';
-import {loadModel,neonEnv,dress} from './cast.js';
+import {loadModel,neonEnv,dress,listens} from './cast.js';
 const E=Math.PI/2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=k=>{k=cl(k);return k*k*(3-2*k);};
+const RED=new THREE.Color(0xff3020),BLUE=new THREE.Color(0x2f74ff); // a bear's eyes: with the signal, without it
 const TOP=150,EVERY=2.1,SPEED=62; // the mast's tip; seconds between waves; how fast one crosses the city
 const BED={x:0,y:113,z:262},ROW={x:70,z0:22,n:5,w:20,h:34}; // the bedroom; the street of bedrooms
 export function makeSignal({renderer,sfx,hush,lullaby}){
@@ -70,13 +71,13 @@ export function makeSignal({renderer,sfx,hush,lullaby}){
     bx(.9,1,.7,wood,-.75,.5,.32,R);bx(.94,.06,.74,std(0x6a4c3e),-.75,1.02,.32,R);
     scene.add(new THREE.HemisphereLight(0x7f94d8,0x3a3044,1.5));const mo=new THREE.DirectionalLight(0x8fb4ff,1.3);mo.position.set(-1.5,4,-1);R.add(mo,mo.target);mo.target.position.set(0,0,2);const re=new THREE.PointLight(0xff4030,0,4.5,1.6);re.position.set(-.55,1.75,.95);R.add(re);bedU={uW:{value:-9},uA:{value:.9}};
     const ring=mesh(new THREE.PlaneGeometry(4.6,4.6),RING(bedU,.42),-.72,1.52,.5,R);ring.renderOrder=6;const flat=mesh(new THREE.PlaneGeometry(5.6,5.6).rotateX(-E),RING(bedU,.26),-.72,1.46,.4,R);flat.renderOrder=6;R.userData={re,ring};R.name='bedroom';
-    const env=neonEnv(renderer),sit=(name,f)=>loadModel(name).then(g=>{const o=clone(g.scene);o.traverse(q=>{if(q.isMesh){q.material=q.material.clone();q.material.vertexColors=false;q.material.envMap=env;q.material.envMapIntensity=.5;dress(q.material,{value:.3});}});f(o);R.add(o);}).catch(e=>console.warn('signal '+name+':',e));
+    const env=neonEnv(renderer),sit=(name,f)=>loadModel(name).then(g=>{const o=clone(g.scene);o.traverse(q=>{if(q.isMesh){q.material=q.material.clone();q.material.vertexColors=false;q.material.envMap=env;q.material.envMapIntensity=.5;dress(q.material,{value:.3});if(name==='guard')eyeS.push(listens(q.material,0,.35));}});f(o);R.add(o);}).catch(e=>console.warn('signal '+name+':',e));
     const size=(o,h)=>{o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),k=h/(b.max.y-b.min.y);o.scale.multiplyScalar(k);return b.min.y*k;};
     return Promise.all([sit('guard',o=>{o.name='boosterBear';o.updateMatrixWorld(true);const b={},at={};o.traverse(q=>{if(q.isBone){b[q.name]=q;at[q.name]=q.getWorldPosition(new THREE.Vector3());}if(q.isMesh)q.frustumCulled=false;});
         for(const s of['L','R']){const d=at['fore'+s].clone().sub(at['arm'+s]);b['arm'+s].quaternion.setFromAxisAngle(new THREE.Vector3(0,0,1),(-E-Math.atan2(d.y,d.x))*.8);b['leg'+s].rotation.set(-1.42,0,s==='L'?.2:-.2);b['shin'+s].rotation.x=.1;}
         const k=.95/1.9;o.scale.multiplyScalar(k);o.position.set(-.72,1.05-at.hips.y*k+.13,.3);o.rotation.y=.42;bear=o;}),
       sit('beagle',o=>{o.name='sleeper';o.traverse(q=>{if(!q.isMesh)return;q.geometry=q.geometry.clone();const p=q.geometry.attributes.position,v=new THREE.Vector3();o.updateMatrixWorld(true);const m=q.matrixWorld.clone(),n=m.clone().invert();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);if(v.z>.12&&v.y<1.28){v.z=.12;p.setXYZ(i,...v.applyMatrix4(n).toArray());}}p.needsUpdate=true;}); // the model walks in its sleep: lying down, its arms go flat under the blanket
-        size(o,1.75);o.rotation.set(-E,0,0);o.position.set(.95,.86,2.38);})]).then(()=>{eyeS=[-1,1].map(s=>spr(0xff3020,.16,0,0,0,R));R.visible=false;});
+        size(o,1.75);o.rotation.set(-E,0,0);o.position.set(.95,.86,2.38);})]).then(()=>{R.visible=false;});
   }
   /* ---- the shots. from, to: camera; a, b: what it looks at; s: seconds from first to last; w: where the wave is as it starts ---- */
   const SH=[
@@ -91,8 +92,8 @@ export function makeSignal({renderer,sfx,hush,lullaby}){
   function update(dt){if(shot<0)return;t+=dt;if(t<0)return;if(!on)start();U.uT.value+=dt;const s=SH[shot],k=ease(t/s.s),up=innerWidth<innerHeight,c=up&&s.up||s;U.uW.value=s.w+t;if(bedU)bedU.uW.value=t;
     P.set(...c.from).lerp(V.set(...c.to),k);Q.set(...c.a).lerp(V.set(...c.b),k);camera.position.copy(P);camera.aspect=innerWidth/innerHeight;camera.fov=up?66:48;camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*(shot===0?.04:shot===3?(up?.04:.17):.1),innerWidth,innerHeight);camera.updateProjectionMatrix();camera.lookAt(Q);
     shell.quaternion.copy(camera.quaternion);const b=s.w+t<0?0:Math.exp(-((s.w+t)%EVERY)*3);tip.scale.setScalar(6+13*b);shell.visible=shot===0;disc.visible=shot!==2;
-    for(const r of rows){const q=U.uW.value-r.at,a=q<0?0:Math.min(1,q*5)*(.85+.15*Math.sin(q*5));for(const e of r.e)e.material.opacity=a;}
-    const room=scene.getObjectByName('bedroom'),R=room.userData,q=t-.9,a=q<0?0:Math.min(1,q*3);room.visible=shot===3;R.re.intensity=a*(2.6+.9*Math.sin(q*2.64));R.ring.quaternion.copy(camera.quaternion);for(const e of eyeS)e.material.opacity=a;
+    for(const r of rows){const q=U.uW.value-r.at,a=q<0?0:Math.min(1,q*5)*(.85+.15*Math.sin(q*5));for(const e of r.e){e.material.color.copy(BLUE).lerp(RED,Math.min(1,a*2));e.material.opacity=Math.max(a,.3);}}
+    const room=scene.getObjectByName('bedroom'),R=room.userData,q=t-.9,a=q<0?0:Math.min(1,q*3);room.visible=shot===3;R.re.intensity=a*(2.6+.9*Math.sin(q*2.64));R.ring.quaternion.copy(camera.quaternion);for(const u of eyeS){u.on.value=Math.min(1,a*2);u.lit.value=.35+.55*a;}
     if(shot===3&&t>1)lullaby(1,.45);}
   return{prep(){if(built)return ready;return ready=build();},cue,stop,update,render(){glow.render();},get on(){return on;},get shot(){return shot;},get t(){return t;},scene,camera,seek(n,s){cue(n);t=s;update(0);},get bear(){return bear;}};
   }
