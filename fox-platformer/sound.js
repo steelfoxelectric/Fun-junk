@@ -42,6 +42,11 @@ function tone(type,f0,f1,t,len,vol,to=out){const o=ac.createOscillator(),g=ac.cr
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g);g.connect(to);o.start(t);o.stop(t+len+.02);}
 // like noise, but it swells in over `up` seconds instead of starting with a click
 function air_(t,up,len,vol,f0,f1){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type='lowpass';b.Q.value=1.1;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+up+len);g.gain.setValueAtTime(vol*.06,t);g.gain.exponentialRampToValueAtTime(vol,t+up);g.gain.exponentialRampToValueAtTime(.0008,t+up+len);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+up+len+.03);}
+// Every sliding door (owner, Jan 2: futuristic and powerful, never harsh): the recording with the scrape filtered off it, a motor under it that runs up and settles, and a deep lock at the end
+function slide(t,v){const path=(...n)=>n.reduce((a,c)=>(a.connect(c),c)),low=(f,q=.7)=>{const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=f;b.Q.value=q;return b;},vol=(k,up,hold,end)=>{const g=ac.createGain(),p=g.gain;p.setValueAtTime(.0001,t);p.linearRampToValueAtTime(k*v,t+up);p.setValueAtTime(k*v,t+hold);p.linearRampToValueAtTime(0,t+end);return g;};
+  if(fxB){const s=ac.createBufferSource();s.buffer=fxB;path(s,low(760),low(760,.5),vol(.85,.06,.95,1.3),out);s.start(t,22.653,1.3);}
+  const l=low(260,1.2),f=l.frequency;f.setValueAtTime(260,t);f.linearRampToValueAtTime(900,t+.42);f.linearRampToValueAtTime(300,t+.81);path(l,vol(.11,.12,.58,.81),out);for(const[d,w]of[[1,'sawtooth'],[1.008,'sawtooth'],[2.003,'triangle']]){const o=ac.createOscillator(),p=o.frequency;o.type=w;p.setValueAtTime(62*d,t);p.exponentialRampToValueAtTime(118*d,t+.45);p.exponentialRampToValueAtTime(97*d,t+.81);o.connect(l);o.start(t);o.stop(t+.85);}
+  tone('sine',120,46,t+.8,.42,.38*v);tone('sine',240,110,t+.8,.16,.19*v);noise(t+.8,.16,.3*v,700,260);}
 function noise(t,len,vol,f0,f1,type='lowpass',to=out){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+len);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(b);b.connect(g);g.connect(to);s.start(t,Math.random()*.5);s.stop(t+len+.02);}
 // air rushing past, for a long fall (fall.js). k: 0 none, 1 full speed. It stops by itself if the game stops asking
@@ -126,7 +131,7 @@ const FX={
   steam:(t,v)=>{noise(t,1.15,.2*v,3200,1500,'bandpass');noise(t,.5,.1*v,7000,4000,'highpass');},
   buzz:t=>{tone('sawtooth',118,112,t,.14,.05);noise(t,.07,.05,5200,3200,'highpass');},
   down:t=>{tone('sawtooth',330,32,t,1.1,.24);noise(t,.25,.3,3000,200);},up:t=>{tone('sawtooth',45,360,t,.7,.18);tone('square',720,720,t+.65,.1,.08);},
-  door:(t,v)=>{noise(t,.36,.55*v,480,820);noise(t+.31,.1,1.2*v,900,220);tone('sine',170,92,t+.31,.13,.3*v);},deny:t=>{tone('square',170,170,t,.1,.13);tone('square',120,120,t+.13,.18,.13);},
+  door:(t,v)=>slide(t,v),deny:t=>{tone('square',170,170,t,.1,.13);tone('square',120,120,t+.13,.18,.13);},
   alert:t=>{tone('square',620,620,t,.08,.14);tone('square',930,930,t+.09,.18,.14);},
   talk:t=>{for(let i=0;i<7;i++){const f=230+Math.random()*320;tone(i%3?'square':'sawtooth',f,f*(Math.random()<.3?2:.9),t+i*.075,.06,.055);}},
   beep:(t,v)=>tone('square',1480,1480,t,.05,.07*v),
