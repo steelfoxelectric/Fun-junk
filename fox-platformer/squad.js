@@ -544,7 +544,7 @@ function interact(){
     if(nearDoor()&&lift<0){if(open_()===3)W3?HANDS.press(WG.CALL,Math.PI/2,.22,{done:callLift}):callLift();else{toast(open_()+' of 3 locks open');sfx('deny');}}return;}
   if(nearBreaker()){if(!pBox){power?cutPower():restorePower(true);}else if(power)HANDS.pull(pBox,()=>{if(power)cutPower();});else HANDS.lift(pBox,()=>{if(!power)restorePower(true);});return;}
   if(nearTable()&&!plans){if(W2&&WG.caged()){toast('Locked. Two switches open it');sfx('deny');}else if(!power){toast('No power');sfx('deny');}else if(!copying){copying=true;sfx('fuse');}return;}
-  if(nearDoor()&&doorOpen<=0&&!doorOpening){if(plans){doorOpening=true;away=!W2;sfx('door');doorSnd=.8;toast('DOOR OPENING');}else{toast('Read the map table first');sfx('deny');}}
+  if(nearDoor()&&doorOpen<=0&&!doorOpening){if(plans){doorOpening=true;away=!W2;sfx('door');doorSnd=2;toast('DOOR OPENING');}else{toast('Read the map table first');sfx('deny');}}
 }
 function gotPlans(){plans=true;copying=false;lockShown=false;const g=bears.filter(b=>!busy(b)).sort((a,b)=>Math.hypot(a.x-fox.x,a.z-fox.z)-Math.hypot(b.x-fox.x,b.z-fox.z))[0];cine.play('plans',[...(LV.FOUND?LV.FOUND(chat,sfx):[]),{p:[14.4,3,1.7],l:[19.9,1.9,0],s:1.9,do(){lockShown=true;sfx('unlock');toast('DOOR UNLOCKED');chat('got');}},g?seeBear(g,1.1,wakeAll):{p:[14.4,3,1.7],l:[19.9,1.9,0],s:.1,do:wakeAll}]);}
 function wakeAll(){sfx('alarm');if(W2)chat('got2');shake=.3;let k=0;const near=[...bears].sort((a,b)=>Math.hypot(a.x-fox.x,a.z-fox.z)-Math.hypot(b.x-fox.x,b.z-fox.z));
@@ -586,7 +586,7 @@ function update(dt){
   gameT+=dt;fox.cd=Math.max(0,fox.cd-dt);fox.inv=Math.max(0,fox.inv-dt);fox.arm=Math.max(0,fox.arm-dt);jumpBuf=Math.max(0,jumpBuf-dt);
   if(throwReq){throwReq=false;if(UNARMED)RU.holler();else if((!RU||!RU.frozen())&&!HANDS.on)throwGrenade();}
   if(interactReq){interactReq=false;interact();}
-  if(doorOpening&&doorOpen<1){doorOpen=Math.min(1,doorOpen+dt/1.1);if(W2&&doorOpen>=.5)WG.openOut();if((doorSnd-=dt)<0){doorSnd=.8;sfx('door');}}
+  if(doorOpening&&doorOpen<1){doorOpen=Math.min(1,doorOpen+dt/1.1);if(W2&&doorOpen>=.5)WG.openOut();if((doorSnd-=dt)<0){doorSnd=2;sfx('door');}}
   if(C3&&doorOpening&&!away&&nearDoor()&&fox.y<1&&!held()){away=true;copying=false;}
   // fox movement
   let [wx,wz]=wishVec();if(HANDS.on){const j=HANDS.cancel;if(held()||j&&wx*Math.sin(j.face)+wz*Math.cos(j.face)<-.45)HANDS.stop();else{wx=wz=0;jumpBuf=0;endAim(false);}}if(held()){wx=wz=0;jumpBuf=0;}if(aiming||holdT>0){wx*=.35;wz*=.35;}else if(CN&&CN.up){wx*=.62;wz*=.62;fox.ry+=angDiff(fox.ry,camYaw)*Math.min(1,14*dt);}if(cine.on||WIDE&&WG.walkIn){wx=WIDE&&WG.walkIn?.62:0;wz=0;jumpBuf=0;fox.inv=Math.max(fox.inv,.3);}if(RU){const k=RU.frozen()?0:RU.speed();wx*=k;wz*=k;if(!k)jumpBuf=0;}if(away){awayT+=dt;jumpBuf=0;const X=W2?WX1-.6:20+DX,tx=Math.abs(fox.z)<.7?X+1.5:X-1.6,L=Math.hypot(tx-fox.x,fox.z)||1;wx=(tx-fox.x)/L;wz=-fox.z/L;if((W2?WG.end:doorOpen)<.5&&fox.x>X-1.7&&tx>X)wx=0;} // he runs through by himself

@@ -98,7 +98,7 @@ function walk(dt){
   if(S.step===1&&fox.x>8.5&&fox.z<-.9&&fox.grounded){play(RYKER,()=>{S.step=2;S.cp=1;Object.assign(fox,{x:12.6,z:-2.2,ry:2.6,vx:0,vz:0});yaw=2.45;after();});return;}
   if(S.step<=1&&fox.x>8.4&&fox.grounded&&S.cp<1)S.cp=1;
   if(S.step===2&&fox.z<-6.5){S.step=3;S.cp=2;goal();}
-  if(S.step===3){if(fox.x>23.8&&S.cp<3&&!seen)S.cp=3;if(fox.x>36.3&&S.cp<4&&!seen)S.cp=4;hallway();if(cut)return;if(F.bears[2].out&&fox.x>END-.75&&Math.abs(fox.z+7.9)<.9){sfx('door');play(OUT,()=>{begin(5);});return;}}
+  if(S.step===3){if(fox.x>23.8&&S.cp<3&&!seen)S.cp=3;if(fox.x>36.3&&S.cp<4&&!seen)S.cp=4;hallway();if(cut)return;if(F.bears[2].out&&fox.x>END-.75&&Math.abs(fox.z+7.9)<.9){sfx('cardoor',.7);play(OUT,()=>{begin(5);});return;}}
   if(S.step===4&&fox.y<STREET+.4){S.step=5;goal();}
   const by=S.step===5&&Math.abs(fox.x-CARP.x)<2.6&&Math.abs(fox.z-CARP.z)<3.4;if(S.step!==3){$('bUse').style.display=by?'flex':'none';$('bUse').classList.toggle('hot',by);}if(by&&useReq)play(LEAVE,()=>go(0));useReq=false;if(S.step===4&&fox.y<-3)F.boxed(true,[43.75,-7.75,.5]);}
 const PUSH=2.3;

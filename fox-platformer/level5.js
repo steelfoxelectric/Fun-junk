@@ -234,7 +234,7 @@ export function play(a){
     if(said==='a'&&s>TALK+1&&!now){V.look+=dt;if(V.look>1.5&&!(V.left>=0))V.left=0;if(V.look>3.1){said='b';a.chat('x5','x6','x7','x8');return;}}
     const down=said==='a'&&V.look>.15;to('nod',down?.42:V.in?.1:s>1.6&&s<TALK-.1?.15:0,down?6:4);to('turn',down?.75:0,6);if(V.left>=0)to('hold',0,5);
     to('touch',now==='x5'?1:0,now==='x5'?7:4);
-    if(said==='b'&&V.touch<.02&&!now&&s>TALK+6){said='in';V.in=.001;V.touch=0;sfx('door');}
+    if(said==='b'&&V.touch<.02&&!now&&s>TALK+6){said='in';V.in=.001;V.touch=0;sfx('cardoor');}
     if(V.in){const b=V.in;V.in+=dt;if(b<1.35&&V.in>=1.35)sfx('land');if(b<2.95&&V.in>=2.95)sfx('thud',.7);if(V.in>3.7){V.sc=0;V.go=.01;fox.x=DOOR-.7;fox.z=TRUCK.z-2.5;fox.ry=E;}}}
   // the beats of the getaway, each once
   const camT=new THREE.Vector3(),CUES=[[.02,()=>sfx('thud',.5)],...[0,.45,.9].map(q=>[INSIDE+.3+q,()=>sfx('tick',.9)]),[HIT1,()=>{sfx('thud');a.fx({shake:.22});}],...[2.3,2.75,3.2].map(q=>[HIT1+q,()=>sfx('tick',.9)]),[HIT2,()=>{sfx('thud');sfx('settle');a.fx({shake:.34});}],...[2.8,3.25,3.7].map(q=>[HIT2+q,()=>sfx('tick',.9)]),[BURN,()=>{sfx('peel',.6);a.fx({shake:.25});}],[LAUNCH,()=>{has(park,false);}],[SHOUT+.15,()=>chat('y1')],[ALONE+2.1,()=>chat('y2')]];
