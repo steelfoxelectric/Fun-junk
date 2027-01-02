@@ -86,10 +86,13 @@ export function makeFloor(renderer,scene){
       T(new THREE.CylinderGeometry(.13,.235,.82,22,1,true),0,-.55,0,0,0,.5);T(new THREE.CylinderGeometry(.235,.235,.03,22),0,-.96,0,0,0,.5,1,1,0xb88c1c);T(S,0,-.17,0,0,0,.075,.08,.17);T(S,-.01,-.02,0,0,0,.085,.1,.105);T(S,-.055,-.03,0,0,0,.05,.075,.075,0x6a5212); // the hood, and the dark inside it
       for(const e of[-1,1]){T(new THREE.CylinderGeometry(.05,.07,.56,14),0,-.44,e*.215,-e*.2,0,.85);T(new THREE.CylinderGeometry(.073,.073,.03,14),0,-.71,e*.27,-e*.2,0,.85,1,1,0xb88c1c);k.box(DARK,.02*s,.1*s,.11*s,0xb88c1c,X-.1*s,y-.68*s,z+e*.11*s);}k.box(DARK,.012*s,.74*s,.03*s,0xb88c1c,X-.095*s,y-.55*s,z,0,0,-.055);for(let i=0;i<4;i++)T(S,-.09-.012*i,-.28-i*.17,.03,0,0,.014,.016,.016,0x2a3038);};
     coat(.86,1,0xe0b02c);coat(1.36,.36,0xe0b02c);k.build(mine);}
+  const drawer=new THREE.Group();mine.add(drawer);{const k=new Kit();k.box(DARK,.03,.17,.52,0x9a8462,0,0,0);k.box(METAL,.03,.022,.18,0xc4ced8,-.028,.02,0);for(const e of[-1,1])k.box(DARK,.5,.12,.02,0x7d6a4c,.25,-.015,e*.25);k.box(DARK,.02,.12,.5,0x7d6a4c,.5,-.015,0);k.box(DARK,.5,.015,.5,0x23303e,.25,-.075,0);k.build(drawer);drawer.position.set(36.545,.625,.06);}
   const seat=new THREE.Group();mine.add(seat);{const k=new Kit();chair(k,0,0,0);k.build(seat);}
   plate(2,40,3.45,9.97,N,'THINK QUIETLY','We can hear it.',3.4);R[2].add(posters([[6,29.6,2.1,9.98,N,1.7],[2,35.2,2.1,9.98,N,1.7],[4,48.4,2.1,9.98,N,1.7],[1,52.88,2.1,0,-E,1.7],[3,52.88,2.1,5,-E,1.7]],.25));
   plate(2,52.88,2.75,-6.4,-E,'ELEVATORS','',1.5);plate(2,44.5,2.75,9.97,N,'BEARS ONLY','',1.5);plant(k2,28,-9.2);plant(k2,28,9.2);plant(k2,52.3,9.2);plant(k2,52.3,-9.2,1.2);
   k2.box(PAINT,.6,1.0,1.5,0xcfd4d8,27.55,.5,6);k2.box(DARK,.5,.05,1.3,0x59656e,27.55,1.03,6);k2.box(DARK,.1,.16,.4,0x10161c,27.82,.82,5.7);block(27.2,27.9,5.2,6.8,1.1);
+  // what the aisle signs hang from. The ring in the middle of the bar takes a clip
+  const hooks=[38.75,45.25,51.7].map((x,i)=>{let one=null;for(const z of[-1.5,1.5])k2.box(METAL,.03,.32,.03,0x59656e,x,H-.16,z);k2.box(METAL,.05,.05,3.3,0x8a95a2,x,H-.32,0);k2.add(METAL,new THREE.TorusGeometry(.085,.016,10,24),0xc4ced8,x,H-.43,0,0,0,0,1,1,1);for(const z of[-1.35,1.35]){for(const e of[-.5,.5])k2.box(METAL,.012,.2,.012,0x59656e,x,H-.43,z+e);for(const s of[-1,1]){if(!one)one=plate(2,x+s*.022,H-.74,z,s*E,'AISLE '+(i+1),['Softly.','Softer.','Stop.'][i],1.3);else{const q=one.clone();q.position.set(x+s*.022,H-.74,z);q.rotation.y=s*E;R[2].add(q);}}}return{x,y:H-.45,z:0,hook:1};});
   /* ---- the elevator lobby ---- */
   const k3=K[3],L=LIFT;wall(3,53.1,L.x-1.35,-8.2,-8);wall(3,L.x+1.35,67,-8.2,-8);wall(3,L.x-1.35,L.x+1.35,-8.2,-8,2.7,H);wall(3,53.1,STAIR.x0,4,4.2);wall(3,STAIR.x1,67,4,4.2);wall(3,STAIR.x0,STAIR.x1,4,4.2,2.7,H);wall(3,53.1,53.2,-5.5,4);gap(3,67,-2,1.5,-8,4);floor(3,stone,53,67,-8,4,4.4,{roughness:.3,envMapIntensity:.6});ceil(3,53,67,-8,4);for(const x of[55.5,58.5,61.5,64.5])for(const z of[-5.6,-2,1.6])panel(3,4,x,z,.8,.8);
   block(STAIR.x0,STAIR.x1,4,4.2,H,{cam:1}); // the glass: she can see through it, not walk through it
@@ -126,7 +129,7 @@ export function makeFloor(renderer,scene){
   KC.forEach((k,i)=>k.build(R[i])); // the frames round the ceiling lights throw no shadow
   const pool=LAMPS[0].map(()=>{const l=new THREE.PointLight(0xffffff,0,13,1.7);scene.add(l);return l;});let set=-1;
   const lift={k:0,to:0};
-  return{R,solids,doors,sw,zone,seat,LOCK,lockM,btnM,lift,floorTo,gate(k){gate.rotation.y=1.9*k;},
+  return{R,solids,hooks,H,drawer,pull(k){drawer.position.x=36.545-.43*k;},doors,sw,zone,seat,LOCK,lockM,btnM,lift,floorTo,gate(k){gate.rotation.y=1.9*k;},
     lit(x){return zone[x<5?0:x<27?1:x<40.2?2:x<53?3:x<67?4:5].on;},
     update(dt,x,t){const a=x<27?0:x<53?1:2;for(const z of zone){z.k+=((z.on?1:0)-z.k)*(1-Math.exp(-(z.on?9:14)*dt));z.m.color.copy(z.c).multiplyScalar(.05+1.7*z.k);}
       pool.forEach((l,i)=>{const q=LAMPS[a][i];if(a!==set){l.position.set(q.x,q.y,q.z);l.color.setHex(q.c);l.distance=q.d;}l.intensity=q.k*zone[q.zn].k;});set=a;R.forEach((g,i)=>{const c=x<5?0:x<27?1:x<53?2:x<67?3:4;g.visible=Math.abs(i-c)<=1;});doors[0].g.visible=x<30;doors[1].g.visible=x<56;doors[2].g.visible=x>24;doors[3].g.visible=x>24&&x<56;

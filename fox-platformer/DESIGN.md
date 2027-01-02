@@ -247,11 +247,17 @@ The elevator from Chapter 2 opens on the showroom floor of Fuzz Tech Tower, afte
 
 ## The 57th Floor (Jan 1; `floor57.html`, `floor57.js`, `set57.js`)
 Between Chapter 4 and the roof you play Volt. The roof door is locked and only her old badge opens it; Fox is in her ear and can see nothing. The script is the owner's: keep the lines word for word. Its menu id is `'volt'`. `?nocut` skips the scenes. Chapter 5 never waits for it, so no saved place is lost.
-- **No weapon. Two tools:** a light switch is silent, and the nearest bear always walks over to put the light back on, so go the other way. The badge opens doors, and the speaker greets her out loud, so bears come to look. It also works on a door she doesn't need.
+- **Two halves.** Up to her desk she has no weapon. Two tools: a light switch is silent, and the nearest bear always walks over to put the light back on, so go the other way. The badge opens doors, and the speaker greets her out loud, so bears come to look. It also works on a door she doesn't need.
 - **Bears:** each walks a short round (`ROUTES`) and sees what the red shape on the floor shows: 7.5 m in the light, 1.9 m in the dark. About a second at the far end, a third of a second up close; the difficulty setting changes that. A `?`, then a `!`. They find their way with `route()`.
 - **Caught:** "Volt. You are expected." In the office he walks her to her desk and pulls out the chair. In the corridor and the lobby it goes dark and that room starts again, because the desk would be a step forward from one and a long way back from the other.
 - **Places:** supply closet, corridor, office (her desk; nothing on it is explained and nobody remarks on it), elevator lobby, the lock under the roof. Each new room is a silent checkpoint.
 - **Jump (owner, Jan 1):** Space or JUMP. She can stand on a desk, chair or counter (up to 1.15 m), not hop the walls of the cubicles. Up high she shows over cover, and she has to be on the floor to use anything.
+- **Her gear (owner said yes, Jan 2; `gear.js`, built to be used again in the finale).** It is in her desk drawer. Nobody says what it was for, in the game or in here. Black and blue, never like a toy.
+  - **Reel (F):** clip a bear, then pull him off his feet (he gets up after about 11 s). Clip one and then another and they are tied: when they part, both go down and stay down. It also fetches the ball, and the rings on the aisle signs carry her over the cubicles.
+  - **Ball (Q):** one ball. A hit sits him down for about 16 s. A miss bounces, and up to two bears go to look at it. Walk over it or reel it in.
+  - **Whistle (T), in her raincoat pocket:** no sound at all. Bears take no notice. The speaker stops in the middle of a word. Nobody mentions it.
+  - **It doesn't replace sneaking:** every fall is heard, and the nearest free bear comes to help him up. The gear is put away while she hides from the eight. The office can still be crossed without it.
+  - After the elevator goes, two bears come out of the room under the roof to see who pressed for it. Caught there, she starts again after the elevator.
 - **How she moves (`M.her` in motion.js, Volt only):** arms close, quiet feet nearly in one line, hips that swing while the feet stay put. Low in the dark or with a bear near by (`M.sneak`). Left standing, she puts a hand on her hip and taps a foot. Fox's own walk is not touched.
 - **The lobby:** eight bears get into the elevator and nobody presses a button. They look up at the number, so she can walk past. She presses GIFT SHOP, which is why the speaker says the bears are late on the roof. The burnt bear is on the stairs behind the glass, stopping for breath.
 - Stars: opened the roof, never caught, nobody looked twice.

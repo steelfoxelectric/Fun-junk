@@ -73,14 +73,15 @@ export function initMotion({foxG,fox,gg,bear}){
   /* ---- bear: heavy toy, so he waddles, over-swings and takes a moment to settle ---- */
   const B={pitch:new Spring(9,.45),y:new Spring(11,.55),lean:new Spring(7,.45),hx:new Spring(7,.45),hy:new Spring(4.5,.8),hz:new Spring(6,.4),wk:new Spring(9,1),aL:new Spring(10,.5),aR:new Spring(11,.45),aZ:new Spring(9,.5),eL:new Spring(10,.6),eR:new Spring(10,.6),lg:new Spring(9,.6),lz:new Spring(9,.6),sq:new Spring(15,.4),bank:new Spring(7,.8),idle:new Spring(3,1)};
   let bf=true,ps='',ph0=0,bvx=0,bpx=0,bpz=0,turn=0,fly=9;
+  // state 'ko' sends him flying. With g.face set he just goes over where he stands: 1 on his back, -1 on his face
   function bearPose(dt,g,o){
     const st=g.state,ko=st==='ko',sit=st==='sleep',alert=st==='alert',run_=st==='flee'&&g.phase==='run',cower=st==='flee'&&g.phase!=='run',wake=st==='wake',hunt=st==='chase',hold=st==='hug';
     if(bf||Math.hypot(g.x-bpx,g.z-bpz)>3){bf=false;for(const k in B)B[k].set(0);bpx=g.x;bpz=g.z;ph0=g.h;bvx=0;ps=st;}
     const v=dt>0?Math.hypot(g.x-bpx,g.z-bpz)/dt:0,af=dt>0?cl((v-bvx)/dt,-25,25):0,hr=dt>0?cl(wrap(g.h-ph0)/dt,-8,8):0;bvx=v;bpx=g.x;bpz=g.z;ph0=g.h;turn+=abs(hr)*dt*1.5;
-    if(st!==ps){if(alert){B.sq.v-=3.2;B.y.v+=2.6;}if(hunt)B.sq.v+=2.4;if(ko){B.sq.v+=3;fly=0;}if(sit)B.sq.v+=2;ps=st;}
+    if(st!==ps){if(alert){B.sq.v-=3.2;B.y.v+=2.6;}if(hunt)B.sq.v+=2.4;if(ko){B.sq.v+=3;fly=g.face?9:0;}if(sit)B.sq.v+=2;ps=st;}
     const t=g.t,wk=B.wk.to(ko||sit?0:min(1,v/2.2+abs(hr)*.16),dt),a=g.anim+turn,dB=st==='chase'||run_?.45:.62,s=sin(a+PI*(.5-dB)),c=cos(a),br=sin(t*1.7),shk=cower?sin(t*38)*.035:hold?sin(t*20)*.13:0,gro=wake?sin(t*17)*max(0,1-abs(o.wakeLeft-.5)*2.4)*.45:0;
     const sq=cl(B.sq.to(0,dt),-.2,.25),fast=run_||hunt?1:0,idle_=B.idle.to(st==='patrol'&&v<.15?1:0,dt); // waiting: he rocks from one foot to the other
-    const pitch=B.pitch.to(hold?-.16:ko?-PI/2:sit?-.1:cower?.3:alert?-.1:wk*(fast?.22:.07),dt),lean=B.lean.to(cl(af*.012,-.2,.2),dt),y=B.y.to(ko?.5:sit?-.28:cower?-.1:0,dt);
+    const pitch=B.pitch.to(hold?-.16:ko?-PI/2*(g.face||1):sit?-.1:cower?.3:alert?-.1:wk*(fast?.22:.07),dt),lean=B.lean.to(cl(af*.012,-.2,.2),dt),y=B.y.to(ko?.5:sit?-.28:cower?-.1:0,dt);
     gg.position.set(g.x,max(sit||cower||ko?-9:-.02,y)+(fast?.15-.15*abs(s):-.05+.05*abs(s))*wk+(g.hop||0),g.z);gg.rotation.set(pitch+lean,g.h-c*.12*wk,s*mix(.19,.14,fast)*wk+shk+gro*.15-B.bank.to(cl(hr*.05*wk,-.16,.16),dt)+idle_*.045*sin(t*1.25));
     if(ko&&fly<.8){fly+=dt;const u=min(1,fly/.8);gg.position.y=mix(.1,.5,u)+4*1.7*u*(1-u);gg.rotation.x=-PI*2.5*(u*(1.25-.25*u));B.pitch.set(-PI/2);B.y.set(.5);if(u>=1){B.y.v=2.6;B.sq.v+=4;}}
     gg.scale.set(1+sq*.35+br*.007,1-sq*.6+br*.012*(sit?2:1),1+sq*.35+br*.01*(sit?2:1));
