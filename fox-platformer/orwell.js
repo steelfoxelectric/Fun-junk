@@ -1,7 +1,7 @@
 // After 1984: things a company that wants quiet would really have lying around. Nobody ever says a word about any of them.
 // Room 101, the memory hole, Victory Chamomile, and the tally that comes to five. Each one is said once in the whole game.
 import * as THREE from 'three';
-import {PAINT,METAL,DARK} from './props.js';
+import {Kit,PAINT,METAL,DARK} from './props.js';
 const N=Math.PI,E=N/2,INK='#15110f',PAPER='#dccfb0',AN='"Arial Narrow",Impact,sans-serif';
 const pic=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';f(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;};
 const face=(p,w,h,m,x,y,z,ry)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.y=ry;p.add(q);return q;},lit=(t,k=1,o)=>new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(k,k,k),...o});
@@ -27,3 +27,18 @@ export function memoryHole(p,k,x,z){const box=(m,w,h,d,c,X,y,Z)=>k.box(m,w,h,d,c
 export function tally(p,k,x,y,z,s){k.box(PAINT,4.3,2.3,.08,0x6a4a30,x,y,z+s*.04);k.box(PAINT,4.3,.06,.2,0x6a4a30,x,y-1.14,z+s*.12);for(const X of[-.9,-.6,.8])k.box(PAINT,.14,.035,.035,0xe8e4da,x+X,y-1.09,z+s*.15);
   face(p,4.1,2.1,lit(pic(1024,524,(X,w,h)=>{X.fillStyle='#1d2b28';X.fillRect(0,0,w,h);let q=5;const r=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<120;i++){X.strokeStyle=`rgba(220,232,226,${r()*.05})`;X.lineWidth=4+r()*26;const a=r()*w,b=r()*h;X.beginPath();X.moveTo(a,b);X.lineTo(a+r()*220-110,b+r()*50-25);X.stroke();}
     const ch='#e6ece6',F='"Chalkboard SE","Comic Sans MS","Segoe Print",cursive';fit(X,'BOXES PACKED TODAY',512,62,46,900,'#aebfb6',F,'bold');X.fillStyle='#aebfb6';X.fillRect(150,98,724,4);fit(X,'2 + 2 = 5',512,232,210,900,ch,F,'bold');fit(X,'Thank you for agreeing.',512,410,56,900,'#f0b8a8',F,'bold');X.save();X.globalAlpha=.13;fit(X,'4',842,250,190,200,ch,F,'bold');X.restore();}),1),x,y,z+s*.085,s>0?0:N);}
+
+// the security screens. The big one is the street camera: he has been in that car since we left him, and the belt still has him. Nobody is watching it, and nobody ever says a word.
+// The picture is a strip of 64 frames, five a second (tools/film_monitor.txt says how it was made). Below it are three stills. at: x, y, z, and which way they face
+export function monitors(p,x,y,z,ry){const g=new THREE.Group(),k=new Kit();g.position.set(x,y,z);g.rotation.y=ry;p.add(g);const W=1.9,H=1.07,w=.6,h=.3375;
+  k.box(METAL,W+.12,H+.12,.1,0x20262e,0,0,-.06);k.box(DARK,W+.02,H+.02,.02,0x050608,0,0,-.005);for(const i of[-1,0,1]){k.box(METAL,w+.05,h+.05,.08,0x20262e,i*.65,-.79,-.05);}
+  k.box(METAL,.1,.1,.5,0x59636f,0,.1,-.32);k.box(METAL,.34,.5,.05,0x59636f,0,.1,-.58);k.box(METAL,1.5,.05,.05,0x59636f,0,-.6,-.1);
+  k.box(DARK,.035,.035,.02,0xff3020,W/2-.03,-H/2-.03,0);k.build(g);
+  const m=new THREE.MeshBasicMaterial({color:0x000000}),big=new THREE.PlaneGeometry(W,H),uv=(q,c,r)=>{const a=q.attributes.uv,e=.002;[[0,1],[1,1],[0,0],[1,0]].forEach(([X,Y],i)=>a.setXY(i,(c+(X?1-e:e))/8,1-(r+(Y?e:1-e))/9));a.needsUpdate=true;};
+  new THREE.TextureLoader().load('./assets/cam4.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;m.map=t;m.needsUpdate=true;});
+  uv(big,0,0);const M=new THREE.Mesh(big,m);M.position.z=.008;g.add(M);for(const i of[0,1,2]){const q=new THREE.PlaneGeometry(w,h);uv(q,i,8);const e=new THREE.Mesh(q,m);e.position.set((i-1)*.65,-.79,.002);g.add(e);}
+  let was=-1;return{g,update(t,on){const n=Math.floor(t*5)%64;if(n!==was){was=n;uv(big,n%8,n>>3);}m.color.setScalar(!m.map||!on?.02:t%5.3<.07?.7:1.05);}};}
+// the door he came in by: steel, a push bar, and a little window with the light of the hall behind it. Facing +x
+export function backDoor(p,k,x){const box=(m,w,h,d,c,X,y,z)=>k.box(m,w,h,d,c,x+X,y,z);for(const s of[-1,1])box(PAINT,.3,3.1,.2,0x2f6f86,.06,1.55,s*1.05);box(PAINT,.3,.2,2.3,0x2f6f86,.06,3.1,0);box(PAINT,.1,3,1.9,0x3c4854,.04,1.5,0);for(const[y,h]of[[.62,.8],[2.3,.9]])box(METAL,.02,h,1.5,0x56616d,.1,y,0);
+  box(METAL,.09,.09,1.5,0xc4ced8,.17,1.2,0);for(const s of[-1,1])box(METAL,.1,.16,.1,0x8a95a2,.13,1.2,s*.7);box(DARK,.03,.6,.44,0x14181e,.11,2.3,.42);face(p,.36,.52,lit(null,.75,{color:0xc89a5c}),x+.13,2.3,.42,E);box(METAL,.04,.2,1.9,0x8a95a2,.1,.12,0);for(const y of[.5,1.5,2.6])box(METAL,.08,.22,.07,0x8a95a2,.12,y,-.93);
+  box(DARK,1.1,.03,2,0x14161a,.85,.016,0);box(METAL,.24,.12,.36,0x59636f,.16,3.42,0);face(p,.3,.06,lit(null,1,{color:0xffd8a0}),x+.285,3.42,0,E);}

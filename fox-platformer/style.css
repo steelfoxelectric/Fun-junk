@@ -10,7 +10,7 @@ html,body{margin:0;height:100%;background:#07060d;overflow:hidden;overscroll-beh
 #objw{position:fixed;left:0;right:0;top:calc(92px + env(safe-area-inset-top));text-align:center;pointer-events:none;padding:0 40px}
 #obj{display:inline-block;background:rgba(5,4,12,.62);border:1px solid #1fe3ff66;border-radius:8px;padding:6px 12px;font-weight:700;font-size:15px;color:#8ff3ff}
 #obj small{display:block;font-weight:400;font-size:12px;color:#c8d6e0;margin-top:2px}
-#hint{left:0;right:0;top:calc(170px + env(safe-area-inset-top));text-align:center;font-size:13px;color:#cfe;transition:opacity 1s;padding:0 20px;text-shadow:0 0 4px #000,0 1px 6px #000,0 0 14px #000}
+#hint{left:0;right:0;top:calc(170px + env(safe-area-inset-top));text-align:center;font-size:13px;color:#cfe;transition:opacity .25s;padding:0 20px;text-shadow:0 0 4px #000,0 1px 6px #000,0 0 14px #000}
 #toast{left:0;right:0;top:32%;text-align:center;font-weight:800;font-size:22px;color:#fff;opacity:0;transition:opacity .35s;padding:0 20px}
 #dmg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(transparent 40%,rgba(255,20,60,.75));opacity:0;transition:opacity .5s}
 .btn{position:fixed;border-radius:50%;border:2px solid #1fe3ffaa;background:rgba(10,12,28,.55);color:#bff;font-weight:800;display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 0 14px #1fe3ff55;font-size:13px;text-align:center;line-height:1.1}
@@ -62,7 +62,7 @@ body:has(#ov[style*="flex"]) :is(#mini,#bar),body.call :is(#mini,#bar){visibilit
 #fuses{font-size:12px;font-weight:600;letter-spacing:.14em;color:#b9c2c9;margin-top:6px;white-space:pre}
 #hp{gap:4px}.pip{width:30px;height:6px;border-radius:1px;background:#e8ecef;box-shadow:0 0 5px #0008}.pip.off{background:#ffffff2b}body.low .pip:not(.off){background:#ff4b3e}
 .btn{border:1.5px solid #e8ecef99;background:radial-gradient(circle,rgba(12,14,18,.28) 55%,rgba(12,14,18,.62));color:#e8ecef;box-shadow:none;font-size:10.5px;font-weight:600;letter-spacing:.13em;flex-direction:column;gap:3px}.btn:before{content:'';position:absolute;inset:4px;border-radius:50%;border:1px solid #ffffff1f;pointer-events:none}.btn .ic{width:24px;height:24px;margin:0}
-.btn.down{background:#e8ecef44;border-color:#fff}#bThrow,#bChip{border-color:#e8ecef99;color:#e8ecef;box-shadow:none}#bUse{border-color:#ff6b3d;color:#ff6b3d;box-shadow:none}#bPause{width:40px;height:40px;font-size:11px;letter-spacing:0}
+.btn.down{background:#e8ecef44;border-color:#fff}#bThrow,#bChip{border-color:#e8ecef99;color:#e8ecef;box-shadow:none}#bUse,#bUse.hot{border-color:#ff6b3d;color:#fff;background:#0a0d12b8;box-shadow:none}#bPause{width:40px;height:40px;font-size:11px;letter-spacing:0}
 #stick{border:1.5px solid #e8ecef55!important;background:rgba(12,14,18,.25)!important;box-shadow:none!important}#knob{background:#e8ecef2e!important;border:1.5px solid #e8ecef99!important;box-shadow:none!important}
 #obj{background:linear-gradient(90deg,transparent,rgba(6,7,10,.74) 18% 82%,transparent);border:0;border-radius:0;padding:7px 38px;color:#f1f3f5;font-size:15px;font-weight:600;letter-spacing:.03em}#obj small{color:#b4bcc4;font-size:12.5px;letter-spacing:.02em}
 #toast{font-size:19px;font-weight:600;letter-spacing:.04em;text-shadow:0 1px 3px #000,0 0 14px #000}#prompt{color:#ff6b3d;font-size:14px;font-weight:600;letter-spacing:.06em}
@@ -126,11 +126,11 @@ body.cine #toast{visibility:visible;top:calc(9vh + 18px + env(safe-area-inset-to
 #ovS{flex-shrink:0}
 
 /* one thing to read at a time: a radio line takes the goal's place, a control tip takes the hint's, and the hint leaves once it has been read (it is on the pause screen too) */
-#obj small{overflow:hidden;animation:read 8s ease-in both}@keyframes read{0%,92%{opacity:1;max-height:40px}100%{opacity:0;max-height:0;margin:0}}
+#obj small{overflow:hidden;animation:read 8s ease-in both}@keyframes read{0%{opacity:0;max-height:40px}3%{opacity:0;max-height:40px}7%,92%{opacity:1;max-height:40px}100%{opacity:0;max-height:0;margin:0}}
 body:not(.cine):has(#mini[style*="flex"]) :is(#objw,#hint){display:none}
 body:has(#hint[style*="opacity: 1"]) #obj small{display:none}
 body:has(#toast[style*="opacity: 1"]) #hint{visibility:hidden}
-@media (max-width:759px) and (min-height:481px){body:not(.cine) #mini{top:calc(122px + env(safe-area-inset-top))}#hint{top:calc(134px + env(safe-area-inset-top))}}
+@media (max-width:759px) and (min-height:481px){body:not(.cine) #mini{top:calc(122px + env(safe-area-inset-top))}#hint{top:calc(148px + env(safe-area-inset-top))}#objw{padding:0 14px}#obj{padding:7px 24px}}
 @media (max-height:480px){#hint{top:44px}#mini{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%)}#toast{top:64px}}
 #fuses .lk{display:flex;align-items:center;gap:4px;margin-top:6px;color:#dfe9ff}#fuses .lk i{width:12px;height:12px;border:1.5px solid #ff4b3e;border-radius:2px}#fuses .lk i.on{background:#30ff80;border-color:#30ff80}#fuses .lk i:last-of-type{margin-right:4px}
 #radio{transition:opacity .35s}#radio.gap{opacity:0} /* a long wait in a call: the picture has the screen to itself */
@@ -157,3 +157,11 @@ body:not(.cine) #sub{bottom:calc(27vh + env(safe-area-inset-bottom))} /* Fox tal
 #list footer svg{flex:none}
 /* one corner of the list is not what it was */
 #list{clip-path:polygon(-70px -70px,calc(100% - 50px) -70px,calc(100% - 50px) 0,calc(100% - 47px) 7px,calc(100% - 40px) 5px,calc(100% - 38px) 13px,calc(100% - 30px) 12px,calc(100% - 29px) 21px,calc(100% - 20px) 19px,calc(100% - 18px) 27px,calc(100% - 9px) 26px,calc(100% - 7px) 34px,100% 36px,calc(100% + 70px) 36px,calc(100% + 70px) calc(100% + 80px),-70px calc(100% + 80px))}
+/* a phone on its side: the call is a strip along the bottom, so what they are talking about can be seen */
+@media (max-height:480px){#radio{padding-bottom:calc(12px + env(safe-area-inset-bottom))}#rdB{padding:8px 10px;gap:12px;width:min(520px,72%)}#rdP{width:76px}#rdT b{font-size:13px}#rdT p{margin-top:3px;font-size:16px;min-height:42px}}
+/* during the tower scene the picture comes first: small face, short box, no shade over it */
+body.inside #radio{background:linear-gradient(#0000 55%,#04030a99)}body.sig #radio{background:none}body.sig #rdP{width:64px}body.sig #rdB{padding:8px 10px}body.sig #rdT p{min-height:44px;font-size:16px;margin-top:3px}
+/* a tip stays readable in front of a wall sign */
+#toast,#hint{background:linear-gradient(90deg,transparent,rgba(6,7,10,.74) 22% 78%,transparent);padding-top:6px;padding-bottom:6px}
+.gear{display:none}#bReel{right:calc(112px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:74px;height:74px}#bBall{right:calc(106px + env(safe-area-inset-right));bottom:calc(116px + env(safe-area-inset-bottom));width:66px;height:66px}#bWh{right:calc(31px + env(safe-area-inset-right));bottom:calc(214px + env(safe-area-inset-bottom));width:56px;height:56px;font-size:8px;letter-spacing:.06em}.gear.aim{border-color:#6fd0ff;color:#d8f3ff}.gear.out{opacity:.4}
+@media (max-height:480px){#bReel{bottom:calc(18px + env(safe-area-inset-bottom))}#bBall{bottom:calc(104px + env(safe-area-inset-bottom))}#bWh{bottom:calc(190px + env(safe-area-inset-bottom))}}

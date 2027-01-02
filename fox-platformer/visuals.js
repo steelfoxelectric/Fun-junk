@@ -3,8 +3,7 @@
 // Add ?plain to the address to see the game without it.
 import * as THREE from 'three';
 import {onePass} from './soft.js';
-import {SCALE,PARTS} from './models.js';
-import {makeActor,neonEnv,dress,sharp,sharpen,lighten} from './cast.js';
+import {makeActor,neonEnv,dress,listens,ownSet,sharp,sharpen,lighten} from './cast.js';
 import {PROPS} from './props.js';
 import {dressAlley} from './alley.js';
 
@@ -165,6 +164,7 @@ function soften(s,bend,kind){const rot='mat3 bendM(vec3 p,vec2 b){'+(kind==='tai
   .replace('#include <begin_vertex>','vec3 transformed=bM*(position+vec3(0.,'+J+',0.))-vec3(0.,'+J+',0.);');}
 // the same bend for the shadow they throw
 function bendShadow(bend,kind){const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});m.onBeforeCompile=s=>{soften(s,bend,kind);s.vertexShader=s.vertexShader.replace('vec3 transformed=bM*','vec3 transformed=bendM(position,uB)*').replace('mat3 bM=bendM(position,uB);vec3 objectNormal=bM*normal;','#include <beginnormal_vertex>');};m.customProgramCacheKey=()=>'bs'+kind;return m;}
+let SCALE=8000;
 const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 // Triangles arrive loose. Corners that meet gently share a normal and colour (soft fur, cloth); sharp ones stay crisp (gear).
 function partGeo([n,ix,p,c,mt]){const I=new Uint16Array(bytes(ix).buffer),q0=new Int16Array(bytes(p).buffer),q=new Int16Array(n*9),mat=bytes(mt);for(let i=0;i<n*3;i++)for(let j=0;j<3;j++)q[i*3+j]=q0[I[i]*3+j];
@@ -221,7 +221,7 @@ export function initVisuals(o){
     x.globalCompositeOperation='source-over';x.shadowColor='rgba(0,0,8,.95)';x.shadowBlur=16;x.fillStyle='rgba(0,0,6,.8)';for(const s of solids)x.fillRect(X(s.x0),Z(s.z0),X(s.x1)-X(s.x0),Z(s.z1)-Z(s.z0));
     x.shadowBlur=26;if(!street){x.fillRect(0,-20,w,24+Z(-12));x.fillRect(0,Z(12),w,40);if(!alley&&ROOM.w<120)x.fillRect(X(-20.2)-60,0,60,h);}});
   const refl=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}),vcam=new THREE.PerspectiveCamera(),texM=new THREE.Matrix4();
-  const floor=noRefl(add(new THREE.PlaneGeometry(ROOM.w,ROOM.d).rotateX(-Math.PI/2),new THREE.ShaderMaterial({
+  const floor=noRefl(add(new THREE.PlaneGeometry(ROOM.w,ROOM.d,Math.ceil(ROOM.w/8),Math.ceil(ROOM.d/8))/* tiles: as two huge triangles it flashed over the picture when the camera stood on its edge */.rotateX(-Math.PI/2),new THREE.ShaderMaterial({
     uniforms:{tR:{value:refl.texture},tG:{value:glowMap},uM:{value:texM},uT:U.t,uF:U.f,uFog:U.fogC,uOn:{value:1},uB:U.boom,uBP:U.boomP,uRn:{value:inside?0:1},uK:{value:alley?4:look.floor||0},tC:{value:null},tN:{value:null},uSh:{value:null},uShM:{value:lights.sun.shadow.matrix},uShK:{value:0}},
     vertexShader:'uniform mat4 uM,uShM;varying vec3 vS;varying vec4 vR;varying vec3 vP;varying vec2 vUv;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vR=uM*w;vS=(uShM*w).xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:'#include <packing>\n'+NOISE+`uniform sampler2D uSh;uniform float uShK;varying vec3 vS;
@@ -243,7 +243,7 @@ export function initVisuals(o){
         float dash=(1.-smoothstep(.07,.1,abs(p.y)))*step(.5,fract(p.x/4.)),zeb=step(abs(p.y),4.4)*step(.5,fract(p.y/1.1))*max(step(abs(p.x+19.),1.5),step(abs(p.x-15.),1.5));
         asp=mix(asp,vec3(.42,.36,.2),dash*.7*step(.35,fine));asp=mix(asp,vec3(.42),zeb*.6*step(.38,fine));
         alb=mix(alb*1.05,asp,road);alb=mix(alb,vec3(.3),kerb*.7);wet=mix(wet*.6,max(wet,.35),road);}
-      else if(uK>1.5){vec2 c4=abs(fract(p/4.)-.5)*2.;float ln=smoothstep(.988,.994,max(c4.x,c4.y)),vein=smoothstep(.035,.0,abs(fbm(p*.55+fbm(p*1.3)*1.6)-.5));alb=vec3(.045,.05,.065)+vein*vec3(.09,.1,.12);alb=mix(alb,vec3(.32,.22,.09),ln);wet=.62;still=.12;} // polished black stone, brass lines
+      else if(uK>1.5){vec2 c4=abs(fract(p/4.)-.5)*2.;float ln=smoothstep(.988,.994,max(c4.x,c4.y)),vein=smoothstep(.035,.0,abs(fbm(p*.55+fbm(p*1.3)*1.6)-.5));alb=vec3(.05,.055,.07)+vein*vec3(.022,.025,.03);alb=mix(alb,vec3(.32,.22,.09),ln);wet=.34;still=.05;} // polished black stone, brass lines
       vec3 g=texture2D(tG,vUv).rgb;vec3 lit=alb*(g*3.4*(.12+.88*uF)+vec3(.055,.075,.12));lit*=mix(1.,.5,wet);float sd=shade();lit*=1.-.7*sd;if(uShK>0.)lit+=(alb+.03)*vec3(.40,.52,1.)*.5*(1.-sd)*(1.-.45*wet);
       float bd=length(vP-uBP);lit+=alb*vec3(1.,.5,.15)*uB*8./(1.+bd*bd*.5);
       vec3 V=normalize(cameraPosition-vP);float fr=mix(.10,1.,pow(max(1.-max(V.y,0.),0.),3.));
@@ -310,47 +310,49 @@ export function initVisuals(o){
   /* ---- rain ---- */
   const RN=700,rp=new Float32Array(RN*6),rk=new Float32Array(RN*4);for(let i=0;i<RN;i++){const x=rr(-24,24),z=rr(-13,13),k=rnd(),s=rr(.8,1.25);for(let j=0;j<2;j++){rp.set([x,j,z],i*6+j*3);rk.set([k,s],i*4+j*2);}}
   const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));rg.setAttribute('aK',new THREE.BufferAttribute(rk,2));
-  const rain=new THREE.LineSegments(rg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:U.t,uW:{value:sunny?1:0}},vertexShader:'attribute vec2 aK;uniform float uT,uW;varying float vA;void main(){float y=fract(aK.x-uT*1.5*aK.y);vec3 p=position;if(uW>.5)p.x=mod(p.x-cameraPosition.x+24.,48.)+cameraPosition.x-24.;float e=p.y;p.y=y*13.+e*.55;p.x+=p.y*.07;vec4 m=viewMatrix*vec4(p,1.);vA=(.12+.3*e)*smoothstep(1.,4.,-m.z)*smoothstep(34.,10.,-m.z);gl_Position=projectionMatrix*m;}',fragmentShader:'varying float vA;void main(){gl_FragColor=vec4(vec3(.5,.7,.95)*vA,1.);}'}));
+  const rain=new THREE.LineSegments(rg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:U.t,uW:{value:sunny?1:0},uX:{value:alley?19.6:1e6}},vertexShader:'attribute vec2 aK;uniform float uT,uW,uX;varying float vA;void main(){float y=fract(aK.x-uT*1.5*aK.y);vec3 p=position;if(uW>.5)p.x=mod(p.x-cameraPosition.x+24.,48.)+cameraPosition.x-24.;float e=p.y;p.y=y*13.+e*.55;p.x+=p.y*.07;vec4 m=viewMatrix*vec4(p,1.);vA=(.12+.3*e)*smoothstep(1.,4.,-m.z)*smoothstep(34.,10.,-m.z)*step(p.x,uX);gl_Position=projectionMatrix*m;}',fragmentShader:'varying float vA;void main(){gl_FragColor=vec4(vec3(.5,.7,.95)*vA,1.);}'}));
   rain.frustumCulled=false;if(!inside)own.add(noRefl(rain));
 
   /* ---- characters: sculpted models hang on the game's own moving parts ---- */
-  const cm=charMat(U.rim),geos=Object.fromEntries(Object.entries(PARTS).map(([k,v])=>[k,v.map(p=>p&&partGeo(p))]));
+  const cm=charMat(U.rim),geos={};let parts_;
+  // the bodies made in code (models.js, large): only fetched if a real model won't load. Until one or the other is there, the game's own simple shapes stand in
+  const spare=()=>parts_||=import('./models.js').then(m=>{SCALE=m.SCALE;for(const k in m.PARTS)geos[k]=m.PARTS[k].map(p=>p&&partGeo(p));}),basic=(g,keep=()=>false)=>g.children.filter(c=>(c.isMesh||c===fox.tailInner)&&!keep(c)),off=L=>{for(const c of L)c.visible=false;};
   const glowF=new THREE.MeshBasicMaterial({color:col(CYAN).multiplyScalar(1.15)}),glowB=new THREE.MeshBasicMaterial({color:col(0xff4030).multiplyScalar(2)});
-  const hide=(g,keep=()=>false)=>{for(const c of g.children)if((c.isMesh||c===fox.tailInner)&&!keep(c))c.visible=false;};
   // hair length, by part: short on faces and hands, long on ruffs and the tail
   const cut=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a))),HAIR={head:(x,y,z)=>.026-.02*cut(z,-.02,.16)*(1-.5*cut(-y,.0,.06)),body:()=>.024,armL:()=>.016,armR:()=>.016,tail:(x,y,z)=>.018+.03*cut(-z,.1,.45),bhead:(x,y,z)=>.034-.016*cut(z,.12,.36),bbody:()=>.034,barmL:()=>.03,barmR:()=>.03,blegL:()=>.03,blegR:()=>.03},furs=[];
   const hang=(g,name,glow,bd=o.bend,far=15)=>{const[a,b]=geos[name],B=bd&&bd[name],kind=name.replace(/[LR]$/,'');if(a){const w=new THREE.Mesh(a,B?charMat(U.rim,B,kind):cm);if(B&&street)w.customDepthMaterial=bendShadow(B,kind);g.add(w);
       const f=HAIR[name]&&furGeo(a,HAIR[name]);if(f){f.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1.4);const q=noRefl(new THREE.Mesh(f,furMat(U.rim,B,kind)));q.userData.far=far;g.add(q);furs.push(q);}}if(b)g.add(new THREE.Mesh(b,glow));};
-  const was=[];for(const k of['body','head','armL','armR','legL','legR','tail']){hide(fox[k]);const n=fox[k].children.length;hang(fox[k],k,glowF);was.push(...fox[k].children.slice(n));}
+  const FK=['body','head','armL','armR','legL','legR','tail'],foxOld=FK.flatMap(k=>basic(fox[k]));
   // his eyes: painted iris, and he blinks
-  const eyeT=canvas(512,256,(x)=>{for(const k of[0,1]){x.save();x.translate(k*256,0);x.beginPath();x.rect(0,0,256,256);x.clip();let g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#8d8a86');g.addColorStop(.4,'#f4efe4');g.addColorStop(1,'#cfc8ba');x.fillStyle=g;x.fillRect(0,0,256,256);
+  let eyeT=null;const foxSpare=()=>spare().then(()=>{off(foxOld);for(const k of FK)hang(fox[k],k,glowF);
+  eyeT=canvas(512,256,(x)=>{for(const k of[0,1]){x.save();x.translate(k*256,0);x.beginPath();x.rect(0,0,256,256);x.clip();let g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#8d8a86');g.addColorStop(.4,'#f4efe4');g.addColorStop(1,'#cfc8ba');x.fillStyle=g;x.fillRect(0,0,256,256);
       g=x.createRadialGradient(128,150,8,128,128,74);g.addColorStop(0,'#b8ffe9');g.addColorStop(.4,'#2fc7b4');g.addColorStop(.8,'#0e6f77');g.addColorStop(1,'#04262e');x.fillStyle=g;x.beginPath();x.arc(128,128,74,0,7);x.fill();
       x.strokeStyle='rgba(215,255,245,.45)';x.lineWidth=2.5;for(let i=0;i<34;i++){const a=i*.1848;x.beginPath();x.moveTo(128+Math.cos(a)*32,128+Math.sin(a)*32);x.lineTo(128+Math.cos(a)*(56+i%3*5),128+Math.sin(a)*(56+i%3*5));x.stroke();}
       x.fillStyle='#04080a';x.beginPath();x.ellipse(128,128,25,38,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(152,100,14,0,7);x.arc(104,158,6,0,7);x.fill();
       g=x.createLinearGradient(0,30,0,110);g.addColorStop(0,'rgba(20,8,4,.85)');g.addColorStop(1,'rgba(20,8,4,0)');x.fillStyle=g;x.fillRect(0,0,256,120);
       if(k){x.fillStyle='#8f3c12';x.fillRect(0,0,256,256);x.strokeStyle='#1c0b05';x.lineWidth=14;x.beginPath();x.moveTo(20,140);x.quadraticCurveTo(128,196,236,140);x.stroke();}x.restore();}});
-  eyeT.repeat.set(.5,1);const eyes=[];
+  eyeT.repeat.set(.5,1);
   for(const m of[-1,1]){const g=new THREE.SphereGeometry(1,20,14),P=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<P.count;i++)uv.setXY(i,P.getX(i)*.62+.5-m*-.06,P.getY(i)*.55+.5);
-    const e=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:eyeT,emissive:0xffffff,emissiveMap:eyeT,emissiveIntensity:.32}));e.position.set(m*.115,.115,.227);e.scale.set(.073,.063,.046);fox.head.add(e);eyes.push(e);was.push(e);}
+    const e=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:eyeT,emissive:0xffffff,emissiveMap:eyeT,emissiveIntensity:.32}));e.position.set(m*.115,.115,.227);e.scale.set(.073,.063,.046);fox.head.add(e);}if(cast)for(const k of FK)fox[k].traverse(m=>{if(m.isMesh&&m.visible&&!furs.includes(m))m.castShadow=m.receiveShadow=true;});}).catch(e=>console.warn('spare fox:',e));
   // the real 3D Fox takes over as soon as he has loaded; if he can't, the simpler one stays
   if(o.crowd)o.crowd(renderer,street);
-  let hero=null,ready=null;if(o.motion)ready=makeActor(o.hero||'fox',{renderer,rim:U.rim,parts:fox,M:o.motion,...(o.hero?{hang:.93}:{head:1.14})}).then(a=>{if(o.onHero)o.onHero(a);for(const m of was)m.removeFromParent();for(const m of was){const i=furs.indexOf(m);if(i>=0)furs.splice(i,1);}
+  let hero=null,ready=null;if(o.motion)ready=makeActor(o.hero||'fox',{renderer,rim:U.rim,parts:fox,M:o.motion,...(o.hero?{hang:.93}:{head:1.14})}).then(a=>{if(o.onHero)o.onHero(a);off(foxOld);
     const top=new THREE.Group();top.position.set(0,.11,-.03);top.scale.setScalar(.62);a.bones.head.add(top);for(const c of[...fox.head.children])if(c.visible||c.userData.keep)top.add(c); // earmuffs, if this chapter gave him some
-    fox.body.parent.add(a.root);hero=a;if(cast)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('fox model:',e));
-  const troop=[],geoSet=new Set(Object.values(geos).flat());
+    fox.body.parent.add(a.root);hero=a;if(cast)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>{console.warn('fox model:',e);return foxSpare();});else foxSpare();
+  const troop=[];
   for(const bear of bears){const old=new Set();for(const k of['root','head','armL','armR','legL','legR'])for(const c of bear[k].children)old.add(c);
-  hide(bear.root,m=>m.material.transparent);hang(bear.root,'bbody',glowB,bear.bend,bears.length>1?9:15);
-  hide(bear.head,m=>m.material===bear.eyeM);hang(bear.head,'bhead',glowB,bear.bend,bears.length>1?9:15);
-  for(const m of bear.head.children)if(m.material===bear.eyeM){m.position.set(.182,.089,.385);m.scale.set(.07,.07,.032);}
-  hide(bear.armL);hang(bear.armL,'barmL',glowB,bear.bend,bears.length>1?9:15);hide(bear.armR,m=>m.material.emissiveIntensity>1);hang(bear.armR,'barmR',glowB,bear.bend,bears.length>1?9:15);
-  hide(bear.legL);hang(bear.legL,'blegL',glowB,bear.bend,bears.length>1?9:15);hide(bear.legR);hang(bear.legR,'blegR',glowB,bear.bend,bears.length>1?9:15);
-    if(bear.motion)makeActor(bear.model,{renderer,rim:U.rim,parts:bear,M:bear.motion,pre:'b',hang:.3}).then(a=>{const b=a.bones,first=bear.model==='one';
-      for(const k of['root','head','armL','armR','legL','legR'])for(const c of[...bear[k].children])if(c.isMesh&&!old.has(c)&&(geoSet.has(c.geometry)||furs.includes(c))){c.removeFromParent();const i=furs.indexOf(c);if(i>=0)furs.splice(i,1);}
+  const far=bears.length>1?9:15,BK=['head','armL','armR','legL','legR'],bearOld=[...basic(bear.root,m=>m.material.transparent),...basic(bear.head,m=>m.material===bear.eyeM),...basic(bear.armL),...basic(bear.armR,m=>m.material.emissiveIntensity>1),...basic(bear.legL),...basic(bear.legR)];
+  const bearSpare=()=>spare().then(()=>{off(bearOld);hang(bear.root,'bbody',glowB,bear.bend,far);
+  for(const k of BK)hang(bear[k],'b'+k,glowB,bear.bend,far);
+  for(const m of bear.head.children)if(m.material===bear.eyeM){m.position.set(.182,.089,.385);m.scale.set(.07,.07,.032);}}).catch(e=>console.warn('spare bear:',e));
+    if(!bear.motion)bearSpare();else makeActor(bear.model,{renderer,rim:U.rim,parts:bear,M:bear.motion,pre:'b',hang:.3}).then(a=>{const b=a.bones,first=bear.model==='one';
+      off(bearOld);
       const top=new THREE.Group();top.position.set(0,.25,0);b.head.add(top); // hats, the chip: whatever else the game put on his head
       for(const c of[...bear.head.children]){if(c.material===bear.eyeM){if(first||!c.visible)c.visible=false;else{b.head.add(c);c.position.set(.158,.272,.352);c.scale.set(.056,.056,.024);c.rotation.set(0,.3,0);}}else if(old.has(c)&&!c.visible)continue;else if(bear.model==='guard'||c.isGroup)top.add(c);else c.visible=false;}
       if(first)for(const c of bear.root.children)if(c.isMesh&&!c.material.transparent)c.visible=false; // he has his own bow tie and medal
       if(bear.baton){if(first)bear.baton.visible=false;bear.motion.soft=false;b.handR.add(bear.baton);bear.baton.position.set(0,-.09,.2);bear.baton.rotation.set(0,0,0);}
-      bear.root.add(a.root);troop.push(a);a.up=()=>{if(bear.root.visible)a.update();};if(cast)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>console.warn('bear model:',e));}
+      if(!first){const m=a.mat.clone();m.onBeforeCompile=a.mat.onBeforeCompile;if(bear.model==='guard')bear.look=listens(m);else ownSet(m);a.skin.material=a.mat=m;} // his own eyes: red or blue
+      bear.root.add(a.root);troop.push(a);a.up=()=>{if(bear.root.visible)a.update();};if(cast)a.skin.castShadow=a.skin.receiveShadow=true;}).catch(e=>{console.warn('bear model:',e);return bearSpare();});}
 
   /* ---- real shadows: one light that follows Fox. Indoors it hangs almost straight above him, and whatever is up near the ceiling lets it through ---- */
   const sun=lights.sun,SR=15,sunD=(sunny?new THREE.Vector3(-5,13,8.5):new THREE.Vector3(-4.2,13,3.4)).normalize(),high=m=>{if(sunny)return false;const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();m.updateWorldMatrix(true,false);if(m.isInstancedMesh)m.computeBoundingBox();const b=(m.isInstancedMesh?m:g).boundingBox.clone().applyMatrix4(m.matrixWorld);return b.min.y>2.6||Math.max(b.max.x-b.min.x,b.max.z-b.min.z)>7&&b.max.y>2.7||Math.max(Math.abs(b.min.z),Math.abs(b.max.z))>12.4;},sR=new THREE.Vector3(0,1,0).cross(sunD).normalize(),sU=sunD.clone().cross(sR);let shOn=false;
@@ -391,7 +393,7 @@ export function initVisuals(o){
   let frames=0;
   return {ready,get hero(){return hero},troop,render(dt,clock){if(frames%240===1)onePass(scene);frames++;
     if(hero){hero.update();if(o.hands)o.hands(hero);hero.mat.envMapIntensity=.35+.65*lights.pL1.intensity/60;}for(const a of troop){a.up();a.mat.envMapIntensity=.3+.5*lights.pL1.intensity/60;}for(const q of furs){const d=q.getWorldPosition(fp_).distanceTo(camera.position);q.visible=level<2&&d<q.userData.far;q.material.userData.uC.value=q.geometry.instanceCount=Math.max(2,Math.min(level?4:SHELLS,Math.round(9-d*.95)));}
-    eyeT.offset.x=clock%3.7<.11||(clock+.9)%9.1<.1?.5:0;
+    if(eyeT)eyeT.offset.x=clock%3.7<.11||(clock+.9)%9.1<.1?.5:0;
     const now=performance.now(),el=now-lastT;lastT=now;n++;
     if(n>90&&el<250){slow=el>24?slow+1:Math.max(0,slow-.5);if(slow>70&&level<3){level++;slow=0;n=0;lighten();applyLevel();}}
     if(n>(sharp.force?5:300)&&(sharp.force||!level&&slow<4))sharpen(); // running smoothly: bring in the sharp characters

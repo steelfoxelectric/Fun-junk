@@ -2,7 +2,7 @@
 // Every window with a bear in it pulses in time with the light on the tower. That is how Fox knows where to go, so it must always hold.
 import * as THREE from 'three';
 import {clone} from './vendor/utils/SkeletonUtils.js';
-import {loadModel,neonEnv,dress} from './cast.js';
+import {loadModel,neonEnv,dress,listens} from './cast.js';
 export const N=Math.PI,E=N/2,EVERY=2.1; // seconds between two pulses
 export const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=k=>{k=cl(k);return k*k*(3-2*k);},mix=(a,b,k)=>a+(b-a)*k;
 export function makeNightKit(renderer,scene){
@@ -43,9 +43,10 @@ export function makeNightKit(renderer,scene){
         float cx=abs(wi.x)/hw,cur=smoothstep(.56+.05*sin(wi.y*2.+r*9.),.6+.05*sin(wi.y*2.+r*9.),cx),fold=.62+.38*sin(wi.x*46.+sin(wi.y*3.)*1.2);g=mix(g,mix(vec3(.085,.07,.15),vec3(.12,.05,.075),step(.55,fract(r*17.)))*(.7+.6*r)*fold*(1.+lit_*2.),cur*.92);
         float b=step(r,${bears.toFixed(2)}),d=distance(vW,uTow),s=uT-d/62.,pu=s<0.?0.:exp(-mod(s,${EVERY})*2.3);pu=(.22+pu)*uOn;
         vec2 e=mix(w,wb,.55)+vec2(0.,.12);float head=step(length(e*vec2(1.,1.08)),.3)+step(length(vec2(abs(e.x)-.21,e.y-.23)),.11)+step(length((e+vec2(0.,.62))*vec2(1.,.9)),.36);g=mix(g,vec3(.008,.01,.02),b*min(1.,head));
-        float ey=smoothstep(.066,.03,length(vec2(abs(e.x)-.115,e.y-.02))),gl=exp(-dot(e,e)*5.);float sm=smoothstep(.05,.2,px);
+        float ey=smoothstep(.066,.03,length(vec2(abs(e.x)-.115,e.y-.02))),gl=exp(-dot(e,e)*5.),calm=b*step(-40.,uReach);float sm=smoothstep(.05,.2,px);
         float rh=uReach-distance(vW.xz,uTow.xz),aw=smoothstep(0.,2.,rh),rise=smoothstep(1.,7.,rh),ax=e.x+.13;b*=aw;g+=b*(1.-sm)*(vec3(.30,.33,.4)*bx(ax,.017,aa.x)*step(.26,e.y)*step(e.y,.26+.36*rise)+vec3(3.4,.4,.3)*smoothstep(.07,.03,length(vec2(ax,e.y-.26-.36*rise))));
         g+=b*(vec3(4.2,.42,.3)*ey*(1.-sm)*(.3+pu)+vec3(.55,.05,.05)*gl*pu+vec3(1.3,.13,.1)*sm*pu*.8);
+        g+=calm*(1.-aw)*(vec3(.16,.5,1.9)*ey*(1.-sm)+vec3(.03,.10,.36)*sm); // the signal hasn't got here, or has gone: their eyes are blue
         // the glass: sash bars, and the sky in it when you look along the wall
         float bar=max(bx(wi.y-.12,.028,aa.y),bx(wi.x,.02,aa.x)*step(.12,wi.y));g=mix(g,vec3(.10,.105,.145),bar*(1.-sm));g+=vec3(.13,.09,.24)*(pow(1.-clamp(dot(V,n),0.,1.),3.)*.9+.10*smoothstep(.12,.0,abs(fract((wi.x+wi.y*.7)*.42+r)-.5)-.10));
         float jamb=1.-bx(wi.x,hw,.01)*bx(wi.y,.86,.01);g=mix(g,wall*(.55+.9*step(0.,-wi.y-.86)),jamb);
@@ -72,7 +73,7 @@ export function makeNightKit(renderer,scene){
           // the name over the door
           vec2 tu=vec2(clamp((fx+2.2)/4.4,0.,1.),clamp((up-2.72)/.55,0.,1.));float ti=floor(fract(sr*31.7)*16.);vec2 uv_=(vec2(mod(ti,2.),floor(ti/2.))+tu*.98+.01)/vec2(2.,8.);float nm=textureGrad(uShop,uv_,gx,gy).r;
           float fas=bx(fx,2.36,aa.x)*bx(up-2.995,.32,aa.y);q2=mix(q2,paint*.8+.006,fas);q2+=mix(vec3(.62,.5,.3),glow,.4)*nm*fas*(.42+.5*(1.-shut));q2=mix(q2,paint*2.1+.02,bx(fx,2.42,aa.x)*bx(up-3.36,.055,aa.y));q2*=1.-.55*front*bx(up-2.62,.06,aa.y+.04);
-          q2+=glow*.05*(1.-shut)*front*smoothstep(3.,0.,up);c=mix(c,q2,in_*(1.-smoothstep(120.,170.,far)));c*=1.-.35*step(abs(up-3.55),.07)*side;}`:''}{float wv=uReach-distance(vW.xz,uTow.xz);c+=vec3(.10,.42,1.)*step(uReach,5e3)*exp(-wv*wv*(wv>0.?.05:.5))*(.14+.4*win);}c=mix(c,uFc,smoothstep(uFog.x,uFog.y,far)*.92);gl_FragColor=vec4(c,1.);}`});
+          q2+=glow*.05*(1.-shut)*front*smoothstep(3.,0.,up);c=mix(c,q2,in_*(1.-smoothstep(120.,170.,far)));c*=1.-.35*step(abs(up-3.55),.07)*side;}`:''}{float wv=uReach-distance(vW.xz,uTow.xz);c+=vec3(1.,.13,.09)*step(uReach,5e3)*exp(-wv*wv*(wv>0.?.05:.5))*(.14+.4*win);}c=mix(c,uFc,smoothstep(uFog.x,uFog.y,far)*.92);gl_FragColor=vec4(c,1.);}`});
   // boxes: [x, z, w, h, d, turn, foot]
   const block=(L,p,o)=>{const m=new THREE.Matrix4(),r=new THREE.Matrix4(),i=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),facade(o),L.length);L.forEach(([x,z,w,h,d,a=0,y=0],k)=>i.setMatrixAt(k,r.makeRotationY(a).scale(new THREE.Vector3(w,h,d)).setPosition(x,y,z)));i.frustumCulled=false;p.add(i);return i;};
   // flat pieces of one wall seen from outside only. L: [along, y, w, h]; ry: which way it faces
@@ -83,26 +84,30 @@ export function makeNightKit(renderer,scene){
     const wm=lit(0xffffff,1.1,{map:wall,fog:false}),cy=lit(0x19c8ff,1.4,{fog:false}),dk=lit(0x1a2338,1,{fog:false}),nm=lit(0xffffff,1.35,{map:name,fog:false});bx(20,112,20,wm,0,56,0,g);bx(15,10,15,wm,0,117,0,g);for(const[h,w]of[[112.3,20.6],[122.3,15.6]])bx(w,.5,w,cy,0,h,0,g);for(const a of[-1,1])for(const b of[-1,1])bx(.35,112,.35,cy,a*10.1,56,b*10.1,g);
     for(const[a,b,r]of[[0,10.15,0],[0,-10.15,N],[10.15,0,E],[-10.15,0,-E]]){const q=mesh(new THREE.PlaneGeometry(9.6,57.6),nm,a,72,b,g);q.rotation.y=r;}
     bx(5,3,5,dk,0,124,0,g);for(const a of[-1,1])for(const b of[-1,1]){const q=bx(.35,24,.35,dk,a*1.1,136,b*1.1,g);q.rotation.set(-b*.075,0,a*.075);}for(const h of[129,134,139,144])bx(4.2-(h-129)*.16,.25,4.2-(h-129)*.16,dk,0,h,0,g);
-    const tip=flare(0x6fc4ff,10,0,150,0,g),air=waves(g,0,150,0,{c:0x4fb4ff,n:4,size:190,every:EVERY*2,over:false,op:.95});mesh(SPH,lit(0xbfe6ff,3,{fog:false}),0,150,0,g).scale.setScalar(.6);g.userData={tip,air,at:new THREE.Vector3(x,y+150*k,z)};return g;}
+    const tip=flare(0xff4a34,10,0,150,0,g),air=waves(g,0,150,0,{n:4,size:190,every:EVERY*2,over:false,op:.95});mesh(SPH,lit(0xffb0a0,3,{fog:false}),0,150,0,g).scale.setScalar(.6);g.userData={tip,air,at:new THREE.Vector3(x,y+150*k,z)};return g;}
   const pulse=(t,d=0)=>{const s=t-d/62;return s<0?0:Math.exp(-(s%EVERY)*2.3);};
 
-  /* ---- the signal, always drawn the same way so it can be read without words: blue rings go out from the tower and in to a bear's antenna, red rings go out from the bear ---- */
+  /* ---- the signal, always drawn the same way so it can be read without words. It is red everywhere (owner, Dec 30): rings go out from the tower, close in on a bear's antenna, and go out again from the bear. Blue is whoever it hasn't got: Volt, and a bear nobody is talking to ---- */
   const ringT=tex(256,256,x=>{const g=x.createRadialGradient(128,128,92,128,128,127);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.62,'rgba(255,255,255,.35)');g.addColorStop(.82,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);});
   // set(t,k): k how strong. into: they close in on the point instead of leaving it
   const waves=(p,x,y,z,{c=0xff3a2c,n=3,size=6,every=2.1,into=false,over=true,op=.8}={})=>{const L=[];for(let i=0;i<n;i++){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:ringT,color:c,transparent:true,opacity:0,depthWrite:false,depthTest:!over,blending:THREE.AdditiveBlending,fog:false}));q.position.set(x,y,z);q.visible=false;q.renderOrder=6;p.add(q);L.push(q);}
     return{set(t,k,s=1){for(const[i,q]of L.entries()){let f=(t/every+i/n)%1;if(into)f=1-f;q.visible=k>.01;q.scale.setScalar(Math.max(.01,size*s*f));q.material.opacity=op*k*(into?Math.sin(N*f):Math.min(1,f*6)*(1-f)**1.4);}}};};
   // the light a bear sweeps is the same signal: bands run out along it. d: which distance the bands follow, len: where it fades
-  const signalMat=(d,len,f,v,op,add,zMax=1e6)=>new THREE.ShaderMaterial({uniforms:{uT:U.uT},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,vertexShader:'varying vec3 vL;varying float vZ;void main(){vL=position;vZ=(modelMatrix*vec4(position,1.)).z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform float uT;varying vec3 vL;varying float vZ;void main(){if(vZ>${zMax.toFixed(2)})discard;float d=${d};float b=smoothstep(.35,.95,.5+.5*sin(d*${f.toFixed(2)}-uT*${v.toFixed(2)}));gl_FragColor=vec4(mix(vec3(.62,.012,.03),vec3(1.7,.16,.12),b),${op.toFixed(2)}*(.5+.9*b)*(1.-.8*clamp(d/${len.toFixed(2)},0.,1.)));}`});
+  // blk: up to three boxes [x0,x1,z0,z1] that throw a shadow in it, as seen from where it starts
+  const signalMat=(d,len,f,v,op,add,zMax=1e6,blk=null)=>new THREE.ShaderMaterial({uniforms:{uT:U.uT,...(blk?{uB:{value:blk}}:{})},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,vertexShader:'varying vec3 vL;varying float vZ;varying vec2 vW,vO;void main(){vL=position;vW=(modelMatrix*vec4(position,1.)).xz;vO=(modelMatrix*vec4(0.,0.,0.,1.)).xz;vZ=(modelMatrix*vec4(position,1.)).z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform float uT;varying vec3 vL;varying float vZ;varying vec2 vW,vO;${blk?`uniform vec4 uB[${blk.length}];`:''}void main(){if(vZ>${zMax.toFixed(2)})discard;${blk?`vec2 r=vW-vO;r+=vec2(.0001);for(int i=0;i<${blk.length};i++){vec4 b=uB[i];vec2 p=(b.xz-vO)/r,q=(b.yw-vO)/r,lo=min(p,q),hi=max(p,q);if(max(lo.x,lo.y)<min(hi.x,hi.y)&&max(lo.x,lo.y)>0.&&max(lo.x,lo.y)<1.)discard;}`:''}float d=${d};float b=smoothstep(.35,.95,.5+.5*sin(d*${f.toFixed(2)}-uT*${v.toFixed(2)}));gl_FragColor=vec4(mix(vec3(.62,.012,.03),vec3(1.7,.16,.12),b),${op.toFixed(2)}*(.5+.9*b)*(1.-.8*clamp(d/${len.toFixed(2)},0.,1.)));}`});
 
   /* ---- a gift bear, sitting. look(a): turns its head; eyes(k): how bright ---- */
-  const sitter=async(p,x,y,z,ry,k=.42,over=false)=>{const f=await loadModel('guard'),o=clone(f.scene),b={},at={},g=new THREE.Group();o.traverse(q=>{if(q.isMesh){q.material=q.material.clone();q.material.vertexColors=false;q.material.envMap=neonEnv(renderer);q.frustumCulled=false;dress(q.material,{value:.3});q.material.envMapIntensity=.55;}});o.updateMatrixWorld(true);o.traverse(q=>{if(q.isBone){b[q.name]=q;at[q.name]=q.getWorldPosition(new THREE.Vector3());}});
+  const RED=new THREE.Color(0xff2a18),BLUE=new THREE.Color(0x2f74ff);
+  const sitter=async(p,x,y,z,ry,k=.42,over=false)=>{const f=await loadModel('guard'),o=clone(f.scene),b={},at={},g=new THREE.Group(),look_=[];o.traverse(q=>{if(q.isMesh){q.material=q.material.clone();q.material.vertexColors=false;q.material.envMap=neonEnv(renderer);q.frustumCulled=false;dress(q.material,{value:.3});q.material.envMapIntensity=.55;look_.push(listens(q.material,0,.3));}});o.updateMatrixWorld(true);o.traverse(q=>{if(q.isBone){b[q.name]=q;at[q.name]=q.getWorldPosition(new THREE.Vector3());}});
     for(const s of['L','R']){const d=at['fore'+s].clone().sub(at['arm'+s]);b['arm'+s].quaternion.setFromAxisAngle(new THREE.Vector3(0,0,1),(-E-Math.atan2(d.y,d.x))*.8);b['leg'+s].rotation.set(-1.42,0,s==='L'?.2:-.2);b['shin'+s].rotation.x=.1;}
     o.position.y=-at.hips.y+.27;g.add(o);g.scale.setScalar(k);g.position.set(x,y,z);g.rotation.y=ry;p.add(g);
     const eyes=[-1,1].map(s=>{const e=flare(0xff2a18,.24,s*.21,.32,.36,b.head,0);return e;});
     // the antenna in its cap: up when it is on the air
     const mast=new THREE.Group(),out=.72;mast.position.set(-.3,.62,-.02);mast.rotation.z=.2;b.head.add(mast);const rod=std(0xaab2c0,{metalness:.7,roughness:.35});for(const[r,a,c]of[[.022,0,.4],[.014,.4,1]])mesh(new THREE.CylinderGeometry(r,r,(c-a)*out,8),rod,0,(a+c)/2*out,0,mast);const tip=new THREE.Group();tip.position.y=out;mast.add(tip);mesh(SPH,lit(0xff3a28,2.2),0,0,0,tip).scale.setScalar(.045);
-    const red=waves(tip,0,0,0,{size:5,over}),blue=waves(tip,0,0,0,{c:0x4fb4ff,size:5,into:true,every:1.3,op:1});
-    return{g,b,mast(k){mast.visible=k>.01;mast.scale.set(1,Math.max(.01,k),1);},droop(v){mast.rotation.z=v;mast.rotation.x=v*.35;},send:red.set,take:blue.set,look(a,n=0){b.head.rotation.set(n,a,0);},eyes(v){for(const e of eyes)e.material.opacity=v;}};};
+    const red=waves(tip,0,0,0,{size:5,over}),inn=waves(tip,0,0,0,{size:5,into:true,every:1.3,op:1});
+    return{g,b,mast(k){mast.visible=k>.01;mast.scale.set(1,Math.max(.01,k),1);},droop(v){mast.rotation.z=v;mast.rotation.x=v*.35;},send:red.set,take:inn.set,look(a,n=0){b.head.rotation.set(n,a,0);},
+      // v: how strongly the signal has him, red. 0 and he is only a bear again, his eyes blue; free: how brightly (0 = out)
+      eyes(v,free=.3){const on=cl(v*4);for(const u of look_){u.on.value=on;u.lit.value=mix(free,.35+.55*v,on);}for(const e of eyes){e.material.color.copy(BLUE).lerp(RED,on);e.material.opacity=Math.max(v*.5,free*.5*(1-on));}}};};
   // smoke that comes off him
   function smoke(p,n=9){const L=[];for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:0x6b7088,transparent:true,opacity:0,depthWrite:false}));s.visible=false;p.add(s);L.push({s,t:9,v:new THREE.Vector3()});}let next=0;
     return{puff(x,y,z,vx=0,vy=.5,vz=0){const q=L.find(q=>q.t>=1.5);if(!q)return;q.t=0;q.s.position.set(x,y,z);q.v.set(vx+(Math.random()-.5)*.2,vy,vz+(Math.random()-.5)*.2);q.s.visible=true;},
